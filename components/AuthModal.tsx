@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   AlertCircle,
@@ -324,10 +325,30 @@ export function AuthModal({
           </Button>
 
           <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-stone-400">
-            <ShieldCheck className="h-3.5 w-3.5 text-teal-700" />
+            <ShieldCheck className="h-3.5 w-3.5 text-teal-700 shrink-0" />
             {isZh
               ? "由 Cloudflare Turnstile 提供反机器注册与防刷保护"
               : "Protected against bots & abuse by Cloudflare Turnstile"}
+          </p>
+
+          <p className="mt-2 text-center text-[11px] text-stone-400">
+            {isZh ? "注册或登录即表示同意" : "By continuing, you agree to our"}{" "}
+            <Link
+              href="/terms"
+              onClick={() => onOpenChange(false)}
+              className="text-stone-600 underline underline-offset-2 hover:text-stone-950"
+            >
+              {isZh ? "《用户协议》" : "Terms of Service"}
+            </Link>{" "}
+            {isZh ? "与" : "and"}{" "}
+            <Link
+              href="/privacy"
+              onClick={() => onOpenChange(false)}
+              className="text-stone-600 underline underline-offset-2 hover:text-stone-950"
+            >
+              {isZh ? "《隐私政策》" : "Privacy Policy"}
+            </Link>
+            {isZh ? "。" : "."}
           </p>
         </Dialog.Content>
       </Dialog.Portal>

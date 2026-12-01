@@ -34,7 +34,6 @@ import {
 } from "@/lib/tts/voices";
 import type { TTSProviderName } from "@/types/database";
 import { cn } from "@/lib/utils";
-import { AdSlot } from "./AdSlot";
 import { AudioPlayer } from "./AudioPlayer";
 import { useAuth } from "./AuthProvider";
 import { useLanguage } from "./LanguageProvider";
@@ -1182,13 +1181,7 @@ export function StudioWorkspace() {
               </TabsContent>
             </Tabs>
           </div>
-
-          <AdSlot placement="sidebar" />
         </aside>
-      </div>
-
-      <div className="mt-10">
-        <AdSlot placement="banner" />
       </div>
     </div>
   );

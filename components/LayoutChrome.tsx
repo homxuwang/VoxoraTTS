@@ -41,7 +41,7 @@ export function SiteFooter() {
           </a>{" "}
           · {t.footer.license}
         </p>
-        <div className="flex items-center gap-5">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/" className="hover:text-stone-900">
             {t.footer.studio}
           </Link>
@@ -50,6 +50,12 @@ export function SiteFooter() {
           </Link>
           <Link href="/history" className="hover:text-stone-900">
             {t.footer.history}
+          </Link>
+          <Link href="/privacy" className="hover:text-stone-900">
+            {t.footer.privacy}
+          </Link>
+          <Link href="/terms" className="hover:text-stone-900">
+            {t.footer.terms}
           </Link>
           <a
             href="https://github.com/homxuwang/VoxoraTTS"

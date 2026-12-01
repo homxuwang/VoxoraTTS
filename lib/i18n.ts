@@ -27,6 +27,8 @@ export interface Dictionary {
     studio: string;
     pricing: string;
     history: string;
+    privacy: string;
+    terms: string;
   };
   studio: {
     title: string;
@@ -208,6 +210,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       studio: "语音工作室",
       pricing: "套餐与定价",
       history: "历史记录",
+      privacy: "隐私政策",
+      terms: "用户协议",
     },
     studio: {
       title: "AI 语音合成工作室",
@@ -486,6 +490,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       studio: "Studio",
       pricing: "Pricing",
       history: "History",
+      privacy: "Privacy",
+      terms: "Terms",
     },
     studio: {
       title: "AI Voice Studio",

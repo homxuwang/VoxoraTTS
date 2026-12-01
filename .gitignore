@@ -35,7 +35,10 @@ yarn-error.log*
 .env*
 !.env.example
 
-# vercel
+# cloudflare / vercel
+/.open-next/
+/.wrangler/
+.dev.vars
 .vercel
 
 # typescript

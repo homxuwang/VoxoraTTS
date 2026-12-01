@@ -1,0 +1,514 @@
+import { randomUUID } from "crypto";
+import { getCloudflareBindings, type D1DatabaseLike } from "@/lib/cloudflare";
+import { FREE_STARTER_CREDITS } from "@/lib/plans";
+import type {
+  CreditTransaction,
+  CreditTransactionType,
+  Profile,
+  TTSJob,
+  TTSProviderName,
+  UserTier,
+} from "@/types/database";
+
+interface QueryResult<T = Record<string, unknown>> {
+  results: T[];
+  changes: number;
+}
+
+interface D1RestResponse<T> {
+  success: boolean;
+  errors?: Array<{ code: number; message: string }>;
+  result?: Array<{
+    success: boolean;
+    results?: T[];
+    meta?: { changes?: number };
+  }>;
+}
+
+async function queryD1Rest<T>(
+  sql: string,
+  params: unknown[]
+): Promise<QueryResult<T>> {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const databaseId = process.env.CLOUDFLARE_D1_DATABASE_ID;
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+
+  if (!accountId || !databaseId || !apiToken) {
+    throw new Error(
+      "Cloudflare D1 is not configured. Bind `DB` in wrangler.jsonc or set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_DATABASE_ID, and CLOUDFLARE_API_TOKEN."
+    );
+  }
+
+  const res = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${databaseId}/query`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ sql, params }),
+    }
+  );
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Cloudflare D1 REST error (${res.status}): ${body}`);
+  }
+
+  const payload = (await res.json()) as D1RestResponse<T>;
+  if (!payload.success || !payload.result?.[0]?.success) {
+    const msg = payload.errors?.map((e) => e.message).join("; ") || "D1 query failed";
+    throw new Error(msg);
+  }
+
+  const first = payload.result[0];
+  return {
+    results: first.results ?? [],
+    changes: first.meta?.changes ?? 0,
+  };
+}
+
+async function resolveD1Binding(): Promise<D1DatabaseLike | null> {
+  const bindings = await getCloudflareBindings();
+  return bindings?.DB ?? null;
+}
+
+export async function isD1Configured(): Promise<boolean> {
+  const binding = await resolveD1Binding();
+  if (binding) return true;
+  return Boolean(
+    process.env.CLOUDFLARE_ACCOUNT_ID &&
+      process.env.CLOUDFLARE_D1_DATABASE_ID &&
+      process.env.CLOUDFLARE_API_TOKEN
+  );
+}
+
+async function executeQuery<T = Record<string, unknown>>(
+  sql: string,
+  params: unknown[] = []
+): Promise<QueryResult<T>> {
+  const db = await resolveD1Binding();
+  if (db) {
+    const stmt = db.prepare(sql).bind(...params);
+    const out = await stmt.all<T>();
+    return {
+      results: out.results ?? [],
+      changes: out.meta?.changes ?? 0,
+    };
+  }
+  return queryD1Rest<T>(sql, params);
+}
+
+function mapUserRow(row: Record<string, unknown>): Profile {
+  return {
+    id: String(row.id),
+    email: (row.email as string | null) ?? null,
+    full_name: (row.full_name as string | null) ?? null,
+    avatar_url: (row.avatar_url as string | null) ?? null,
+    credits_balance: Number(row.credits_balance ?? 0),
+    tier: (row.tier === "pro" ? "pro" : "free") as UserTier,
+    stripe_customer_id: (row.stripe_customer_id as string | null) ?? null,
+    stripe_subscription_id:
+      (row.stripe_subscription_id as string | null) ?? null,
+    created_at: String(row.created_at),
+    updated_at: String(row.updated_at),
+  };
+}
+
+function mapJobRow(row: Record<string, unknown>): TTSJob {
+  return {
+    id: String(row.id),
+    user_id: (row.user_id as string | null) ?? null,
+    provider: (row.provider === "breeze" ? "breeze" : "google") as TTSProviderName,
+    voice_id: String(row.voice_id),
+    voice_name: (row.voice_name as string | null) ?? null,
+    text_preview: (row.text_preview as string | null) ?? null,
+    text_hash: String(row.text_hash),
+    char_count: Number(row.char_count ?? 0),
+    credits_charged: Number(row.credits_charged ?? 0),
+    audio_url: (row.audio_url as string | null) ?? null,
+    cache_hit: Boolean(Number(row.cache_hit ?? 0)),
+    status: (row.status as TTSJob["status"]) ?? "pending",
+    error_message: (row.error_message as string | null) ?? null,
+    created_at: String(row.created_at),
+  };
+}
+
+function mapTransactionRow(row: Record<string, unknown>): CreditTransaction {
+  let metadata: Record<string, unknown> = {};
+  if (typeof row.metadata === "string") {
+    try {
+      metadata = JSON.parse(row.metadata) as Record<string, unknown>;
+    } catch {
+      metadata = {};
+    }
+  } else if (row.metadata && typeof row.metadata === "object") {
+    metadata = row.metadata as Record<string, unknown>;
+  }
+
+  return {
+    id: String(row.id),
+    user_id: String(row.user_id),
+    amount: Number(row.amount ?? 0),
+    type: row.type as CreditTransactionType,
+    reference_id: (row.reference_id as string | null) ?? null,
+    metadata,
+    created_at: String(row.created_at),
+  };
+}
+
+// =============================================================================
+// Users & Google OAuth Provisioning (Auto-grants 100 Free Starter Trial Credits)
+// =============================================================================
+
+export async function getUserById(userId: string): Promise<Profile | null> {
+  if (!(await isD1Configured())) return null;
+  const { results } = await executeQuery(
+    "SELECT * FROM users WHERE id = ? LIMIT 1",
+    [userId]
+  );
+  return results[0] ? mapUserRow(results[0]) : null;
+}
+
+export async function getUserByStripeCustomerId(
+  stripeCustomerId: string
+): Promise<Profile | null> {
+  if (!(await isD1Configured())) return null;
+  const { results } = await executeQuery(
+    "SELECT * FROM users WHERE stripe_customer_id = ? LIMIT 1",
+    [stripeCustomerId]
+  );
+  return results[0] ? mapUserRow(results[0]) : null;
+}
+
+export async function upsertGoogleUser(params: {
+  googleSub: string;
+  email: string;
+  fullName: string | null;
+  avatarUrl: string | null;
+}): Promise<Profile> {
+  // Check if user already exists by google_sub or email
+  const existing = await executeQuery(
+    "SELECT * FROM users WHERE google_sub = ? OR email = ? LIMIT 1",
+    [params.googleSub, params.email]
+  );
+
+  if (existing.results[0]) {
+    const existingId = String(existing.results[0].id);
+    await executeQuery(
+      `UPDATE users
+          SET google_sub = COALESCE(google_sub, ?),
+              email = ?,
+              full_name = COALESCE(?, full_name),
+              avatar_url = COALESCE(?, avatar_url),
+              updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        WHERE id = ?`,
+      [
+        params.googleSub,
+        params.email,
+        params.fullName,
+        params.avatarUrl,
+        existingId,
+      ]
+    );
+    const updated = await getUserById(existingId);
+    if (!updated) throw new Error("Failed to load updated user profile.");
+    return updated;
+  }
+
+  const newUserId = randomUUID();
+  const txId = randomUUID();
+
+  await executeQuery(
+    `INSERT INTO users (id, google_sub, email, full_name, avatar_url, credits_balance, tier)
+     VALUES (?, ?, ?, ?, ?, ?, 'free')`,
+    [
+      newUserId,
+      params.googleSub,
+      params.email,
+      params.fullName,
+      params.avatarUrl,
+      FREE_STARTER_CREDITS,
+    ]
+  );
+
+  await executeQuery(
+    `INSERT OR IGNORE INTO credit_transactions (id, user_id, amount, type, reference_id, metadata)
+     VALUES (?, ?, ?, 'signup_bonus', ?, ?)`,
+    [
+      txId,
+      newUserId,
+      FREE_STARTER_CREDITS,
+      newUserId,
+      JSON.stringify({ reason: "Free Starter welcome trial credits" }),
+    ]
+  );
+
+  const created = await getUserById(newUserId);
+  if (!created) throw new Error("Failed to load newly provisioned user.");
+  return created;
+}
+
+// =============================================================================
+// Atomic Credit Operations (SQLite Single-Writer Conditional Updates + Unique Ref)
+// =============================================================================
+
+export class InsufficientCreditsError extends Error {
+  constructor(message = "INSUFFICIENT_CREDITS") {
+    super(message);
+    this.name = "InsufficientCreditsError";
+  }
+}
+
+/**
+ * Atomically deducts credits ONLY when `credits_balance >= amount`.
+ * Because SQLite serializes writes and enforces `WHERE credits_balance >= ?`,
+ * concurrent requests can never double-spend or drop below 0.
+ */
+export async function deductCredits(
+  userId: string,
+  amount: number,
+  jobId: string
+): Promise<number> {
+  if (!Number.isInteger(amount) || amount <= 0) {
+    throw new Error("Deduction amount must be a positive integer.");
+  }
+
+  const updateRes = await executeQuery(
+    `UPDATE users
+        SET credits_balance = credits_balance - ?,
+            updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+      WHERE id = ? AND credits_balance >= ?`,
+    [amount, userId, amount]
+  );
+
+  if (updateRes.changes !== 1) {
+    const profile = await getUserById(userId);
+    if (!profile) {
+      throw new Error(`PROFILE_NOT_FOUND: User ${userId} does not exist.`);
+    }
+    throw new InsufficientCreditsError(
+      `INSUFFICIENT_CREDITS: Balance ${profile.credits_balance} is less than required ${amount}`
+    );
+  }
+
+  await executeQuery(
+    `INSERT OR IGNORE INTO credit_transactions (id, user_id, amount, type, reference_id, metadata)
+     VALUES (?, ?, ?, 'usage', ?, ?)`,
+    [
+      randomUUID(),
+      userId,
+      -amount,
+      jobId,
+      JSON.stringify({ job_id: jobId }),
+    ]
+  );
+
+  const updated = await getUserById(userId);
+  return updated?.credits_balance ?? 0;
+}
+
+/**
+ * Atomically & idempotently refunds credits if upstream synthesis or R2 fails.
+ * Relies on UNIQUE(type, reference_id) so calling twice for the same jobId
+ * never double-refunds.
+ */
+export async function refundCredits(
+  userId: string,
+  amount: number,
+  jobId: string
+): Promise<number> {
+  if (!Number.isInteger(amount) || amount <= 0) {
+    throw new Error("Refund amount must be a positive integer.");
+  }
+
+  const insertTx = await executeQuery(
+    `INSERT OR IGNORE INTO credit_transactions (id, user_id, amount, type, reference_id, metadata)
+     VALUES (?, ?, ?, 'refund', ?, ?)`,
+    [
+      randomUUID(),
+      userId,
+      amount,
+      jobId,
+      JSON.stringify({ job_id: jobId, reason: "Upstream TTS synthesis failure" }),
+    ]
+  );
+
+  if (insertTx.changes === 1) {
+    await executeQuery(
+      `UPDATE users
+          SET credits_balance = credits_balance + ?,
+              updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        WHERE id = ?`,
+      [amount, userId]
+    );
+  }
+
+  const updated = await getUserById(userId);
+  return updated?.credits_balance ?? 0;
+}
+
+/**
+ * Atomically & idempotently grants purchased or subscription renewal credits.
+ */
+export async function grantPurchasedCredits(params: {
+  userId: string;
+  amount: number;
+  referenceId: string;
+  upgradeToPro?: boolean;
+  stripeCustomerId?: string | null;
+  stripeSubscriptionId?: string | null;
+}): Promise<number> {
+  const {
+    userId,
+    amount,
+    referenceId,
+    upgradeToPro = false,
+    stripeCustomerId = null,
+    stripeSubscriptionId = null,
+  } = params;
+
+  if (!Number.isInteger(amount) || amount <= 0) {
+    throw new Error("Grant amount must be a positive integer.");
+  }
+
+  const insertTx = await executeQuery(
+    `INSERT OR IGNORE INTO credit_transactions (id, user_id, amount, type, reference_id, metadata)
+     VALUES (?, ?, ?, 'purchase', ?, ?)`,
+    [
+      randomUUID(),
+      userId,
+      amount,
+      referenceId,
+      JSON.stringify({
+        upgrade_to_pro: upgradeToPro,
+        stripe_customer_id: stripeCustomerId,
+        stripe_subscription_id: stripeSubscriptionId,
+      }),
+    ]
+  );
+
+  if (insertTx.changes === 1) {
+    await executeQuery(
+      `UPDATE users
+          SET credits_balance = credits_balance + ?,
+              tier = CASE WHEN ? = 1 THEN 'pro' ELSE tier END,
+              stripe_customer_id = COALESCE(?, stripe_customer_id),
+              stripe_subscription_id = COALESCE(?, stripe_subscription_id),
+              updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        WHERE id = ?`,
+      [
+        amount,
+        upgradeToPro ? 1 : 0,
+        stripeCustomerId,
+        stripeSubscriptionId,
+        userId,
+      ]
+    );
+  }
+
+  const updated = await getUserById(userId);
+  return updated?.credits_balance ?? 0;
+}
+
+export async function downgradeSubscriptionByCustomerId(
+  stripeCustomerId: string
+): Promise<void> {
+  await executeQuery(
+    `UPDATE users
+        SET tier = 'free',
+            stripe_subscription_id = NULL,
+            updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+      WHERE stripe_customer_id = ?`,
+    [stripeCustomerId]
+  );
+}
+
+// =============================================================================
+// TTS Jobs & User History
+// =============================================================================
+
+export async function insertTTSJob(params: {
+  id: string;
+  userId: string | null;
+  provider: TTSProviderName;
+  voiceId: string;
+  voiceName: string;
+  textPreview: string;
+  textHash: string;
+  charCount: number;
+  creditsCharged: number;
+  audioUrl?: string | null;
+  cacheHit: boolean;
+  status: TTSJob["status"];
+}): Promise<void> {
+  if (!(await isD1Configured())) return;
+  await executeQuery(
+    `INSERT INTO tts_jobs (
+       id, user_id, provider, voice_id, voice_name, text_preview,
+       text_hash, char_count, credits_charged, audio_url, cache_hit, status
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      params.id,
+      params.userId,
+      params.provider,
+      params.voiceId,
+      params.voiceName,
+      params.textPreview,
+      params.textHash,
+      params.charCount,
+      params.creditsCharged,
+      params.audioUrl ?? null,
+      params.cacheHit ? 1 : 0,
+      params.status,
+    ]
+  );
+}
+
+export async function markTTSJobCompleted(
+  jobId: string,
+  audioUrl: string
+): Promise<void> {
+  if (!(await isD1Configured())) return;
+  await executeQuery(
+    `UPDATE tts_jobs SET status = 'completed', audio_url = ? WHERE id = ?`,
+    [audioUrl, jobId]
+  );
+}
+
+export async function markTTSJobFailed(
+  jobId: string,
+  errorMessage: string
+): Promise<void> {
+  if (!(await isD1Configured())) return;
+  await executeQuery(
+    `UPDATE tts_jobs SET status = 'failed', credits_charged = 0, error_message = ? WHERE id = ?`,
+    [errorMessage.slice(0, 500), jobId]
+  );
+}
+
+export async function getUserHistory(userId: string): Promise<{
+  jobs: TTSJob[];
+  transactions: CreditTransaction[];
+}> {
+  if (!(await isD1Configured())) {
+    return { jobs: [], transactions: [] };
+  }
+
+  const [jobsRes, txRes] = await Promise.all([
+    executeQuery(
+      `SELECT * FROM tts_jobs WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`,
+      [userId]
+    ),
+    executeQuery(
+      `SELECT * FROM credit_transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT 30`,
+      [userId]
+    ),
+  ]);
+
+  return {
+    jobs: jobsRes.results.map(mapJobRow),
+    transactions: txRes.results.map(mapTransactionRow),
+  };
+}

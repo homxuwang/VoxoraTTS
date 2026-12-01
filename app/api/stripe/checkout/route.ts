@@ -1,10 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { getSessionProfile } from "@/lib/auth/session";
 import { getStripe, getStripePriceId, PRICING_PLANS, type PlanId } from "@/lib/stripe";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-export const runtime = "nodejs";
 
 const checkoutSchema = z.object({
   planId: z.enum(["credits_500", "credits_2000", "pro_monthly"]),
@@ -12,21 +9,14 @@ const checkoutSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createSupabaseServerClient();
-    if (!supabase) {
-      return NextResponse.json(
-        { error: "Authentication service is not configured." },
-        { status: 500 }
-      );
-    }
+    const profile = await getSessionProfile();
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
+    if (!profile) {
       return NextResponse.json(
-        { error: "Please sign in with Google before purchasing credits or upgrading to Pro." },
+        {
+          error:
+            "Please sign in with Google before purchasing credits or upgrading to Pro.",
+        },
         { status: 401 }
       );
     }
@@ -50,22 +40,10 @@ export async function POST(request: NextRequest) {
       process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "") ||
       request.nextUrl.origin;
 
-    // Reuse existing Stripe customer if already linked to this profile
-    let stripeCustomerId: string | undefined;
-    const admin = getSupabaseAdminClient();
-    if (admin) {
-      const { data: profile } = await admin
-        .from("profiles")
-        .select("stripe_customer_id")
-        .eq("id", user.id)
-        .single();
-      if (profile?.stripe_customer_id) {
-        stripeCustomerId = profile.stripe_customer_id as string;
-      }
-    }
+    const stripeCustomerId = profile.stripe_customer_id ?? undefined;
 
     const metadata = {
-      userId: user.id,
+      userId: profile.id,
       planId: plan.id,
       credits: String(plan.credits),
       upgradeToPro: plan.upgradeToPro ? "true" : "false",
@@ -73,9 +51,9 @@ export async function POST(request: NextRequest) {
 
     const session = await stripe.checkout.sessions.create({
       mode: plan.mode,
-      client_reference_id: user.id,
+      client_reference_id: profile.id,
       customer: stripeCustomerId,
-      customer_email: stripeCustomerId ? undefined : user.email ?? undefined,
+      customer_email: stripeCustomerId ? undefined : profile.email ?? undefined,
       line_items: [
         {
           price: priceId,

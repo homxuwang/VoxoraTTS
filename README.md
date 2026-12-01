@@ -1,123 +1,121 @@
 # VoxoraTTS
 
-> **双引擎免费增值 AI 语音合成 SaaS 平台 | Dual-Engine Freemium AI Text-to-Speech SaaS**
+> **双引擎免费增值 AI 语音合成 SaaS 平台（Cloudflare Workers + D1 + R2） | Dual-Engine Freemium AI Text-to-Speech SaaS on Cloudflare**
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-teal.svg)](./LICENSE)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black.svg)](https://nextjs.org/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1%20%2B%20R2-F38020.svg)](https://developers.cloudflare.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)](https://www.typescriptlang.org/)
+
+- **在线 UI 预览 / Live Static Preview**: https://homxuwang.github.io/VoxoraTTS/
 
 ## 项目简介 / Overview
 
-- **中文**：**VoxoraTTS** 是一套生产级、采用 **双引擎架构（Dual-Engine Architecture）** 的免费增值（Freemium）文本转语音（TTS）SaaS 应用。免费层基于 **Google Cloud TTS**（Standard / Neural2）承接公开流量并通过合规的 **Google AdSense** 广告位变现；专业层接入 **BreezeBlue API** 提供高表现力语音、Voice Design 指令提示与音频标签（Audio Tags），结合 Stripe 积分包与订阅、Upstash Redis 两级缓存与并发信号量、Cloudflare R2 音频存储、Turnstile 人机验证以及 Supabase 原子积分账本，打造开箱即用的商业化语音合成工作台。
-- **English**: **VoxoraTTS** is a production-ready, freemium Text-to-Speech (TTS) SaaS application built on a **Dual-Engine Architecture**. Its **Free Tier** runs on **Google Cloud TTS** (Standard / Neural2) to absorb public traffic and monetize via policy-compliant **Google AdSense** display slots, while its **Pro Tier** leverages the **BreezeBlue API** for highly expressive voices, Voice Design prompting, and Audio Tags (`[laughs]`, `[whispers]`, `[sighs]`)—complete with Stripe credit packs & subscriptions, Upstash Redis two-tier caching & concurrency semaphore, Cloudflare R2 CDN audio storage, Cloudflare Turnstile anti-bot protection, and atomic PostgreSQL credit accounting on Supabase.
+- **中文**：**VoxoraTTS** 是一套生产级、基于 **Cloudflare 全家桶（Workers + D1 + R2 + KV + Turnstile）** 与 **双引擎架构（Dual-Engine Architecture）** 构建的免费增值（Freemium）文本转语音（TTS）SaaS 应用（**零 Supabase 依赖**）。免费层基于 **Google Cloud TTS**（Workers 原生 REST API，无 gRPC 依赖）承接公开流量并通过合规的 **Google AdSense** 广告位变现，同时提供**免费引流套餐（注册即赠 100 限定 Pro 积分）**；专业层接入 **BreezeBlue API** 提供高表现力语音、Voice Design 指令提示与音频标签（Audio Tags），结合 Stripe 积分包与月度订阅、Cloudflare KV / Upstash Redis 两级缓存、Cloudflare R2 零出网费音频存储、原生 Google OAuth 2.0（Web Crypto 会话）以及 Cloudflare D1 原子积分账本。
+- **English**: **VoxoraTTS** is a production-ready, freemium Text-to-Speech (TTS) SaaS built natively on **Cloudflare Workers + D1 + R2 + KV + Turnstile** (zero Supabase dependency) using a **Dual-Engine Architecture**. Its **Free Tier** runs on **Google Cloud TTS** (Workers-native REST API via Web Crypto RS256 JWT—no gRPC!) with policy-compliant **Google AdSense** slots and a **Free Starter Lead-Gen Plan (100 limited Pro trial credits on signup)**, while its **Pro Tier** leverages the **BreezeBlue API** for highly expressive voices, Voice Design prompting, and Audio Tags (`[laughs]`, `[whispers]`, `[sighs]`), backed by Stripe billing, Cloudflare R2 audio CDN, native Google OAuth 2.0, and atomic Cloudflare D1 credit accounting.
 
 ---
 
-## Dual-Engine Breakdown / 双引擎架构
+## Architecture Highlights / 核心架构
 
-1. **Free Tier (`GoogleCloudTTSProvider`)**: Powered by **Google Cloud Text-to-Speech** (Standard & Neural2 voices in English & Chinese) with a 500-character limit, Cloudflare Turnstile verification, Upstash sliding-window IP rate limiting (`3/min`, `10/day`), and policy-compliant **Google AdSense** display slots.
-2. **Pro Tier (`BreezeBlueTTSProvider`)**: Powered by the **BreezeBlue API** (`@breeze.blue/sdk`) featuring expressive voices, Voice Design instructions, Audio Tags (`[laughs]`, `[whispers]`, `[sighs]`), exact CJK weighted credit billing, idempotency keys, distributed Redis concurrency semaphore, and Stripe credit packs / ad-free Pro subscriptions.
-
----
-
-## Architecture Highlights
-
+- **Zero-Supabase Cloudflare Native Stack**:
+  - **Runtime**: Next.js 15 on **Cloudflare Workers** via `@opennextjs/cloudflare` (`wrangler.jsonc`).
+  - **Database (`lib/db/d1.ts`)**: **Cloudflare D1** (SQLite) with atomic conditional credit deductions (`WHERE credits_balance >= ?`), idempotent refunds & Stripe webhook grants (`UNIQUE(type, reference_id)`), and automatic REST API fallback for local `next dev`.
+  - **Authentication (`lib/auth/session.ts`, `app/api/auth/*`)**: Native **Google OAuth 2.0** + Web Crypto HMAC-SHA256 `HttpOnly` session cookies; new users are automatically provisioned in D1 with **100 Free Starter Pro credits**.
+  - **Audio Storage (`lib/r2.ts`)**: Native zero-egress **Cloudflare R2 Binding (`AUDIO_BUCKET.put`)** on Workers with automatic `@aws-sdk/client-s3` fallback locally.
+  - **Two-Tier Cache (`lib/cache.ts`)**: Native **Cloudflare KV Binding (`TTS_CACHE`)** + optional **Upstash Redis** (`7 days` free / `30 days` Pro), checked **before** deducting credits.
 - **Unified TTS Provider Layer (`lib/tts/`)**:
-  - `GoogleCloudTTSProvider` (`lib/tts/google.ts`) — Standard & Neural2 voices, hard 500-char ceiling.
-  - `BreezeBlueTTSProvider` (`lib/tts/breeze.ts`) — Weighted billing (`CJK = 2 units`, `other = 1 unit`, `credits = Math.ceil(units / 10)`), per-job UUID `Idempotency-Key`, and exponential backoff respecting `Retry-After` on `429 GENERATION_CONCURRENCY_EXCEEDED` and `503`.
-- **Two-Tier Caching (`lib/cache.ts` + `lib/r2.ts`)**:
-  - Normalizes text (trim + whitespace collapse) and computes `SHA256(provider | voiceId | normalizedText | outputFormat | canonicalExtraParams)`.
-  - Checks Upstash Redis (`tts:cache:{hash}`) **before** deducting credits or calling upstream TTS APIs.
-  - On miss: synthesizes MP3 → uploads to **Cloudflare R2** → caches CDN URL in Redis (`7 days` free / `30 days` Pro).
+  - **Free Tier (`GoogleCloudTTSProvider`, `lib/tts/google.ts`)**: Workers-native Web Crypto RS256 Service Account JWT + Google Cloud TTS REST API (`Standard` & `Neural2`, 500-char limit, zero gRPC bloat).
+  - **Pro Tier (`BreezeBlueTTSProvider`, `lib/tts/breeze.ts`)**: `@breeze.blue/sdk` with weighted CJK billing (`CJK = 2 units`, `other = 1 unit`, `credits = Math.ceil(units / 10)`), UUID `Idempotency-Key`, and exponential backoff respecting `Retry-After` on `429` / `503`.
 - **Anti-Abuse & Concurrency (`lib/ratelimit.ts`)**:
-  - **Cloudflare Turnstile** verification on all Free Tier requests to `/api/tts/generate`.
-  - **Upstash Sliding Window** anonymous IP limits (`3 req/min` & `10 req/day`).
-  - **Atomic Lua ZSET Semaphore** enforcing `BREEZE_MAX_CONCURRENCY` with automatic 60-second safety lease expiration so serverless crashes never deadlock capacity.
-- **Atomic PostgreSQL Credits (`supabase/migrations/0001_initial_schema.sql`)**:
-  - Auto-provisions `profiles` with **100 trial credits** on signup.
-  - `deduct_credits(p_user_id, p_amount, p_job_id)` uses `SELECT ... FOR UPDATE` row locking to prevent double-spend race conditions.
-  - `refund_credits(p_user_id, p_amount, p_job_id)` atomically & idempotently refunds credits if upstream synthesis or storage fails.
-  - `grant_purchased_credits(...)` atomically & idempotently fulfills Stripe Checkout & subscription renewal webhooks.
+  - **Cloudflare Turnstile** verification on all Free Tier requests.
+  - **Upstash Sliding Window** anonymous IP limits (`3/min` & `10/day`) + atomic Lua ZSET concurrency semaphore (`BREEZE_MAX_CONCURRENCY` with 60s safety TTL).
 
 ---
 
-## Local Development Setup
+## Deploying to Cloudflare Workers
 
-### 1. Install Dependencies
+### 1. Install Dependencies & Login to Wrangler
 ```bash
 npm install
-cp .env.example .env.local
+npx wrangler login
 ```
 
-### 2. Run Supabase Migration & Enable Google OAuth
-1. Create a project at [supabase.com](https://supabase.com).
-2. Run the SQL migration in `supabase/migrations/0001_initial_schema.sql` via the **Supabase SQL Editor** (or `supabase db push`).
-3. In **Authentication → Providers → Google**, enable Google OAuth and add:
-   - Local redirect URL: `http://localhost:3000/auth/callback`
-   - Production redirect URL: `https://your-domain.com/auth/callback`
-4. Copy `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` into `.env.local`.
-
-### 3. Configure Google Cloud TTS Service Account (Vercel-Ready)
-Google Cloud TTS requires a GCP Service Account with the **Cloud Text-to-Speech API** enabled:
-
-1. Open [Google Cloud Console](https://console.cloud.google.com/) and select or create a project.
-2. Enable **Cloud Text-to-Speech API** (`texttospeech.googleapis.com`).
-3. Navigate to **IAM & Admin → Service Accounts → Create Service Account** (e.g., `voxora-tts-runner`).
-   - No elevated IAM roles are strictly required for standard TTS synthesis, or assign `Service Usage Consumer` (`roles/serviceusage.serviceUsageConsumer`).
-4. Open the created service account → **Keys → Add Key → Create new key → JSON** and download the `.json` file.
-5. Configure credentials in `.env.local` / Vercel using **either** option:
-   - **Option A (Recommended for Vercel)**: Copy three fields from the JSON file:
-     ```env
-     GOOGLE_CLOUD_PROJECT_ID=your-gcp-project-id
-     GOOGLE_CLOUD_CLIENT_EMAIL=voxora-tts-runner@your-gcp-project-id.iam.gserviceaccount.com
-     GOOGLE_CLOUD_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
-     ```
-     *(Our provider automatically converts escaped `\n` sequences back into real newlines.)*
-   - **Option B (Single Base64 Env Var)**:
-     ```bash
-     base64 -w 0 service-account.json
-     ```
-     Set `GOOGLE_APPLICATION_CREDENTIALS_JSON=<base64-output>` in Vercel.
-
-### 4. Configure BreezeBlue, Cloudflare R2, Upstash Redis, Turnstile & Stripe
-- **BreezeBlue**: Create an API key in the BreezeBlue Developer Console and set `BREEZE_API_KEY` and `BREEZE_MAX_CONCURRENCY` (e.g., `5`).
-- **Cloudflare R2**:
-  1. Create an R2 bucket (e.g., `voxora-tts-audio`) and attach a **Custom Domain** or enable `r2.dev` public access for `R2_PUBLIC_URL`.
-  2. Configure a CORS rule on the R2 bucket allowing `GET`/`HEAD` from your app origin so the waveform audio player and MP3 download work seamlessly.
-  3. Create an R2 API Token with Object Read & Write permissions and set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`.
-- **Upstash Redis**: Create a Redis database at [console.upstash.com](https://console.upstash.com) and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
-- **Cloudflare Turnstile**: Create a Turnstile widget in the Cloudflare Dashboard and set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
-- **Stripe**:
-  1. Create three Prices in Stripe Dashboard:
-     - Starter Pack (500 credits, one-time) → `STRIPE_PRICE_CREDITS_500`
-     - Creator Pack (2,000 credits, one-time) → `STRIPE_PRICE_CREDITS_2000`
-     - Pro Studio (Monthly recurring) → `STRIPE_PRICE_PRO_MONTHLY`
-  2. Configure a Stripe Webhook pointing to `https://your-domain.com/api/stripe/webhook` subscribing to:
-     - `checkout.session.completed`
-     - `invoice.paid`
-     - `customer.subscription.deleted`
-  3. For local webhook testing:
-     ```bash
-     stripe listen --forward-to localhost:3000/api/stripe/webhook
-     ```
-- **Google AdSense** (optional): Set `NEXT_PUBLIC_ADSENSE_CLIENT_ID`, `NEXT_PUBLIC_ADSENSE_SLOT_TOP`, and `NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR`. Ads are automatically hidden for authenticated `pro` users.
-
-### 5. Run Development Server
+### 2. Provision Cloudflare D1, R2, and KV
 ```bash
+# 1) Create D1 Database (copy the returned database_id into wrangler.jsonc)
+npx wrangler d1 create voxora-tts-db
+
+# 2) Create R2 Bucket (then enable Public Access / Custom Domain in Cloudflare Dashboard)
+npx wrangler r2 bucket create voxora-tts-audio
+
+# 3) Create KV Namespace for edge TTS cache (copy the returned id into wrangler.jsonc)
+npx wrangler kv namespace create TTS_CACHE
+```
+
+Update `database_id`, `id`, `NEXT_PUBLIC_APP_URL`, and `R2_PUBLIC_URL` in `wrangler.jsonc`.
+
+> **R2 CORS Tip**: In Cloudflare Dashboard → **R2 → `voxora-tts-audio` → Settings → CORS Policy**, allow `GET` and `HEAD` from your Workers/custom domain so the waveform audio player and MP3 download work seamlessly.
+
+### 3. Apply D1 SQL Migrations
+```bash
+# Local dev D1
+npm run d1:migrate:local
+
+# Production remote D1
+npm run d1:migrate:remote
+```
+
+### 4. Configure Google OAuth 2.0 (Sign-In + 100 Free Trial Credits)
+1. Open [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials).
+2. Create an **OAuth 2.0 Client ID** (Web application).
+3. Add Authorized Redirect URIs:
+   - Local: `http://localhost:3000/api/auth/callback/google`
+   - Production: `https://your-domain.com/api/auth/callback/google`
+4. Generate a strong session secret: `openssl rand -hex 32` → `AUTH_SESSION_SECRET`.
+
+### 5. Configure Google Cloud TTS Service Account (Workers REST API)
+1. Enable **Cloud Text-to-Speech API** (`texttospeech.googleapis.com`) in Google Cloud Console.
+2. Create a Service Account → **Keys → Add Key → JSON**.
+3. Upload credentials as Wrangler Secrets (or put in `.dev.vars` locally):
+   - **Option A**: `GOOGLE_CLOUD_CLIENT_EMAIL` + `GOOGLE_CLOUD_PRIVATE_KEY`
+   - **Option B**: `GOOGLE_APPLICATION_CREDENTIALS_JSON` (base64-encoded JSON)
+
+### 6. Set Cloudflare Worker Secrets & Deploy
+```bash
+# Set sensitive environment secrets on Cloudflare Workers
+npx wrangler secret put AUTH_SESSION_SECRET
+npx wrangler secret put GOOGLE_OAUTH_CLIENT_ID
+npx wrangler secret put GOOGLE_OAUTH_CLIENT_SECRET
+npx wrangler secret put GOOGLE_CLOUD_CLIENT_EMAIL
+npx wrangler secret put GOOGLE_CLOUD_PRIVATE_KEY
+npx wrangler secret put BREEZE_API_KEY
+npx wrangler secret put TURNSTILE_SECRET_KEY
+npx wrangler secret put STRIPE_SECRET_KEY
+npx wrangler secret put STRIPE_WEBHOOK_SECRET
+npx wrangler secret put STRIPE_PRICE_CREDITS_500
+npx wrangler secret put STRIPE_PRICE_CREDITS_2000
+npx wrangler secret put STRIPE_PRICE_PRO_MONTHLY
+# Optional: Upstash Redis for sliding-window rate limit & BreezeBlue semaphore
+npx wrangler secret put UPSTASH_REDIS_REST_URL
+npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
+
+# Build & Deploy with OpenNext for Cloudflare Workers
+npm run cf:deploy
+```
+
+### 7. Stripe Webhook Setup
+Point your Stripe Webhook endpoint to `https://your-domain.com/api/stripe/webhook` and subscribe to:
+- `checkout.session.completed`
+- `invoice.paid`
+- `customer.subscription.deleted`
+
+### Local Development
+```bash
+cp .env.example .dev.vars   # for `npm run cf:preview`
+cp .env.example .env.local  # for `npm run dev`
 npm run dev
 ```
-
----
-
-## Deploying to Vercel
-
-1. Push this repository to GitHub and import it in [Vercel](https://vercel.com/new).
-2. Add all environment variables from `.env.example` under **Project Settings → Environment Variables**.
-   - Ensure `NEXT_PUBLIC_APP_URL` matches your production domain (`https://your-domain.com`).
-   - Keep `GOOGLE_CLOUD_PRIVATE_KEY` quoted or use `GOOGLE_APPLICATION_CREDENTIALS_JSON` (base64) to avoid multiline copy-paste issues.
-3. Verify `next.config.ts` includes `serverExternalPackages: ["@google-cloud/text-to-speech"]` (already preconfigured) so gRPC/protobuf assets run cleanly on Vercel Node.js Functions.
-4. Update your Supabase Google OAuth Redirect URL and Stripe Webhook endpoint URL to your production Vercel domain.
-5. Deploy — Vercel automatically builds with `next build` and deploys `/api/tts/generate` with `maxDuration = 60`.
 
 ---
 
@@ -133,4 +131,3 @@ npm run dev
   2. Retains all original copyright notices and marks any modified files;
   3. **Preserves the author attribution notice in the [NOTICE](./NOTICE) file**:
      `Copyright 2026 homxuwang (https://github.com/homxuwang)`
-

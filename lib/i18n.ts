@@ -185,8 +185,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
   zh: {
     previewBanner: {
       badge: "GitHub Pages 静态预览模式",
-      desc: "当前为前端交互演示模式。完整后端合成（Google Cloud TTS、BreezeBlue API、Supabase、Stripe 与 Cloudflare R2）请在",
-      vercelLink: "Vercel 部署体验",
+      desc: "当前为前端交互演示模式。完整后端合成（Google Cloud TTS、BreezeBlue API、Cloudflare D1、Stripe 与 R2）请在",
+      vercelLink: "Cloudflare Workers 部署体验",
     },
     nav: {
       studio: "语音工作室",
@@ -461,8 +461,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
   en: {
     previewBanner: {
       badge: "GitHub Pages Static UI Preview",
-      desc: "Interactive demo mode active. Full backend synthesis (Google Cloud TTS, BreezeBlue API, Supabase, Stripe & Cloudflare R2) runs when deployed on",
-      vercelLink: "Vercel",
+      desc: "Interactive demo mode active. Full backend synthesis (Google Cloud TTS, BreezeBlue API, Cloudflare D1, Stripe & R2) runs when deployed on",
+      vercelLink: "Cloudflare Workers",
     },
     nav: {
       studio: "Studio",

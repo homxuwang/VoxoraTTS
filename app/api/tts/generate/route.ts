@@ -1,11 +1,21 @@
 import { randomUUID } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { getSessionProfile } from "@/lib/auth/session";
 import {
   computeTTSCacheHash,
   getCachedAudioUrl,
   setCachedAudioUrl,
 } from "@/lib/cache";
+import {
+  deductCredits,
+  insertTTSJob,
+  InsufficientCreditsError,
+  isD1Configured,
+  markTTSJobCompleted,
+  markTTSJobFailed,
+  refundCredits,
+} from "@/lib/db/d1";
 import { uploadAudioToR2 } from "@/lib/r2";
 import {
   acquireBreezeConcurrencySlot,
@@ -14,8 +24,6 @@ import {
   verifyTurnstileToken,
   type SemaphoreLease,
 } from "@/lib/ratelimit";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   FREE_TIER_MAX_CHARS,
   getTTSProvider,
@@ -24,7 +32,6 @@ import {
   type SynthesizeExtraParams,
 } from "@/lib/tts";
 
-export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const generateSchema = z.object({
@@ -71,12 +78,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 2. Resolve authenticated user (optional for free tier, required for pro)
-    const supabase = await createSupabaseServerClient();
-    const user = supabase
-      ? (await supabase.auth.getUser()).data.user
-      : null;
-
+    // 2. Resolve authenticated Cloudflare D1 profile (optional for free tier, required for pro)
+    const user = await getSessionProfile();
     const clientIp = getClientIp(request.headers);
 
     // 3. Enforce engine-specific anti-abuse & auth gates
@@ -86,7 +89,8 @@ export async function POST(request: NextRequest) {
       if (!turnstile.success) {
         return NextResponse.json(
           {
-            error: "Human verification failed. Please complete the Turnstile check and try again.",
+            error:
+              "Human verification failed. Please complete the Turnstile check and try again.",
             code: "TURNSTILE_FAILED",
             turnstileErrors: turnstile.errorCodes,
           },
@@ -106,7 +110,7 @@ export async function POST(request: NextRequest) {
             {
               error:
                 rateLimit.reason === "daily_limit"
-                  ? "Anonymous daily limit reached (10 requests/day). Sign in for 100 free Pro trial credits."
+                  ? "Anonymous daily limit reached (10 requests/day). Sign in to claim 100 free Pro trial credits."
                   : "Too many requests (max 3/minute). Please wait a moment and try again.",
               code: "RATE_LIMIT_EXCEEDED",
               retryAfter: retryAfterSeconds,
@@ -122,17 +126,15 @@ export async function POST(request: NextRequest) {
           );
         }
       }
-    } else {
-      // Pro tier (BreezeBlue) requires an authenticated account
-      if (!user) {
-        return NextResponse.json(
-          {
-            error: "Sign in with Google to use BreezeBlue Pro voices (includes 100 free trial credits).",
-            code: "AUTH_REQUIRED",
-          },
-          { status: 401 }
-        );
-      }
+    } else if (!user) {
+      return NextResponse.json(
+        {
+          error:
+            "Sign in with Google to use BreezeBlue Pro voices (includes 100 free trial credits).",
+          code: "AUTH_REQUIRED",
+        },
+        { status: 401 }
+      );
     }
 
     // 4. Normalize text, enforce character ceiling, and compute cost + cache hash
@@ -184,36 +186,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const admin = getSupabaseAdminClient();
     const textPreview = normalizedText.slice(0, 240);
 
-    // 5. Tier-1 Cache Check (Upstash Redis -> R2 CDN URL) BEFORE deducting credits
+    // 5. Tier-1 Cache Check (Cloudflare KV / Upstash Redis -> R2 CDN URL) BEFORE deducting credits
     const cachedAudioUrl = await getCachedAudioUrl(hash);
     if (cachedAudioUrl) {
-      let jobId: string = randomUUID();
-      if (admin) {
-        const { data: insertedJob } = await admin
-          .from("tts_jobs")
-          .insert({
-            id: jobId,
-            user_id: user?.id ?? null,
-            provider: providerName,
-            voice_id: voiceId,
-            voice_name: voice.name,
-            text_preview: textPreview,
-            text_hash: hash,
-            char_count: estimate.charCount,
-            credits_charged: 0,
-            audio_url: cachedAudioUrl,
-            cache_hit: true,
-            status: "completed",
-          })
-          .select("id")
-          .single();
-        if (insertedJob?.id) {
-          jobId = insertedJob.id as string;
-        }
-      }
+      const jobId = randomUUID();
+      await insertTTSJob({
+        id: jobId,
+        userId: user?.id ?? null,
+        provider: providerName,
+        voiceId,
+        voiceName: voice.name,
+        textPreview,
+        textHash: hash,
+        charCount: estimate.charCount,
+        creditsCharged: 0,
+        audioUrl: cachedAudioUrl,
+        cacheHit: true,
+        status: "completed",
+      }).catch((err) => console.error("[tts/generate] D1 job log failed:", err));
 
       return NextResponse.json({
         jobId,
@@ -228,67 +220,46 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // 6. Cache Miss: Create pending job record & atomically deduct Pro credits
+    // 6. Cache Miss: Create pending job record & atomically deduct Pro credits in Cloudflare D1
     const jobId = randomUUID();
     const creditsRequired = providerName === "breeze" ? estimate.credits : 0;
     let creditsDeducted = false;
     let remainingBalance: number | null = null;
 
-    if (admin) {
-      const { error: insertError } = await admin.from("tts_jobs").insert({
-        id: jobId,
-        user_id: user?.id ?? null,
-        provider: providerName,
-        voice_id: voiceId,
-        voice_name: voice.name,
-        text_preview: textPreview,
-        text_hash: hash,
-        char_count: estimate.charCount,
-        credits_charged: creditsRequired,
-        cache_hit: false,
-        status: "pending",
-      });
-
-      if (insertError) {
-        console.error("[tts/generate] Failed to insert pending job:", insertError);
-      }
-    }
+    await insertTTSJob({
+      id: jobId,
+      userId: user?.id ?? null,
+      provider: providerName,
+      voiceId,
+      voiceName: voice.name,
+      textPreview,
+      textHash: hash,
+      charCount: estimate.charCount,
+      creditsCharged: creditsRequired,
+      cacheHit: false,
+      status: "pending",
+    }).catch((err) => console.error("[tts/generate] D1 pending insert failed:", err));
 
     if (providerName === "breeze" && user && creditsRequired > 0) {
-      if (!admin) {
+      if (!(await isD1Configured())) {
         return NextResponse.json(
           {
-            error: "Billing database is not configured (SUPABASE_SERVICE_ROLE_KEY missing).",
+            error: "Cloudflare D1 database is not configured.",
             code: "SERVER_MISCONFIGURED",
           },
           { status: 500 }
         );
       }
 
-      const { data: newBalance, error: deductError } = await admin.rpc(
-        "deduct_credits",
-        {
-          p_user_id: user.id,
-          p_amount: creditsRequired,
-          p_job_id: jobId,
-        }
-      );
+      try {
+        remainingBalance = await deductCredits(user.id, creditsRequired, jobId);
+        creditsDeducted = true;
+      } catch (deductError) {
+        const errMsg =
+          deductError instanceof Error ? deductError.message : String(deductError);
+        await markTTSJobFailed(jobId, errMsg).catch(() => {});
 
-      if (deductError) {
-        const isInsufficient =
-          deductError.code === "P0001" ||
-          deductError.message.includes("INSUFFICIENT_CREDITS");
-
-        await admin
-          .from("tts_jobs")
-          .update({
-            status: "failed",
-            credits_charged: 0,
-            error_message: deductError.message,
-          })
-          .eq("id", jobId);
-
-        if (isInsufficient) {
+        if (deductError instanceof InsufficientCreditsError) {
           return NextResponse.json(
             {
               error: `Insufficient credits. This request requires ${creditsRequired} credits.`,
@@ -305,42 +276,20 @@ export async function POST(request: NextRequest) {
           { status: 500 }
         );
       }
-
-      creditsDeducted = true;
-      remainingBalance = typeof newBalance === "number" ? newBalance : null;
     }
 
-    // Helper for atomic credit refund if synthesis or storage fails
     const handleFailureWithRefund = async (reason: string) => {
-      if (admin && creditsDeducted && user && creditsRequired > 0) {
-        const { data: refundedBalance, error: refundError } = await admin.rpc(
-          "refund_credits",
-          {
-            p_user_id: user.id,
-            p_amount: creditsRequired,
-            p_job_id: jobId,
-          }
-        );
-        if (refundError) {
+      if (creditsDeducted && user && creditsRequired > 0) {
+        try {
+          remainingBalance = await refundCredits(user.id, creditsRequired, jobId);
+        } catch (refundError) {
           console.error(
             `[tts/generate] CRITICAL: Refund failed for job ${jobId}:`,
             refundError
           );
-        } else if (typeof refundedBalance === "number") {
-          remainingBalance = refundedBalance;
         }
       }
-
-      if (admin) {
-        await admin
-          .from("tts_jobs")
-          .update({
-            status: "failed",
-            credits_charged: 0,
-            error_message: reason.slice(0, 500),
-          })
-          .eq("id", jobId);
-      }
+      await markTTSJobFailed(jobId, reason).catch(() => {});
     };
 
     // 7. Acquire BreezeBlue distributed concurrency semaphore (if Pro)
@@ -363,7 +312,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 8. Synthesize audio -> Upload to Cloudflare R2 -> Cache URL in Upstash Redis
+    // 8. Synthesize audio -> Upload to Cloudflare R2 -> Cache URL in Cloudflare KV / Redis
     try {
       const result = await ttsProvider.synthesize({
         text: normalizedText,
@@ -382,16 +331,7 @@ export async function POST(request: NextRequest) {
       });
 
       await setCachedAudioUrl(hash, publicUrl, voice.tier);
-
-      if (admin) {
-        await admin
-          .from("tts_jobs")
-          .update({
-            status: "completed",
-            audio_url: publicUrl,
-          })
-          .eq("id", jobId);
-      }
+      await markTTSJobCompleted(jobId, publicUrl).catch(() => {});
 
       return NextResponse.json({
         jobId,

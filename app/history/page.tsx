@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HistoryClient } from "@/components/HistoryClient";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getSessionProfile } from "@/lib/auth/session";
+import { getUserHistory } from "@/lib/db/d1";
 import type { CreditTransaction, TTSJob } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -16,31 +17,11 @@ export default async function HistoryPage() {
   let initialTransactions: CreditTransaction[] = [];
 
   if (!isStaticPreview) {
-    const supabase = await createSupabaseServerClient();
-    if (supabase) {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (user) {
-        const [jobsRes, txRes] = await Promise.all([
-          supabase
-            .from("tts_jobs")
-            .select("*")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false })
-            .limit(50),
-          supabase
-            .from("credit_transactions")
-            .select("*")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false })
-            .limit(30),
-        ]);
-
-        initialJobs = (jobsRes.data as TTSJob[] | null) ?? [];
-        initialTransactions = (txRes.data as CreditTransaction[] | null) ?? [];
-      }
+    const profile = await getSessionProfile();
+    if (profile) {
+      const history = await getUserHistory(profile.id);
+      initialJobs = history.jobs;
+      initialTransactions = history.transactions;
     }
   }
 

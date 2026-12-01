@@ -13,8 +13,8 @@ const nextConfig: NextConfig = isGithubPages
       },
     }
   : {
-      serverExternalPackages: ["@google-cloud/text-to-speech"],
       images: {
+        unoptimized: true,
         remotePatterns: [
           {
             protocol: "https",

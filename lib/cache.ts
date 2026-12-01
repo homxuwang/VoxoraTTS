@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { getCloudflareBindings } from "@/lib/cloudflare";
 import type { TTSProviderName, UserTier } from "@/types/database";
 import { getRedis } from "./redis";
 import { normalizeTTSText } from "./tts/billing";
@@ -20,10 +21,6 @@ export interface CacheKeyInput {
   extraParams?: SynthesizeExtraParams;
 }
 
-/**
- * Recursively sorts object keys and strips undefined/null/empty values so
- * semantically identical extraParams always hash to the exact same SHA-256 digest.
- */
 function canonicalizeExtraParams(
   extraParams?: SynthesizeExtraParams
 ): string {
@@ -61,17 +58,33 @@ export function computeTTSCacheHash(input: CacheKeyInput): {
 }
 
 /**
- * Tier-1 lookup in Upstash Redis (`tts:cache:{hash}`).
+ * Tier-1 lookup in Cloudflare KV (`TTS_CACHE` binding) and/or Upstash Redis.
  * Returns the cached Cloudflare R2 public CDN URL on hit, or null on miss.
  */
 export async function getCachedAudioUrl(hash: string): Promise<string | null> {
+  const cacheKey = `${CACHE_KEY_PREFIX}${hash}`;
+
+  // 1. Check native Cloudflare KV edge cache first (zero external network hop)
+  const bindings = await getCloudflareBindings();
+  if (bindings?.TTS_CACHE) {
+    try {
+      const kvHit = await bindings.TTS_CACHE.get(cacheKey);
+      if (kvHit && kvHit.length > 0) {
+        return kvHit;
+      }
+    } catch (error) {
+      console.error("[cache] Cloudflare KV GET failed:", error);
+    }
+  }
+
+  // 2. Check Upstash Redis if configured
   const redis = getRedis();
   if (!redis) {
     return null;
   }
 
   try {
-    const url = await redis.get<string>(`${CACHE_KEY_PREFIX}${hash}`);
+    const url = await redis.get<string>(cacheKey);
     return typeof url === "string" && url.length > 0 ? url : null;
   } catch (error) {
     console.error("[cache] Redis GET failed, continuing as cache miss:", error);
@@ -80,26 +93,39 @@ export async function getCachedAudioUrl(hash: string): Promise<string | null> {
 }
 
 /**
- * Stores the Cloudflare R2 CDN URL in Upstash Redis with tier-appropriate TTL:
- * - Free tier: 7 days
- * - Pro tier: 30 days
+ * Stores the Cloudflare R2 CDN URL in Cloudflare KV and/or Upstash Redis
+ * with tier-appropriate TTL (7 days free / 30 days pro).
  */
 export async function setCachedAudioUrl(
   hash: string,
   audioUrl: string,
   tier: UserTier
 ): Promise<void> {
-  const redis = getRedis();
-  if (!redis) {
-    return;
-  }
-
+  const cacheKey = `${CACHE_KEY_PREFIX}${hash}`;
   const ttlSeconds =
     tier === "pro" ? PRO_CACHE_TTL_SECONDS : FREE_CACHE_TTL_SECONDS;
 
-  try {
-    await redis.set(`${CACHE_KEY_PREFIX}${hash}`, audioUrl, { ex: ttlSeconds });
-  } catch (error) {
-    console.error("[cache] Redis SET failed:", error);
+  const tasks: Promise<unknown>[] = [];
+
+  const bindings = await getCloudflareBindings();
+  if (bindings?.TTS_CACHE) {
+    tasks.push(
+      bindings.TTS_CACHE.put(cacheKey, audioUrl, {
+        expirationTtl: ttlSeconds,
+      }).catch((error) => {
+        console.error("[cache] Cloudflare KV PUT failed:", error);
+      })
+    );
   }
+
+  const redis = getRedis();
+  if (redis) {
+    tasks.push(
+      redis.set(cacheKey, audioUrl, { ex: ttlSeconds }).catch((error) => {
+        console.error("[cache] Redis SET failed:", error);
+      })
+    );
+  }
+
+  await Promise.all(tasks);
 }

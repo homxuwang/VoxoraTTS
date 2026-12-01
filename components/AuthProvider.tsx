@@ -8,15 +8,17 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import type { User } from "@supabase/supabase-js";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Profile } from "@/types/database";
 
+export interface AuthUser {
+  id: string;
+  email: string | null;
+}
+
 interface AuthContextValue {
-  user: User | null;
+  user: AuthUser | null;
   profile: Profile | null;
   loading: boolean;
-  isConfigured: boolean;
   signInWithGoogle: (nextPath?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -27,118 +29,79 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({
   children,
-  initialUser = null,
   initialProfile = null,
 }: {
   children: React.ReactNode;
-  initialUser?: User | null;
   initialProfile?: Profile | null;
 }) {
-  const supabase = useMemo(() => createSupabaseBrowserClient(), []);
-  const [user, setUser] = useState<User | null>(initialUser);
-  const [profile, setProfile] = useState<Profile | null>(initialProfile);
-  const [loading, setLoading] = useState<boolean>(!initialUser && Boolean(supabase));
+  const isStaticPreview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true";
 
-  const fetchProfile = useCallback(
-    async (userId: string) => {
-      if (!supabase) return;
-      const { data } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", userId)
-        .single();
-      if (data) {
-        setProfile(data as Profile);
-      }
-    },
-    [supabase]
+  const [profile, setProfile] = useState<Profile | null>(initialProfile);
+  const [loading, setLoading] = useState<boolean>(
+    !initialProfile && !isStaticPreview
+  );
+
+  const user = useMemo<AuthUser | null>(
+    () => (profile ? { id: profile.id, email: profile.email } : null),
+    [profile]
   );
 
   const refreshProfile = useCallback(async () => {
-    if (!supabase) return;
-    const {
-      data: { user: currentUser },
-    } = await supabase.auth.getUser();
-    setUser(currentUser);
-    if (currentUser) {
-      await fetchProfile(currentUser.id);
-    } else {
-      setProfile(null);
-    }
-  }, [supabase, fetchProfile]);
-
-  useEffect(() => {
-    if (!supabase) {
+    if (isStaticPreview) {
       setLoading(false);
       return;
     }
 
-    let active = true;
-
-    supabase.auth.getUser().then(({ data }) => {
-      if (!active) return;
-      setUser(data.user);
-      if (data.user) {
-        void fetchProfile(data.user.id);
-      }
-      setLoading(false);
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      const nextUser = session?.user ?? null;
-      setUser(nextUser);
-      if (nextUser) {
-        void fetchProfile(nextUser.id);
-      } else {
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      if (!res.ok) {
         setProfile(null);
+        return;
       }
-    });
+      const data = (await res.json()) as {
+        authenticated?: boolean;
+        profile?: Profile | null;
+      };
+      setProfile(data.authenticated && data.profile ? data.profile : null);
+    } catch {
+      setProfile(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [isStaticPreview]);
 
-    return () => {
-      active = false;
-      subscription.unsubscribe();
-    };
-  }, [supabase, fetchProfile]);
+  useEffect(() => {
+    if (initialProfile || isStaticPreview) {
+      setLoading(false);
+      return;
+    }
+    void refreshProfile();
+  }, [initialProfile, isStaticPreview, refreshProfile]);
 
   const signInWithGoogle = useCallback(
     async (nextPath = "/") => {
-      if (!supabase) {
+      if (isStaticPreview) {
         alert(
-          "Supabase authentication is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local."
+          "Static GitHub Pages Preview Mode: Deploy to Cloudflare Workers with Google OAuth + D1 to enable live sign-in and 100-credit provisioning."
         );
         return;
       }
 
-      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
-        nextPath
+      const safeNext =
+        nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
+      window.location.href = `/api/auth/google?next=${encodeURIComponent(
+        safeNext
       )}`;
-
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo,
-          queryParams: {
-            access_type: "offline",
-            prompt: "consent",
-          },
-        },
-      });
-
-      if (error) {
-        console.error("[auth] Google OAuth sign-in error:", error.message);
-      }
     },
-    [supabase]
+    [isStaticPreview]
   );
 
   const signOut = useCallback(async () => {
-    if (!supabase) return;
-    await supabase.auth.signOut();
-    setUser(null);
+    if (!isStaticPreview) {
+      await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    }
     setProfile(null);
-  }, [supabase]);
+  }, [isStaticPreview]);
 
   const updateCreditsBalance = useCallback((newBalance: number) => {
     setProfile((prev) =>
@@ -151,7 +114,6 @@ export function AuthProvider({
       user,
       profile,
       loading,
-      isConfigured: Boolean(supabase),
       signInWithGoogle,
       signOut,
       refreshProfile,
@@ -161,7 +123,6 @@ export function AuthProvider({
       user,
       profile,
       loading,
-      supabase,
       signInWithGoogle,
       signOut,
       refreshProfile,

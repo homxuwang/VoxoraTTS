@@ -1,0 +1,68 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+
+/** Minimal runtime interfaces for Cloudflare D1, R2, and KV bindings */
+export interface D1PreparedStatementLike {
+  bind(...values: unknown[]): D1PreparedStatementLike;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<{
+    results: T[];
+    success: boolean;
+    meta?: { changes?: number };
+  }>;
+  run(): Promise<{
+    success: boolean;
+    meta?: { changes?: number };
+  }>;
+}
+
+export interface D1DatabaseLike {
+  prepare(query: string): D1PreparedStatementLike;
+  batch<T = Record<string, unknown>>(
+    statements: D1PreparedStatementLike[]
+  ): Promise<Array<{ results: T[]; success: boolean; meta?: { changes?: number } }>>;
+}
+
+export interface R2BucketLike {
+  put(
+    key: string,
+    value: ReadableStream | ArrayBuffer | ArrayBufferView | string | null | Blob,
+    options?: {
+      httpMetadata?: {
+        contentType?: string;
+        cacheControl?: string;
+      };
+    }
+  ): Promise<unknown>;
+}
+
+export interface KVNamespaceLike {
+  get(key: string): Promise<string | null>;
+  put(
+    key: string,
+    value: string,
+    options?: { expirationTtl?: number }
+  ): Promise<void>;
+}
+
+export interface VoxoraCloudflareEnv {
+  DB?: D1DatabaseLike;
+  AUDIO_BUCKET?: R2BucketLike;
+  TTS_CACHE?: KVNamespaceLike;
+}
+
+/**
+ * Safely retrieves Cloudflare Workers bindings when running on Cloudflare Workers
+ * or `wrangler dev`. Returns null during static build or plain `next dev`.
+ */
+export async function getCloudflareBindings(): Promise<VoxoraCloudflareEnv | null> {
+  if (process.env.GITHUB_PAGES === "true") {
+    return null;
+  }
+
+  try {
+    const ctx = await getCloudflareContext({ async: true });
+    return (ctx?.env as unknown as VoxoraCloudflareEnv) ?? null;
+  } catch {
+    return null;
+  }
+}

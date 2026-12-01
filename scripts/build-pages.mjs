@@ -5,11 +5,7 @@ import path from "node:path";
 const root = process.cwd();
 const stashDir = path.join(root, ".pages-stash");
 
-const serverOnlyPaths = [
-  "app/api",
-  "app/auth",
-  "middleware.ts",
-];
+const serverOnlyPaths = ["app/api"];
 
 function moveIfExists(from, to) {
   if (!fs.existsSync(from)) return false;
@@ -48,7 +44,6 @@ try {
     process.exit(result.status ?? 1);
   }
 
-  // Ensure GitHub Pages serves _next/ static assets without Jekyll stripping underscores
   fs.writeFileSync(path.join(root, "out", ".nojekyll"), "");
   console.log("Static GitHub Pages export created in ./out");
 } finally {

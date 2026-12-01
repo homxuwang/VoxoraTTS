@@ -1,0 +1,916 @@
+"use client";
+
+import { useCallback, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  Check,
+  Coins,
+  Eraser,
+  Loader2,
+  Play,
+  SlidersHorizontal,
+  Sparkles,
+  Square,
+  Wand2,
+} from "lucide-react";
+import {
+  estimateProviderCost,
+  FREE_TIER_MAX_CHARS,
+  PRO_TIER_MAX_CHARS,
+} from "@/lib/tts/billing";
+import type { VoiceOption } from "@/lib/tts/types";
+import { AUDIO_TAG_PRESETS, getVoicesByProvider } from "@/lib/tts/voices";
+import type { TTSProviderName } from "@/types/database";
+import { cn } from "@/lib/utils";
+import { AdSlot } from "./AdSlot";
+import { AudioPlayer } from "./AudioPlayer";
+import { useAuth } from "./AuthProvider";
+import { TurnstileWidget } from "./TurnstileWidget";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+import { Slider } from "./ui/slider";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+
+interface GeneratedTrack {
+  jobId: string;
+  audioUrl: string;
+  provider: TTSProviderName;
+  voiceId: string;
+  voiceName: string;
+  charCount: number;
+  billableUnits: number;
+  creditsCharged: number;
+  cacheHit: boolean;
+}
+
+const FREE_VOICES = getVoicesByProvider("google");
+const PRO_VOICES = getVoicesByProvider("breeze");
+
+export function StudioWorkspace() {
+  const { user, profile, signInWithGoogle, updateCreditsBalance } = useAuth();
+
+  const [provider, setProvider] = useState<TTSProviderName>("google");
+  const [selectedVoice, setSelectedVoice] = useState<VoiceOption>(FREE_VOICES[0]);
+  const [languageFilter, setLanguageFilter] = useState<"all" | "en" | "zh">("all");
+  const [text, setText] = useState<string>(FREE_VOICES[0].sampleText);
+  const [speakingRate, setSpeakingRate] = useState<number>(1.0);
+  const [instructions, setInstructions] = useState<string>("");
+
+  const [turnstileToken, setTurnstileToken] = useState<string>("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState<number>(0);
+
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [generatedTrack, setGeneratedTrack] = useState<GeneratedTrack | null>(null);
+
+  // Voice preview state
+  const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(null);
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const maxChars =
+    provider === "google" ? FREE_TIER_MAX_CHARS : PRO_TIER_MAX_CHARS;
+
+  const costEstimate = useMemo(
+    () => estimateProviderCost(provider, text),
+    [provider, text]
+  );
+
+  const isOverLimit = costEstimate.charCount > maxChars;
+  const hasInsufficientCredits =
+    provider === "breeze" &&
+    Boolean(user) &&
+    profile !== null &&
+    costEstimate.credits > profile.credits_balance;
+
+  const filteredVoices = useMemo(() => {
+    const source = provider === "google" ? FREE_VOICES : PRO_VOICES;
+    if (languageFilter === "all") return source;
+    return source.filter((v) =>
+      languageFilter === "en"
+        ? v.languageCode.startsWith("en")
+        : v.languageCode.startsWith("cmn") || v.languageCode.startsWith("zh")
+    );
+  }, [provider, languageFilter]);
+
+  const handleTabChange = (nextTab: string) => {
+    const nextProvider: TTSProviderName = nextTab === "breeze" ? "breeze" : "google";
+    setProvider(nextProvider);
+    const nextList = nextProvider === "google" ? FREE_VOICES : PRO_VOICES;
+    if (!nextList.some((v) => v.id === selectedVoice.id)) {
+      setSelectedVoice(nextList[0]);
+    }
+    setErrorMessage(null);
+  };
+
+  const handleInsertAudioTag = (tag: string) => {
+    const textarea = textareaRef.current;
+    if (!textarea) {
+      setText((prev) => `${prev}${prev.endsWith(" ") || !prev ? "" : " "}${tag} `);
+      return;
+    }
+
+    const start = textarea.selectionStart ?? text.length;
+    const end = textarea.selectionEnd ?? text.length;
+    const prefix = text.slice(0, start);
+    const suffix = text.slice(end);
+    const spacerBefore = prefix.length > 0 && !prefix.endsWith(" ") ? " " : "";
+    const spacerAfter = suffix.length > 0 && !suffix.startsWith(" ") ? " " : "";
+    const nextText = `${prefix}${spacerBefore}${tag}${spacerAfter}${suffix}`;
+
+    setText(nextText);
+    requestAnimationFrame(() => {
+      textarea.focus();
+      const cursor = start + spacerBefore.length + tag.length + spacerAfter.length;
+      textarea.setSelectionRange(cursor, cursor);
+    });
+  };
+
+  const stopPreview = useCallback(() => {
+    if (previewAudioRef.current) {
+      previewAudioRef.current.pause();
+      previewAudioRef.current.currentTime = 0;
+      previewAudioRef.current = null;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setPreviewingVoiceId(null);
+  }, []);
+
+  const handlePreviewVoice = useCallback(
+    (voice: VoiceOption) => {
+      if (previewingVoiceId === voice.id) {
+        stopPreview();
+        return;
+      }
+
+      stopPreview();
+      setPreviewingVoiceId(voice.id);
+
+      const fallbackSpeech = () => {
+        if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+          setPreviewingVoiceId(null);
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(
+          voice.sampleText.replace(/\[[^\]]+\]/g, "")
+        );
+        utterance.lang = voice.languageCode.startsWith("cmn")
+          ? "zh-CN"
+          : voice.languageCode;
+        utterance.rate = 1.0;
+        utterance.onend = () => setPreviewingVoiceId(null);
+        utterance.onerror = () => setPreviewingVoiceId(null);
+        window.speechSynthesis.speak(utterance);
+      };
+
+      const staticPreviewUrl =
+        voice.previewUrl || `/audio/previews/${voice.id}.mp3`;
+
+      const audio = new Audio(staticPreviewUrl);
+      previewAudioRef.current = audio;
+      audio.onended = () => setPreviewingVoiceId(null);
+      audio.onerror = () => {
+        previewAudioRef.current = null;
+        fallbackSpeech();
+      };
+      audio.play().catch(() => {
+        previewAudioRef.current = null;
+        fallbackSpeech();
+      });
+    },
+    [previewingVoiceId, stopPreview]
+  );
+
+  const isStaticPreview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true";
+
+  const createDemoWavUrl = (durationSeconds = 2.6): string => {
+    const sampleRate = 22050;
+    const numSamples = Math.floor(sampleRate * durationSeconds);
+    const buffer = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buffer);
+    const writeStr = (offset: number, s: string) => {
+      for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+    };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
+
+    const freqs = provider === "breeze" ? [440, 554.37, 659.25] : [392, 493.88, 587.33];
+    for (let i = 0; i < numSamples; i++) {
+      const t = i / sampleRate;
+      const env = Math.sin((Math.PI * i) / numSamples) * 0.22;
+      const tone =
+        freqs.reduce((acc, f) => acc + Math.sin(2 * Math.PI * f * t), 0) /
+        freqs.length;
+      const sample = Math.max(-1, Math.min(1, tone * env));
+      view.setInt16(44 + i * 2, sample * 0x7fff, true);
+    }
+
+    return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+  };
+
+  const handleGenerate = async () => {
+    setErrorMessage(null);
+
+    if (costEstimate.charCount === 0) {
+      setErrorMessage("Please enter text to synthesize.");
+      return;
+    }
+
+    if (isOverLimit) {
+      setErrorMessage(
+        `Text exceeds the ${maxChars.toLocaleString()}-character limit for ${
+          provider === "google" ? "Free Tier" : "Pro Tier"
+        }.`
+      );
+      return;
+    }
+
+    if (isStaticPreview) {
+      setIsGenerating(true);
+      await new Promise((r) => setTimeout(r, 450));
+      const demoUrl = createDemoWavUrl();
+      setGeneratedTrack({
+        jobId: `preview-${Date.now().toString(36)}`,
+        audioUrl: demoUrl,
+        provider,
+        voiceId: selectedVoice.id,
+        voiceName: `${selectedVoice.name} (Static Preview)`,
+        charCount: costEstimate.charCount,
+        billableUnits: costEstimate.billableUnits,
+        creditsCharged: 0,
+        cacheHit: true,
+      });
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(
+          text.replace(/\[[^\]]+\]/g, "")
+        );
+        utter.lang = selectedVoice.languageCode.startsWith("cmn")
+          ? "zh-CN"
+          : selectedVoice.languageCode;
+        utter.rate = speakingRate;
+        window.speechSynthesis.speak(utter);
+      }
+      setIsGenerating(false);
+      return;
+    }
+
+    if (provider === "breeze" && !user) {
+      await signInWithGoogle("/");
+      return;
+    }
+
+    if (
+      provider === "google" &&
+      process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY &&
+      !turnstileToken
+    ) {
+      setErrorMessage("Please complete the Turnstile verification check first.");
+      return;
+    }
+
+    setIsGenerating(true);
+
+    try {
+      const response = await fetch("/api/tts/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text,
+          voiceId: selectedVoice.id,
+          provider,
+          turnstileToken: provider === "google" ? turnstileToken : undefined,
+          extraParams: {
+            speakingRate,
+            instructions:
+              provider === "breeze" && instructions.trim()
+                ? instructions.trim()
+                : undefined,
+          },
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrorMessage(data.error || "Failed to generate audio.");
+        if (typeof data.remainingBalance === "number") {
+          updateCreditsBalance(data.remainingBalance);
+        }
+        return;
+      }
+
+      setGeneratedTrack({
+        jobId: data.jobId,
+        audioUrl: data.audioUrl,
+        provider: data.provider,
+        voiceId: data.voiceId,
+        voiceName: data.voiceName ?? selectedVoice.name,
+        charCount: data.charCount,
+        billableUnits: data.billableUnits,
+        creditsCharged: data.creditsCharged,
+        cacheHit: Boolean(data.cacheHit),
+      });
+
+      if (typeof data.remainingBalance === "number") {
+        updateCreditsBalance(data.remainingBalance);
+      }
+    } catch {
+      setErrorMessage("Network error while contacting the synthesis server.");
+    } finally {
+      setIsGenerating(false);
+      if (provider === "google") {
+        setTurnstileResetKey((prev) => prev + 1);
+      }
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      {/* Studio Heading */}
+      <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-stone-950 sm:text-3xl">
+            Dual-Engine Voice Studio
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-stone-600">
+            Generate crisp free speech with Google Cloud Neural2, or switch to
+            BreezeBlue Pro for studio-grade expressive voices, Voice Design
+            prompting, and Audio Tags.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 text-xs text-stone-500">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1">
+            <span className="h-2 w-2 rounded-full bg-teal-600" />
+            Free: Google TTS (500 chars)
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1">
+            <span className="h-2 w-2 rounded-full bg-amber-600" />
+            Pro: BreezeBlue (5,000 chars)
+          </span>
+        </div>
+      </div>
+
+      {/* Main Two-Column Workspace */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* LEFT COLUMN: Text Editor, Estimator, Controls & Audio Player */}
+        <section
+          aria-label="Text-to-speech script editor"
+          className="flex flex-col gap-5 lg:col-span-7"
+        >
+          <div className="studio-surface rounded-2xl p-5 sm:p-6">
+            {/* Active Voice Header */}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/80 pb-3.5">
+              <div className="flex items-center gap-2.5">
+                <Badge variant={provider === "breeze" ? "pro" : "free"}>
+                  {provider === "breeze" ? (
+                    <>
+                      <Sparkles className="h-3 w-3" />
+                      BreezeBlue Pro
+                    </>
+                  ) : (
+                    "Google Cloud Free"
+                  )}
+                </Badge>
+                <span className="text-sm font-semibold text-stone-900">
+                  {selectedVoice.name}
+                </span>
+                <span className="hidden sm:inline text-xs text-stone-500">
+                  · {selectedVoice.languageLabel}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setText(selectedVoice.sampleText)}
+                >
+                  Use sample
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setText("")}
+                  disabled={text.length === 0}
+                  aria-label="Clear script"
+                >
+                  <Eraser className="h-3.5 w-3.5" />
+                  Clear
+                </Button>
+              </div>
+            </div>
+
+            {/* Pro Expressive Audio Tags Bar */}
+            {provider === "breeze" && (
+              <div className="mb-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-xs font-medium text-stone-500">
+                    Audio Tags:
+                  </span>
+                  {AUDIO_TAG_PRESETS.map((preset) => (
+                    <button
+                      key={preset.tag}
+                      type="button"
+                      onClick={() => handleInsertAudioTag(preset.tag)}
+                      className="rounded-md border border-amber-200/90 bg-amber-50/70 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-900 transition-colors hover:bg-amber-100 cursor-pointer"
+                    >
+                      {preset.tag}
+                    </button>
+                  ))}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="voice-design-instructions"
+                    className="mb-1 flex items-center gap-1.5 text-xs font-medium text-stone-600"
+                  >
+                    <Wand2 className="h-3.5 w-3.5 text-amber-700" />
+                    Voice Design / Delivery Instruction (optional)
+                  </label>
+                  <input
+                    id="voice-design-instructions"
+                    type="text"
+                    value={instructions}
+                    onChange={(e) => setInstructions(e.target.value)}
+                    maxLength={500}
+                    placeholder="e.g., Warm documentary narrator, measured cadence, slight smile on the closing line..."
+                    className="w-full rounded-lg border border-stone-200 bg-stone-50/70 px-3 py-2 text-xs text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/15"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Script Textarea */}
+            <label htmlFor="tts-script-input" className="sr-only">
+              Text to convert to speech
+            </label>
+            <textarea
+              id="tts-script-input"
+              ref={textareaRef}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={7}
+              placeholder={
+                provider === "breeze"
+                  ? "Write or paste your script in English, Chinese, or mixed languages. Try inserting audio tags like [laughs] or [whispers]..."
+                  : "Write or paste up to 500 characters in English or Chinese..."
+              }
+              className={cn(
+                "w-full resize-y rounded-xl border bg-stone-50/50 p-4 text-[15px] leading-relaxed text-stone-950 placeholder:text-stone-400 transition-colors focus:bg-white focus:outline-none focus:ring-2",
+                isOverLimit
+                  ? "border-red-400 focus:border-red-500 focus:ring-red-500/15"
+                  : provider === "breeze"
+                    ? "border-stone-200 focus:border-amber-600 focus:ring-amber-600/15"
+                    : "border-stone-200 focus:border-teal-700 focus:ring-teal-700/15"
+              )}
+            />
+
+            {/* Live Character Counter & Real-Time Credit Cost Estimator */}
+            <div className="mt-3 rounded-xl border border-stone-200/80 bg-stone-50/90 px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 font-mono">
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      isOverLimit ? "text-red-600" : "text-stone-900"
+                    )}
+                  >
+                    {costEstimate.charCount.toLocaleString()}
+                  </span>
+                  <span className="text-stone-400">/</span>
+                  <span className="text-stone-600">
+                    {maxChars.toLocaleString()} chars
+                  </span>
+                  {provider === "breeze" && costEstimate.charCount > 0 && (
+                    <span className="hidden sm:inline text-stone-500">
+                      ({costEstimate.cjkCount} CJK×2 + {costEstimate.otherCount}×1 ={" "}
+                      {costEstimate.billableUnits} units)
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5 font-mono">
+                  {provider === "google" ? (
+                    <span className="font-semibold text-teal-800">
+                      0 credits · Free Tier
+                    </span>
+                  ) : (
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 font-semibold",
+                        hasInsufficientCredits ? "text-red-600" : "text-amber-800"
+                      )}
+                    >
+                      <Coins className="h-3.5 w-3.5" />
+                      {costEstimate.credits} credits est.
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Character progress bar */}
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-200/80">
+                <div
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      (costEstimate.charCount / maxChars) * 100
+                    )}%`,
+                  }}
+                  className={cn(
+                    "h-full rounded-full transition-all duration-150",
+                    isOverLimit
+                      ? "bg-red-500"
+                      : provider === "breeze"
+                        ? "bg-amber-600"
+                        : "bg-teal-700"
+                  )}
+                />
+              </div>
+
+              {provider === "breeze" && (
+                <p className="mt-1.5 text-[11px] text-stone-500">
+                  BreezeBlue billing: CJK = 2 units, Latin/symbols = 1 unit, 1 credit
+                  = 10 units (rounded up). Identical cached generations cost{" "}
+                  <strong className="font-medium text-stone-700">0 credits</strong>.
+                </p>
+              )}
+            </div>
+
+            {/* Speaking Rate Slider */}
+            <div className="mt-4 flex items-center gap-4 rounded-xl border border-stone-200/70 bg-white px-4 py-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-stone-700 shrink-0">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-stone-500" />
+                <span>Speaking Speed</span>
+              </div>
+              <Slider
+                value={[speakingRate]}
+                min={0.75}
+                max={1.5}
+                step={0.05}
+                onValueChange={([val]) => setSpeakingRate(val)}
+                aria-label="Speaking speed"
+              />
+              <span className="w-12 text-right font-mono text-xs font-semibold text-stone-800">
+                {speakingRate.toFixed(2)}x
+              </span>
+            </div>
+
+            {/* Cloudflare Turnstile (Required for Free Tier requests) */}
+            {provider === "google" && (
+              <div className="mt-4">
+                <TurnstileWidget
+                  onVerify={(token) => setTurnstileToken(token)}
+                  onExpire={() => setTurnstileToken("")}
+                  resetKey={turnstileResetKey}
+                />
+              </div>
+            )}
+
+            {/* Error Alert */}
+            {errorMessage && (
+              <div
+                role="alert"
+                className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-800"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                <div className="flex-1">
+                  <p>{errorMessage}</p>
+                  {errorMessage.toLowerCase().includes("insufficient credits") && (
+                    <Link
+                      href="/pricing"
+                      className="mt-1.5 inline-block font-semibold underline underline-offset-2 hover:text-red-950"
+                    >
+                      Top up Pro credits →
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Primary Generate Action */}
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-xs text-stone-500">
+                {provider === "breeze" && !user ? (
+                  <span>
+                    Sign in with Google to get{" "}
+                    <strong className="font-semibold text-stone-800">
+                      100 free trial credits
+                    </strong>
+                    .
+                  </span>
+                ) : hasInsufficientCredits ? (
+                  <span className="text-red-700">
+                    Need {costEstimate.credits} credits (you have{" "}
+                    {profile?.credits_balance ?? 0}).{" "}
+                    <Link
+                      href="/pricing"
+                      className="font-semibold underline underline-offset-2"
+                    >
+                      Add credits
+                    </Link>
+                  </span>
+                ) : (
+                  <span>
+                    Output format: <strong className="font-mono text-stone-700">MP3</strong>{" "}
+                    · Delivered via Cloudflare R2 CDN
+                  </span>
+                )}
+              </div>
+
+              <Button
+                id="generate-speech-btn"
+                type="button"
+                size="lg"
+                variant={provider === "breeze" ? "pro" : "default"}
+                onClick={() => void handleGenerate()}
+                disabled={
+                  isGenerating ||
+                  costEstimate.charCount === 0 ||
+                  isOverLimit ||
+                  hasInsufficientCredits
+                }
+                className="w-full sm:w-auto sm:min-w-[190px]"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Synthesizing...
+                  </>
+                ) : provider === "breeze" && !user ? (
+                  "Sign in to Generate"
+                ) : provider === "breeze" ? (
+                  <>
+                    <Sparkles className="h-4 w-4" />
+                    Generate ({costEstimate.credits} cr)
+                  </>
+                ) : (
+                  "Generate Free Audio"
+                )}
+              </Button>
+            </div>
+          </div>
+
+          {/* Integrated HTML5 Audio Player */}
+          {generatedTrack ? (
+            <div className="studio-surface rounded-2xl p-5">
+              <AudioPlayer
+                src={generatedTrack.audioUrl}
+                title={`${generatedTrack.voiceName} · ${
+                  generatedTrack.provider === "breeze"
+                    ? "BreezeBlue Pro"
+                    : "Google Cloud Free"
+                }`}
+                subtitle={`${generatedTrack.charCount} characters · Job ${generatedTrack.jobId.slice(
+                  0,
+                  8
+                )}`}
+                cacheHit={generatedTrack.cacheHit}
+                creditsCharged={generatedTrack.creditsCharged}
+                downloadFileName={`voxora-${generatedTrack.voiceId}-${generatedTrack.jobId.slice(
+                  0,
+                  8
+                )}.mp3`}
+              />
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-stone-300/80 bg-white/60 px-6 py-5 text-center">
+              <p className="text-sm font-medium text-stone-700">
+                Your synthesized MP3 player will appear here
+              </p>
+              <p className="mt-1 text-xs text-stone-500">
+                Includes interactive waveform scrubbing, playback speed control,
+                and instant MP3 download.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* RIGHT COLUMN: Voice Selector Tabs + Compliant Sidebar AdSlot */}
+        <aside
+          aria-label="Voice library selector"
+          className="flex flex-col gap-6 lg:col-span-5"
+        >
+          <div className="studio-surface rounded-2xl p-5">
+            <Tabs value={provider} onValueChange={handleTabChange}>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-stone-900">
+                    Voice Library
+                  </h2>
+                  <div className="flex items-center gap-1 rounded-lg bg-stone-100 p-0.5 text-[11px]">
+                    {(
+                      [
+                        { key: "all", label: "All" },
+                        { key: "en", label: "English" },
+                        { key: "zh", label: "Chinese" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => setLanguageFilter(opt.key)}
+                        className={cn(
+                          "rounded-md px-2 py-1 font-medium transition-colors cursor-pointer",
+                          languageFilter === opt.key
+                            ? "bg-white text-stone-950 shadow-2xs"
+                            : "text-stone-600 hover:text-stone-900"
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="google" id="tab-free-voices">
+                    Free Voices
+                    <span className="ml-1 font-mono text-[11px] text-stone-500">
+                      ({FREE_VOICES.length})
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger value="breeze" id="tab-pro-voices">
+                    <Sparkles className="h-3.5 w-3.5 text-amber-700" />
+                    Pro Voices
+                    <span className="ml-1 font-mono text-[11px] text-stone-500">
+                      ({PRO_VOICES.length})
+                    </span>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+
+              <TabsContent value="google" className="mt-4">
+                <VoiceList
+                  voices={filteredVoices}
+                  selectedVoiceId={selectedVoice.id}
+                  previewingVoiceId={previewingVoiceId}
+                  onSelect={(voice) => setSelectedVoice(voice)}
+                  onPreview={handlePreviewVoice}
+                />
+              </TabsContent>
+
+              <TabsContent value="breeze" className="mt-4">
+                <VoiceList
+                  voices={filteredVoices}
+                  selectedVoiceId={selectedVoice.id}
+                  previewingVoiceId={previewingVoiceId}
+                  onSelect={(voice) => setSelectedVoice(voice)}
+                  onPreview={handlePreviewVoice}
+                />
+              </TabsContent>
+            </Tabs>
+          </div>
+
+          {/* Compliant AdSense Sidebar Display Slot (generously separated from interactive controls) */}
+          <AdSlot placement="sidebar" />
+        </aside>
+      </div>
+
+      {/* Compliant AdSense Footer Banner Slot (hidden automatically for Pro subscribers) */}
+      <div className="mt-10">
+        <AdSlot placement="banner" />
+      </div>
+    </div>
+  );
+}
+
+function VoiceList({
+  voices,
+  selectedVoiceId,
+  previewingVoiceId,
+  onSelect,
+  onPreview,
+}: {
+  voices: VoiceOption[];
+  selectedVoiceId: string;
+  previewingVoiceId: string | null;
+  onSelect: (voice: VoiceOption) => void;
+  onPreview: (voice: VoiceOption) => void;
+}) {
+  if (voices.length === 0) {
+    return (
+      <p className="py-8 text-center text-xs text-stone-500">
+        No voices match the current language filter.
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex max-h-[520px] flex-col gap-2.5 overflow-y-auto pr-1">
+      {voices.map((voice) => {
+        const isSelected = voice.id === selectedVoiceId;
+        const isPreviewing = previewingVoiceId === voice.id;
+        const isPro = voice.provider === "breeze";
+
+        return (
+          <div
+            key={voice.id}
+            role="button"
+            tabIndex={0}
+            onClick={() => onSelect(voice)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelect(voice);
+              }
+            }}
+            className={cn(
+              "group flex items-start justify-between gap-3 rounded-xl border p-3.5 text-left transition-all cursor-pointer",
+              isSelected
+                ? isPro
+                  ? "border-amber-700/60 bg-amber-50/45 shadow-2xs"
+                  : "border-teal-800/60 bg-teal-50/45 shadow-2xs"
+                : "border-stone-200/90 bg-white hover:border-stone-300 hover:bg-stone-50/70"
+            )}
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-sm font-semibold text-stone-950">
+                  {voice.name}
+                </span>
+                {isSelected && (
+                  <Check
+                    className={cn(
+                      "h-3.5 w-3.5",
+                      isPro ? "text-amber-700" : "text-teal-800"
+                    )}
+                  />
+                )}
+              </div>
+
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
+                <span>{voice.languageLabel}</span>
+                <span>·</span>
+                <span>{voice.gender}</span>
+                <span>·</span>
+                <span className="font-mono text-stone-600">{voice.engine}</span>
+              </div>
+
+              <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
+                {voice.description}
+              </p>
+
+              <div className="mt-2 flex flex-wrap gap-1">
+                {voice.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-medium text-stone-600"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onPreview(voice);
+              }}
+              aria-label={
+                isPreviewing
+                  ? `Stop preview for ${voice.name}`
+                  : `Preview ${voice.name}`
+              }
+              title={isPreviewing ? "Stop preview" : "Play voice preview"}
+              className={cn(
+                "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer",
+                isPreviewing
+                  ? isPro
+                    ? "border-amber-700 bg-amber-700 text-white"
+                    : "border-teal-800 bg-teal-800 text-white"
+                  : "border-stone-200 bg-stone-50 text-stone-700 hover:border-stone-300 hover:bg-stone-100"
+              )}
+            >
+              {isPreviewing ? (
+                <Square className="h-3.5 w-3.5 fill-current" />
+              ) : (
+                <Play className="h-3.5 w-3.5 translate-x-[1px] fill-current" />
+              )}
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

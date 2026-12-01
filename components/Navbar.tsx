@@ -2,21 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Coins, History, LogOut, Sparkles, Volume2 } from "lucide-react";
+import { Coins, Globe, History, LogOut, Sparkles, Volume2 } from "lucide-react";
 import { useAuth } from "./AuthProvider";
+import { useLanguage } from "./LanguageProvider";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 
-const NAV_LINKS = [
-  { href: "/", label: "Studio" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/history", label: "History" },
-];
-
 export function Navbar() {
   const pathname = usePathname();
   const { user, profile, loading, signInWithGoogle, signOut } = useAuth();
+  const { locale, t, toggleLocale } = useLanguage();
+
+  const navLinks = [
+    { href: "/", label: t.nav.studio },
+    { href: "/pricing", label: t.nav.pricing },
+    { href: "/history", label: t.nav.history },
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-[#fafaf8]/90 backdrop-blur-md">
@@ -35,9 +37,14 @@ export function Navbar() {
             </span>
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden sm:flex items-center gap-1">
-            {NAV_LINKS.map((link) => {
-              const active = pathname === link.href;
+          <nav
+            aria-label="Primary navigation"
+            className="hidden sm:flex items-center gap-1"
+          >
+            {navLinks.map((link) => {
+              const active =
+                pathname === link.href ||
+                (link.href !== "/" && pathname?.startsWith(link.href));
               return (
                 <Link
                   key={link.href}
@@ -57,7 +64,26 @@ export function Navbar() {
         </div>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          {/* Language Switcher (ZH / EN) */}
+          <button
+            id="lang-toggle-btn"
+            type="button"
+            onClick={toggleLocale}
+            title={t.nav.switchLangTitle}
+            aria-label={t.nav.switchLangTitle}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-700 shadow-2xs transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-950 cursor-pointer"
+          >
+            <Globe className="h-3.5 w-3.5 text-teal-800" />
+            <span className={locale === "zh" ? "font-bold text-stone-950" : "text-stone-400"}>
+              中
+            </span>
+            <span className="text-stone-300">/</span>
+            <span className={locale === "en" ? "font-bold text-stone-950" : "text-stone-400"}>
+              EN
+            </span>
+          </button>
+
           {loading ? (
             <div className="h-9 w-28 animate-pulse rounded-lg bg-stone-200/70" />
           ) : user ? (
@@ -65,30 +91,31 @@ export function Navbar() {
               <Link
                 href="/pricing"
                 className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 shadow-2xs transition-colors hover:border-stone-300 hover:bg-stone-50"
-                title="View credits and top up"
               >
                 <Coins className="h-3.5 w-3.5 text-amber-700" />
                 <span className="font-mono font-semibold">
                   {profile?.credits_balance ?? 0}
                 </span>
-                <span className="hidden md:inline text-stone-500">credits</span>
+                <span className="hidden md:inline text-stone-500">
+                  {t.nav.credits}
+                </span>
               </Link>
 
               {profile?.tier === "pro" ? (
                 <Badge variant="pro" className="hidden sm:inline-flex">
                   <Sparkles className="h-3 w-3" />
-                  Pro
+                  {t.nav.proBadge}
                 </Badge>
               ) : (
                 <Badge variant="free" className="hidden sm:inline-flex">
-                  Free
+                  {t.nav.freeBadge}
                 </Badge>
               )}
 
               <Link
                 href="/history"
-                className="sm:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700"
-                aria-label="History"
+                className="sm:hidden flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700"
+                aria-label={t.nav.history}
               >
                 <History className="h-4 w-4" />
               </Link>
@@ -103,20 +130,20 @@ export function Navbar() {
                 variant="ghost"
                 size="sm"
                 onClick={() => void signOut()}
-                aria-label="Sign out"
-                title="Sign out"
+                aria-label={t.nav.signOut}
+                title={t.nav.signOut}
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Sign out</span>
+                <span className="hidden sm:inline">{t.nav.signOut}</span>
               </Button>
             </>
           ) : (
             <>
               <Link
                 href="/pricing"
-                className="hidden sm:inline-flex text-xs font-medium text-stone-600 hover:text-stone-950 px-2 py-1"
+                className="hidden lg:inline-flex text-xs font-medium text-teal-800 hover:text-teal-950 px-2 py-1"
               >
-                100 free trial credits
+                {t.nav.freeTrialHint}
               </Link>
               <Button
                 id="nav-google-signin"
@@ -124,7 +151,7 @@ export function Navbar() {
                 variant="default"
                 onClick={() => void signInWithGoogle(pathname)}
               >
-                Sign in with Google
+                {t.nav.signInGoogle}
               </Button>
             </>
           )}
@@ -136,8 +163,10 @@ export function Navbar() {
         aria-label="Mobile navigation"
         className="flex sm:hidden items-center justify-around border-t border-stone-200/70 bg-white/80 px-2 py-1.5"
       >
-        {NAV_LINKS.map((link) => {
-          const active = pathname === link.href;
+        {navLinks.map((link) => {
+          const active =
+            pathname === link.href ||
+            (link.href !== "/" && pathname?.startsWith(link.href));
           return (
             <Link
               key={link.href}

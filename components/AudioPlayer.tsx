@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
+import { useLanguage } from "./LanguageProvider";
 import { cn } from "@/lib/utils";
 
 interface AudioPlayerProps {
@@ -54,13 +55,14 @@ function formatTime(seconds: number): string {
 
 export function AudioPlayer({
   src,
-  title = "Generated Audio",
+  title,
   subtitle,
   cacheHit = false,
   creditsCharged,
   downloadFileName = "voxora-tts.mp3",
   compact = false,
 }: AudioPlayerProps) {
+  const { t } = useLanguage();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -140,7 +142,7 @@ export function AudioPlayer({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-stone-900">
-              {title}
+              {title ?? t.player.generatedAudio}
             </p>
             {subtitle && (
               <p className="truncate text-xs text-stone-500">{subtitle}</p>
@@ -150,12 +152,14 @@ export function AudioPlayer({
             {cacheHit && (
               <Badge variant="success">
                 <Zap className="h-3 w-3" />
-                CDN Cache · 0 credits
+                {t.player.cacheHitBadge}
               </Badge>
             )}
             {typeof creditsCharged === "number" && !cacheHit && (
               <Badge variant="secondary">
-                {creditsCharged === 0 ? "Free" : `${creditsCharged} credits`}
+                {creditsCharged === 0
+                  ? t.player.freeLabel
+                  : t.player.creditsLabel(creditsCharged)}
               </Badge>
             )}
           </div>
@@ -250,10 +254,10 @@ export function AudioPlayer({
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-800 shadow-2xs transition-colors hover:bg-stone-100"
-            title="Download MP3"
+            title={t.player.downloadMp3}
           >
             <Download className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">MP3</span>
+            <span className="hidden sm:inline">{t.player.downloadMp3}</span>
           </a>
         </div>
       </div>

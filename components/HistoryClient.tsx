@@ -7,6 +7,7 @@ import {
   Clock,
   Coins,
   FileAudio,
+  Gift,
   Loader2,
   RefreshCw,
   Sparkles,
@@ -15,13 +16,14 @@ import {
 import type { CreditTransaction, TTSJob } from "@/types/database";
 import { AudioPlayer } from "./AudioPlayer";
 import { useAuth } from "./AuthProvider";
+import { useLanguage } from "./LanguageProvider";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, locale: "zh" | "en"): string {
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-US", {
       month: "short",
       day: "numeric",
       hour: "2-digit",
@@ -40,6 +42,7 @@ export function HistoryClient({
   initialTransactions: CreditTransaction[];
 }) {
   const { user, profile, loading, signInWithGoogle } = useAuth();
+  const { locale, t } = useLanguage();
   const [jobs, setJobs] = useState<TTSJob[]>(initialJobs);
   const [transactions, setTransactions] =
     useState<CreditTransaction[]>(initialTransactions);
@@ -70,7 +73,7 @@ export function HistoryClient({
     return (
       <div className="mx-auto flex max-w-4xl items-center justify-center px-4 py-20 text-stone-500">
         <Loader2 className="h-5 w-5 animate-spin mr-2" />
-        Loading your audio archive...
+        {t.history.loading}
       </div>
     );
   }
@@ -83,18 +86,16 @@ export function HistoryClient({
             <FileAudio className="h-6 w-6" />
           </span>
           <h1 className="mt-4 text-xl font-bold text-stone-950">
-            Sign in to view your Audio History
+            {t.history.signInTitle}
           </h1>
-          <p className="mt-2 text-sm text-stone-600">
-            Logged-in users can replay, manage, and re-download past generations
-            stored in Cloudflare R2, plus track every credit transaction.
-          </p>
+          <p className="mt-2 text-sm text-stone-600">{t.history.signInDesc}</p>
           <Button
             className="mt-6"
             size="lg"
             onClick={() => void signInWithGoogle("/history")}
           >
-            Sign in with Google
+            <Gift className="h-4 w-4" />
+            {t.history.signInBtn}
           </Button>
         </div>
       </div>
@@ -107,12 +108,9 @@ export function HistoryClient({
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-stone-950">
-            Generation History & Ledger
+            {t.history.title}
           </h1>
-          <p className="mt-1 text-sm text-stone-600">
-            Replay or download your past Cloudflare R2 generations and inspect
-            atomic credit activity.
-          </p>
+          <p className="mt-1 text-sm text-stone-600">{t.history.subtitle}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -121,7 +119,7 @@ export function HistoryClient({
             <span className="font-mono font-semibold text-stone-900">
               {profile?.credits_balance ?? 0}
             </span>
-            <span className="text-stone-500">credits remaining</span>
+            <span className="text-stone-500">{t.history.creditsRemaining}</span>
           </div>
 
           <Button
@@ -134,7 +132,7 @@ export function HistoryClient({
             <RefreshCw
               className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
             />
-            Refresh
+            {t.history.refresh}
           </Button>
         </div>
       </div>
@@ -142,10 +140,10 @@ export function HistoryClient({
       <Tabs defaultValue="generations">
         <TabsList>
           <TabsTrigger value="generations">
-            Audio Generations ({jobs.length})
+            {t.history.tabGenerations} ({jobs.length})
           </TabsTrigger>
           <TabsTrigger value="ledger">
-            Credit Ledger ({transactions.length})
+            {t.history.tabLedger} ({transactions.length})
           </TabsTrigger>
         </TabsList>
 
@@ -153,14 +151,14 @@ export function HistoryClient({
           {jobs.length === 0 ? (
             <div className="studio-surface rounded-2xl p-10 text-center">
               <p className="text-sm font-semibold text-stone-900">
-                No audio generations yet
+                {t.history.emptyTitle}
               </p>
               <p className="mt-1 text-xs text-stone-500">
-                Head to the studio to synthesize your first track.
+                {t.history.emptyDesc}
               </p>
               <Button asChild className="mt-5" size="sm">
                 <Link href="/">
-                  Open Voice Studio
+                  {t.history.openStudio}
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </Button>
@@ -190,7 +188,7 @@ export function HistoryClient({
                         {job.voice_name || job.voice_id}
                       </span>
                       <span className="font-mono text-xs text-stone-500">
-                        {job.char_count} chars
+                        {job.char_count} {t.history.charsUnit}
                       </span>
                     </div>
 
@@ -198,20 +196,22 @@ export function HistoryClient({
                       {job.cache_hit ? (
                         <Badge variant="success">
                           <Zap className="h-3 w-3" />
-                          Cache Hit · 0 cr
+                          {t.history.cacheHitBadge}
                         </Badge>
                       ) : job.status === "failed" ? (
-                        <Badge variant="destructive">Failed (Refunded)</Badge>
+                        <Badge variant="destructive">
+                          {t.history.failedRefunded}
+                        </Badge>
                       ) : (
                         <Badge variant="secondary">
                           {job.credits_charged === 0
-                            ? "Free"
-                            : `${job.credits_charged} credits`}
+                            ? t.history.freeLabel
+                            : `${job.credits_charged} ${t.history.creditsUnit}`}
                         </Badge>
                       )}
                       <span className="inline-flex items-center gap-1 font-mono text-[11px]">
                         <Clock className="h-3 w-3" />
-                        {formatDate(job.created_at)}
+                        {formatDate(job.created_at, locale)}
                       </span>
                     </div>
                   </div>
@@ -238,7 +238,7 @@ export function HistoryClient({
 
                   {job.status === "failed" && job.error_message && (
                     <p className="mt-2 text-xs text-red-700">
-                      Error: {job.error_message}
+                      {job.error_message}
                     </p>
                   )}
                 </article>
@@ -250,7 +250,7 @@ export function HistoryClient({
         <TabsContent value="ledger" className="mt-5">
           {transactions.length === 0 ? (
             <div className="studio-surface rounded-2xl p-8 text-center text-sm text-stone-500">
-              No credit ledger entries recorded yet.
+              {t.history.emptyLedger}
             </div>
           ) : (
             <div className="studio-surface overflow-hidden rounded-2xl">
@@ -258,10 +258,18 @@ export function HistoryClient({
                 <table className="w-full border-collapse text-left text-xs sm:text-sm">
                   <thead>
                     <tr className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-500">
-                      <th className="px-4 py-3">Type</th>
-                      <th className="px-4 py-3">Amount</th>
-                      <th className="px-4 py-3">Reference</th>
-                      <th className="px-4 py-3 text-right">Date</th>
+                      <th className="px-4 py-3">
+                        {t.history.ledgerHeaders.type}
+                      </th>
+                      <th className="px-4 py-3">
+                        {t.history.ledgerHeaders.amount}
+                      </th>
+                      <th className="px-4 py-3">
+                        {t.history.ledgerHeaders.reference}
+                      </th>
+                      <th className="px-4 py-3 text-right">
+                        {t.history.ledgerHeaders.date}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-stone-200/70 bg-white">
@@ -277,7 +285,8 @@ export function HistoryClient({
                                 : "secondary"
                             }
                           >
-                            {tx.type.replace("_", " ")}
+                            {t.history.txTypes[tx.type] ??
+                              tx.type.replace("_", " ")}
                           </Badge>
                         </td>
                         <td
@@ -297,7 +306,7 @@ export function HistoryClient({
                             : "—"}
                         </td>
                         <td className="px-4 py-3 text-right font-mono text-xs text-stone-500">
-                          {formatDate(tx.created_at)}
+                          {formatDate(tx.created_at, locale)}
                         </td>
                       </tr>
                     ))}

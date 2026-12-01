@@ -1,58 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  ArrowRight,
   Check,
   CheckCircle2,
   Coins,
+  Gift,
   Loader2,
   Sparkles,
   XCircle,
 } from "lucide-react";
 import { PRICING_PLANS, type PlanId } from "@/lib/plans";
 import { useAuth } from "./AuthProvider";
+import { useLanguage } from "./LanguageProvider";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-
-const COMPARISON_ROWS = [
-  {
-    feature: "Synthesis Engine",
-    free: "Google Cloud TTS (Standard & Neural2)",
-    pro: "BreezeBlue Expressive v2 + Google Cloud",
-  },
-  {
-    feature: "Max Characters per Request",
-    free: "500 characters",
-    pro: "5,000 characters",
-  },
-  {
-    feature: "Voice Design & Audio Tags",
-    free: "Not included",
-    pro: "Full instructions + [laughs], [whispers], [sighs]",
-  },
-  {
-    feature: "Advertising Experience",
-    free: "Ad-supported (Google AdSense)",
-    pro: "100% Ad-Free Studio (with Pro subscription)",
-  },
-  {
-    feature: "CDN Audio Cache Retention",
-    free: "7 days (Cloudflare R2 + Redis)",
-    pro: "30 days + full cloud history replay",
-  },
-  {
-    feature: "Rate Limits & Anti-Bot",
-    free: "Turnstile + 3/min, 10/day anonymous",
-    pro: "No Turnstile · Priority concurrency queue",
-  },
-];
 
 export function PricingClient() {
   const searchParams = useSearchParams();
   const checkoutStatus = searchParams.get("checkout");
   const { user, profile, signInWithGoogle, refreshProfile } = useAuth();
+  const { t } = useLanguage();
 
   const [loadingPlan, setLoadingPlan] = useState<PlanId | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -95,23 +67,18 @@ export function PricingClient() {
     }
   };
 
-  const orderedPlans: PlanId[] = ["credits_500", "pro_monthly", "credits_2000"];
+  const paidPlans: PlanId[] = ["credits_500", "pro_monthly", "credits_2000"];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Checkout Feedback Banners */}
       {checkoutStatus === "success" && (
         <div className="mb-8 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm text-emerald-900">
           <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" />
           <div>
-            <p className="font-semibold">Payment confirmed!</p>
+            <p className="font-semibold">{t.pricing.checkoutSuccessTitle}</p>
             <p className="text-xs text-emerald-800">
-              Your Pro credits are being added to your balance via Stripe
-              webhook. Current balance:{" "}
-              <span className="font-mono font-semibold">
-                {profile?.credits_balance ?? 0} credits
-              </span>
-              .
+              {t.pricing.checkoutSuccessDesc(profile?.credits_balance ?? 0)}
             </p>
           </div>
         </div>
@@ -120,23 +87,21 @@ export function PricingClient() {
       {checkoutStatus === "canceled" && (
         <div className="mb-8 flex items-center gap-3 rounded-xl border border-stone-200 bg-stone-100 px-4 py-3 text-sm text-stone-700">
           <XCircle className="h-5 w-5 shrink-0 text-stone-500" />
-          <span>Checkout was canceled. No charges were made.</span>
+          <span>{t.pricing.checkoutCanceled}</span>
         </div>
       )}
 
       {/* Header */}
       <div className="mx-auto max-w-2xl text-center">
         <h1 className="text-3xl font-bold tracking-tight text-stone-950 sm:text-4xl">
-          Transparent Dual-Engine Pricing
+          {t.pricing.title}
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
-          Start free with Google Cloud voices. Upgrade with flexible credit packs
-          or an ad-free Pro Studio subscription for BreezeBlue expressive speech.
-          Every new account receives{" "}
-          <strong className="font-semibold text-stone-900">
-            100 free trial credits
+          {t.pricing.subtitlePrefix}
+          <strong className="font-semibold text-stone-950">
+            {t.pricing.subtitleStrong}
           </strong>
-          .
+          {t.pricing.subtitleSuffix}
         </p>
       </div>
 
@@ -149,10 +114,85 @@ export function PricingClient() {
         </div>
       )}
 
-      {/* Stripe Checkout Plans */}
-      <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-        {orderedPlans.map((planId) => {
+      {/* 4-Column Pricing Grid: Free Lead-Gen Plan + 3 Paid Stripe Plans */}
+      <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+        {/* FREE LEAD-GEN PLAN ($0 + 100 Limited Pro Credits) */}
+        <div className="studio-surface flex flex-col justify-between rounded-2xl border-teal-700/40 bg-[#f7fbfa] p-6">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-stone-950">
+                {t.pricing.freePlan.name}
+              </h2>
+              <Badge variant="free">
+                <Gift className="h-3 w-3" />
+                {t.pricing.freePlan.badge}
+              </Badge>
+            </div>
+
+            <p className="mt-2 text-xs leading-relaxed text-stone-600">
+              {t.pricing.freePlan.tagline}
+            </p>
+
+            <div className="mt-5 flex items-baseline gap-1.5">
+              <span className="text-4xl font-bold tracking-tight text-stone-950">
+                {t.pricing.freePlan.priceDisplay}
+              </span>
+              <span className="text-xs font-medium text-stone-500">
+                / {t.pricing.freePlan.cycle}
+              </span>
+            </div>
+
+            <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-teal-200/80 bg-teal-50 px-2.5 py-1 font-mono text-xs font-semibold text-teal-900">
+              <Coins className="h-3.5 w-3.5 text-teal-700" />
+              {t.pricing.freePlan.creditsChip}
+            </div>
+
+            <ul className="mt-6 space-y-2.5 text-xs text-stone-700">
+              {t.pricing.freePlan.features.map((feat) => (
+                <li key={feat} className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700" />
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {!user ? (
+            <Button
+              id="claim-free-plan-btn"
+              type="button"
+              size="lg"
+              variant="default"
+              onClick={() => void signInWithGoogle("/")}
+              className="mt-7 w-full"
+            >
+              <Gift className="h-4 w-4" />
+              {t.pricing.freePlan.ctaGuest}
+            </Button>
+          ) : profile?.tier === "pro" ? (
+            <Button
+              type="button"
+              size="lg"
+              variant="secondary"
+              disabled
+              className="mt-7 w-full"
+            >
+              {t.pricing.freePlan.ctaProUser}
+            </Button>
+          ) : (
+            <Button asChild size="lg" variant="outline" className="mt-7 w-full">
+              <Link href="/">
+                {t.pricing.freePlan.ctaCurrent}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          )}
+        </div>
+
+        {/* PAID STRIPE PLANS */}
+        {paidPlans.map((planId) => {
           const plan = PRICING_PLANS[planId];
+          const copy = t.pricing.plans[planId];
           const isProSub = plan.id === "pro_monthly";
           const isBusy = loadingPlan === planId;
 
@@ -161,24 +201,25 @@ export function PricingClient() {
               key={plan.id}
               className={cn(
                 "studio-surface flex flex-col justify-between rounded-2xl p-6 transition-transform",
-                isProSub && "border-amber-700/50 bg-[#fffdf9] ring-1 ring-amber-700/15"
+                isProSub &&
+                  "border-amber-700/50 bg-[#fffdf9] ring-1 ring-amber-700/15"
               )}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-lg font-bold text-stone-950">
-                    {plan.name}
+                  <h2 className="text-base font-bold text-stone-950">
+                    {copy.name}
                   </h2>
-                  {plan.badge && (
-                    <Badge variant={isProSub ? "pro" : "free"}>
+                  {copy.badge && (
+                    <Badge variant={isProSub ? "pro" : "secondary"}>
                       {isProSub && <Sparkles className="h-3 w-3" />}
-                      {plan.badge}
+                      {copy.badge}
                     </Badge>
                   )}
                 </div>
 
                 <p className="mt-2 text-xs leading-relaxed text-stone-600">
-                  {plan.tagline}
+                  {copy.tagline}
                 </p>
 
                 <div className="mt-5 flex items-baseline gap-1.5">
@@ -186,18 +227,17 @@ export function PricingClient() {
                     {plan.priceDisplay}
                   </span>
                   <span className="text-xs font-medium text-stone-500">
-                    {plan.billingCycle === "monthly" ? "/ month" : "one-time"}
+                    {copy.cycle}
                   </span>
                 </div>
 
                 <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-stone-100 px-2.5 py-1 font-mono text-xs font-semibold text-stone-800">
                   <Coins className="h-3.5 w-3.5 text-amber-700" />
-                  {plan.credits.toLocaleString()} credits
-                  {plan.billingCycle === "monthly" ? " / mo" : ""}
+                  {plan.credits.toLocaleString()} {copy.creditsSuffix}
                 </div>
 
                 <ul className="mt-6 space-y-2.5 text-xs text-stone-700">
-                  {plan.features.map((feat) => (
+                  {copy.features.map((feat) => (
                     <li key={feat} className="flex items-start gap-2">
                       <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700" />
                       <span>{feat}</span>
@@ -218,14 +258,12 @@ export function PricingClient() {
                 {isBusy ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Redirecting to Stripe...
+                    {t.pricing.ctaRedirecting}
                   </>
                 ) : !user ? (
-                  "Sign in & Purchase"
-                ) : isProSub ? (
-                  "Subscribe to Pro Studio"
+                  t.pricing.ctaSignInPurchase
                 ) : (
-                  `Buy ${plan.credits.toLocaleString()} Credits`
+                  copy.ctaBuy
                 )}
               </Button>
             </div>
@@ -236,35 +274,26 @@ export function PricingClient() {
       {/* Billing Formula Transparency Card */}
       <div className="mt-10 rounded-2xl border border-stone-200 bg-stone-100/70 p-6">
         <h3 className="text-sm font-semibold text-stone-950">
-          How BreezeBlue Weighted Credits Work
+          {t.pricing.billingTitle}
         </h3>
         <div className="mt-3 grid grid-cols-1 gap-4 text-xs text-stone-600 sm:grid-cols-3">
           <div className="rounded-xl border border-stone-200 bg-white p-3.5">
             <p className="font-mono font-semibold text-stone-900">
-              CJK Characters = 2 units
+              {t.pricing.billingCards.cjkTitle}
             </p>
-            <p className="mt-1">
-              Han ideographs (Chinese), Hiragana/Katakana, and Hangul count as 2
-              billable units each.
-            </p>
+            <p className="mt-1">{t.pricing.billingCards.cjkDesc}</p>
           </div>
           <div className="rounded-xl border border-stone-200 bg-white p-3.5">
             <p className="font-mono font-semibold text-stone-900">
-              Latin & Symbols = 1 unit
+              {t.pricing.billingCards.latinTitle}
             </p>
-            <p className="mt-1">
-              English letters, digits, spaces, punctuation, and emoji count as 1
-              billable unit each.
-            </p>
+            <p className="mt-1">{t.pricing.billingCards.latinDesc}</p>
           </div>
           <div className="rounded-xl border border-stone-200 bg-white p-3.5">
             <p className="font-mono font-semibold text-stone-900">
-              credits = ceil(units / 10)
+              {t.pricing.billingCards.formulaTitle}
             </p>
-            <p className="mt-1">
-              Zero credits charged on CDN cache hits, and automatic atomic
-              refunds if an upstream job ever fails.
-            </p>
+            <p className="mt-1">{t.pricing.billingCards.formulaDesc}</p>
           </div>
         </div>
       </div>
@@ -272,7 +301,7 @@ export function PricingClient() {
       {/* Free vs Pro Comparison Table */}
       <div className="mt-12">
         <h2 className="text-xl font-bold tracking-tight text-stone-950">
-          Free Tier vs. Pro Tier Comparison
+          {t.pricing.compareTitle}
         </h2>
 
         <div className="studio-surface mt-4 overflow-hidden rounded-2xl">
@@ -281,18 +310,18 @@ export function PricingClient() {
               <thead>
                 <tr className="border-b border-stone-200 bg-stone-50">
                   <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-stone-500">
-                    Capability
+                    {t.pricing.compareHeaders.capability}
                   </th>
                   <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-teal-800">
-                    Free Tier
+                    {t.pricing.compareHeaders.free}
                   </th>
                   <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-amber-800">
-                    Pro Tier
+                    {t.pricing.compareHeaders.pro}
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-200/80 text-xs sm:text-sm">
-                {COMPARISON_ROWS.map((row) => (
+                {t.pricing.compareRows.map((row) => (
                   <tr key={row.feature} className="bg-white">
                     <td className="px-5 py-3.5 font-medium text-stone-900">
                       {row.feature}

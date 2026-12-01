@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ShieldCheck } from "lucide-react";
+import { useLanguage } from "./LanguageProvider";
 
 declare global {
   interface Window {
@@ -37,12 +38,12 @@ export function TurnstileWidget({
   onExpire,
   resetKey,
 }: TurnstileWidgetProps) {
+  const { t } = useLanguage();
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
   const [scriptReady, setScriptReady] = useState(false);
 
-  // Keep latest callbacks in refs to avoid re-mounting widget on every parent render
   const onVerifyRef = useRef(onVerify);
   const onExpireRef = useRef(onExpire);
   onVerifyRef.current = onVerify;
@@ -113,9 +114,11 @@ export function TurnstileWidget({
       <div className="flex items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs text-stone-600">
         <ShieldCheck className="h-4 w-4 text-teal-700 shrink-0" />
         <span>
-          Turnstile protection active in production (set{" "}
-          <code className="font-mono text-[11px]">NEXT_PUBLIC_TURNSTILE_SITE_KEY</code>
-          ).
+          {t.turnstile.devHintPrefix}
+          <code className="font-mono text-[11px]">
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY
+          </code>
+          {t.turnstile.devHintSuffix}
         </span>
       </div>
     );

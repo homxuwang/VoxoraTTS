@@ -7,6 +7,7 @@ import {
   Check,
   Coins,
   Eraser,
+  Gift,
   Loader2,
   Play,
   SlidersHorizontal,
@@ -26,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { AdSlot } from "./AdSlot";
 import { AudioPlayer } from "./AudioPlayer";
 import { useAuth } from "./AuthProvider";
+import { useLanguage } from "./LanguageProvider";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -49,6 +51,7 @@ const PRO_VOICES = getVoicesByProvider("breeze");
 
 export function StudioWorkspace() {
   const { user, profile, signInWithGoogle, updateCreditsBalance } = useAuth();
+  const { t } = useLanguage();
 
   const [provider, setProvider] = useState<TTSProviderName>("google");
   const [selectedVoice, setSelectedVoice] = useState<VoiceOption>(FREE_VOICES[0]);
@@ -64,7 +67,6 @@ export function StudioWorkspace() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [generatedTrack, setGeneratedTrack] = useState<GeneratedTrack | null>(null);
 
-  // Voice preview state
   const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(null);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -208,12 +210,13 @@ export function StudioWorkspace() {
     writeStr(36, "data");
     view.setUint32(40, numSamples * 2, true);
 
-    const freqs = provider === "breeze" ? [440, 554.37, 659.25] : [392, 493.88, 587.33];
+    const freqs =
+      provider === "breeze" ? [440, 554.37, 659.25] : [392, 493.88, 587.33];
     for (let i = 0; i < numSamples; i++) {
-      const t = i / sampleRate;
+      const tSec = i / sampleRate;
       const env = Math.sin((Math.PI * i) / numSamples) * 0.22;
       const tone =
-        freqs.reduce((acc, f) => acc + Math.sin(2 * Math.PI * f * t), 0) /
+        freqs.reduce((acc, f) => acc + Math.sin(2 * Math.PI * f * tSec), 0) /
         freqs.length;
       const sample = Math.max(-1, Math.min(1, tone * env));
       view.setInt16(44 + i * 2, sample * 0x7fff, true);
@@ -226,15 +229,16 @@ export function StudioWorkspace() {
     setErrorMessage(null);
 
     if (costEstimate.charCount === 0) {
-      setErrorMessage("Please enter text to synthesize.");
+      setErrorMessage(t.studio.errors.emptyText);
       return;
     }
 
     if (isOverLimit) {
       setErrorMessage(
-        `Text exceeds the ${maxChars.toLocaleString()}-character limit for ${
-          provider === "google" ? "Free Tier" : "Pro Tier"
-        }.`
+        t.studio.errors.overLimit(
+          maxChars.toLocaleString(),
+          provider === "google" ? t.studio.engineFree : t.studio.enginePro
+        )
       );
       return;
     }
@@ -248,7 +252,7 @@ export function StudioWorkspace() {
         audioUrl: demoUrl,
         provider,
         voiceId: selectedVoice.id,
-        voiceName: `${selectedVoice.name} (Static Preview)`,
+        voiceName: `${selectedVoice.name} (Preview)`,
         charCount: costEstimate.charCount,
         billableUnits: costEstimate.billableUnits,
         creditsCharged: 0,
@@ -279,7 +283,7 @@ export function StudioWorkspace() {
       process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY &&
       !turnstileToken
     ) {
-      setErrorMessage("Please complete the Turnstile verification check first.");
+      setErrorMessage(t.studio.errors.turnstileRequired);
       return;
     }
 
@@ -307,7 +311,7 @@ export function StudioWorkspace() {
       const data = await response.json();
 
       if (!response.ok) {
-        setErrorMessage(data.error || "Failed to generate audio.");
+        setErrorMessage(data.error || t.studio.errors.generateFailed);
         if (typeof data.remainingBalance === "number") {
           updateCreditsBalance(data.remainingBalance);
         }
@@ -330,7 +334,7 @@ export function StudioWorkspace() {
         updateCreditsBalance(data.remainingBalance);
       }
     } catch {
-      setErrorMessage("Network error while contacting the synthesis server.");
+      setErrorMessage(t.studio.errors.networkError);
     } finally {
       setIsGenerating(false);
       if (provider === "google") {
@@ -342,29 +346,59 @@ export function StudioWorkspace() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Studio Heading */}
-      <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-stone-950 sm:text-3xl">
-            Dual-Engine Voice Studio
+            {t.studio.title}
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-stone-600">
-            Generate crisp free speech with Google Cloud Neural2, or switch to
-            BreezeBlue Pro for studio-grade expressive voices, Voice Design
-            prompting, and Audio Tags.
+            {t.studio.subtitle}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-stone-500">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
           <span className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1">
             <span className="h-2 w-2 rounded-full bg-teal-600" />
-            Free: Google TTS (500 chars)
+            {t.studio.freeChip}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1">
             <span className="h-2 w-2 rounded-full bg-amber-600" />
-            Pro: BreezeBlue (5,000 chars)
+            {t.studio.proChip}
           </span>
         </div>
       </div>
+
+      {/* Lead-Gen Free Plan Banner (visible to signed-out visitors) */}
+      {!user && (
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-teal-200/90 bg-teal-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-800 text-white shadow-2xs">
+              <Gift className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-stone-950">
+                {t.studio.leadBannerTitle}
+              </p>
+              <p className="mt-0.5 text-xs text-stone-600">
+                {t.studio.leadBannerDesc}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link href="/pricing">{t.studio.leadBannerPricing}</Link>
+            </Button>
+            <Button
+              size="sm"
+              variant="default"
+              onClick={() => void signInWithGoogle("/")}
+            >
+              {t.studio.leadBannerCta}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Main Two-Column Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -381,10 +415,10 @@ export function StudioWorkspace() {
                   {provider === "breeze" ? (
                     <>
                       <Sparkles className="h-3 w-3" />
-                      BreezeBlue Pro
+                      {t.studio.enginePro}
                     </>
                   ) : (
-                    "Google Cloud Free"
+                    t.studio.engineFree
                   )}
                 </Badge>
                 <span className="text-sm font-semibold text-stone-900">
@@ -402,7 +436,7 @@ export function StudioWorkspace() {
                   variant="ghost"
                   onClick={() => setText(selectedVoice.sampleText)}
                 >
-                  Use sample
+                  {t.studio.useSample}
                 </Button>
                 <Button
                   type="button"
@@ -410,10 +444,10 @@ export function StudioWorkspace() {
                   variant="ghost"
                   onClick={() => setText("")}
                   disabled={text.length === 0}
-                  aria-label="Clear script"
+                  aria-label={t.studio.clear}
                 >
                   <Eraser className="h-3.5 w-3.5" />
-                  Clear
+                  {t.studio.clear}
                 </Button>
               </div>
             </div>
@@ -423,7 +457,7 @@ export function StudioWorkspace() {
               <div className="mb-3.5 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="mr-1 text-xs font-medium text-stone-500">
-                    Audio Tags:
+                    {t.studio.audioTagsLabel}
                   </span>
                   {AUDIO_TAG_PRESETS.map((preset) => (
                     <button
@@ -432,7 +466,7 @@ export function StudioWorkspace() {
                       onClick={() => handleInsertAudioTag(preset.tag)}
                       className="rounded-md border border-amber-200/90 bg-amber-50/70 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-900 transition-colors hover:bg-amber-100 cursor-pointer"
                     >
-                      {preset.tag}
+                      {t.studio.audioTags[preset.tag] ?? preset.tag}
                     </button>
                   ))}
                 </div>
@@ -443,7 +477,7 @@ export function StudioWorkspace() {
                     className="mb-1 flex items-center gap-1.5 text-xs font-medium text-stone-600"
                   >
                     <Wand2 className="h-3.5 w-3.5 text-amber-700" />
-                    Voice Design / Delivery Instruction (optional)
+                    {t.studio.instructionsLabel}
                   </label>
                   <input
                     id="voice-design-instructions"
@@ -451,7 +485,7 @@ export function StudioWorkspace() {
                     value={instructions}
                     onChange={(e) => setInstructions(e.target.value)}
                     maxLength={500}
-                    placeholder="e.g., Warm documentary narrator, measured cadence, slight smile on the closing line..."
+                    placeholder={t.studio.instructionsPlaceholder}
                     className="w-full rounded-lg border border-stone-200 bg-stone-50/70 px-3 py-2 text-xs text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/15"
                   />
                 </div>
@@ -470,8 +504,8 @@ export function StudioWorkspace() {
               rows={7}
               placeholder={
                 provider === "breeze"
-                  ? "Write or paste your script in English, Chinese, or mixed languages. Try inserting audio tags like [laughs] or [whispers]..."
-                  : "Write or paste up to 500 characters in English or Chinese..."
+                  ? t.studio.placeholderPro
+                  : t.studio.placeholderFree
               }
               className={cn(
                 "w-full resize-y rounded-xl border bg-stone-50/50 p-4 text-[15px] leading-relaxed text-stone-950 placeholder:text-stone-400 transition-colors focus:bg-white focus:outline-none focus:ring-2",
@@ -497,12 +531,15 @@ export function StudioWorkspace() {
                   </span>
                   <span className="text-stone-400">/</span>
                   <span className="text-stone-600">
-                    {maxChars.toLocaleString()} chars
+                    {maxChars.toLocaleString()} {t.studio.charsLabel}
                   </span>
                   {provider === "breeze" && costEstimate.charCount > 0 && (
                     <span className="hidden sm:inline text-stone-500">
-                      ({costEstimate.cjkCount} CJK×2 + {costEstimate.otherCount}×1 ={" "}
-                      {costEstimate.billableUnits} units)
+                      {t.studio.unitsFormula(
+                        costEstimate.cjkCount,
+                        costEstimate.otherCount,
+                        costEstimate.billableUnits
+                      )}
                     </span>
                   )}
                 </div>
@@ -510,7 +547,7 @@ export function StudioWorkspace() {
                 <div className="flex items-center gap-1.5 font-mono">
                   {provider === "google" ? (
                     <span className="font-semibold text-teal-800">
-                      0 credits · Free Tier
+                      {t.studio.freeCostLabel}
                     </span>
                   ) : (
                     <span
@@ -520,7 +557,7 @@ export function StudioWorkspace() {
                       )}
                     >
                       <Coins className="h-3.5 w-3.5" />
-                      {costEstimate.credits} credits est.
+                      {t.studio.proCostLabel(costEstimate.credits)}
                     </span>
                   )}
                 </div>
@@ -548,9 +585,11 @@ export function StudioWorkspace() {
 
               {provider === "breeze" && (
                 <p className="mt-1.5 text-[11px] text-stone-500">
-                  BreezeBlue billing: CJK = 2 units, Latin/symbols = 1 unit, 1 credit
-                  = 10 units (rounded up). Identical cached generations cost{" "}
-                  <strong className="font-medium text-stone-700">0 credits</strong>.
+                  {t.studio.breezeBillingHintPrefix}
+                  <strong className="font-medium text-stone-700">
+                    {t.studio.breezeBillingHintZero}
+                  </strong>
+                  .
                 </p>
               )}
             </div>
@@ -559,7 +598,7 @@ export function StudioWorkspace() {
             <div className="mt-4 flex items-center gap-4 rounded-xl border border-stone-200/70 bg-white px-4 py-3">
               <div className="flex items-center gap-2 text-xs font-medium text-stone-700 shrink-0">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-stone-500" />
-                <span>Speaking Speed</span>
+                <span>{t.studio.speakingSpeed}</span>
               </div>
               <Slider
                 value={[speakingRate]}
@@ -567,7 +606,7 @@ export function StudioWorkspace() {
                 max={1.5}
                 step={0.05}
                 onValueChange={([val]) => setSpeakingRate(val)}
-                aria-label="Speaking speed"
+                aria-label={t.studio.speakingSpeed}
               />
               <span className="w-12 text-right font-mono text-xs font-semibold text-stone-800">
                 {speakingRate.toFixed(2)}x
@@ -599,7 +638,7 @@ export function StudioWorkspace() {
                       href="/pricing"
                       className="mt-1.5 inline-block font-semibold underline underline-offset-2 hover:text-red-950"
                     >
-                      Top up Pro credits →
+                      {t.studio.topUpLink}
                     </Link>
                   )}
                 </div>
@@ -611,28 +650,27 @@ export function StudioWorkspace() {
               <div className="text-xs text-stone-500">
                 {provider === "breeze" && !user ? (
                   <span>
-                    Sign in with Google to get{" "}
+                    {t.studio.signInTrialHintPrefix}
                     <strong className="font-semibold text-stone-800">
-                      100 free trial credits
+                      {t.studio.signInTrialHintStrong}
                     </strong>
                     .
                   </span>
                 ) : hasInsufficientCredits ? (
                   <span className="text-red-700">
-                    Need {costEstimate.credits} credits (you have{" "}
-                    {profile?.credits_balance ?? 0}).{" "}
+                    {t.studio.insufficientHint(
+                      costEstimate.credits,
+                      profile?.credits_balance ?? 0
+                    )}{" "}
                     <Link
                       href="/pricing"
                       className="font-semibold underline underline-offset-2"
                     >
-                      Add credits
+                      {t.studio.addCredits}
                     </Link>
                   </span>
                 ) : (
-                  <span>
-                    Output format: <strong className="font-mono text-stone-700">MP3</strong>{" "}
-                    · Delivered via Cloudflare R2 CDN
-                  </span>
+                  <span>{t.studio.outputHint}</span>
                 )}
               </div>
 
@@ -648,22 +686,22 @@ export function StudioWorkspace() {
                   isOverLimit ||
                   hasInsufficientCredits
                 }
-                className="w-full sm:w-auto sm:min-w-[190px]"
+                className="w-full sm:w-auto sm:min-w-[195px]"
               >
                 {isGenerating ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Synthesizing...
+                    {t.studio.synthesizing}
                   </>
-                ) : provider === "breeze" && !user ? (
-                  "Sign in to Generate"
+                ) : provider === "breeze" && !user && !isStaticPreview ? (
+                  t.studio.signInToGenerate
                 ) : provider === "breeze" ? (
                   <>
                     <Sparkles className="h-4 w-4" />
-                    Generate ({costEstimate.credits} cr)
+                    {t.studio.generatePro(costEstimate.credits)}
                   </>
                 ) : (
-                  "Generate Free Audio"
+                  t.studio.generateFree
                 )}
               </Button>
             </div>
@@ -676,10 +714,10 @@ export function StudioWorkspace() {
                 src={generatedTrack.audioUrl}
                 title={`${generatedTrack.voiceName} · ${
                   generatedTrack.provider === "breeze"
-                    ? "BreezeBlue Pro"
-                    : "Google Cloud Free"
+                    ? t.studio.enginePro
+                    : t.studio.engineFree
                 }`}
-                subtitle={`${generatedTrack.charCount} characters · Job ${generatedTrack.jobId.slice(
+                subtitle={`${generatedTrack.charCount} ${t.studio.charsLabel} · #${generatedTrack.jobId.slice(
                   0,
                   8
                 )}`}
@@ -694,11 +732,10 @@ export function StudioWorkspace() {
           ) : (
             <div className="rounded-2xl border border-dashed border-stone-300/80 bg-white/60 px-6 py-5 text-center">
               <p className="text-sm font-medium text-stone-700">
-                Your synthesized MP3 player will appear here
+                {t.studio.emptyPlayerTitle}
               </p>
               <p className="mt-1 text-xs text-stone-500">
-                Includes interactive waveform scrubbing, playback speed control,
-                and instant MP3 download.
+                {t.studio.emptyPlayerDesc}
               </p>
             </div>
           )}
@@ -706,7 +743,7 @@ export function StudioWorkspace() {
 
         {/* RIGHT COLUMN: Voice Selector Tabs + Compliant Sidebar AdSlot */}
         <aside
-          aria-label="Voice library selector"
+          aria-label={t.studio.voiceLibrary}
           className="flex flex-col gap-6 lg:col-span-5"
         >
           <div className="studio-surface rounded-2xl p-5">
@@ -714,14 +751,14 @@ export function StudioWorkspace() {
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-stone-900">
-                    Voice Library
+                    {t.studio.voiceLibrary}
                   </h2>
                   <div className="flex items-center gap-1 rounded-lg bg-stone-100 p-0.5 text-[11px]">
                     {(
                       [
-                        { key: "all", label: "All" },
-                        { key: "en", label: "English" },
-                        { key: "zh", label: "Chinese" },
+                        { key: "all", label: t.studio.filterAll },
+                        { key: "en", label: t.studio.filterEn },
+                        { key: "zh", label: t.studio.filterZh },
                       ] as const
                     ).map((opt) => (
                       <button
@@ -743,14 +780,14 @@ export function StudioWorkspace() {
 
                 <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="google" id="tab-free-voices">
-                    Free Voices
+                    {t.studio.tabFreeVoices}
                     <span className="ml-1 font-mono text-[11px] text-stone-500">
                       ({FREE_VOICES.length})
                     </span>
                   </TabsTrigger>
                   <TabsTrigger value="breeze" id="tab-pro-voices">
                     <Sparkles className="h-3.5 w-3.5 text-amber-700" />
-                    Pro Voices
+                    {t.studio.tabProVoices}
                     <span className="ml-1 font-mono text-[11px] text-stone-500">
                       ({PRO_VOICES.length})
                     </span>
@@ -765,6 +802,9 @@ export function StudioWorkspace() {
                   previewingVoiceId={previewingVoiceId}
                   onSelect={(voice) => setSelectedVoice(voice)}
                   onPreview={handlePreviewVoice}
+                  emptyLabel={t.studio.noVoicesMatch}
+                  playLabel={t.studio.playPreview}
+                  stopLabel={t.studio.stopPreview}
                 />
               </TabsContent>
 
@@ -775,17 +815,18 @@ export function StudioWorkspace() {
                   previewingVoiceId={previewingVoiceId}
                   onSelect={(voice) => setSelectedVoice(voice)}
                   onPreview={handlePreviewVoice}
+                  emptyLabel={t.studio.noVoicesMatch}
+                  playLabel={t.studio.playPreview}
+                  stopLabel={t.studio.stopPreview}
                 />
               </TabsContent>
             </Tabs>
           </div>
 
-          {/* Compliant AdSense Sidebar Display Slot (generously separated from interactive controls) */}
           <AdSlot placement="sidebar" />
         </aside>
       </div>
 
-      {/* Compliant AdSense Footer Banner Slot (hidden automatically for Pro subscribers) */}
       <div className="mt-10">
         <AdSlot placement="banner" />
       </div>
@@ -799,18 +840,22 @@ function VoiceList({
   previewingVoiceId,
   onSelect,
   onPreview,
+  emptyLabel,
+  playLabel,
+  stopLabel,
 }: {
   voices: VoiceOption[];
   selectedVoiceId: string;
   previewingVoiceId: string | null;
   onSelect: (voice: VoiceOption) => void;
   onPreview: (voice: VoiceOption) => void;
+  emptyLabel: string;
+  playLabel: string;
+  stopLabel: string;
 }) {
   if (voices.length === 0) {
     return (
-      <p className="py-8 text-center text-xs text-stone-500">
-        No voices match the current language filter.
-      </p>
+      <p className="py-8 text-center text-xs text-stone-500">{emptyLabel}</p>
     );
   }
 
@@ -887,12 +932,8 @@ function VoiceList({
                 e.stopPropagation();
                 onPreview(voice);
               }}
-              aria-label={
-                isPreviewing
-                  ? `Stop preview for ${voice.name}`
-                  : `Preview ${voice.name}`
-              }
-              title={isPreviewing ? "Stop preview" : "Play voice preview"}
+              aria-label={isPreviewing ? stopLabel : playLabel}
+              title={isPreviewing ? stopLabel : playLabel}
               className={cn(
                 "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer",
                 isPreviewing

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useAuth } from "./AuthProvider";
+import { useLanguage } from "./LanguageProvider";
 import { cn } from "@/lib/utils";
 
 declare global {
@@ -12,22 +13,14 @@ declare global {
 }
 
 export interface AdSlotProps {
-  /** Logical placement key */
   placement: "banner" | "sidebar";
-  /** AdSense slot ID override (defaults to env vars) */
   slotId?: string;
   className?: string;
 }
 
-/**
- * Policy-compliant Google AdSense display slot.
- * - Automatically hidden for authenticated Pro subscribers (`tier === "pro"`).
- * - Always clearly labeled "Advertisement" and positioned well away from
- *   interactive buttons/controls to prevent accidental clicks.
- * - Never incentivizes or forces ad interaction.
- */
 export function AdSlot({ placement, slotId, className }: AdSlotProps) {
   const { profile } = useAuth();
+  const { t } = useLanguage();
   const pushedRef = useRef(false);
 
   const clientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
@@ -59,19 +52,19 @@ export function AdSlot({ placement, slotId, className }: AdSlotProps) {
 
   return (
     <aside
-      aria-label="Advertisement"
+      aria-label={t.ad.advertisement}
       className={cn(
         "rounded-xl border border-stone-200/90 bg-stone-100/70 p-3 text-center",
         className
       )}
     >
       <div className="mb-2 flex items-center justify-between px-1 text-[11px] font-medium uppercase tracking-wider text-stone-500">
-        <span>Advertisement</span>
+        <span>{t.ad.advertisement}</span>
         <Link
           href="/pricing"
           className="normal-case tracking-normal text-stone-500 underline decoration-stone-300 underline-offset-2 hover:text-stone-800"
         >
-          Remove ads with Pro
+          {t.ad.removeAds}
         </Link>
       </div>
 
@@ -99,11 +92,12 @@ export function AdSlot({ placement, slotId, className }: AdSlotProps) {
           )}
         >
           <p className="text-xs font-medium text-stone-600">
-            Google AdSense Compliant Display Slot (
-            {placement === "banner" ? "Responsive Banner" : "Sidebar Rectangle"})
+            {t.ad.placeholderTitle(placement)}
           </p>
           <p className="mt-1 text-[11px] text-stone-400">
-            Configure <code className="font-mono">NEXT_PUBLIC_ADSENSE_CLIENT_ID</code> to serve live ads for free-tier traffic.
+            {t.ad.placeholderHintPrefix}
+            <code className="font-mono">NEXT_PUBLIC_ADSENSE_CLIENT_ID</code>
+            {t.ad.placeholderHintSuffix}
           </p>
         </div>
       )}

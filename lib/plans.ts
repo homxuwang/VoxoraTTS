@@ -14,6 +14,8 @@ export interface PricingPlan {
   features: string[];
 }
 
+export const FREE_STARTER_CREDITS = 100;
+
 export const PRICING_PLANS: Record<PlanId, PricingPlan> = {
   credits_500: {
     id: "credits_500",

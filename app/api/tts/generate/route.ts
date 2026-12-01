@@ -30,6 +30,7 @@ import {
   getVoiceById,
   getVoiceFreeChannel,
   isFreeProvider,
+  loadOpenSourceNodePool,
   PRO_TIER_MAX_CHARS,
   resolveOpenSourceFallbackVoice,
   type SynthesizeExtraParams,
@@ -368,7 +369,7 @@ export async function POST(request: NextRequest) {
         const canFallbackToOpenSource =
           providerName === "google" &&
           freeChannel === "massive" &&
-          Boolean(process.env.OPENSOURCE_TTS_BASE_URL);
+          loadOpenSourceNodePool().length > 0;
 
         if (!canFallbackToOpenSource) {
           throw primaryErr;

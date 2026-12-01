@@ -1,21 +1,30 @@
 import { NextResponse } from "next/server";
 import { getCloudflareBindings } from "@/lib/cloudflare";
-import { isD1Configured } from "@/lib/db/d1";
+import {
+  getCurrentMonthKey,
+  getMonthlyAccountUsageSummary,
+  isD1Configured,
+} from "@/lib/db/d1";
+import {
+  loadBreezeAccountPool,
+  loadGoogleAccountPool,
+  loadMiMoAccountPool,
+  loadOpenSourceNodePool,
+} from "@/lib/tts";
 
 /**
  * Secret-free deployment diagnostics endpoint.
  * Open GET /api/health after deploying to Cloudflare Workers to verify
- * D1 / R2 / KV bindings and configured TTS / Auth / Billing secrets.
+ * D1 / R2 / KV bindings, configured multi-account pools, and live monthly balance.
  */
 export async function GET() {
   const bindings = await getCloudflareBindings();
   const d1Ready = await isD1Configured();
 
-  const googleTtsReady = Boolean(
-    process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON ||
-      (process.env.GOOGLE_CLOUD_CLIENT_EMAIL &&
-        process.env.GOOGLE_CLOUD_PRIVATE_KEY)
-  );
+  const googleAccounts = loadGoogleAccountPool();
+  const openSourceNodes = loadOpenSourceNodePool();
+  const mimoAccounts = loadMiMoAccountPool();
+  const breezeAccounts = loadBreezeAccountPool();
 
   const r2Ready = Boolean(
     process.env.R2_PUBLIC_URL &&
@@ -24,6 +33,9 @@ export async function GET() {
           process.env.R2_SECRET_ACCESS_KEY &&
           process.env.R2_BUCKET_NAME))
   );
+
+  const monthKey = getCurrentMonthKey();
+  const monthlyUsage = await getMonthlyAccountUsageSummary(monthKey);
 
   const checks = {
     runtime: bindings ? "cloudflare-workers" : "node",
@@ -38,10 +50,26 @@ export async function GET() {
       r2PublicUrl: Boolean(process.env.R2_PUBLIC_URL),
     },
     models: {
-      googleCloudTts: googleTtsReady,
-      openSourceTts: Boolean(process.env.OPENSOURCE_TTS_BASE_URL),
-      xiaomiMiMoTts: Boolean(process.env.MIMO_API_KEY),
-      breezeBlueTts: Boolean(process.env.BREEZE_API_KEY),
+      googleCloudTts: googleAccounts.length > 0,
+      googleCloudAccounts: googleAccounts.length,
+      openSourceTts: openSourceNodes.length > 0,
+      openSourceNodes: openSourceNodes.length,
+      xiaomiMiMoTts: mimoAccounts.length > 0,
+      xiaomiMiMoAccounts: mimoAccounts.length,
+      breezeBlueTts: breezeAccounts.length > 0,
+      breezeBlueAccounts: breezeAccounts.length,
+    },
+    loadBalancer: {
+      month: monthKey,
+      strategy: "least-monthly-chars-per-sku + auto-failover",
+      accounts: monthlyUsage.map((row) => ({
+        provider: row.provider,
+        bucket: row.bucket,
+        accountId: row.account_id,
+        charsUsed: row.chars_used,
+        requestsCount: row.requests_count,
+        inCooldown: row.cooldown_until > Date.now(),
+      })),
     },
     securityAndAuth: {
       sessionSecret: Boolean(process.env.AUTH_SESSION_SECRET),

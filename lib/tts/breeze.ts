@@ -10,6 +10,7 @@ import {
   normalizeTTSText,
   PRO_TIER_MAX_CHARS,
 } from "./billing";
+import { loadKeyPoolFromEnv, runWithBalancedAccounts } from "./loadbalancer";
 import type {
   CostEstimate,
   SynthesizeRequest,
@@ -17,29 +18,37 @@ import type {
   TTSProvider,
 } from "./types";
 
-const MAX_RETRIES = 4;
+const MAX_RETRIES = 2;
 const BASE_BACKOFF_MS = 600;
-const MAX_BACKOFF_MS = 12_000;
+const MAX_BACKOFF_MS = 10_000;
 
-let cachedBreezeClient: BreezeBlueClient | null = null;
+const clientCache = new Map<string, BreezeBlueClient>();
 
-function getBreezeClient(): BreezeBlueClient {
-  if (cachedBreezeClient) {
-    return cachedBreezeClient;
-  }
+/**
+ * Loads 1..N BreezeBlue API keys from:
+ * - `BREEZE_API_KEYS` (comma/newline separated)
+ * - `BREEZE_API_KEY_1..10`
+ * - Legacy single `BREEZE_API_KEY`
+ */
+export function loadBreezeAccountPool(): Array<{ id: string; value: string }> {
+  return loadKeyPoolFromEnv({
+    pluralEnv: "BREEZE_API_KEYS",
+    singularEnv: "BREEZE_API_KEY",
+    idPrefix: "breeze",
+  });
+}
 
-  const apiKey = process.env.BREEZE_API_KEY;
-  if (!apiKey) {
-    throw new Error("BREEZE_API_KEY is not configured.");
-  }
+function getBreezeClient(apiKey: string): BreezeBlueClient {
+  const existing = clientCache.get(apiKey);
+  if (existing) return existing;
 
-  cachedBreezeClient = new BreezeBlueClient({
+  const client = new BreezeBlueClient({
     apiKey,
     baseUrl: process.env.BREEZE_API_BASE_URL || undefined,
     timeout: 45_000,
   });
-
-  return cachedBreezeClient;
+  clientCache.set(apiKey, client);
+  return client;
 }
 
 function parseRetryAfterMs(error: unknown): number | null {
@@ -96,6 +105,13 @@ export class BreezeBlueTTSProvider implements TTSProvider {
   }
 
   async synthesize(request: SynthesizeRequest): Promise<SynthesizeResult> {
+    const accounts = loadBreezeAccountPool();
+    if (accounts.length === 0) {
+      throw new Error(
+        "BREEZE_API_KEY (or BREEZE_API_KEYS / BREEZE_API_KEY_1..3) is not configured."
+      );
+    }
+
     const normalizedText = normalizeTTSText(request.text);
     const estimate = this.estimateCost(normalizedText);
 
@@ -113,8 +129,6 @@ export class BreezeBlueTTSProvider implements TTSProvider {
       throw new Error("An idempotencyKey (UUID) is required for BreezeBlue synthesis.");
     }
 
-    const client = getBreezeClient();
-
     const payload: TextToSpeechRequest = {
       text: normalizedText,
       modelId: request.extraParams?.modelId ?? "breeze-tts-2",
@@ -127,60 +141,81 @@ export class BreezeBlueTTSProvider implements TTSProvider {
       },
     };
 
-    let lastError: unknown;
+    const { result } = await runWithBalancedAccounts({
+      provider: "breeze",
+      bucket: "default",
+      accounts,
+      charCount: estimate.charCount,
+      execute: async (account) => {
+        const client = getBreezeClient(account.value);
+        let lastError: unknown;
 
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-      try {
-        const audioResponse = await client.textToSpeech.convert(
-          request.voiceId,
-          payload,
-          {
-            outputFormat: request.outputFormat ?? "mp3",
-            headers: {
-              "Idempotency-Key": request.idempotencyKey,
-            },
+        for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+          try {
+            const audioResponse = await client.textToSpeech.convert(
+              request.voiceId,
+              payload,
+              {
+                outputFormat: request.outputFormat ?? "mp3",
+                headers: {
+                  "Idempotency-Key": request.idempotencyKey,
+                },
+              }
+            );
+
+            const bytes = await audioResponse.bytes();
+            if (!bytes || bytes.byteLength === 0) {
+              throw new Error(
+                `BreezeBlue API returned empty audio payload on ${account.id}.`
+              );
+            }
+
+            return {
+              audioBuffer: Buffer.from(bytes),
+              contentType: audioResponse.contentType || "audio/mpeg",
+              upstreamJobId: audioResponse.historyItemId,
+            };
+          } catch (error) {
+            lastError = error;
+
+            if (
+              !isRetryableBreezeError(error) ||
+              attempt === MAX_RETRIES ||
+              accounts.length > 1
+            ) {
+              throw error;
+            }
+
+            const retryAfterMs = parseRetryAfterMs(error);
+            const exponentialDelay = Math.min(
+              MAX_BACKOFF_MS,
+              BASE_BACKOFF_MS * Math.pow(2, attempt)
+            );
+            const jitter = Math.floor(Math.random() * 250);
+            const delayMs =
+              retryAfterMs !== null
+                ? Math.min(MAX_BACKOFF_MS, retryAfterMs + jitter)
+                : exponentialDelay + jitter;
+
+            await sleep(delayMs);
           }
-        );
-
-        const bytes = await audioResponse.bytes();
-        if (!bytes || bytes.byteLength === 0) {
-          throw new Error("BreezeBlue API returned empty audio payload.");
         }
 
-        return {
-          audioBuffer: Buffer.from(bytes),
-          contentType: audioResponse.contentType || "audio/mpeg",
-          provider: this.name,
-          voiceId: request.voiceId,
-          charCount: estimate.charCount,
-          billableUnits: estimate.billableUnits,
-          creditsCost: estimate.credits,
-          upstreamJobId: audioResponse.historyItemId,
-        };
-      } catch (error) {
-        lastError = error;
+        throw lastError instanceof Error
+          ? lastError
+          : new Error(`BreezeBlue synthesis failed on ${account.id}.`);
+      },
+    });
 
-        if (!isRetryableBreezeError(error) || attempt === MAX_RETRIES) {
-          throw error;
-        }
-
-        const retryAfterMs = parseRetryAfterMs(error);
-        const exponentialDelay = Math.min(
-          MAX_BACKOFF_MS,
-          BASE_BACKOFF_MS * Math.pow(2, attempt)
-        );
-        const jitter = Math.floor(Math.random() * 250);
-        const delayMs =
-          retryAfterMs !== null
-            ? Math.min(MAX_BACKOFF_MS, retryAfterMs + jitter)
-            : exponentialDelay + jitter;
-
-        await sleep(delayMs);
-      }
-    }
-
-    throw lastError instanceof Error
-      ? lastError
-      : new Error("BreezeBlue synthesis failed after maximum retries.");
+    return {
+      audioBuffer: result.audioBuffer,
+      contentType: result.contentType,
+      provider: this.name,
+      voiceId: request.voiceId,
+      charCount: estimate.charCount,
+      billableUnits: estimate.billableUnits,
+      creditsCost: estimate.credits,
+      upstreamJobId: result.upstreamJobId,
+    };
   }
 }

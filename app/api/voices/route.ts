@@ -1,5 +1,6 @@
 import { BreezeBlueClient } from "@breeze.blue/sdk";
 import { NextResponse } from "next/server";
+import { loadBreezeAccountPool } from "@/lib/tts/breeze";
 import type { VoiceLanguageGroup, VoiceOption } from "@/lib/tts/types";
 import { VOICE_CATALOG } from "@/lib/tts/voices";
 
@@ -29,7 +30,7 @@ function normalizeGender(raw: string | null | undefined): VoiceOption["gender"] 
 }
 
 async function fetchLiveBreezeVoices(): Promise<VoiceOption[]> {
-  const apiKey = process.env.BREEZE_API_KEY;
+  const apiKey = loadBreezeAccountPool()[0]?.value;
   if (!apiKey) return [];
 
   if (

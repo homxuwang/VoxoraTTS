@@ -71,29 +71,34 @@ npx wrangler secret put AUTH_SESSION_SECRET
 # Cloudflare Turnstile 防刷（在 Cloudflare Dashboard → Turnstile 创建）
 npx wrangler secret put TURNSTILE_SECRET_KEY
 
-# 免费模型（共用同一份 Google Cloud 服务账号）：
-# - 免费基础版：Chirp 3: HD（100万字/月免费）+ Neural2（100万字/月免费），单次 500 字
-# - 免费海量版：WaveNet（400万字/月免费）+ Standard（400万字/月免费），单次 1,500 字
-npx wrangler secret put GOOGLE_CLOUD_CLIENT_EMAIL
-npx wrangler secret put GOOGLE_CLOUD_PRIVATE_KEY
-# 或者：npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON
+# 免费模型：支持单账户或多账户（最多 10 个）按月字符数自动均匀分流 + 故障自动切换！
+# 【多账户配置方式 A（推荐，每个账户粘贴其 JSON 的 Base64 或原始 JSON）】：
+npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_1
+npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_2
+npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_3
+# 或者使用拆分的 EMAIL/KEY：GOOGLE_CLOUD_CLIENT_EMAIL_1/_2/_3 + GOOGLE_CLOUD_PRIVATE_KEY_1/_2/_3
+# 【多账户配置方式 B（单个 JSON 数组 Secret 一次配齐）】：
+# npx wrangler secret put GOOGLE_CLOUD_CREDENTIALS_POOL
+# 【单账户兼容】：GOOGLE_CLOUD_CLIENT_EMAIL + GOOGLE_CLOUD_PRIVATE_KEY
 
-# 可选：免费海量版自建开源 TTS（兼容 OpenAI /v1/audio/speech，如 Kokoro-FastAPI / CosyVoice / Edge-TTS）
-# 配置后不仅可直接选择开源音色，还能在 Google WaveNet 触及配额时自动兜底切换
+# 可选：免费海量版自建开源 TTS（支持逗号分隔多节点 OPENSOURCE_TTS_BASE_URLS 均匀分流）
 npx wrangler secret put OPENSOURCE_TTS_BASE_URL
+# 多节点示例：npx wrangler secret put OPENSOURCE_TTS_BASE_URLS
 # 如果你的开源 TTS 需要 Bearer 鉴权，再设置：
 # npx wrangler secret put OPENSOURCE_TTS_API_KEY
 ```
 
 > 客户端公开变量（`NEXT_PUBLIC_TURNSTILE_SITE_KEY`、`NEXT_PUBLIC_ADSENSE_CLIENT_ID` 等）可写入 `wrangler.jsonc` 的 `vars` 或在构建前以环境变量传入。
 
-### 2. 收费模型密钥（按需配置）
+### 2. 收费模型密钥（同样支持多账户均分流量）
 ```bash
-# 小米 MiMo-V2.5-TTS（https://platform.xiaomimimo.com 获取）
+# 小米 MiMo-V2.5-TTS（单账户填 MIMO_API_KEY；3 账户逗号分隔填 MIMO_API_KEYS="sk-1,sk-2,sk-3"）
 npx wrangler secret put MIMO_API_KEY
+# 或多账户：npx wrangler secret put MIMO_API_KEYS
 
-# BreezeBlue v2（https://breeze.blue 获取）
+# BreezeBlue v2（单账户填 BREEZE_API_KEY；3 账户逗号分隔填 BREEZE_API_KEYS="k1,k2,k3"）
 npx wrangler secret put BREEZE_API_KEY
+# 或多账户：npx wrangler secret put BREEZE_API_KEYS
 ```
 
 ### 3. Google 一键登录与 Stripe 支付（按需配置）

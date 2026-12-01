@@ -587,3 +587,146 @@ export async function getUserHistory(userId: string): Promise<{
     transactions: txRes.results.map(mapTransactionRow),
   };
 }
+
+// -----------------------------------------------------------------------------
+// Multi-Account Traffic Balancing (Monthly Character Usage & Cooldowns)
+// -----------------------------------------------------------------------------
+
+export interface ProviderAccountUsageRow {
+  month_key: string;
+  provider: string;
+  bucket: string;
+  account_id: string;
+  chars_used: number;
+  requests_count: number;
+  cooldown_until: number;
+  last_error: string | null;
+  updated_at: string;
+}
+
+export function getCurrentMonthKey(): string {
+  const now = new Date();
+  const y = now.getUTCFullYear();
+  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
+}
+
+export async function getAccountUsageMap(
+  provider: string,
+  bucket: string,
+  monthKey = getCurrentMonthKey()
+): Promise<Map<string, ProviderAccountUsageRow>> {
+  const map = new Map<string, ProviderAccountUsageRow>();
+  if (!(await isD1Configured())) return map;
+
+  try {
+    const res = await executeQuery(
+      `SELECT month_key, provider, bucket, account_id, chars_used, requests_count, cooldown_until, last_error, updated_at
+       FROM provider_account_usage
+       WHERE month_key = ? AND provider = ? AND bucket = ?`,
+      [monthKey, provider, bucket]
+    );
+    for (const row of res.results) {
+      const mapped: ProviderAccountUsageRow = {
+        month_key: String(row.month_key),
+        provider: String(row.provider),
+        bucket: String(row.bucket),
+        account_id: String(row.account_id),
+        chars_used: Number(row.chars_used ?? 0),
+        requests_count: Number(row.requests_count ?? 0),
+        cooldown_until: Number(row.cooldown_until ?? 0),
+        last_error: (row.last_error as string | null) ?? null,
+        updated_at: String(row.updated_at ?? ""),
+      };
+      map.set(mapped.account_id, mapped);
+    }
+  } catch (err) {
+    // Gracefully degrade if migration 0004 hasn't been applied yet
+    console.warn("[d1] getAccountUsageMap skipped:", err);
+  }
+  return map;
+}
+
+export async function recordAccountUsage(
+  provider: string,
+  bucket: string,
+  accountId: string,
+  charsUsed: number,
+  monthKey = getCurrentMonthKey()
+): Promise<void> {
+  if (!(await isD1Configured())) return;
+  try {
+    await executeQuery(
+      `INSERT INTO provider_account_usage (month_key, provider, bucket, account_id, chars_used, requests_count, cooldown_until, last_error, updated_at)
+       VALUES (?, ?, ?, ?, ?, 1, 0, NULL, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+       ON CONFLICT(month_key, provider, bucket, account_id) DO UPDATE SET
+         chars_used = chars_used + excluded.chars_used,
+         requests_count = requests_count + 1,
+         cooldown_until = 0,
+         last_error = NULL,
+         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
+      [monthKey, provider, bucket, accountId, Math.max(0, Math.round(charsUsed))]
+    );
+  } catch (err) {
+    console.warn("[d1] recordAccountUsage skipped:", err);
+  }
+}
+
+export async function markAccountCooldown(
+  provider: string,
+  bucket: string,
+  accountId: string,
+  cooldownUntilMs: number,
+  errorMessage: string,
+  monthKey = getCurrentMonthKey()
+): Promise<void> {
+  if (!(await isD1Configured())) return;
+  try {
+    await executeQuery(
+      `INSERT INTO provider_account_usage (month_key, provider, bucket, account_id, chars_used, requests_count, cooldown_until, last_error, updated_at)
+       VALUES (?, ?, ?, ?, 0, 0, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+       ON CONFLICT(month_key, provider, bucket, account_id) DO UPDATE SET
+         cooldown_until = excluded.cooldown_until,
+         last_error = excluded.last_error,
+         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
+      [
+        monthKey,
+        provider,
+        bucket,
+        accountId,
+        cooldownUntilMs,
+        errorMessage.slice(0, 300),
+      ]
+    );
+  } catch (err) {
+    console.warn("[d1] markAccountCooldown skipped:", err);
+  }
+}
+
+export async function getMonthlyAccountUsageSummary(
+  monthKey = getCurrentMonthKey()
+): Promise<ProviderAccountUsageRow[]> {
+  if (!(await isD1Configured())) return [];
+  try {
+    const res = await executeQuery(
+      `SELECT month_key, provider, bucket, account_id, chars_used, requests_count, cooldown_until, last_error, updated_at
+       FROM provider_account_usage
+       WHERE month_key = ?
+       ORDER BY provider ASC, bucket ASC, account_id ASC`,
+      [monthKey]
+    );
+    return res.results.map((row) => ({
+      month_key: String(row.month_key),
+      provider: String(row.provider),
+      bucket: String(row.bucket),
+      account_id: String(row.account_id),
+      chars_used: Number(row.chars_used ?? 0),
+      requests_count: Number(row.requests_count ?? 0),
+      cooldown_until: Number(row.cooldown_until ?? 0),
+      last_error: (row.last_error as string | null) ?? null,
+      updated_at: String(row.updated_at ?? ""),
+    }));
+  } catch {
+    return [];
+  }
+}

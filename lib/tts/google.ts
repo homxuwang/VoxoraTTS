@@ -4,6 +4,7 @@ import {
   getMaxCharsForVoice,
   normalizeTTSText,
 } from "./billing";
+import { runWithBalancedAccounts } from "./loadbalancer";
 import type {
   CostEstimate,
   SynthesizeRequest,
@@ -12,49 +13,145 @@ import type {
 } from "./types";
 import { getVoiceById } from "./voices";
 
-interface ServiceAccountCredentials {
+export interface GoogleServiceAccount {
+  id: string;
   client_email: string;
   private_key: string;
 }
 
-let cachedAccessToken: { token: string; expiresAtMs: number } | null = null;
+const accessTokenCache = new Map<
+  string,
+  { token: string; expiresAtMs: number }
+>();
 
-function loadServiceAccountCredentials(): ServiceAccountCredentials {
-  const rawJsonEnv = process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON;
-  if (rawJsonEnv) {
-    const trimmed = rawJsonEnv.trim();
-    const jsonStr = trimmed.startsWith("{")
-      ? trimmed
-      : Buffer.from(trimmed, "base64").toString("utf-8");
-    const parsed = JSON.parse(jsonStr) as Partial<ServiceAccountCredentials>;
-    if (!parsed.client_email || !parsed.private_key) {
-      throw new Error(
-        "GOOGLE_APPLICATION_CREDENTIALS_JSON must contain client_email and private_key."
-      );
-    }
-    return {
-      client_email: parsed.client_email,
-      private_key: parsed.private_key.replace(/\\n/g, "\n"),
-    };
-  }
-
-  const clientEmail = process.env.GOOGLE_CLOUD_CLIENT_EMAIL;
-  const privateKey = process.env.GOOGLE_CLOUD_PRIVATE_KEY;
-
-  if (!clientEmail || !privateKey) {
+function parseServiceAccountJson(
+  raw: string,
+  fallbackId: string
+): GoogleServiceAccount {
+  const trimmed = raw.trim();
+  const jsonStr = trimmed.startsWith("{")
+    ? trimmed
+    : Buffer.from(trimmed, "base64").toString("utf-8");
+  const parsed = JSON.parse(jsonStr) as Partial<GoogleServiceAccount>;
+  if (!parsed.client_email || !parsed.private_key) {
     throw new Error(
-      "Google Cloud TTS credentials are not configured. Set GOOGLE_CLOUD_CLIENT_EMAIL and GOOGLE_CLOUD_PRIVATE_KEY (or GOOGLE_APPLICATION_CREDENTIALS_JSON)."
+      `Google service account (${fallbackId}) must contain client_email and private_key.`
     );
   }
-
   return {
-    client_email: clientEmail,
-    private_key: privateKey.replace(/\\n/g, "\n"),
+    id: parsed.id?.trim() || fallbackId,
+    client_email: parsed.client_email.trim(),
+    private_key: parsed.private_key.replace(/\\n/g, "\n"),
   };
 }
 
+/**
+ * Loads all configured Google Cloud TTS service accounts (1 to 10+ accounts).
+ *
+ * Supported configuration styles (can be combined; deduplicated by client_email):
+ * 1. JSON array (raw or Base64): `GOOGLE_CLOUD_CREDENTIALS_POOL`
+ * 2. Numbered accounts (`_1` .. `_10`):
+ *    - `GOOGLE_CLOUD_CLIENT_EMAIL_1` + `GOOGLE_CLOUD_PRIVATE_KEY_1` (or `GOOGLE_APPLICATION_CREDENTIALS_JSON_1`)
+ *    - `GOOGLE_CLOUD_CLIENT_EMAIL_2` + `GOOGLE_CLOUD_PRIVATE_KEY_2` (or `GOOGLE_APPLICATION_CREDENTIALS_JSON_2`)
+ *    - `GOOGLE_CLOUD_CLIENT_EMAIL_3` + `GOOGLE_CLOUD_PRIVATE_KEY_3` (or `GOOGLE_APPLICATION_CREDENTIALS_JSON_3`)
+ * 3. Single legacy account:
+ *    - `GOOGLE_APPLICATION_CREDENTIALS_JSON` or `GOOGLE_CLOUD_CLIENT_EMAIL` + `GOOGLE_CLOUD_PRIVATE_KEY`
+ */
+export function loadGoogleAccountPool(): GoogleServiceAccount[] {
+  const accounts: GoogleServiceAccount[] = [];
+  const seenEmails = new Set<string>();
+
+  const pushUnique = (acct: GoogleServiceAccount) => {
+    const key = acct.client_email.toLowerCase();
+    if (seenEmails.has(key)) return;
+    seenEmails.add(key);
+    accounts.push(acct);
+  };
+
+  // 1. JSON pool secret
+  const poolRaw = process.env.GOOGLE_CLOUD_CREDENTIALS_POOL?.trim();
+  if (poolRaw) {
+    try {
+      const jsonStr = poolRaw.startsWith("[")
+        ? poolRaw
+        : Buffer.from(poolRaw, "base64").toString("utf-8");
+      const parsed = JSON.parse(jsonStr) as Array<Partial<GoogleServiceAccount>>;
+      if (Array.isArray(parsed)) {
+        parsed.forEach((item, idx) => {
+          if (item?.client_email && item?.private_key) {
+            pushUnique({
+              id: item.id?.trim() || `google-${idx + 1}`,
+              client_email: item.client_email.trim(),
+              private_key: item.private_key.replace(/\\n/g, "\n"),
+            });
+          }
+        });
+      }
+    } catch (err) {
+      console.error("[google-tts] Invalid GOOGLE_CLOUD_CREDENTIALS_POOL:", err);
+    }
+  }
+
+  // 2. Numbered accounts (_1 .. _10)
+  for (let i = 1; i <= 10; i++) {
+    const jsonEnv = process.env[`GOOGLE_APPLICATION_CREDENTIALS_JSON_${i}`]?.trim();
+    if (jsonEnv) {
+      try {
+        pushUnique(parseServiceAccountJson(jsonEnv, `google-${i}`));
+      } catch (err) {
+        console.error(
+          `[google-tts] Invalid GOOGLE_APPLICATION_CREDENTIALS_JSON_${i}:`,
+          err
+        );
+      }
+      continue;
+    }
+
+    const email = process.env[`GOOGLE_CLOUD_CLIENT_EMAIL_${i}`]?.trim();
+    const key = process.env[`GOOGLE_CLOUD_PRIVATE_KEY_${i}`]?.trim();
+    if (email && key) {
+      pushUnique({
+        id: `google-${i}`,
+        client_email: email,
+        private_key: key.replace(/\\n/g, "\n"),
+      });
+    }
+  }
+
+  // 3. Legacy single account
+  const singleJson = process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON?.trim();
+  if (singleJson) {
+    try {
+      pushUnique(parseServiceAccountJson(singleJson, "google-default"));
+    } catch (err) {
+      console.error("[google-tts] Invalid GOOGLE_APPLICATION_CREDENTIALS_JSON:", err);
+    }
+  } else {
+    const email = process.env.GOOGLE_CLOUD_CLIENT_EMAIL?.trim();
+    const key = process.env.GOOGLE_CLOUD_PRIVATE_KEY?.trim();
+    if (email && key) {
+      pushUnique({
+        id: "google-default",
+        client_email: email,
+        private_key: key.replace(/\\n/g, "\n"),
+      });
+    }
+  }
+
+  return accounts;
+}
+
+function getGoogleSkuBucket(voiceId: string): string {
+  if (voiceId.includes("-Chirp3-HD-")) return "chirp3_hd";
+  if (voiceId.includes("-Neural2-")) return "neural2";
+  if (voiceId.includes("-Wavenet-")) return "wavenet";
+  if (voiceId.includes("-Standard-")) return "standard";
+  return "other";
+}
+
 function toBase64Url(input: string | Uint8Array): string {
-  const buf = typeof input === "string" ? Buffer.from(input, "utf8") : Buffer.from(input);
+  const buf =
+    typeof input === "string" ? Buffer.from(input, "utf8") : Buffer.from(input);
   return buf
     .toString("base64")
     .replace(/\+/g, "-")
@@ -75,17 +172,18 @@ function pemToArrayBuffer(pem: string): ArrayBuffer {
 }
 
 /**
- * Mints a short-lived Google OAuth2 access token directly via Web Crypto RS256 JWT.
- * 100% compatible with Cloudflare Workers (zero gRPC / protobuf native dependencies).
+ * Mints and caches a short-lived Google OAuth2 access token per Service Account
+ * using Web Crypto RS256 JWT (100% Cloudflare Workers compatible).
  */
-async function getGoogleAccessToken(): Promise<string> {
-  if (cachedAccessToken && Date.now() < cachedAccessToken.expiresAtMs - 60_000) {
-    return cachedAccessToken.token;
+async function getGoogleAccessToken(
+  creds: GoogleServiceAccount
+): Promise<string> {
+  const cached = accessTokenCache.get(creds.client_email);
+  if (cached && Date.now() < cached.expiresAtMs - 60_000) {
+    return cached.token;
   }
 
-  const creds = loadServiceAccountCredentials();
   const nowSec = Math.floor(Date.now() / 1000);
-
   const header = toBase64Url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claimSet = toBase64Url(
     JSON.stringify({
@@ -125,7 +223,9 @@ async function getGoogleAccessToken(): Promise<string> {
 
   if (!tokenRes.ok) {
     const errText = await tokenRes.text().catch(() => "");
-    throw new Error(`Google OAuth2 token exchange failed (${tokenRes.status}): ${errText}`);
+    throw new Error(
+      `Google OAuth2 token exchange failed for ${creds.id} (${tokenRes.status}): ${errText}`
+    );
   }
 
   const tokenJson = (await tokenRes.json()) as {
@@ -134,15 +234,17 @@ async function getGoogleAccessToken(): Promise<string> {
   };
 
   if (!tokenJson.access_token) {
-    throw new Error("Google OAuth2 response did not contain access_token.");
+    throw new Error(
+      `Google OAuth2 response did not contain access_token for ${creds.id}.`
+    );
   }
 
-  cachedAccessToken = {
+  accessTokenCache.set(creds.client_email, {
     token: tokenJson.access_token,
     expiresAtMs: Date.now() + (tokenJson.expires_in ?? 3600) * 1000,
-  };
+  });
 
-  return cachedAccessToken.token;
+  return tokenJson.access_token;
 }
 
 export class GoogleCloudTTSProvider implements TTSProvider {
@@ -155,6 +257,13 @@ export class GoogleCloudTTSProvider implements TTSProvider {
   }
 
   async synthesize(request: SynthesizeRequest): Promise<SynthesizeResult> {
+    const accounts = loadGoogleAccountPool();
+    if (accounts.length === 0) {
+      throw new Error(
+        "Google Cloud TTS credentials are not configured. Set GOOGLE_CLOUD_CLIENT_EMAIL_1/_2/_3 + GOOGLE_CLOUD_PRIVATE_KEY_1/_2/_3, GOOGLE_CLOUD_CREDENTIALS_POOL, or GOOGLE_CLOUD_CLIENT_EMAIL + GOOGLE_CLOUD_PRIVATE_KEY."
+      );
+    }
+
     const normalizedText = normalizeTTSText(request.text);
     const estimate = this.estimateCost(normalizedText);
 
@@ -196,38 +305,51 @@ export class GoogleCloudTTSProvider implements TTSProvider {
           pitch: Math.min(20.0, Math.max(-20.0, pitch)),
         };
 
-    const accessToken = await getGoogleAccessToken();
+    const skuBucket = getGoogleSkuBucket(request.voiceId);
 
-    const response = await fetch(
-      "https://texttospeech.googleapis.com/v1/text:synthesize",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          input: { text: normalizedText },
-          voice: {
-            languageCode,
-            name: request.voiceId,
-          },
-          audioConfig,
-        }),
-      }
-    );
+    const { result: audioBuffer } = await runWithBalancedAccounts({
+      provider: "google",
+      bucket: skuBucket,
+      accounts,
+      charCount: estimate.charCount,
+      execute: async (account) => {
+        const accessToken = await getGoogleAccessToken(account);
+        const response = await fetch(
+          "https://texttospeech.googleapis.com/v1/text:synthesize",
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              input: { text: normalizedText },
+              voice: {
+                languageCode,
+                name: request.voiceId,
+              },
+              audioConfig,
+            }),
+          }
+        );
 
-    if (!response.ok) {
-      const errBody = await response.text().catch(() => "");
-      throw new Error(`Google Cloud TTS REST error (${response.status}): ${errBody}`);
-    }
+        if (!response.ok) {
+          const errBody = await response.text().catch(() => "");
+          throw new Error(
+            `Google Cloud TTS REST error on ${account.id} (${response.status}): ${errBody}`
+          );
+        }
 
-    const data = (await response.json()) as { audioContent?: string };
-    if (!data.audioContent) {
-      throw new Error("Google Cloud TTS returned empty audio content.");
-    }
+        const data = (await response.json()) as { audioContent?: string };
+        if (!data.audioContent) {
+          throw new Error(
+            `Google Cloud TTS returned empty audio content on ${account.id}.`
+          );
+        }
 
-    const audioBuffer = Buffer.from(data.audioContent, "base64");
+        return Buffer.from(data.audioContent, "base64");
+      },
+    });
 
     return {
       audioBuffer,

@@ -26,10 +26,15 @@ export function getTTSProvider(provider: TTSProviderName): TTSProvider {
 export * from "./types";
 export * from "./billing";
 export * from "./voices";
-export { GoogleCloudTTSProvider } from "./google";
+export { GoogleCloudTTSProvider, loadGoogleAccountPool } from "./google";
 export {
   OpenSourceTTSProvider,
+  loadOpenSourceNodePool,
   resolveOpenSourceFallbackVoice,
 } from "./opensource";
-export { MiMoTTSProvider, MIMO_VOICE_DESIGN_ID } from "./mimo";
-export { BreezeBlueTTSProvider } from "./breeze";
+export {
+  MiMoTTSProvider,
+  MIMO_VOICE_DESIGN_ID,
+  loadMiMoAccountPool,
+} from "./mimo";
+export { BreezeBlueTTSProvider, loadBreezeAccountPool } from "./breeze";

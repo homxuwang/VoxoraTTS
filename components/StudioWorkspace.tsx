@@ -109,10 +109,16 @@ export function StudioWorkspace() {
     () => allVoices.filter((v) => v.provider === "google"),
     [allVoices]
   );
+  const mimoVoices = useMemo(
+    () => allVoices.filter((v) => v.provider === "mimo"),
+    [allVoices]
+  );
   const proVoices = useMemo(
     () => allVoices.filter((v) => v.provider === "breeze"),
     [allVoices]
   );
+
+  const isPaidProvider = provider === "mimo" || provider === "breeze";
 
   const maxChars =
     provider === "google" ? FREE_TIER_MAX_CHARS : PRO_TIER_MAX_CHARS;
@@ -124,13 +130,18 @@ export function StudioWorkspace() {
 
   const isOverLimit = costEstimate.charCount > maxChars;
   const hasInsufficientCredits =
-    provider === "breeze" &&
+    isPaidProvider &&
     Boolean(user) &&
     profile !== null &&
     costEstimate.credits > profile.credits_balance;
 
   const filteredVoices = useMemo(() => {
-    const source = provider === "google" ? freeVoices : proVoices;
+    const source =
+      provider === "google"
+        ? freeVoices
+        : provider === "mimo"
+          ? mimoVoices
+          : proVoices;
     const q = searchQuery.trim().toLowerCase();
 
     return source.filter((v) => {
@@ -159,13 +170,30 @@ export function StudioWorkspace() {
       }
       return true;
     });
-  }, [provider, freeVoices, proVoices, languageFilter, genderFilter, searchQuery]);
+  }, [
+    provider,
+    freeVoices,
+    mimoVoices,
+    proVoices,
+    languageFilter,
+    genderFilter,
+    searchQuery,
+  ]);
 
   const handleTabChange = (nextTab: string) => {
     const nextProvider: TTSProviderName =
-      nextTab === "breeze" ? "breeze" : "google";
+      nextTab === "breeze"
+        ? "breeze"
+        : nextTab === "mimo"
+          ? "mimo"
+          : "google";
     setProvider(nextProvider);
-    const nextList = nextProvider === "google" ? freeVoices : proVoices;
+    const nextList =
+      nextProvider === "google"
+        ? freeVoices
+        : nextProvider === "mimo"
+          ? mimoVoices
+          : proVoices;
     if (nextList.length > 0 && !nextList.some((v) => v.id === selectedVoice.id)) {
       setSelectedVoice(nextList[0]);
     }
@@ -351,7 +379,7 @@ export function StudioWorkspace() {
       return;
     }
 
-    if (provider === "breeze" && !user) {
+    if (isPaidProvider && !user) {
       openAuthModal("register", "/");
       return;
     }
@@ -379,7 +407,7 @@ export function StudioWorkspace() {
           extraParams: {
             speakingRate,
             instructions:
-              provider === "breeze" && instructions.trim()
+              isPaidProvider && instructions.trim()
                 ? instructions.trim()
                 : undefined,
           },
@@ -526,11 +554,16 @@ export function StudioWorkspace() {
             {/* Active Voice Header */}
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/80 pb-3.5">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={provider === "breeze" ? "pro" : "free"}>
+                <Badge variant={isPaidProvider ? "pro" : "free"}>
                   {provider === "breeze" ? (
                     <>
                       <Sparkles className="h-3 w-3" />
                       {t.studio.enginePro}
+                    </>
+                  ) : provider === "mimo" ? (
+                    <>
+                      <Sparkles className="h-3 w-3" />
+                      {isZh ? "收费 · 小米 MiMo-V2.5" : "Paid · MiMo-V2.5-TTS"}
                     </>
                   ) : (
                     t.studio.engineFree
@@ -567,24 +600,26 @@ export function StudioWorkspace() {
               </div>
             </div>
 
-            {/* Pro Expressive Audio Tags Bar */}
-            {provider === "breeze" && (
+            {/* Expressive Audio Tags (BreezeBlue) + Style / Voice Design Instructions (MiMo & BreezeBlue) */}
+            {isPaidProvider && (
               <div className="mb-3.5 space-y-2.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="mr-1 text-xs font-medium text-stone-500">
-                    {t.studio.audioTagsLabel}
-                  </span>
-                  {AUDIO_TAG_PRESETS.map((preset) => (
-                    <button
-                      key={preset.tag}
-                      type="button"
-                      onClick={() => handleInsertAudioTag(preset.tag)}
-                      className="rounded-md border border-amber-200/90 bg-amber-50/70 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-900 transition-colors hover:bg-amber-100 cursor-pointer"
-                    >
-                      {t.studio.audioTags[preset.tag] ?? preset.tag}
-                    </button>
-                  ))}
-                </div>
+                {provider === "breeze" && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="mr-1 text-xs font-medium text-stone-500">
+                      {t.studio.audioTagsLabel}
+                    </span>
+                    {AUDIO_TAG_PRESETS.map((preset) => (
+                      <button
+                        key={preset.tag}
+                        type="button"
+                        onClick={() => handleInsertAudioTag(preset.tag)}
+                        className="rounded-md border border-amber-200/90 bg-amber-50/70 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-900 transition-colors hover:bg-amber-100 cursor-pointer"
+                      >
+                        {t.studio.audioTags[preset.tag] ?? preset.tag}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 <div>
                   <label
@@ -592,7 +627,11 @@ export function StudioWorkspace() {
                     className="mb-1 flex items-center gap-1.5 text-xs font-medium text-stone-600"
                   >
                     <Wand2 className="h-3.5 w-3.5 text-amber-700" />
-                    {t.studio.instructionsLabel}
+                    {selectedVoice.id === "mimo_voicedesign"
+                      ? isZh
+                        ? "MiMo 文字捏声描述（必填：描述年龄、性别、音色与情绪）"
+                        : "MiMo Voice Design Prompt (describe age, timbre, accent & emotion)"
+                      : t.studio.instructionsLabel}
                   </label>
                   <input
                     id="voice-design-instructions"
@@ -600,7 +639,13 @@ export function StudioWorkspace() {
                     value={instructions}
                     onChange={(e) => setInstructions(e.target.value)}
                     maxLength={500}
-                    placeholder={t.studio.instructionsPlaceholder}
+                    placeholder={
+                      selectedVoice.id === "mimo_voicedesign"
+                        ? isZh
+                          ? "例如：25岁温柔清亮的南方女生，说话带一点笑意，语速轻快自然..."
+                          : "e.g., Warm 28-year-old female radio host, calm smile, slightly husky texture..."
+                        : t.studio.instructionsPlaceholder
+                    }
                     className="w-full rounded-lg border border-stone-200 bg-stone-50/70 px-3 py-2 text-xs text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/15"
                   />
                 </div>
@@ -618,7 +663,7 @@ export function StudioWorkspace() {
               onChange={(e) => setText(e.target.value)}
               rows={7}
               placeholder={
-                provider === "breeze"
+                isPaidProvider
                   ? t.studio.placeholderPro
                   : t.studio.placeholderFree
               }
@@ -626,7 +671,7 @@ export function StudioWorkspace() {
                 "w-full resize-y rounded-xl border bg-stone-50/50 p-4 text-[15px] leading-relaxed text-stone-950 placeholder:text-stone-400 transition-colors focus:bg-white focus:outline-none focus:ring-2",
                 isOverLimit
                   ? "border-red-400 focus:border-red-500 focus:ring-red-500/15"
-                  : provider === "breeze"
+                  : isPaidProvider
                     ? "border-stone-200 focus:border-amber-600 focus:ring-amber-600/15"
                     : "border-stone-200 focus:border-teal-700 focus:ring-teal-700/15"
               )}
@@ -648,7 +693,7 @@ export function StudioWorkspace() {
                   <span className="text-stone-600">
                     {maxChars.toLocaleString()} {t.studio.charsLabel}
                   </span>
-                  {provider === "breeze" && costEstimate.charCount > 0 && (
+                  {isPaidProvider && costEstimate.charCount > 0 && (
                     <span className="hidden sm:inline text-stone-500">
                       {t.studio.unitsFormula(
                         costEstimate.cjkCount,
@@ -691,14 +736,14 @@ export function StudioWorkspace() {
                     "h-full rounded-full transition-all duration-150",
                     isOverLimit
                       ? "bg-red-500"
-                      : provider === "breeze"
+                      : isPaidProvider
                         ? "bg-amber-600"
                         : "bg-teal-700"
                   )}
                 />
               </div>
 
-              {provider === "breeze" && (
+              {isPaidProvider && (
                 <p className="mt-1.5 text-[11px] text-stone-500">
                   {t.studio.breezeBillingHintPrefix}
                   <strong className="font-medium text-stone-700">
@@ -763,7 +808,7 @@ export function StudioWorkspace() {
             {/* Primary Generate Action */}
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="text-xs text-stone-500">
-                {provider === "breeze" && !user ? (
+                {isPaidProvider && !user ? (
                   <span>
                     {t.studio.signInTrialHintPrefix}
                     <strong className="font-semibold text-stone-800">
@@ -793,7 +838,7 @@ export function StudioWorkspace() {
                 id="generate-speech-btn"
                 type="button"
                 size="lg"
-                variant={provider === "breeze" ? "pro" : "default"}
+                variant={isPaidProvider ? "pro" : "default"}
                 onClick={() => void handleGenerate()}
                 disabled={
                   isGenerating ||
@@ -808,9 +853,9 @@ export function StudioWorkspace() {
                     <Loader2 className="h-4 w-4 animate-spin" />
                     {t.studio.synthesizing}
                   </>
-                ) : provider === "breeze" && !user && !isStaticPreview ? (
+                ) : isPaidProvider && !user && !isStaticPreview ? (
                   t.studio.signInToGenerate
-                ) : provider === "breeze" ? (
+                ) : isPaidProvider ? (
                   <>
                     <Sparkles className="h-4 w-4" />
                     {t.studio.generatePro(costEstimate.credits)}
@@ -830,7 +875,11 @@ export function StudioWorkspace() {
                 title={`${generatedTrack.voiceName} · ${
                   generatedTrack.provider === "breeze"
                     ? t.studio.enginePro
-                    : t.studio.engineFree
+                    : generatedTrack.provider === "mimo"
+                      ? isZh
+                        ? "收费 · 小米 MiMo-V2.5"
+                        : "Paid · MiMo-V2.5-TTS"
+                      : t.studio.engineFree
                 }`}
                 subtitle={`${generatedTrack.charCount} ${t.studio.charsLabel} · #${generatedTrack.jobId.slice(
                   0,
@@ -892,18 +941,37 @@ export function StudioWorkspace() {
                   </div>
                 </div>
 
-                {/* Free vs Paid Model Tabs */}
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="google" id="tab-free-voices">
+                {/* Free vs Paid Model Tabs (Google / MiMo / BreezeBlue) */}
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger
+                    value="google"
+                    id="tab-free-voices"
+                    className="px-1.5 text-xs"
+                  >
                     {t.studio.tabFreeVoices}
-                    <span className="ml-1 font-mono text-[11px] text-stone-500">
+                    <span className="font-mono text-[10px] text-stone-500">
                       ({freeVoices.length})
                     </span>
                   </TabsTrigger>
-                  <TabsTrigger value="breeze" id="tab-pro-voices">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-700" />
+                  <TabsTrigger
+                    value="mimo"
+                    id="tab-mimo-voices"
+                    className="px-1.5 text-xs"
+                  >
+                    <Sparkles className="h-3 w-3 text-amber-700 shrink-0" />
+                    {isZh ? "收费·MiMo" : "Paid·MiMo"}
+                    <span className="font-mono text-[10px] text-stone-500">
+                      ({mimoVoices.length})
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="breeze"
+                    id="tab-pro-voices"
+                    className="px-1.5 text-xs"
+                  >
+                    <Sparkles className="h-3 w-3 text-amber-700 shrink-0" />
                     {t.studio.tabProVoices}
-                    <span className="ml-1 font-mono text-[11px] text-stone-500">
+                    <span className="font-mono text-[10px] text-stone-500">
                       ({proVoices.length})
                     </span>
                   </TabsTrigger>
@@ -918,8 +986,8 @@ export function StudioWorkspace() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={
                       isZh
-                        ? "搜索音色名、口音、场景（如：粤语、播客、古风、悬疑）..."
-                        : "Search voice, accent, style (e.g., British, ASMR, Podcast)..."
+                        ? "搜索音色名、口音、场景（如：冰糖、粤语、播客、文字捏声）..."
+                        : "Search voice, accent, style (e.g., MiMo, British, ASMR)..."
                     }
                     className="w-full rounded-lg border border-stone-200 bg-stone-50/70 py-1.5 pl-8 pr-8 text-xs text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/15"
                   />
@@ -956,6 +1024,20 @@ export function StudioWorkspace() {
               </div>
 
               <TabsContent value="google" className="mt-3.5">
+                <VoiceList
+                  voices={filteredVoices}
+                  selectedVoiceId={selectedVoice.id}
+                  previewingVoiceId={previewingVoiceId}
+                  onSelect={(voice) => setSelectedVoice(voice)}
+                  onPreview={handlePreviewVoice}
+                  emptyLabel={t.studio.noVoicesMatch}
+                  playLabel={t.studio.playPreview}
+                  stopLabel={t.studio.stopPreview}
+                  isZh={isZh}
+                />
+              </TabsContent>
+
+              <TabsContent value="mimo" className="mt-3.5">
                 <VoiceList
                   voices={filteredVoices}
                   selectedVoiceId={selectedVoice.id}
@@ -1028,7 +1110,7 @@ function VoiceList({
       {voices.map((voice) => {
         const isSelected = voice.id === selectedVoiceId;
         const isPreviewing = previewingVoiceId === voice.id;
-        const isPro = voice.provider === "breeze";
+        const isPro = voice.provider !== "google";
 
         const displayName = isZh && voice.nameZh ? voice.nameZh : voice.name;
         const displayLang =

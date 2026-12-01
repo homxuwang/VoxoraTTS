@@ -37,7 +37,7 @@ export const maxDuration = 60;
 const generateSchema = z.object({
   text: z.string().trim().min(1, "Please enter text to synthesize."),
   voiceId: z.string().min(1, "Voice selection is required."),
-  provider: z.enum(["google", "breeze"]),
+  provider: z.enum(["google", "mimo", "breeze"]),
   turnstileToken: z.string().optional(),
   extraParams: z
     .object({
@@ -69,6 +69,8 @@ export async function POST(request: NextRequest) {
     const { text, voiceId, provider: providerName, turnstileToken, extraParams } =
       parsed.data;
 
+    const isPaidProvider = providerName === "breeze" || providerName === "mimo";
+
     // 1. Validate voice belongs to the requested provider (or is a valid dynamic BreezeBlue voc_* ID)
     const catalogVoice = getVoiceById(voiceId);
     const isDynamicBreezeVoice =
@@ -81,7 +83,7 @@ export async function POST(request: NextRequest) {
       (catalogVoice && catalogVoice.provider !== providerName)
     ) {
       return NextResponse.json(
-        { error: "Selected voice is invalid for this engine." },
+        { error: "Selected voice is invalid for this model." },
         { status: 400 }
       );
     }
@@ -94,11 +96,11 @@ export async function POST(request: NextRequest) {
       languageCode: "en-US",
     };
 
-    // 2. Resolve authenticated Cloudflare D1 profile (optional for free tier, required for pro)
+    // 2. Resolve authenticated Cloudflare D1 profile (optional for free tier, required for paid)
     const user = await getSessionProfile();
     const clientIp = getClientIp(request.headers);
 
-    // 3. Enforce engine-specific anti-abuse & auth gates
+    // 3. Enforce model-specific anti-abuse & auth gates
     if (providerName === "google") {
       // Turnstile verification required for ALL free-tier requests
       const turnstile = await verifyTurnstileToken(turnstileToken, clientIp);
@@ -106,7 +108,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "Human verification failed. Please complete the Turnstile check and try again.",
+              "Human verification failed. Please complete the Cloudflare Turnstile check and try again.",
             code: "TURNSTILE_FAILED",
             turnstileErrors: turnstile.errorCodes,
           },
@@ -156,7 +158,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Sign in with Google to use BreezeBlue Pro voices (includes 100 free trial credits).",
+            "Register or sign in to use Paid models (MiMo-V2.5-TTS / BreezeBlue v2) — includes 100 free trial credits.",
           code: "AUTH_REQUIRED",
         },
         { status: 401 }
@@ -172,9 +174,8 @@ export async function POST(request: NextRequest) {
           volume: providerName === "breeze" ? extraParams.volume : undefined,
           guidanceScale:
             providerName === "breeze" ? extraParams.guidanceScale : undefined,
-          instructions:
-            providerName === "breeze" ? extraParams.instructions : undefined,
-          modelId: providerName === "breeze" ? extraParams.modelId : undefined,
+          instructions: isPaidProvider ? extraParams.instructions : undefined,
+          modelId: isPaidProvider ? extraParams.modelId : undefined,
         }
       : undefined;
 
@@ -202,8 +203,8 @@ export async function POST(request: NextRequest) {
         {
           error:
             providerName === "google"
-              ? `Free tier supports up to ${FREE_TIER_MAX_CHARS} characters per request. Upgrade to Pro for up to ${PRO_TIER_MAX_CHARS.toLocaleString()} characters.`
-              : `Pro tier supports up to ${PRO_TIER_MAX_CHARS.toLocaleString()} characters per request.`,
+              ? `Free tier supports up to ${FREE_TIER_MAX_CHARS} characters per request. Switch to a Paid model for up to ${PRO_TIER_MAX_CHARS.toLocaleString()} characters.`
+              : `Paid models support up to ${PRO_TIER_MAX_CHARS.toLocaleString()} characters per request.`,
           code: "CHARACTER_LIMIT_EXCEEDED",
           charCount: estimate.charCount,
           maxChars,
@@ -246,9 +247,9 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // 6. Cache Miss: Create pending job record & atomically deduct Pro credits in Cloudflare D1
+    // 6. Cache Miss: Create pending job record & atomically deduct credits in Cloudflare D1
     const jobId = randomUUID();
-    const creditsRequired = providerName === "breeze" ? estimate.credits : 0;
+    const creditsRequired = isPaidProvider ? estimate.credits : 0;
     let creditsDeducted = false;
     let remainingBalance: number | null = null;
 
@@ -266,7 +267,7 @@ export async function POST(request: NextRequest) {
       status: "pending",
     }).catch((err) => console.error("[tts/generate] D1 pending insert failed:", err));
 
-    if (providerName === "breeze" && user && creditsRequired > 0) {
+    if (isPaidProvider && user && creditsRequired > 0) {
       if (!(await isD1Configured())) {
         return NextResponse.json(
           {
@@ -382,10 +383,9 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json(
         {
-          error:
-            providerName === "breeze"
-              ? "Audio synthesis failed upstream. Any deducted credits have been automatically refunded."
-              : "Free tier audio synthesis failed. Please try again shortly.",
+          error: isPaidProvider
+            ? "Audio synthesis failed upstream. Any deducted credits have been automatically refunded."
+            : "Free tier audio synthesis failed. Please try again shortly.",
           code: "SYNTHESIS_FAILED",
           details: process.env.NODE_ENV !== "production" ? message : undefined,
           refunded: creditsDeducted,

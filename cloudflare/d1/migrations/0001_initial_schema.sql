@@ -34,7 +34,7 @@ CREATE INDEX IF NOT EXISTS idx_users_stripe_customer
 CREATE TABLE IF NOT EXISTS tts_jobs (
   id TEXT PRIMARY KEY,
   user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
-  provider TEXT NOT NULL CHECK (provider IN ('google', 'breeze')),
+  provider TEXT NOT NULL CHECK (provider IN ('google', 'mimo', 'breeze')),
   voice_id TEXT NOT NULL,
   voice_name TEXT,
   text_preview TEXT,

@@ -120,7 +120,11 @@ function mapJobRow(row: Record<string, unknown>): TTSJob {
   return {
     id: String(row.id),
     user_id: (row.user_id as string | null) ?? null,
-    provider: (row.provider === "breeze" ? "breeze" : "google") as TTSProviderName,
+    provider: (row.provider === "breeze"
+      ? "breeze"
+      : row.provider === "mimo"
+        ? "mimo"
+        : "google") as TTSProviderName,
     voice_id: String(row.voice_id),
     voice_name: (row.voice_name as string | null) ?? null,
     text_preview: (row.text_preview as string | null) ?? null,

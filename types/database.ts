@@ -1,6 +1,6 @@
 export type UserTier = "free" | "pro";
 
-export type TTSProviderName = "google" | "breeze";
+export type TTSProviderName = "google" | "mimo" | "breeze";
 
 export type TTSJobStatus = "pending" | "completed" | "failed";
 

@@ -25,11 +25,12 @@
   - **Audio Storage (`lib/r2.ts`)**: Native zero-egress **Cloudflare R2 Binding (`AUDIO_BUCKET.put`)** on Workers with automatic `@aws-sdk/client-s3` fallback locally.
   - **Two-Tier Cache (`lib/cache.ts`)**: Native **Cloudflare KV Binding (`TTS_CACHE`)** + optional **Upstash Redis** (`7 days` free / `30 days` Pro), checked **before** deducting credits.
 - **Unified TTS Provider Layer (`lib/tts/`)**:
-  - **Free Tier (`GoogleCloudTTSProvider`, `lib/tts/google.ts`)**: Workers-native Web Crypto RS256 Service Account JWT + Google Cloud TTS REST API (`Standard` & `Neural2`, 500-char limit, zero gRPC bloat).
-  - **Pro Tier (`BreezeBlueTTSProvider`, `lib/tts/breeze.ts`)**: `@breeze.blue/sdk` with weighted CJK billing (`CJK = 2 units`, `other = 1 unit`, `credits = Math.ceil(units / 10)`), UUID `Idempotency-Key`, and exponential backoff respecting `Retry-After` on `429` / `503`.
+  - **Free Model (`GoogleCloudTTSProvider`, `lib/tts/google.ts`)**: Workers-native Web Crypto RS256 Service Account JWT + Google Cloud TTS REST API (`Standard` / `Wavenet` / `Neural2`, 500-char limit, zero gRPC bloat).
+  - **Paid Model — Xiaomi MiMo (`MiMoTTSProvider`, `lib/tts/mimo.ts`)**: Calls Xiaomi MiMo's OpenAI-compatible `/v1/chat/completions` audio endpoint (`mimo-v2.5-tts` + `mimo-v2.5-tts-voicedesign`) supporting 9 official voices (`mimo_default`, `冰糖`, `茉莉`, `苏打`, `白桦`, `Mia`, `Chloe`, `Milo`, `Dean`) plus natural-language Voice Design.
+  - **Paid Model — BreezeBlue (`BreezeBlueTTSProvider`, `lib/tts/breeze.ts`)**: `@breeze.blue/sdk` with weighted CJK billing (`CJK = 2 units`, `other = 1 unit`, `credits = Math.ceil(units / 10)`), UUID `Idempotency-Key`, and exponential backoff respecting `Retry-After` on `429` / `503`.
 - **Anti-Abuse & Concurrency (`lib/ratelimit.ts`)**:
-  - **Cloudflare Turnstile** verification on all Free Tier requests.
-  - **Upstash Sliding Window** anonymous IP limits (`3/min` & `10/day`) + atomic Lua ZSET concurrency semaphore (`BREEZE_MAX_CONCURRENCY` with 60s safety TTL).
+  - **Cloudflare Turnstile** verification on all Free Tier & email registration requests.
+  - **Cloudflare KV + Upstash Sliding Window** rate limits (anonymous `3/min`, `10/day`; registered free `5/min`, `30/day`; max 3 signups/IP/day) + atomic Lua ZSET concurrency semaphore (`BREEZE_MAX_CONCURRENCY` with 60s safety TTL).
 
 ---
 
@@ -90,6 +91,7 @@ npx wrangler secret put GOOGLE_OAUTH_CLIENT_SECRET
 npx wrangler secret put GOOGLE_CLOUD_CLIENT_EMAIL
 npx wrangler secret put GOOGLE_CLOUD_PRIVATE_KEY
 npx wrangler secret put BREEZE_API_KEY
+npx wrangler secret put MIMO_API_KEY
 npx wrangler secret put TURNSTILE_SECRET_KEY
 npx wrangler secret put STRIPE_SECRET_KEY
 npx wrangler secret put STRIPE_WEBHOOK_SECRET

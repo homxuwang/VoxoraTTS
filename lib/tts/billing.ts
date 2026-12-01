@@ -89,7 +89,7 @@ export function estimateProviderCost(
   provider: TTSProviderName,
   text: string
 ): CostEstimate {
-  return provider === "breeze"
-    ? estimateBreezeCost(text)
-    : estimateGoogleCost(text);
+  return provider === "google"
+    ? estimateGoogleCost(text)
+    : estimateBreezeCost(text);
 }

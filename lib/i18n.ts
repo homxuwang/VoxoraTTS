@@ -212,12 +212,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     studio: {
       title: "AI 语音合成工作室",
       subtitle:
-        "免费版使用 Google Cloud Neural2 / Standard 模型（含 Cloudflare 防刷保护），收费版使用 BreezeBlue v2 情感模型（支持 Voice Design 提示词与音频标签）。",
-      freeChip: "免费模型：Google Cloud Neural2 / Standard（500 字）",
-      proChip: "收费模型：BreezeBlue v2（5,000 字）",
+        "免费版使用 Google Cloud Neural2 / Standard 模型（含 Cloudflare 防刷保护），收费版提供小米 MiMo-V2.5-TTS 与 BreezeBlue v2 情感模型（支持风格指令、文字捏声与音频标签）。",
+      freeChip: "免费模型：Google Cloud（500 字）",
+      proChip: "收费模型：MiMo-V2.5-TTS / BreezeBlue v2（5,000 字）",
       leadBannerTitle: "免费注册即领 100 限定收费积分",
       leadBannerDesc:
-        "支持邮箱注册或 Google 登录，无需绑卡即可体验收费模型 BreezeBlue v2（约 500 中文或 1,000 英文字符），并提升每日免费额度至 30 次。",
+        "支持邮箱注册或 Google 登录，无需绑卡即可体验收费模型 MiMo-V2.5-TTS 与 BreezeBlue v2（约 500 中文或 1,000 英文字符），并提升每日免费额度至 30 次。",
       leadBannerCta: "免费注册领 100 积分",
       leadBannerPricing: "查看免费套餐",
       enginePro: "收费 · BreezeBlue v2",
@@ -225,11 +225,11 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       useSample: "填入示例",
       clear: "清空",
       audioTagsLabel: "情感音频标签：",
-      instructionsLabel: "Voice Design / 语音表演指令（可选）",
+      instructionsLabel: "Voice Design / 风格与语气指令（可选）",
       instructionsPlaceholder:
-        "例如：温暖沉稳的纪录片旁白风格，语速适中，在最后一句前略作停顿...",
+        "例如：温暖沉稳的纪录片旁白风格，语速适中；或使用 MiMo 文字捏声描述人设...",
       placeholderPro:
-        "输入或粘贴中文、英文或中英混合文案，可点击上方按钮插入 [laughs]、[whispers] 等音频标签...",
+        "输入或粘贴中文、英文或中英混合文案，支持风格指令与情感表达...",
       placeholderFree: "输入或粘贴最多 500 个中英文字符，通过 Cloudflare 验证即可免费合成...",
       charsLabel: "字符",
       unitsFormula: (cjk, other, units) =>
@@ -237,7 +237,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       freeCostLabel: "0 积分 · 免费模型",
       proCostLabel: (credits) => `预计消耗 ${credits} 积分`,
       breezeBillingHintPrefix:
-        "收费模型（BreezeBlue v2）加权计费：中日韩字符 = 2 单位，英文/数字/符号 = 1 单位，每 10 单位向上取整计 1 积分。命中缓存消耗 ",
+        "收费模型（MiMo-V2.5-TTS / BreezeBlue v2）加权计费：中日韩字符 = 2 单位，英文/数字/符号 = 1 单位，每 10 单位向上取整计 1 积分。命中缓存消耗 ",
       breezeBillingHintZero: "0 积分",
       speakingSpeed: "语速调节",
       signInTrialHintPrefix: "免费注册或登录后即赠 ",
@@ -257,8 +257,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       filterAll: "全部",
       filterEn: "英文",
       filterZh: "中文",
-      tabFreeVoices: "免费 · Google",
-      tabProVoices: "收费 · BreezeBlue",
+      tabFreeVoices: "免费·Google",
+      tabProVoices: "收费·Breeze",
       noVoicesMatch: "当前语言筛选条件下暂无音色。",
       stopPreview: "停止试听",
       playPreview: "试听音色",
@@ -489,12 +489,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     studio: {
       title: "AI Voice Studio",
       subtitle:
-        "Free tier runs on Google Cloud Neural2 / Standard (protected by Cloudflare Turnstile). Paid tier runs on BreezeBlue v2 for expressive delivery, Voice Design, and Audio Tags.",
-      freeChip: "Free Model: Google Cloud Neural2 / Standard (500 chars)",
-      proChip: "Paid Model: BreezeBlue v2 (5,000 chars)",
+        "Free tier uses Google Cloud Neural2 / Standard (protected by Cloudflare Turnstile). Paid tier offers Xiaomi MiMo-V2.5-TTS and BreezeBlue v2 for expressive delivery, Voice Design, and Audio Tags.",
+      freeChip: "Free Model: Google Cloud (500 chars)",
+      proChip: "Paid Models: MiMo-V2.5-TTS / BreezeBlue v2 (5,000 chars)",
       leadBannerTitle: "Register Free to Claim 100 Limited Paid Credits",
       leadBannerDesc:
-        "Sign up with email or Google—no credit card required—to try BreezeBlue v2 expressive voices (~1,000 Latin or ~500 CJK chars) and raise your free daily quota to 30/day.",
+        "Sign up with email or Google—no credit card required—to try MiMo-V2.5-TTS & BreezeBlue v2 (~1,000 Latin or ~500 CJK chars) and raise your free daily quota to 30/day.",
       leadBannerCta: "Register & Claim 100 Credits",
       leadBannerPricing: "View Free Plan",
       enginePro: "Paid · BreezeBlue v2",
@@ -502,11 +502,11 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       useSample: "Use sample",
       clear: "Clear",
       audioTagsLabel: "Audio Tags:",
-      instructionsLabel: "Voice Design / Delivery Instruction (optional)",
+      instructionsLabel: "Voice Design / Style Instruction (optional)",
       instructionsPlaceholder:
-        "e.g., Warm documentary narrator, measured cadence, slight smile on the closing line...",
+        "e.g., Bright, energetic tone with natural pauses—or describe a custom persona for MiMo Voice Design...",
       placeholderPro:
-        "Write or paste your script in English, Chinese, or mixed languages. Try inserting audio tags like [laughs] or [whispers]...",
+        "Write or paste your script in English, Chinese, or mixed languages...",
       placeholderFree:
         "Write or paste up to 500 characters in English or Chinese (Cloudflare verified)...",
       charsLabel: "chars",
@@ -515,7 +515,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       freeCostLabel: "0 credits · Free Model",
       proCostLabel: (credits) => `${credits} credits est.`,
       breezeBillingHintPrefix:
-        "Paid model (BreezeBlue v2) billing: CJK = 2 units, Latin/symbols = 1 unit, 1 credit = 10 units (rounded up). Cached hits cost ",
+        "Paid models (MiMo-V2.5-TTS / BreezeBlue v2) billing: CJK = 2 units, Latin/symbols = 1 unit, 1 credit = 10 units (rounded up). Cached hits cost ",
       breezeBillingHintZero: "0 credits",
       speakingSpeed: "Speaking Speed",
       signInTrialHintPrefix: "Register or sign in to claim ",
@@ -535,8 +535,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       filterAll: "All",
       filterEn: "English",
       filterZh: "Chinese",
-      tabFreeVoices: "Free · Google",
-      tabProVoices: "Paid · BreezeBlue",
+      tabFreeVoices: "Free·Google",
+      tabProVoices: "Paid·Breeze",
       noVoicesMatch: "No voices match the current language filter.",
       stopPreview: "Stop preview",
       playPreview: "Play voice preview",

@@ -69,14 +69,30 @@ export async function POST(request: NextRequest) {
     const { text, voiceId, provider: providerName, turnstileToken, extraParams } =
       parsed.data;
 
-    // 1. Validate voice belongs to the requested provider
-    const voice = getVoiceById(voiceId);
-    if (!voice || voice.provider !== providerName) {
+    // 1. Validate voice belongs to the requested provider (or is a valid dynamic BreezeBlue voc_* ID)
+    const catalogVoice = getVoiceById(voiceId);
+    const isDynamicBreezeVoice =
+      !catalogVoice &&
+      providerName === "breeze" &&
+      /^voc_[a-zA-Z0-9_-]{4,64}$/.test(voiceId);
+
+    if (
+      (!catalogVoice && !isDynamicBreezeVoice) ||
+      (catalogVoice && catalogVoice.provider !== providerName)
+    ) {
       return NextResponse.json(
         { error: "Selected voice is invalid for this engine." },
         { status: 400 }
       );
     }
+
+    const voice = catalogVoice ?? {
+      id: voiceId,
+      name: voiceId,
+      provider: "breeze" as const,
+      tier: "pro" as const,
+      languageCode: "en-US",
+    };
 
     // 2. Resolve authenticated Cloudflare D1 profile (optional for free tier, required for pro)
     const user = await getSessionProfile();

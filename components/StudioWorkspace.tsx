@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -10,18 +10,20 @@ import {
   Gift,
   Loader2,
   Play,
+  Search,
   SlidersHorizontal,
   Sparkles,
   Square,
   Wand2,
+  X,
 } from "lucide-react";
 import {
   estimateProviderCost,
   FREE_TIER_MAX_CHARS,
   PRO_TIER_MAX_CHARS,
 } from "@/lib/tts/billing";
-import type { VoiceOption } from "@/lib/tts/types";
-import { AUDIO_TAG_PRESETS, getVoicesByProvider } from "@/lib/tts/voices";
+import type { VoiceLanguageGroup, VoiceOption } from "@/lib/tts/types";
+import { AUDIO_TAG_PRESETS, VOICE_CATALOG } from "@/lib/tts/voices";
 import type { TTSProviderName } from "@/types/database";
 import { cn } from "@/lib/utils";
 import { AdSlot } from "./AdSlot";
@@ -46,17 +48,28 @@ interface GeneratedTrack {
   cacheHit: boolean;
 }
 
-const FREE_VOICES = getVoicesByProvider("google");
-const PRO_VOICES = getVoicesByProvider("breeze");
+type LangFilter = "all" | VoiceLanguageGroup;
+type GenderFilter = "all" | "Female" | "Male";
 
 export function StudioWorkspace() {
   const { user, profile, openAuthModal, updateCreditsBalance } = useAuth();
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
+  const isZh = locale === "zh";
+  const isStaticPreview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true";
 
+  const [allVoices, setAllVoices] = useState<VoiceOption[]>(VOICE_CATALOG);
   const [provider, setProvider] = useState<TTSProviderName>("google");
-  const [selectedVoice, setSelectedVoice] = useState<VoiceOption>(FREE_VOICES[0]);
-  const [languageFilter, setLanguageFilter] = useState<"all" | "en" | "zh">("all");
-  const [text, setText] = useState<string>(FREE_VOICES[0].sampleText);
+  const [selectedVoice, setSelectedVoice] = useState<VoiceOption>(
+    VOICE_CATALOG.find((v) => v.provider === "google") ?? VOICE_CATALOG[0]
+  );
+  const [languageFilter, setLanguageFilter] = useState<LangFilter>("all");
+  const [genderFilter, setGenderFilter] = useState<GenderFilter>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+
+  const [text, setText] = useState<string>(
+    (VOICE_CATALOG.find((v) => v.provider === "google") ?? VOICE_CATALOG[0])
+      .sampleText
+  );
   const [speakingRate, setSpeakingRate] = useState<number>(1.0);
   const [instructions, setInstructions] = useState<string>("");
 
@@ -65,11 +78,41 @@ export function StudioWorkspace() {
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [generatedTrack, setGeneratedTrack] = useState<GeneratedTrack | null>(null);
+  const [generatedTrack, setGeneratedTrack] = useState<GeneratedTrack | null>(
+    null
+  );
 
-  const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(null);
+  const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(
+    null
+  );
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  // Hydrate additional live BreezeBlue voices from backend when deployed on Cloudflare Workers
+  useEffect(() => {
+    if (isStaticPreview) return;
+    let active = true;
+    fetch("/api/voices")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { voices?: VoiceOption[] } | null) => {
+        if (active && data?.voices && data.voices.length > 0) {
+          setAllVoices(data.voices);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isStaticPreview]);
+
+  const freeVoices = useMemo(
+    () => allVoices.filter((v) => v.provider === "google"),
+    [allVoices]
+  );
+  const proVoices = useMemo(
+    () => allVoices.filter((v) => v.provider === "breeze"),
+    [allVoices]
+  );
 
   const maxChars =
     provider === "google" ? FREE_TIER_MAX_CHARS : PRO_TIER_MAX_CHARS;
@@ -87,20 +130,43 @@ export function StudioWorkspace() {
     costEstimate.credits > profile.credits_balance;
 
   const filteredVoices = useMemo(() => {
-    const source = provider === "google" ? FREE_VOICES : PRO_VOICES;
-    if (languageFilter === "all") return source;
-    return source.filter((v) =>
-      languageFilter === "en"
-        ? v.languageCode.startsWith("en")
-        : v.languageCode.startsWith("cmn") || v.languageCode.startsWith("zh")
-    );
-  }, [provider, languageFilter]);
+    const source = provider === "google" ? freeVoices : proVoices;
+    const q = searchQuery.trim().toLowerCase();
+
+    return source.filter((v) => {
+      if (languageFilter !== "all" && v.languageGroup !== languageFilter) {
+        return false;
+      }
+      if (genderFilter !== "all" && v.gender !== genderFilter) {
+        return false;
+      }
+      if (q) {
+        const haystack = [
+          v.name,
+          v.nameZh ?? "",
+          v.languageLabel,
+          v.languageLabelZh ?? "",
+          v.accent,
+          v.engine,
+          v.description,
+          v.descriptionZh ?? "",
+          ...v.tags,
+          ...(v.tagsZh ?? []),
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [provider, freeVoices, proVoices, languageFilter, genderFilter, searchQuery]);
 
   const handleTabChange = (nextTab: string) => {
-    const nextProvider: TTSProviderName = nextTab === "breeze" ? "breeze" : "google";
+    const nextProvider: TTSProviderName =
+      nextTab === "breeze" ? "breeze" : "google";
     setProvider(nextProvider);
-    const nextList = nextProvider === "google" ? FREE_VOICES : PRO_VOICES;
-    if (!nextList.some((v) => v.id === selectedVoice.id)) {
+    const nextList = nextProvider === "google" ? freeVoices : proVoices;
+    if (nextList.length > 0 && !nextList.some((v) => v.id === selectedVoice.id)) {
       setSelectedVoice(nextList[0]);
     }
     setErrorMessage(null);
@@ -109,7 +175,9 @@ export function StudioWorkspace() {
   const handleInsertAudioTag = (tag: string) => {
     const textarea = textareaRef.current;
     if (!textarea) {
-      setText((prev) => `${prev}${prev.endsWith(" ") || !prev ? "" : " "}${tag} `);
+      setText(
+        (prev) => `${prev}${prev.endsWith(" ") || !prev ? "" : " "}${tag} `
+      );
       return;
     }
 
@@ -124,7 +192,8 @@ export function StudioWorkspace() {
     setText(nextText);
     requestAnimationFrame(() => {
       textarea.focus();
-      const cursor = start + spacerBefore.length + tag.length + spacerAfter.length;
+      const cursor =
+        start + spacerBefore.length + tag.length + spacerAfter.length;
       textarea.setSelectionRange(cursor, cursor);
     });
   };
@@ -159,9 +228,13 @@ export function StudioWorkspace() {
         const utterance = new SpeechSynthesisUtterance(
           voice.sampleText.replace(/\[[^\]]+\]/g, "")
         );
-        utterance.lang = voice.languageCode.startsWith("cmn")
-          ? "zh-CN"
-          : voice.languageCode;
+        utterance.lang = voice.languageCode.startsWith("cmn-TW")
+          ? "zh-TW"
+          : voice.languageCode.startsWith("yue")
+            ? "zh-HK"
+            : voice.languageCode.startsWith("cmn")
+              ? "zh-CN"
+              : voice.languageCode;
         utterance.rate = 1.0;
         utterance.onend = () => setPreviewingVoiceId(null);
         utterance.onerror = () => setPreviewingVoiceId(null);
@@ -186,15 +259,14 @@ export function StudioWorkspace() {
     [previewingVoiceId, stopPreview]
   );
 
-  const isStaticPreview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true";
-
   const createDemoWavUrl = (durationSeconds = 2.6): string => {
     const sampleRate = 22050;
     const numSamples = Math.floor(sampleRate * durationSeconds);
     const buffer = new ArrayBuffer(44 + numSamples * 2);
     const view = new DataView(buffer);
     const writeStr = (offset: number, s: string) => {
-      for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+      for (let i = 0; i < s.length; i++)
+        view.setUint8(offset + i, s.charCodeAt(i));
     };
     writeStr(0, "RIFF");
     view.setUint32(4, 36 + numSamples * 2, true);
@@ -247,12 +319,14 @@ export function StudioWorkspace() {
       setIsGenerating(true);
       await new Promise((r) => setTimeout(r, 450));
       const demoUrl = createDemoWavUrl();
+      const displayName =
+        isZh && selectedVoice.nameZh ? selectedVoice.nameZh : selectedVoice.name;
       setGeneratedTrack({
         jobId: `preview-${Date.now().toString(36)}`,
         audioUrl: demoUrl,
         provider,
         voiceId: selectedVoice.id,
-        voiceName: `${selectedVoice.name} (Preview)`,
+        voiceName: `${displayName} (Preview)`,
         charCount: costEstimate.charCount,
         billableUnits: costEstimate.billableUnits,
         creditsCharged: 0,
@@ -263,9 +337,13 @@ export function StudioWorkspace() {
         const utter = new SpeechSynthesisUtterance(
           text.replace(/\[[^\]]+\]/g, "")
         );
-        utter.lang = selectedVoice.languageCode.startsWith("cmn")
-          ? "zh-CN"
-          : selectedVoice.languageCode;
+        utter.lang = selectedVoice.languageCode.startsWith("cmn-TW")
+          ? "zh-TW"
+          : selectedVoice.languageCode.startsWith("yue")
+            ? "zh-HK"
+            : selectedVoice.languageCode.startsWith("cmn")
+              ? "zh-CN"
+              : selectedVoice.languageCode;
         utter.rate = speakingRate;
         window.speechSynthesis.speak(utter);
       }
@@ -343,6 +421,43 @@ export function StudioWorkspace() {
     }
   };
 
+  const langFilterOptions: Array<{ key: LangFilter; label: string }> = isZh
+    ? [
+        { key: "all", label: "全部" },
+        { key: "zh", label: "中文/粤语" },
+        { key: "en", label: "英文" },
+        { key: "ja", label: "日语" },
+        { key: "ko", label: "韩语" },
+        { key: "eu", label: "法/德/西" },
+      ]
+    : [
+        { key: "all", label: "All" },
+        { key: "zh", label: "Chinese" },
+        { key: "en", label: "English" },
+        { key: "ja", label: "Japanese" },
+        { key: "ko", label: "Korean" },
+        { key: "eu", label: "EU" },
+      ];
+
+  const genderFilterOptions: Array<{ key: GenderFilter; label: string }> = isZh
+    ? [
+        { key: "all", label: "不限性别" },
+        { key: "Female", label: "女声" },
+        { key: "Male", label: "男声" },
+      ]
+    : [
+        { key: "all", label: "All" },
+        { key: "Female", label: "Female" },
+        { key: "Male", label: "Male" },
+      ];
+
+  const selectedVoiceDisplayName =
+    isZh && selectedVoice.nameZh ? selectedVoice.nameZh : selectedVoice.name;
+  const selectedVoiceLangLabel =
+    isZh && selectedVoice.languageLabelZh
+      ? selectedVoice.languageLabelZh
+      : selectedVoice.languageLabel;
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Studio Heading */}
@@ -410,7 +525,7 @@ export function StudioWorkspace() {
           <div className="studio-surface rounded-2xl p-5 sm:p-6">
             {/* Active Voice Header */}
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/80 pb-3.5">
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge variant={provider === "breeze" ? "pro" : "free"}>
                   {provider === "breeze" ? (
                     <>
@@ -422,10 +537,10 @@ export function StudioWorkspace() {
                   )}
                 </Badge>
                 <span className="text-sm font-semibold text-stone-900">
-                  {selectedVoice.name}
+                  {selectedVoiceDisplayName}
                 </span>
                 <span className="hidden sm:inline text-xs text-stone-500">
-                  · {selectedVoice.languageLabel}
+                  · {selectedVoiceLangLabel}
                 </span>
               </div>
 
@@ -741,7 +856,7 @@ export function StudioWorkspace() {
           )}
         </section>
 
-        {/* RIGHT COLUMN: Voice Selector Tabs + Compliant Sidebar AdSlot */}
+        {/* RIGHT COLUMN: Expanded Voice & Character Library + Compliant Sidebar AdSlot */}
         <aside
           aria-label={t.studio.voiceLibrary}
           className="flex flex-col gap-6 lg:col-span-5"
@@ -749,25 +864,24 @@ export function StudioWorkspace() {
           <div className="studio-surface rounded-2xl p-5">
             <Tabs value={provider} onValueChange={handleTabChange}>
               <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold text-stone-900">
                     {t.studio.voiceLibrary}
+                    <span className="ml-1.5 font-mono text-xs font-normal text-stone-400">
+                      ({filteredVoices.length})
+                    </span>
                   </h2>
-                  <div className="flex items-center gap-1 rounded-lg bg-stone-100 p-0.5 text-[11px]">
-                    {(
-                      [
-                        { key: "all", label: t.studio.filterAll },
-                        { key: "en", label: t.studio.filterEn },
-                        { key: "zh", label: t.studio.filterZh },
-                      ] as const
-                    ).map((opt) => (
+
+                  {/* Gender Filter */}
+                  <div className="flex items-center gap-0.5 rounded-lg bg-stone-100 p-0.5 text-[11px]">
+                    {genderFilterOptions.map((opt) => (
                       <button
                         key={opt.key}
                         type="button"
-                        onClick={() => setLanguageFilter(opt.key)}
+                        onClick={() => setGenderFilter(opt.key)}
                         className={cn(
                           "rounded-md px-2 py-1 font-medium transition-colors cursor-pointer",
-                          languageFilter === opt.key
+                          genderFilter === opt.key
                             ? "bg-white text-stone-950 shadow-2xs"
                             : "text-stone-600 hover:text-stone-900"
                         )}
@@ -778,24 +892,70 @@ export function StudioWorkspace() {
                   </div>
                 </div>
 
+                {/* Free vs Paid Model Tabs */}
                 <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="google" id="tab-free-voices">
                     {t.studio.tabFreeVoices}
                     <span className="ml-1 font-mono text-[11px] text-stone-500">
-                      ({FREE_VOICES.length})
+                      ({freeVoices.length})
                     </span>
                   </TabsTrigger>
                   <TabsTrigger value="breeze" id="tab-pro-voices">
                     <Sparkles className="h-3.5 w-3.5 text-amber-700" />
                     {t.studio.tabProVoices}
                     <span className="ml-1 font-mono text-[11px] text-stone-500">
-                      ({PRO_VOICES.length})
+                      ({proVoices.length})
                     </span>
                   </TabsTrigger>
                 </TabsList>
+
+                {/* Search Input */}
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-stone-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={
+                      isZh
+                        ? "搜索音色名、口音、场景（如：粤语、播客、古风、悬疑）..."
+                        : "Search voice, accent, style (e.g., British, ASMR, Podcast)..."
+                    }
+                    className="w-full rounded-lg border border-stone-200 bg-stone-50/70 py-1.5 pl-8 pr-8 text-xs text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-2 text-stone-400 hover:text-stone-700 cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Multilingual Filter Pills */}
+                <div className="flex flex-wrap items-center gap-1">
+                  {langFilterOptions.map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => setLanguageFilter(opt.key)}
+                      className={cn(
+                        "rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer",
+                        languageFilter === opt.key
+                          ? "border-stone-900 bg-stone-900 text-white"
+                          : "border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-stone-900"
+                      )}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <TabsContent value="google" className="mt-4">
+              <TabsContent value="google" className="mt-3.5">
                 <VoiceList
                   voices={filteredVoices}
                   selectedVoiceId={selectedVoice.id}
@@ -805,10 +965,11 @@ export function StudioWorkspace() {
                   emptyLabel={t.studio.noVoicesMatch}
                   playLabel={t.studio.playPreview}
                   stopLabel={t.studio.stopPreview}
+                  isZh={isZh}
                 />
               </TabsContent>
 
-              <TabsContent value="breeze" className="mt-4">
+              <TabsContent value="breeze" className="mt-3.5">
                 <VoiceList
                   voices={filteredVoices}
                   selectedVoiceId={selectedVoice.id}
@@ -818,6 +979,7 @@ export function StudioWorkspace() {
                   emptyLabel={t.studio.noVoicesMatch}
                   playLabel={t.studio.playPreview}
                   stopLabel={t.studio.stopPreview}
+                  isZh={isZh}
                 />
               </TabsContent>
             </Tabs>
@@ -843,6 +1005,7 @@ function VoiceList({
   emptyLabel,
   playLabel,
   stopLabel,
+  isZh,
 }: {
   voices: VoiceOption[];
   selectedVoiceId: string;
@@ -852,6 +1015,7 @@ function VoiceList({
   emptyLabel: string;
   playLabel: string;
   stopLabel: string;
+  isZh: boolean;
 }) {
   if (voices.length === 0) {
     return (
@@ -860,11 +1024,28 @@ function VoiceList({
   }
 
   return (
-    <div className="flex max-h-[520px] flex-col gap-2.5 overflow-y-auto pr-1">
+    <div className="flex max-h-[540px] flex-col gap-2.5 overflow-y-auto pr-1">
       {voices.map((voice) => {
         const isSelected = voice.id === selectedVoiceId;
         const isPreviewing = previewingVoiceId === voice.id;
         const isPro = voice.provider === "breeze";
+
+        const displayName = isZh && voice.nameZh ? voice.nameZh : voice.name;
+        const displayLang =
+          isZh && voice.languageLabelZh
+            ? voice.languageLabelZh
+            : voice.languageLabel;
+        const displayDesc =
+          isZh && voice.descriptionZh ? voice.descriptionZh : voice.description;
+        const displayTags =
+          isZh && voice.tagsZh?.length ? voice.tagsZh : voice.tags;
+        const displayGender = isZh
+          ? voice.gender === "Female"
+            ? "女声"
+            : voice.gender === "Male"
+              ? "男声"
+              : "中性"
+          : voice.gender;
 
         return (
           <div
@@ -890,7 +1071,7 @@ function VoiceList({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-sm font-semibold text-stone-950">
-                  {voice.name}
+                  {displayName}
                 </span>
                 {isSelected && (
                   <Check
@@ -903,19 +1084,19 @@ function VoiceList({
               </div>
 
               <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
-                <span>{voice.languageLabel}</span>
+                <span>{displayLang}</span>
                 <span>·</span>
-                <span>{voice.gender}</span>
+                <span>{displayGender}</span>
                 <span>·</span>
                 <span className="font-mono text-stone-600">{voice.engine}</span>
               </div>
 
               <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
-                {voice.description}
+                {displayDesc}
               </p>
 
               <div className="mt-2 flex flex-wrap gap-1">
-                {voice.tags.map((tag) => (
+                {displayTags.map((tag) => (
                   <span
                     key={tag}
                     className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-medium text-stone-600"

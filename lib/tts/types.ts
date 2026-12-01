@@ -1,17 +1,24 @@
 import type { TTSProviderName, UserTier } from "@/types/database";
 
+export type VoiceLanguageGroup = "zh" | "en" | "ja" | "ko" | "eu";
+
 export interface VoiceOption {
   id: string;
   name: string;
+  nameZh?: string;
   provider: TTSProviderName;
   tier: UserTier;
   languageCode: string;
+  languageGroup: VoiceLanguageGroup;
   languageLabel: string;
+  languageLabelZh?: string;
   accent: string;
   gender: "Female" | "Male" | "Neutral";
   engine: string;
   description: string;
+  descriptionZh?: string;
   tags: string[];
+  tagsZh?: string[];
   sampleText: string;
   /** Optional static pre-cached preview URL in R2 or /public */
   previewUrl?: string;

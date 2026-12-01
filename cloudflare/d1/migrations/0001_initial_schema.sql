@@ -8,12 +8,13 @@
 PRAGMA foreign_keys = ON;
 
 -- -----------------------------------------------------------------------------
--- 1. Users / Profiles Table (Google OAuth + 100 Free Trial Credits)
+-- 1. Users / Profiles Table (Email/Password + Google OAuth + 100 Trial Credits)
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   google_sub TEXT UNIQUE,
   email TEXT UNIQUE,
+  password_hash TEXT,
   full_name TEXT,
   avatar_url TEXT,
   credits_balance INTEGER NOT NULL DEFAULT 100 CHECK (credits_balance >= 0),

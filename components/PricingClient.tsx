@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 export function PricingClient() {
   const searchParams = useSearchParams();
   const checkoutStatus = searchParams.get("checkout");
-  const { user, profile, signInWithGoogle, refreshProfile } = useAuth();
+  const { user, profile, openAuthModal, refreshProfile } = useAuth();
   const { t } = useLanguage();
 
   const [loadingPlan, setLoadingPlan] = useState<PlanId | null>(null);
@@ -39,7 +39,7 @@ export function PricingClient() {
     setErrorMessage(null);
 
     if (!user) {
-      await signInWithGoogle("/pricing");
+      openAuthModal("register", "/pricing");
       return;
     }
 
@@ -116,7 +116,7 @@ export function PricingClient() {
 
       {/* 4-Column Pricing Grid: Free Lead-Gen Plan + 3 Paid Stripe Plans */}
       <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-        {/* FREE LEAD-GEN PLAN ($0 + 100 Limited Pro Credits) */}
+        {/* FREE LEAD-GEN PLAN ($0 + 100 Limited Paid Credits) */}
         <div className="studio-surface flex flex-col justify-between rounded-2xl border-teal-700/40 bg-[#f7fbfa] p-6">
           <div>
             <div className="flex items-center justify-between gap-2">
@@ -163,7 +163,7 @@ export function PricingClient() {
               type="button"
               size="lg"
               variant="default"
-              onClick={() => void signInWithGoogle("/")}
+              onClick={() => openAuthModal("register", "/")}
               className="mt-7 w-full"
             >
               <Gift className="h-4 w-4" />

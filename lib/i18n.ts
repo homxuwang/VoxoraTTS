@@ -17,6 +17,7 @@ export interface Dictionary {
     proBadge: string;
     freeTrialHint: string;
     signInGoogle: string;
+    registerBtn: string;
     signOut: string;
     switchLangTitle: string;
   };
@@ -196,7 +197,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       freeBadge: "免费版",
       proBadge: "收费版",
       freeTrialHint: "注册即领 100 免费积分",
-      signInGoogle: "Google 登录",
+      signInGoogle: "登录",
+      registerBtn: "免费注册",
       signOut: "退出",
       switchLangTitle: "切换为 English",
     },
@@ -210,16 +212,16 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     studio: {
       title: "AI 语音合成工作室",
       subtitle:
-        "免费版即可快速生成清晰自然人声；收费专业版提供高表现力情感语音、Voice Design 提示词与音频标签。",
-      freeChip: "免费版（500 字 / 次）",
-      proChip: "收费版（5,000 字 / 次）",
-      leadBannerTitle: "免费引流体验包：注册即送 100 限定收费积分",
+        "免费版使用 Google Cloud Neural2 / Standard 模型（含 Cloudflare 防刷保护），收费版使用 BreezeBlue v2 情感模型（支持 Voice Design 提示词与音频标签）。",
+      freeChip: "免费模型：Google Cloud Neural2 / Standard（500 字）",
+      proChip: "收费模型：BreezeBlue v2（5,000 字）",
+      leadBannerTitle: "免费注册即领 100 限定收费积分",
       leadBannerDesc:
-        "无需绑定信用卡，Google 一键登录即可免费体验收费版高表现力情感语音（约 500 中文或 1,000 英文字符）。",
-      leadBannerCta: "免费领取 100 积分",
+        "支持邮箱注册或 Google 登录，无需绑卡即可体验收费模型 BreezeBlue v2（约 500 中文或 1,000 英文字符），并提升每日免费额度至 30 次。",
+      leadBannerCta: "免费注册领 100 积分",
       leadBannerPricing: "查看免费套餐",
-      enginePro: "收费专业版",
-      engineFree: "免费版",
+      enginePro: "收费 · BreezeBlue v2",
+      engineFree: "免费 · Google Neural2/Standard",
       useSample: "填入示例",
       clear: "清空",
       audioTagsLabel: "情感音频标签：",
@@ -228,24 +230,24 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         "例如：温暖沉稳的纪录片旁白风格，语速适中，在最后一句前略作停顿...",
       placeholderPro:
         "输入或粘贴中文、英文或中英混合文案，可点击上方按钮插入 [laughs]、[whispers] 等音频标签...",
-      placeholderFree: "输入或粘贴最多 500 个中英文字符，即刻免费合成清晰语音...",
+      placeholderFree: "输入或粘贴最多 500 个中英文字符，通过 Cloudflare 验证即可免费合成...",
       charsLabel: "字符",
       unitsFormula: (cjk, other, units) =>
         `（${cjk} CJK×2 + ${other}×1 = ${units} 计费单位）`,
-      freeCostLabel: "0 积分 · 免费层",
+      freeCostLabel: "0 积分 · 免费模型",
       proCostLabel: (credits) => `预计消耗 ${credits} 积分`,
       breezeBillingHintPrefix:
-        "BreezeBlue 加权计费：中日韩字符 = 2 单位，英文/数字/符号 = 1 单位，每 10 单位向上取整计 1 积分。命中缓存的重复文本消耗 ",
+        "收费模型（BreezeBlue v2）加权计费：中日韩字符 = 2 单位，英文/数字/符号 = 1 单位，每 10 单位向上取整计 1 积分。命中缓存消耗 ",
       breezeBillingHintZero: "0 积分",
       speakingSpeed: "语速调节",
-      signInTrialHintPrefix: "使用 Google 登录即可获赠 ",
-      signInTrialHintStrong: "100 限定 Pro 体验积分",
+      signInTrialHintPrefix: "免费注册或登录后即赠 ",
+      signInTrialHintStrong: "100 限定收费体验积分",
       insufficientHint: (needed, balance) =>
         `本次需要 ${needed} 积分（当前余额 ${balance} 积分）。`,
       addCredits: "前往充值",
       outputHint: "输出格式：MP3 · Cloudflare R2 全球 CDN 加速",
       synthesizing: "语音合成中...",
-      signInToGenerate: "登录并领取 100 免费积分",
+      signInToGenerate: "免费注册 / 登录（赠 100 积分）",
       generatePro: (credits) => `立即合成（${credits} 积分）`,
       generateFree: "免费生成语音",
       emptyPlayerTitle: "生成的 MP3 音频播放器将显示在此处",
@@ -255,8 +257,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       filterAll: "全部",
       filterEn: "英文",
       filterZh: "中文",
-      tabFreeVoices: "免费音色",
-      tabProVoices: "收费音色",
+      tabFreeVoices: "免费 · Google",
+      tabProVoices: "收费 · BreezeBlue",
       noVoicesMatch: "当前语言筛选条件下暂无音色。",
       stopPreview: "停止试听",
       playPreview: "试听音色",
@@ -265,7 +267,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         emptyText: "请输入要转换的文本内容。",
         overLimit: (maxChars, tierLabel) =>
           `文本超出 ${tierLabel} 单次上限（最多 ${maxChars} 字符）。`,
-        turnstileRequired: "请先完成下方的 Turnstile 人机验证。",
+        turnstileRequired: "请先完成下方的 Cloudflare Turnstile 人机验证。",
         generateFailed: "语音合成失败，请稍后重试。",
         networkError: "请求语音服务时发生网络错误。",
       },
@@ -294,7 +296,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       placeholderHintSuffix: " 即可向免费访客展示正式广告。",
     },
     turnstile: {
-      devHintPrefix: "生产环境已启用 Turnstile 反机器人验证（配置 ",
+      devHintPrefix: "免费模式与注册均受 Cloudflare Turnstile 防刷保护（生产环境配置 ",
       devHintSuffix: " 生效）。",
     },
     pricing: {
@@ -311,18 +313,18 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       freePlan: {
         name: "免费套餐",
         badge: "新人专享",
-        tagline: "零门槛免费使用语音合成，登录即领限定收费试用积分。",
+        tagline: "免费使用 Google Cloud 语音模型，注册再领限定 BreezeBlue v2 试用积分。",
         priceDisplay: "$0",
         cycle: "永久免费",
         creditsChip: "赠送 100 限定积分",
         features: [
-          "注册即领 100 限定收费音色体验积分",
-          "约 500 中文字符或 1,000 英文字符高表现力体验",
-          "免费音色不限次体验（500 字符/次）",
+          "免费模型：Google Cloud Neural2 / Standard（500 字符/次）",
+          "注册即领 100 限定积分，免费试用收费模型 BreezeBlue v2",
+          "接入 Cloudflare Turnstile 人机校验 + 频控防刷",
           "7 天 Cloudflare R2 缓存与波形播放器下载",
           "无需信用卡，含合规 AdSense 广告支持",
         ],
-        ctaGuest: "免费领取 100 积分",
+        ctaGuest: "免费注册领 100 积分",
         ctaCurrent: "当前套餐 · 前往工作室",
         ctaProUser: "已包含在收费会员权益中",
       },
@@ -333,7 +335,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           cycle: "一次性购买",
           creditsSuffix: "积分",
           features: [
-            "500 收费高表现力音色积分",
+            "500 收费模型（BreezeBlue v2）积分",
             "约 5,000 英文字符或 2,500 中文字符",
             "支持音频标签与 Voice Design 指令提示",
             "30 天 R2 音频历史记录留存",
@@ -344,13 +346,13 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         pro_monthly: {
           name: "月度收费会员",
           badge: "最受欢迎",
-          tagline: "100% 无广告专业工作台，每月自动续充收费积分。",
+          tagline: "100% 无广告专业工作台，每月自动续充 BreezeBlue v2 积分。",
           cycle: "/ 月",
           creditsSuffix: "积分 / 月",
           features: [
-            "每月自动发放 1,500 收费积分",
+            "每月自动发放 1,500 收费模型积分",
             "全站 100% 无广告纯净体验",
-            "完整 Voice Design 提示词与音频标签",
+            "完整 BreezeBlue v2 Voice Design 与音频标签",
             "单次最高支持 5,000 字符合成",
             "30 天高速 CDN 缓存与完整历史回放",
           ],
@@ -363,7 +365,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           cycle: "一次性购买",
           creditsSuffix: "积分",
           features: [
-            "2,000 收费高表现力音色积分",
+            "2,000 收费模型（BreezeBlue v2）积分",
             "约 20,000 英文字符或 10,000 中文字符",
             "单次最高支持 5,000 字符长文本合成",
             "相同文本缓存命中 0 积分秒出音频",
@@ -372,9 +374,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           ctaBuy: "购买 2,000 积分",
         },
       },
-      ctaSignInPurchase: "登录并购买",
+      ctaSignInPurchase: "注册 / 登录并购买",
       ctaRedirecting: "正在跳转 Stripe...",
-      billingTitle: "收费积分计算规则",
+      billingTitle: "收费模型（BreezeBlue v2）积分计算规则",
       billingCards: {
         cjkTitle: "中日韩字符 = 2 单位",
         cjkDesc: "汉字、日文假名与韩文谚文每个字符计 2 个计费单位。",
@@ -392,9 +394,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       },
       compareRows: [
         {
-          feature: "音色与表现力",
-          free: "免费标准/自然音色 + 100 积分收费音色体验",
-          pro: "全部收费高表现力情感音色 + 全部免费音色",
+          feature: "语音模型",
+          free: "Google Cloud Neural2 / Standard（注册赠 100 积分试用 BreezeBlue v2）",
+          pro: "BreezeBlue v2 情感模型 + 全部免费模型",
         },
         {
           feature: "单次最大字符数",
@@ -409,17 +411,17 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         {
           feature: "广告展示",
           free: "含合规 Google AdSense 广告位",
-          pro: "Pro 订阅享 100% 无广告纯净工作台",
+          pro: "收费订阅享 100% 无广告纯净工作台",
         },
         {
           feature: "CDN 音频缓存留存",
-          free: "7 天（Cloudflare R2 + Upstash Redis）",
+          free: "7 天（Cloudflare R2 + KV）",
           pro: "30 天 + 云端历史记录随时回放与下载",
         },
         {
-          feature: "限流与反滥用策略",
-          free: "Turnstile 人机验证 + 匿名 3次/分、10次/天",
-          pro: "免 Turnstile · 分布式并发优先队列",
+          feature: "Cloudflare 防刷与限流",
+          free: "Turnstile 人机验证 + 匿名 10次/天（注册后 30次/天）",
+          pro: "免 Turnstile · 并发优先队列",
         },
       ],
     },
@@ -470,9 +472,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       history: "History",
       credits: "credits",
       freeBadge: "Free",
-      proBadge: "Pro",
+      proBadge: "Paid",
       freeTrialHint: "Claim 100 free credits",
-      signInGoogle: "Sign in with Google",
+      signInGoogle: "Sign In",
+      registerBtn: "Free Register",
       signOut: "Sign out",
       switchLangTitle: "切换为简体中文",
     },
@@ -486,16 +489,16 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     studio: {
       title: "AI Voice Studio",
       subtitle:
-        "Generate crisp speech for free, or switch to Paid voices for studio-grade expressive delivery, Voice Design prompting, and Audio Tags.",
-      freeChip: "Free (500 chars)",
-      proChip: "Paid (5,000 chars)",
-      leadBannerTitle: "Free Plan: Claim 100 Limited Paid Credits",
+        "Free tier runs on Google Cloud Neural2 / Standard (protected by Cloudflare Turnstile). Paid tier runs on BreezeBlue v2 for expressive delivery, Voice Design, and Audio Tags.",
+      freeChip: "Free Model: Google Cloud Neural2 / Standard (500 chars)",
+      proChip: "Paid Model: BreezeBlue v2 (5,000 chars)",
+      leadBannerTitle: "Register Free to Claim 100 Limited Paid Credits",
       leadBannerDesc:
-        "No credit card required. Sign in with Google to try Paid expressive voices & Audio Tags for free (~1,000 Latin or ~500 CJK chars).",
-      leadBannerCta: "Claim 100 Free Credits",
+        "Sign up with email or Google—no credit card required—to try BreezeBlue v2 expressive voices (~1,000 Latin or ~500 CJK chars) and raise your free daily quota to 30/day.",
+      leadBannerCta: "Register & Claim 100 Credits",
       leadBannerPricing: "View Free Plan",
-      enginePro: "Paid Pro",
-      engineFree: "Free",
+      enginePro: "Paid · BreezeBlue v2",
+      engineFree: "Free · Google Neural2/Standard",
       useSample: "Use sample",
       clear: "Clear",
       audioTagsLabel: "Audio Tags:",
@@ -505,24 +508,24 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       placeholderPro:
         "Write or paste your script in English, Chinese, or mixed languages. Try inserting audio tags like [laughs] or [whispers]...",
       placeholderFree:
-        "Write or paste up to 500 characters in English or Chinese...",
+        "Write or paste up to 500 characters in English or Chinese (Cloudflare verified)...",
       charsLabel: "chars",
       unitsFormula: (cjk, other, units) =>
         `(${cjk} CJK×2 + ${other}×1 = ${units} units)`,
-      freeCostLabel: "0 credits · Free",
+      freeCostLabel: "0 credits · Free Model",
       proCostLabel: (credits) => `${credits} credits est.`,
       breezeBillingHintPrefix:
-        "Paid credit formula: CJK = 2 units, Latin/symbols = 1 unit, 1 credit = 10 units (rounded up). Identical cached generations cost ",
+        "Paid model (BreezeBlue v2) billing: CJK = 2 units, Latin/symbols = 1 unit, 1 credit = 10 units (rounded up). Cached hits cost ",
       breezeBillingHintZero: "0 credits",
       speakingSpeed: "Speaking Speed",
-      signInTrialHintPrefix: "Sign in with Google to claim ",
+      signInTrialHintPrefix: "Register or sign in to claim ",
       signInTrialHintStrong: "100 free limited trial credits",
       insufficientHint: (needed, balance) =>
         `Need ${needed} credits (you have ${balance}).`,
       addCredits: "Add credits",
       outputHint: "Output format: MP3 · Delivered via Cloudflare R2 CDN",
       synthesizing: "Synthesizing...",
-      signInToGenerate: "Sign in for 100 Free Credits",
+      signInToGenerate: "Register / Sign In (100 Free Credits)",
       generatePro: (credits) => `Generate (${credits} cr)`,
       generateFree: "Generate Free Audio",
       emptyPlayerTitle: "Your synthesized MP3 player will appear here",
@@ -532,8 +535,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       filterAll: "All",
       filterEn: "English",
       filterZh: "Chinese",
-      tabFreeVoices: "Free Voices",
-      tabProVoices: "Paid Voices",
+      tabFreeVoices: "Free · Google",
+      tabProVoices: "Paid · BreezeBlue",
       noVoicesMatch: "No voices match the current language filter.",
       stopPreview: "Stop preview",
       playPreview: "Play voice preview",
@@ -543,7 +546,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         overLimit: (maxChars, tierLabel) =>
           `Text exceeds the ${maxChars}-character limit for ${tierLabel}.`,
         turnstileRequired:
-          "Please complete the Turnstile verification check first.",
+          "Please complete the Cloudflare Turnstile verification check first.",
         generateFailed: "Failed to generate audio.",
         networkError: "Network error while contacting the synthesis server.",
       },
@@ -572,8 +575,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       placeholderHintSuffix: " to serve live ads for free traffic.",
     },
     turnstile: {
-      devHintPrefix: "Turnstile protection active in production (set ",
-      devHintSuffix: ").",
+      devHintPrefix: "Free mode & signup are protected by Cloudflare Turnstile (set ",
+      devHintSuffix: " in production).",
     },
     pricing: {
       title: "Simple Free & Paid Pricing",
@@ -589,18 +592,18 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         name: "Free Plan",
         badge: "Free Trial",
         tagline:
-          "Zero-friction free speech synthesis plus limited credits to try paid expressive voices.",
+          "Free Google Cloud speech models plus 100 limited credits to try BreezeBlue v2.",
         priceDisplay: "$0",
         cycle: "forever",
         creditsChip: "100 limited trial credits",
         features: [
-          "100 free limited paid voice credits on signup",
-          "~1,000 Latin chars or ~500 CJK chars expressive trial",
-          "Free standard & neural voices (500 chars/req)",
+          "Free model: Google Cloud Neural2 / Standard (500 chars/req)",
+          "100 free trial credits on signup for BreezeBlue v2 voices",
+          "Protected by Cloudflare Turnstile + anti-abuse rate limits",
           "7-day Cloudflare R2 cache & waveform MP3 download",
           "No credit card required · Ad-supported workspace",
         ],
-        ctaGuest: "Claim 100 Free Credits",
+        ctaGuest: "Register & Claim 100 Credits",
         ctaCurrent: "Current Plan · Open Studio",
         ctaProUser: "Included in Paid Plan",
       },
@@ -611,7 +614,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           cycle: "one-time",
           creditsSuffix: "credits",
           features: [
-            "500 expressive paid voice credits",
+            "500 BreezeBlue v2 paid voice credits",
             "~5,000 Latin chars or ~2,500 CJK chars",
             "Audio Tags & Voice Design prompting",
             "30-day R2 audio history retention",
@@ -622,13 +625,13 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         pro_monthly: {
           name: "Paid Monthly",
           badge: "Most Popular",
-          tagline: "100% ad-free studio workspace with monthly credits.",
+          tagline: "100% ad-free studio workspace with monthly BreezeBlue v2 credits.",
           cycle: "/ month",
           creditsSuffix: "credits / mo",
           features: [
-            "1,500 paid credits refilled every month",
+            "1,500 BreezeBlue v2 credits refilled monthly",
             "100% Ad-free workspace experience",
-            "Full Voice Design & Audio Tags",
+            "Full BreezeBlue v2 Voice Design & Audio Tags",
             "Up to 5,000 characters per request",
             "30-day cached CDN audio & full history",
           ],
@@ -642,7 +645,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           cycle: "one-time",
           creditsSuffix: "credits",
           features: [
-            "2,000 expressive paid voice credits",
+            "2,000 BreezeBlue v2 paid voice credits",
             "~20,000 Latin chars or ~10,000 CJK chars",
             "Up to 5,000 characters per synthesis",
             "Instant zero-credit repeat cache hits",
@@ -651,9 +654,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           ctaBuy: "Buy 2,000 Credits",
         },
       },
-      ctaSignInPurchase: "Sign in & Purchase",
+      ctaSignInPurchase: "Register / Sign In & Buy",
       ctaRedirecting: "Redirecting to Stripe...",
-      billingTitle: "How Paid Credits Work",
+      billingTitle: "How Paid Model (BreezeBlue v2) Credits Work",
       billingCards: {
         cjkTitle: "CJK Characters = 2 units",
         cjkDesc:
@@ -673,9 +676,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       },
       compareRows: [
         {
-          feature: "Voices & Expressiveness",
-          free: "Free standard/neural voices + 100-credit paid voice trial",
-          pro: "All expressive paid voices + all free voices",
+          feature: "Voice Model",
+          free: "Google Cloud Neural2 / Standard (+ 100 trial credits for BreezeBlue v2)",
+          pro: "BreezeBlue v2 Expressive + all free models",
         },
         {
           feature: "Max Characters per Request",
@@ -690,16 +693,16 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         {
           feature: "Advertising Experience",
           free: "Ad-supported (Google AdSense)",
-          pro: "100% Ad-Free Studio (with Pro subscription)",
+          pro: "100% Ad-Free Studio (with Monthly subscription)",
         },
         {
           feature: "CDN Audio Cache Retention",
-          free: "7 days (Cloudflare R2 + Redis)",
+          free: "7 days (Cloudflare R2 + KV)",
           pro: "30 days + full cloud history replay",
         },
         {
-          feature: "Rate Limits & Anti-Bot",
-          free: "Turnstile + 3/min, 10/day anonymous",
+          feature: "Cloudflare Anti-Abuse & Limits",
+          free: "Turnstile verification + 10/day anon (30/day registered)",
           pro: "No Turnstile · Priority concurrency queue",
         },
       ],

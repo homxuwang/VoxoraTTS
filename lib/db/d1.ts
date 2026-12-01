@@ -250,6 +250,77 @@ export async function upsertGoogleUser(params: {
   return created;
 }
 
+export class EmailAlreadyExistsError extends Error {
+  constructor(message = "EMAIL_ALREADY_EXISTS") {
+    super(message);
+    this.name = "EmailAlreadyExistsError";
+  }
+}
+
+export async function registerEmailUser(params: {
+  email: string;
+  passwordHash: string;
+  fullName?: string | null;
+}): Promise<Profile> {
+  const normalizedEmail = params.email.trim().toLowerCase();
+
+  const existing = await executeQuery(
+    "SELECT id FROM users WHERE lower(email) = ? LIMIT 1",
+    [normalizedEmail]
+  );
+
+  if (existing.results[0]) {
+    throw new EmailAlreadyExistsError();
+  }
+
+  const newUserId = randomUUID();
+  const txId = randomUUID();
+
+  await executeQuery(
+    `INSERT INTO users (id, email, password_hash, full_name, credits_balance, tier)
+     VALUES (?, ?, ?, ?, ?, 'free')`,
+    [
+      newUserId,
+      normalizedEmail,
+      params.passwordHash,
+      params.fullName?.trim() || normalizedEmail.split("@")[0],
+      FREE_STARTER_CREDITS,
+    ]
+  );
+
+  await executeQuery(
+    `INSERT OR IGNORE INTO credit_transactions (id, user_id, amount, type, reference_id, metadata)
+     VALUES (?, ?, ?, 'signup_bonus', ?, ?)`,
+    [
+      txId,
+      newUserId,
+      FREE_STARTER_CREDITS,
+      newUserId,
+      JSON.stringify({ reason: "Email signup free trial credits" }),
+    ]
+  );
+
+  const created = await getUserById(newUserId);
+  if (!created) throw new Error("Failed to load newly registered user.");
+  return created;
+}
+
+export async function getUserAuthRecordByEmail(
+  email: string
+): Promise<{ profile: Profile; passwordHash: string | null } | null> {
+  if (!(await isD1Configured())) return null;
+  const normalizedEmail = email.trim().toLowerCase();
+  const { results } = await executeQuery(
+    "SELECT * FROM users WHERE lower(email) = ? LIMIT 1",
+    [normalizedEmail]
+  );
+  if (!results[0]) return null;
+  return {
+    profile: mapUserRow(results[0]),
+    passwordHash: (results[0].password_hash as string | null) ?? null,
+  };
+}
+
 // =============================================================================
 // Atomic Credit Operations (SQLite Single-Writer Conditional Updates + Unique Ref)
 // =============================================================================

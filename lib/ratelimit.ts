@@ -1,9 +1,10 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { randomUUID } from "crypto";
+import { getCloudflareBindings } from "./cloudflare";
 import { getRedis } from "./redis";
 
 // =============================================================================
-// 1. Cloudflare Turnstile Verification
+// 1. Cloudflare Turnstile Verification (Mandatory for Free Tier & Registration)
 // =============================================================================
 
 interface TurnstileVerifyResponse {
@@ -69,38 +70,58 @@ export async function verifyTurnstileToken(
 }
 
 // =============================================================================
-// 2. Anonymous Rate Limiting (Sliding Window: 3 req/min AND 10 req/day per IP)
+// 2. Cloudflare KV + Upstash Redis Rate Limiting (Anti-Abuse for Free & Auth)
 // =============================================================================
 
-let minuteLimiter: Ratelimit | null = null;
-let dayLimiter: Ratelimit | null = null;
+let anonMinuteLimiter: Ratelimit | null = null;
+let anonDayLimiter: Ratelimit | null = null;
+let authFreeMinuteLimiter: Ratelimit | null = null;
+let authFreeDayLimiter: Ratelimit | null = null;
+let registerDayLimiter: Ratelimit | null = null;
+let loginWindowLimiter: Ratelimit | null = null;
 
-function getAnonymousLimiters(): {
-  minute: Ratelimit;
-  day: Ratelimit;
-} | null {
-  const redis = getRedis();
-  if (!redis) return null;
+/**
+ * Native Cloudflare KV fixed-window counter fallback when Upstash Redis is not configured.
+ * Ensures anti-abuse rate limiting stays enforced on pure Cloudflare Workers + KV deployments.
+ */
+async function checkKvWindowLimit(params: {
+  prefix: string;
+  identifier: string;
+  limit: number;
+  windowSeconds: number;
+}): Promise<{ success: boolean; remaining: number; reset: number } | null> {
+  const bindings = await getCloudflareBindings();
+  const kv = bindings?.TTS_CACHE;
+  if (!kv) return null;
 
-  if (!minuteLimiter) {
-    minuteLimiter = new Ratelimit({
-      redis,
-      limiter: Ratelimit.slidingWindow(3, "1 m"),
-      prefix: "tts:rl:anon:1m",
-      analytics: true,
+  const nowSec = Math.floor(Date.now() / 1000);
+  const bucket = Math.floor(nowSec / params.windowSeconds);
+  const key = `rl:${params.prefix}:${params.identifier}:${bucket}`;
+  const reset = (bucket + 1) * params.windowSeconds * 1000;
+
+  try {
+    const raw = await kv.get(key);
+    const current = raw ? Number(raw) : 0;
+    const safeCurrent = Number.isFinite(current) ? current : 0;
+
+    if (safeCurrent >= params.limit) {
+      return { success: false, remaining: 0, reset };
+    }
+
+    const next = safeCurrent + 1;
+    await kv.put(key, String(next), {
+      expirationTtl: Math.max(60, params.windowSeconds + 60),
     });
-  }
 
-  if (!dayLimiter) {
-    dayLimiter = new Ratelimit({
-      redis,
-      limiter: Ratelimit.slidingWindow(10, "1 d"),
-      prefix: "tts:rl:anon:1d",
-      analytics: true,
-    });
+    return {
+      success: true,
+      remaining: Math.max(0, params.limit - next),
+      reset,
+    };
+  } catch (error) {
+    console.error("[ratelimit] Cloudflare KV limit check failed:", error);
+    return null;
   }
-
-  return { minute: minuteLimiter, day: dayLimiter };
 }
 
 export interface RateLimitCheckResult {
@@ -111,48 +132,189 @@ export interface RateLimitCheckResult {
   resetAt: number;
 }
 
-export async function checkAnonymousRateLimit(
-  ip: string
+/**
+ * Enforces anti-abuse rate limits on Free Tier (Google Cloud TTS):
+ * - Anonymous IP: max 3 req/min and 10 req/day
+ * - Signed-in Free account: max 5 req/min and 30 req/day
+ * Uses Upstash Redis sliding window when available, or native Cloudflare KV on Workers.
+ */
+export async function checkFreeTierRateLimit(
+  identifier: string,
+  isAuthenticated: boolean
 ): Promise<RateLimitCheckResult> {
-  const limiters = getAnonymousLimiters();
-  if (!limiters) {
-    // Graceful fallback if Upstash is not configured in local dev
+  const maxPerMinute = isAuthenticated ? 5 : 3;
+  const maxPerDay = isAuthenticated ? 30 : 10;
+  const redis = getRedis();
+
+  if (redis) {
+    const minuteLimiter = isAuthenticated
+      ? (authFreeMinuteLimiter ??= new Ratelimit({
+          redis,
+          limiter: Ratelimit.slidingWindow(maxPerMinute, "1 m"),
+          prefix: "tts:rl:authfree:1m",
+          analytics: true,
+        }))
+      : (anonMinuteLimiter ??= new Ratelimit({
+          redis,
+          limiter: Ratelimit.slidingWindow(maxPerMinute, "1 m"),
+          prefix: "tts:rl:anon:1m",
+          analytics: true,
+        }));
+
+    const dayLimiter = isAuthenticated
+      ? (authFreeDayLimiter ??= new Ratelimit({
+          redis,
+          limiter: Ratelimit.slidingWindow(maxPerDay, "1 d"),
+          prefix: "tts:rl:authfree:1d",
+          analytics: true,
+        }))
+      : (anonDayLimiter ??= new Ratelimit({
+          redis,
+          limiter: Ratelimit.slidingWindow(maxPerDay, "1 d"),
+          prefix: "tts:rl:anon:1d",
+          analytics: true,
+        }));
+
+    const minuteRes = await minuteLimiter.limit(identifier);
+    if (!minuteRes.success) {
+      return {
+        allowed: false,
+        reason: "minute_limit",
+        remainingMinute: minuteRes.remaining,
+        remainingDay: 0,
+        resetAt: minuteRes.reset,
+      };
+    }
+
+    const dayRes = await dayLimiter.limit(identifier);
+    if (!dayRes.success) {
+      return {
+        allowed: false,
+        reason: "daily_limit",
+        remainingMinute: minuteRes.remaining,
+        remainingDay: dayRes.remaining,
+        resetAt: dayRes.reset,
+      };
+    }
+
     return {
       allowed: true,
-      remainingMinute: 3,
-      remainingDay: 10,
-      resetAt: Date.now() + 60_000,
+      remainingMinute: minuteRes.remaining,
+      remainingDay: dayRes.remaining,
+      resetAt: Math.min(minuteRes.reset, dayRes.reset),
     };
   }
 
-  const minuteResult = await limiters.minute.limit(ip);
-  if (!minuteResult.success) {
+  // Native Cloudflare KV rate limiter fallback
+  const prefixBase = isAuthenticated ? "authfree" : "anon";
+  const kvMin = await checkKvWindowLimit({
+    prefix: `${prefixBase}:1m`,
+    identifier,
+    limit: maxPerMinute,
+    windowSeconds: 60,
+  });
+
+  if (kvMin && !kvMin.success) {
     return {
       allowed: false,
       reason: "minute_limit",
-      remainingMinute: minuteResult.remaining,
+      remainingMinute: 0,
       remainingDay: 0,
-      resetAt: minuteResult.reset,
+      resetAt: kvMin.reset,
     };
   }
 
-  const dayResult = await limiters.day.limit(ip);
-  if (!dayResult.success) {
+  const kvDay = await checkKvWindowLimit({
+    prefix: `${prefixBase}:1d`,
+    identifier,
+    limit: maxPerDay,
+    windowSeconds: 86_400,
+  });
+
+  if (kvDay && !kvDay.success) {
     return {
       allowed: false,
       reason: "daily_limit",
-      remainingMinute: minuteResult.remaining,
-      remainingDay: dayResult.remaining,
-      resetAt: dayResult.reset,
+      remainingMinute: kvMin?.remaining ?? 0,
+      remainingDay: 0,
+      resetAt: kvDay.reset,
     };
   }
 
   return {
     allowed: true,
-    remainingMinute: minuteResult.remaining,
-    remainingDay: dayResult.remaining,
-    resetAt: Math.min(minuteResult.reset, dayResult.reset),
+    remainingMinute: kvMin?.remaining ?? maxPerMinute,
+    remainingDay: kvDay?.remaining ?? maxPerDay,
+    resetAt: kvMin?.reset ?? Date.now() + 60_000,
   };
+}
+
+/** Backwards-compatible alias for anonymous rate limiting */
+export async function checkAnonymousRateLimit(
+  ip: string
+): Promise<RateLimitCheckResult> {
+  return checkFreeTierRateLimit(ip, false);
+}
+
+/**
+ * Limits account registrations per IP (max 3 accounts / day) to prevent
+ * automated farming of the 100 free trial credits.
+ */
+export async function checkRegisterRateLimit(
+  ip: string
+): Promise<{ allowed: boolean; resetAt: number }> {
+  const redis = getRedis();
+  if (redis) {
+    registerDayLimiter ??= new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(3, "1 d"),
+      prefix: "auth:rl:register:1d",
+    });
+    const res = await registerDayLimiter.limit(ip);
+    return { allowed: res.success, resetAt: res.reset };
+  }
+
+  const kvRes = await checkKvWindowLimit({
+    prefix: "register:1d",
+    identifier: ip,
+    limit: 3,
+    windowSeconds: 86_400,
+  });
+  if (kvRes) {
+    return { allowed: kvRes.success, resetAt: kvRes.reset };
+  }
+
+  return { allowed: true, resetAt: Date.now() + 86_400_000 };
+}
+
+/**
+ * Brute-force protection for email/password login (max 10 attempts / 15 min per IP).
+ */
+export async function checkLoginRateLimit(
+  ip: string
+): Promise<{ allowed: boolean; resetAt: number }> {
+  const redis = getRedis();
+  if (redis) {
+    loginWindowLimiter ??= new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(10, "15 m"),
+      prefix: "auth:rl:login:15m",
+    });
+    const res = await loginWindowLimiter.limit(ip);
+    return { allowed: res.success, resetAt: res.reset };
+  }
+
+  const kvRes = await checkKvWindowLimit({
+    prefix: "login:15m",
+    identifier: ip,
+    limit: 10,
+    windowSeconds: 900,
+  });
+  if (kvRes) {
+    return { allowed: kvRes.success, resetAt: kvRes.reset };
+  }
+
+  return { allowed: true, resetAt: Date.now() + 900_000 };
 }
 
 // =============================================================================
@@ -162,13 +324,6 @@ export async function checkAnonymousRateLimit(
 const SEMAPHORE_KEY = "tts:breeze:semaphore";
 const SEMAPHORE_LEASE_TTL_MS = 60_000;
 
-/**
- * Atomic Lua script:
- * 1. Prune expired leases (score <= nowMs) for automatic 60s safety release.
- * 2. Check current active concurrency via ZCARD.
- * 3. If below maxConcurrency, register leaseId with score = nowMs + leaseTtlMs
- *    and refresh key expiry. Returns 1 if acquired, 0 if saturated.
- */
 const ACQUIRE_SEMAPHORE_LUA = `
 local key = KEYS[1]
 local now = tonumber(ARGV[1])
@@ -200,11 +355,6 @@ export interface SemaphoreLease {
   release: () => Promise<void>;
 }
 
-/**
- * Acquires a distributed concurrency slot for BreezeBlue API calls.
- * Waits briefly with jittered polling up to `waitTimeoutMs` if saturated.
- * Every lease auto-expires after 60 seconds so crashed workers never deadlock.
- */
 export async function acquireBreezeConcurrencySlot(
   waitTimeoutMs = 8_000
 ): Promise<SemaphoreLease | null> {
@@ -212,7 +362,6 @@ export async function acquireBreezeConcurrencySlot(
   const leaseId = randomUUID();
 
   if (!redis) {
-    // Allow execution in local dev when Redis is unconfigured
     return {
       leaseId,
       release: async () => {},
@@ -267,7 +416,7 @@ export async function acquireBreezeConcurrencySlot(
 }
 
 /**
- * Helper to extract client IP cleanly on Vercel / Cloudflare / reverse proxies.
+ * Extracts client IP accurately on Cloudflare Workers (`cf-connecting-ip`) or proxies.
  */
 export function getClientIp(headers: Headers): string {
   const cfIp = headers.get("cf-connecting-ip");

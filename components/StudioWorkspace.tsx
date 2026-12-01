@@ -50,7 +50,7 @@ const FREE_VOICES = getVoicesByProvider("google");
 const PRO_VOICES = getVoicesByProvider("breeze");
 
 export function StudioWorkspace() {
-  const { user, profile, signInWithGoogle, updateCreditsBalance } = useAuth();
+  const { user, profile, openAuthModal, updateCreditsBalance } = useAuth();
   const { t } = useLanguage();
 
   const [provider, setProvider] = useState<TTSProviderName>("google");
@@ -274,7 +274,7 @@ export function StudioWorkspace() {
     }
 
     if (provider === "breeze" && !user) {
-      await signInWithGoogle("/");
+      openAuthModal("register", "/");
       return;
     }
 
@@ -392,7 +392,7 @@ export function StudioWorkspace() {
             <Button
               size="sm"
               variant="default"
-              onClick={() => void signInWithGoogle("/")}
+              onClick={() => openAuthModal("register", "/")}
             >
               {t.studio.leadBannerCta}
             </Button>

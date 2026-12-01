@@ -19,7 +19,7 @@ import {
 import { uploadAudioToR2 } from "@/lib/r2";
 import {
   acquireBreezeConcurrencySlot,
-  checkAnonymousRateLimit,
+  checkFreeTierRateLimit,
   getClientIp,
   verifyTurnstileToken,
   type SemaphoreLease,
@@ -98,9 +98,15 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      // Sliding-window rate limit for anonymous traffic (3/min, 10/day per IP)
-      if (!user) {
-        const rateLimit = await checkAnonymousRateLimit(clientIp);
+      // Anti-abuse rate limit for Free Tier (Upstash Redis or Cloudflare KV):
+      // - Anonymous IP: 3/min, 10/day
+      // - Signed-in Free account: 5/min, 30/day
+      if (user?.tier !== "pro") {
+        const rateLimitKey = user ? `user:${user.id}` : `ip:${clientIp}`;
+        const rateLimit = await checkFreeTierRateLimit(
+          rateLimitKey,
+          Boolean(user)
+        );
         if (!rateLimit.allowed) {
           const retryAfterSeconds = Math.max(
             1,
@@ -110,8 +116,12 @@ export async function POST(request: NextRequest) {
             {
               error:
                 rateLimit.reason === "daily_limit"
-                  ? "Anonymous daily limit reached (10 requests/day). Sign in to claim 100 free Pro trial credits."
-                  : "Too many requests (max 3/minute). Please wait a moment and try again.",
+                  ? user
+                    ? "Daily free quota reached (30 requests/day). Use your Paid credits or upgrade for higher limits."
+                    : "Anonymous daily limit reached (10 requests/day). Register a free account to unlock 30/day + 100 free trial credits."
+                  : user
+                    ? "Too many requests (max 5/minute). Please wait a moment and try again."
+                    : "Too many requests (max 3/minute). Please wait a moment and try again.",
               code: "RATE_LIMIT_EXCEEDED",
               retryAfter: retryAfterSeconds,
             },

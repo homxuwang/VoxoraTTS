@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user, profile, loading, signInWithGoogle, signOut } = useAuth();
+  const { user, profile, loading, openAuthModal, signOut } = useAuth();
   const { locale, t, toggleLocale } = useLanguage();
 
   const navLinks = [
@@ -139,19 +139,21 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <Link
-                href="/pricing"
-                className="hidden lg:inline-flex text-xs font-medium text-teal-800 hover:text-teal-950 px-2 py-1"
-              >
-                {t.nav.freeTrialHint}
-              </Link>
               <Button
-                id="nav-google-signin"
+                id="nav-signin-btn"
                 size="sm"
-                variant="default"
-                onClick={() => void signInWithGoogle(pathname)}
+                variant="outline"
+                onClick={() => openAuthModal("login", pathname)}
               >
                 {t.nav.signInGoogle}
+              </Button>
+              <Button
+                id="nav-register-btn"
+                size="sm"
+                variant="default"
+                onClick={() => openAuthModal("register", pathname)}
+              >
+                {t.nav.registerBtn}
               </Button>
             </>
           )}

@@ -41,7 +41,7 @@ export function HistoryClient({
   initialJobs: TTSJob[];
   initialTransactions: CreditTransaction[];
 }) {
-  const { user, profile, loading, signInWithGoogle } = useAuth();
+  const { user, profile, loading, openAuthModal } = useAuth();
   const { locale, t } = useLanguage();
   const [jobs, setJobs] = useState<TTSJob[]>(initialJobs);
   const [transactions, setTransactions] =
@@ -92,7 +92,7 @@ export function HistoryClient({
           <Button
             className="mt-6"
             size="lg"
-            onClick={() => void signInWithGoogle("/history")}
+            onClick={() => openAuthModal("register", "/history")}
           >
             <Gift className="h-4 w-4" />
             {t.history.signInBtn}

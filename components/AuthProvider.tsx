@@ -9,6 +9,7 @@ import React, {
   useState,
 } from "react";
 import type { Profile } from "@/types/database";
+import { AuthModal } from "./AuthModal";
 
 export interface AuthUser {
   id: string;
@@ -19,6 +20,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   profile: Profile | null;
   loading: boolean;
+  openAuthModal: (mode?: "login" | "register", nextPath?: string) => void;
   signInWithGoogle: (nextPath?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -40,6 +42,9 @@ export function AuthProvider({
   const [loading, setLoading] = useState<boolean>(
     !initialProfile && !isStaticPreview
   );
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<"login" | "register">("register");
+  const [pendingNextPath, setPendingNextPath] = useState<string>("/");
 
   const user = useMemo<AuthUser | null>(
     () => (profile ? { id: profile.id, email: profile.email } : null),
@@ -78,12 +83,21 @@ export function AuthProvider({
     void refreshProfile();
   }, [initialProfile, isStaticPreview, refreshProfile]);
 
+  const openAuthModal = useCallback(
+    (mode: "login" | "register" = "register", nextPath = "/") => {
+      setModalMode(mode);
+      setPendingNextPath(nextPath);
+      setModalOpen(true);
+    },
+    []
+  );
+
   const signInWithGoogle = useCallback(
     async (nextPath = "/") => {
       if (isStaticPreview) {
-        alert(
-          "Static GitHub Pages Preview Mode: Deploy to Cloudflare Workers with Google OAuth + D1 to enable live sign-in and 100-credit provisioning."
-        );
+        setModalMode("register");
+        setPendingNextPath(nextPath);
+        setModalOpen(true);
         return;
       }
 
@@ -114,6 +128,7 @@ export function AuthProvider({
       user,
       profile,
       loading,
+      openAuthModal,
       signInWithGoogle,
       signOut,
       refreshProfile,
@@ -123,6 +138,7 @@ export function AuthProvider({
       user,
       profile,
       loading,
+      openAuthModal,
       signInWithGoogle,
       signOut,
       refreshProfile,
@@ -130,7 +146,19 @@ export function AuthProvider({
     ]
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      <AuthModal
+        open={modalOpen}
+        mode={modalMode}
+        onModeChange={setModalMode}
+        onOpenChange={setModalOpen}
+        onSuccess={(nextProfile) => setProfile(nextProfile)}
+        onGoogleLogin={() => signInWithGoogle(pendingNextPath)}
+      />
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthContextValue {

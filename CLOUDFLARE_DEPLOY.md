@@ -1,10 +1,71 @@
 # Cloudflare Workers + D1 + R2 发布清单 / Cloudflare Deployment Checklist
 
-本项目已完成 **OpenNext for Cloudflare** 全栈打包验证（gzip 后 Worker 体积约 **1.34 MB**，可直接运行在 **Cloudflare Workers 免费套餐** 3 MiB 限额内）。
+本项目已完成 **OpenNext for Cloudflare** 全栈打包验证（gzip 后 Worker 体积约 **1.37 MB**，可直接运行在 **Cloudflare Workers 免费套餐** 3 MiB 限额内）。
 
 ---
 
-## 第一步：安装依赖并登录 Wrangler
+## 推荐方式（公开仓库安全）：通过 GitHub Actions 直接发布到 Cloudflare
+
+如果你是**公开仓库（Public Repo）**，强烈建议直接使用仓库自带的 [`.github/workflows/cloudflare.yml`](./.github/workflows/cloudflare.yml) 从 GitHub 一键发布：
+
+- **仓库代码 100% 保持干净**：[`wrangler.jsonc`](./wrangler.jsonc) 永远保留通用占位符，不需要提交任何个人 D1 ID、KV ID、域名或密钥；其他人克隆或 Fork 你的公开仓库完全不受影响。
+- **Secrets / Variables 仅对你可见**：GitHub 的 `Settings → Secrets and variables → Actions` 不会被 `git clone` 或 Fork 带走，且该工作流**仅支持手动触发（`workflow_dispatch`）**，外部 PR 无法触发或读取你的任何密钥。
+- **CI 临时注入**：每次点击运行，[`scripts/cf-prepare-wrangler.mjs`](./scripts/cf-prepare-wrangler.mjs) 仅在 GitHub Runner 临时内存中改写 `wrangler.jsonc`，执行 D1 建表迁移、R2 生命周期（1天/30天）、OpenNext 构建发布，最后由 [`scripts/cf-sync-secrets.mjs`](./scripts/cf-sync-secrets.mjs) 批量同步非空密钥到 Cloudflare Workers，任务结束即销毁。
+
+### 1. 先在 Cloudflare 控制台一次性创建 4 样东西
+1. **D1 数据库**：名称 `voxora-tts-db` → 记下 `Database ID`
+2. **R2 存储桶**：名称 `voxora-tts-audio` → 开启 Public Access（自定义域名或 `r2.dev`）并配置下方 CORS 规则
+3. **KV 命名空间**：名称 `TTS_CACHE` → 记下 `Namespace ID`
+4. **Cloudflare API Token**（`My Profile → API Tokens → Create Custom Token`），最小权限：
+   - `Account → Workers Scripts → Edit`
+   - `Account → D1 → Edit`
+   - `Account → Workers KV Storage → Edit`
+   - `Account → Workers R2 Storage → Edit`
+   - `Account → Account Settings → Read`
+
+### 2. 在 GitHub 仓库配置环境变量
+进入 GitHub 仓库 → **Settings → Secrets and variables → Actions**：
+
+**A. Variables（公开配置项，建议放在 Variables 选项卡）**
+| 名称 | 必填 | 示例值 |
+| --- | :---: | --- |
+| `NEXT_PUBLIC_APP_URL` | 必填 | `https://tts.yourdomain.com` 或 `https://voxora-tts.<subdomain>.workers.dev` |
+| `R2_PUBLIC_URL` | 必填 | `https://audio.yourdomain.com` 或 `https://pub-xxx.r2.dev` |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | 推荐 | Turnstile 公钥（Site Key） |
+| `CF_WORKER_NAME` | 可选 | 自定义 Worker 名称（默认 `voxora-tts`） |
+| `CF_D1_DATABASE_NAME` | 可选 | 自定义 D1 名称（默认 `voxora-tts-db`） |
+| `CF_R2_BUCKET_NAME` | 可选 | 自定义 R2 桶名（默认 `voxora-tts-audio`） |
+| `CF_ENABLE_EMAIL_BINDING` | 可选 | 设为 `true` 时自动开启 Cloudflare `send_email` 绑定（需 Workers Paid） |
+
+**B. Secrets（加密密钥，全部放在 Secrets 选项卡）**
+| 名称 | 必填 | 说明 |
+| --- | :---: | --- |
+| `CLOUDFLARE_API_TOKEN` | 必填 | 上一步创建的 Cloudflare API Token |
+| `CLOUDFLARE_ACCOUNT_ID` | 必填 | Cloudflare 控制台右上角 / URL 中的 Account ID |
+| `CF_D1_DATABASE_ID` | 必填 | D1 的 `Database ID` |
+| `CF_KV_NAMESPACE_ID` | 必填 | KV 的 `Namespace ID` |
+| `AUTH_SESSION_SECRET` | 必填 | 64 位随机串（`openssl rand -hex 32`） |
+| `GOOGLE_TTS_API_KEYS` | 至少配一个模型 | 逗号分隔的 Google Cloud API Keys（或改配 `GOOGLE_APPLICATION_CREDENTIALS_JSON_1..3`） |
+| `TURNSTILE_SECRET_KEY` | 推荐 | Cloudflare Turnstile 私钥 |
+| `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | 按需 | Google 一键登录 |
+| `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` | 按需 | GitHub 一键登录 |
+| `EMAIL_FROM` + `RESEND_API_KEY`（或 `CLOUDFLARE_EMAIL_API_TOKEN`） | 按需 | 邮箱注册 6 位验证码发信 |
+| `OPENSOURCE_TTS_BASE_URLS` / `OPENSOURCE_TTS_API_KEY` | 按需 | 免费海量版自建开源 TTS 兜底 |
+| `MIMO_API_KEYS` / `BREEZE_API_KEYS` | 按需 | 收费模型密钥（支持逗号分隔多账户均流） |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRICE_*` | 按需 | Stripe 积分与会员支付 |
+
+> 未填写的可选 Secret 会自动跳过，不会覆盖你在 Cloudflare Dashboard 中手动配好的密钥。
+
+### 3. 一键触发发布
+进入 GitHub 仓库 → **Actions → Deploy to Cloudflare Workers → Run workflow**，等待约 1–2 分钟即可完成线上发布，随后访问 `https://你的域名/api/health` 验收。
+
+---
+
+## 本地 CLI 方式（可选）：使用 Wrangler 手动发布
+
+如果你更习惯从本地电脑发布（注意：本地修改 [`wrangler.jsonc`](./wrangler.jsonc) 后切勿把个人 ID 提交到公开仓库）：
+
+### 第一步：安装依赖并登录 Wrangler
 
 ```bash
 npm install

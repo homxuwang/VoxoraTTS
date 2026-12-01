@@ -4,27 +4,32 @@
  * - Free users (`tts/free/`): automatically expired & deleted after 1 day
  * - Paid users (`tts/pro/`):  automatically expired & deleted after 30 days (1 month)
  *
+ * Idempotent: safe to run repeatedly in CI/CD (skips rules that already exist).
+ *
  * Usage:
  *   npm run r2:lifecycle
  *   node scripts/r2-lifecycle.mjs my-custom-bucket
  */
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 
 const bucket =
-  process.argv[2] || process.env.R2_BUCKET_NAME || "voxora-tts-audio";
+  process.argv[2] ||
+  process.env.CF_R2_BUCKET_NAME ||
+  process.env.R2_BUCKET_NAME ||
+  "voxora-tts-audio";
 
 const rules = [
   { id: "expire-free-1d", prefix: "tts/free/", days: "1" },
   { id: "expire-pro-30d", prefix: "tts/pro/", days: "30" },
 ];
 
-console.log(`Applying R2 retention lifecycle rules on bucket "${bucket}"...\n`);
+console.log(`Ensuring R2 retention lifecycle rules on bucket "${bucket}"...\n`);
 
 for (const rule of rules) {
   console.log(
-    `-> Adding rule "${rule.id}": prefix="${rule.prefix}", expireDays=${rule.days}`
+    `-> Ensuring rule "${rule.id}": prefix="${rule.prefix}", expireDays=${rule.days}`
   );
-  execFileSync(
+  const res = spawnSync(
     "npx",
     [
       "wrangler",
@@ -39,8 +44,23 @@ for (const rule of rules) {
       rule.days,
       "-y",
     ],
-    { stdio: "inherit" }
+    { encoding: "utf8" }
   );
+
+  if (res.status === 0) {
+    if (res.stdout) process.stdout.write(res.stdout);
+    continue;
+  }
+
+  const combined = `${res.stdout || ""}\n${res.stderr || ""}`;
+  if (/already exists|duplicate/i.test(combined)) {
+    console.log(`   ℹ️  Rule "${rule.id}" already exists; keeping existing rule.`);
+    continue;
+  }
+
+  if (res.stdout) process.stdout.write(res.stdout);
+  if (res.stderr) process.stderr.write(res.stderr);
+  process.exit(res.status ?? 1);
 }
 
-console.log("\n✅ R2 lifecycle rules configured (Free: 1 day, Paid: 30 days).");
+console.log("\n✅ R2 lifecycle rules ready (Free: 1 day, Paid: 30 days).");

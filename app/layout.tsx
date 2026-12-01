@@ -7,6 +7,7 @@ import { PreviewBanner, SiteFooter } from "@/components/LayoutChrome";
 import { Navbar } from "@/components/Navbar";
 import { getSessionProfile } from "@/lib/auth/session";
 import type { Profile } from "@/types/database";
+import { getSiteUrl, SITE_KEYWORDS, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -21,13 +22,60 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "VoxoraTTS — Free & Pro AI Text-to-Speech Studio",
+    default:
+      "VoxoraTTS — 免费 & 收费在线 AI 语音合成工作室 | Free & Paid AI Text-to-Speech",
     template: "%s | VoxoraTTS",
   },
   description:
-    "Freemium AI Text-to-Speech SaaS with free standard/neural voices and paid expressive voices supporting Audio Tags & Voice Design.",
+    "VoxoraTTS 提供免费 Google Cloud Chirp 3 HD / Neural2 / WaveNet / 开源 TTS 与收费小米 MiMo-V2.5-TTS（文字捏声）、BreezeBlue v2（情感音频标签），支持 85+ 多语种音色与 MP3 下载，注册即赠 100 试用积分。",
+  keywords: SITE_KEYWORDS,
+  authors: [{ name: "homxuwang", url: "https://github.com/homxuwang" }],
+  creator: "homxuwang",
+  publisher: SITE_NAME,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "zh_CN",
+    alternateLocale: ["en_US"],
+    url: "/",
+    title: "VoxoraTTS — 免费 & 收费在线 AI 语音合成 | Free & Paid AI TTS",
+    description:
+      "85+ 多语种 AI 配音：免费 Chirp 3 HD / WaveNet / 开源 TTS（0 积分），收费小米 MiMo-V2.5 文字捏声与 BreezeBlue v2 情感音频标签，注册赠 100 试用积分。",
+    images: [
+      {
+        url: "/og-cover.svg",
+        width: 1200,
+        height: 630,
+        alt: "VoxoraTTS — Free & Paid AI Text-to-Speech Studio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VoxoraTTS — Free & Paid AI Text-to-Speech Studio",
+    description:
+      "85+ multilingual voices across Google Chirp 3 HD, WaveNet, Open-Source TTS, Xiaomi MiMo-V2.5-TTS & BreezeBlue v2. Claim 100 free trial credits on signup.",
+    images: ["/og-cover.svg"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export default async function RootLayout({

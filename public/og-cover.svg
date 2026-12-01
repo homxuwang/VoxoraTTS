@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#FAFAF8"/>
+  <rect x="40" y="40" width="1120" height="550" rx="28" fill="#FFFFFF" stroke="#E7E5E4" stroke-width="2"/>
+  <rect x="92" y="96" width="196" height="40" rx="20" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.5"/>
+  <text x="190" y="122" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#115E59">Free &amp; Paid AI TTS</text>
+  <text x="92" y="218" font-family="system-ui, -apple-system, sans-serif" font-size="68" font-weight="800" fill="#0C0A09">VoxoraTTS</text>
+  <text x="92" y="276" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="500" fill="#57534E">AI Text-to-Speech Studio · 免费 &amp; 收费在线 AI 配音</text>
+  <rect x="92" y="330" width="315" height="122" rx="18" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="1.5"/>
+  <text x="116" y="368" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#115E59">Free · 免费高清 &amp; 海量</text>
+  <text x="116" y="400" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#44403C">Chirp 3: HD · Neural2</text>
+  <text x="116" y="426" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#44403C">WaveNet · Open-Source TTS</text>
+  <rect x="434" y="330" width="335" height="122" rx="18" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+  <text x="458" y="368" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#92400E">Paid · 收费情感与文字捏声</text>
+  <text x="458" y="400" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#44403C">Xiaomi MiMo-V2.5-TTS</text>
+  <text x="458" y="426" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#44403C">BreezeBlue v2 · Audio Tags</text>
+  <rect x="796" y="330" width="312" height="122" rx="18" fill="#F5F5F4" stroke="#E7E5E4" stroke-width="1.5"/>
+  <text x="820" y="368" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#1C1917">85+ Multilingual Voices</text>
+  <text x="820" y="400" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#44403C">中文 · EN · 日本語 · 한국어</text>
+  <text x="820" y="426" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#44403C">100 Free Signup Credits</text>
+  <text x="92" y="532" font-family="monospace" font-size="16" fill="#78716C">Cloudflare Workers + D1 + R2 · Apache-2.0 Open Source</text>
+</svg>

@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Terms of Service · 用户协议",
   description:
     "VoxoraTTS Terms of Service — acceptable use, credits, retention policy, and open-source notice.",
+  alternates: {
+    canonical: "/terms",
+  },
 };
 
 export default function TermsPage() {

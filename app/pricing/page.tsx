@@ -3,9 +3,12 @@ import { Suspense } from "react";
 import { PricingClient } from "@/components/PricingClient";
 
 export const metadata: Metadata = {
-  title: "Pricing",
+  title: "套餐与定价 · Pricing",
   description:
-    "Compare Free Tier (Google Cloud TTS) and Pro Tier (BreezeBlue Expressive Voices, Ad-Free Studio, Credit Packs & Monthly Subscription).",
+    "对比 VoxoraTTS 免费版（Google Chirp 3 HD / WaveNet / 开源 TTS + 注册赠 100 积分，R2 保存 1 天）与收费版（小米 MiMo-V2.5-TTS / BreezeBlue v2，积分包与月度会员，R2 保留 30 天）。",
+  alternates: {
+    canonical: "/pricing",
+  },
 };
 
 export default function PricingPage() {

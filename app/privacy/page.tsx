@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Privacy Policy · 隐私政策",
   description:
     "VoxoraTTS Privacy Policy — how we collect, process, and retain your account and synthesized audio data.",
+  alternates: {
+    canonical: "/privacy",
+  },
 };
 
 export default function PrivacyPage() {

@@ -1,0 +1,28 @@
+# VoxoraTTS
+
+> VoxoraTTS is a Free & Paid AI Text-to-Speech (TTS) studio running on Cloudflare Workers, D1, R2, and KV. It provides 85+ multilingual voices across Google Cloud Chirp 3: HD, Neural2, WaveNet, Standard, Open-Source Kokoro TTS, Xiaomi MiMo-V2.5-TTS (with Voice Design), and BreezeBlue v2 (with Expressive Audio Tags), with instant MP3 download and bilingual (Chinese & English) UI.
+
+## Core Capabilities
+- **Free Basic Tier (0 credits, up to 500 chars/request)**: Google Cloud Chirp 3: HD and Neural2 lifelike voices across Chinese (Mandarin), English (US/UK/AU), Japanese, Korean, French, German, and Spanish.
+- **Free Massive Tier (0 credits, up to 1,500 chars/request)**: Google Cloud WaveNet & Standard voices plus self-hosted Open-Source TTS (Kokoro / CosyVoice / OpenAI-compatible `/v1/audio/speech`) for high-volume and long-text reading.
+- **Paid Expressive Models (up to 5,000 chars/request)**:
+  - **Xiaomi MiMo-V2.5-TTS**: 9 official Chinese/English voices (`mimo_default`, `冰糖`, `茉莉`, `苏打`, `白桦`, `Mia`, `Chloe`, `Milo`, `Dean`) plus natural-language **Voice Design** (`mimo-v2.5-tts-voicedesign`).
+  - **BreezeBlue v2**: Expressive studio characters supporting natural-language style instructions and inline **Audio Tags** (`[laughs]`, `[whispers]`, `[sighs]`, `[chuckles]`, `[excited]`, `[pause]`).
+- **Automatic Language Detection**: Automatically detects Chinese, English, Japanese, Korean, and European text input and offers one-click switching to a style-matched voice (including cross-language Chirp 3: HD persona matching).
+- **Anti-Abuse & Account Options**: Protected by Cloudflare Turnstile; supports Email + 6-digit OTP registration, Google OAuth, and GitHub OAuth.
+
+## Pricing & Retention Summary
+- **Free Plan ($0 / forever)**: Unlimited access to Free Basic (500 chars) & Free Massive (1,500 chars) within daily anti-abuse limits + **100 free limited trial credits** on signup to try MiMo-V2.5-TTS and BreezeBlue v2.
+- **Paid Credit Packs (one-time, never expire)**:
+  - Starter Pack: 500 credits ($5)
+  - Creator Pack: 2,000 credits ($16)
+- **Paid Monthly Subscription ($12 / month)**: 1,500 credits refilled monthly + 100% ad-free workspace.
+- **Weighted Billing (Paid Models)**: CJK characters = 2 units, Latin/symbols = 1 unit, `credits = ceil(units / 10)`. Cache hits cost 0 credits; failed jobs are automatically refunded.
+- **Cloudflare R2 Audio Retention**: Free/anonymous users retain generated MP3 files for **1 day (24 hours)**; Paid users retain generated MP3 files for **30 days (1 month)**.
+
+## Key Pages
+- Voice Studio (Home): `/`
+- Plans & Pricing: `/pricing`
+- Privacy Policy: `/privacy`
+- Terms of Service: `/terms`
+- Open-Source Repository (Apache-2.0, Copyright 2026 homxuwang): https://github.com/homxuwang/VoxoraTTS

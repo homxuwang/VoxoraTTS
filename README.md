@@ -8,11 +8,12 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)](https://www.typescriptlang.org/)
 
 - **在线 UI 预览 / Live Static Preview**: https://homxuwang.github.io/VoxoraTTS/
+- **Cloudflare 一键上线手册 / Production Deployment Guide**: [CLOUDFLARE_DEPLOY.md](./CLOUDFLARE_DEPLOY.md)
 
 ## 项目简介 / Overview
 
-- **中文**：**VoxoraTTS** 是一套基于 **Cloudflare（Workers + D1 + R2 + KV + Turnstile）** 构建的 **免费 & 收费** AI 文本转语音（TTS）SaaS 应用（零 Supabase 依赖）。**免费版**提供自然清晰人声（由 Google Cloud TTS 驱动）与合规的 Google AdSense 广告变现，并附带**新人免费引流套餐（注册即赠 100 限定收费积分）**；**收费专业版**提供高表现力情感语音、Voice Design 指令提示与音频标签（由 BreezeBlue API 驱动），结合 Stripe 积分包与月度订阅、Cloudflare KV 边缘缓存、Cloudflare R2 音频存储、原生 Google OAuth 2.0 以及 Cloudflare D1 原子积分账本。
-- **English**: **VoxoraTTS** is a production-ready **Free & Paid** AI Text-to-Speech (TTS) SaaS built natively on **Cloudflare Workers + D1 + R2 + KV + Turnstile** (zero Supabase dependency). The **Free Plan** offers crisp voices (via Google Cloud TTS REST) with policy-compliant **Google AdSense** slots plus a **Free Starter Lead-Gen Plan (100 limited paid trial credits on signup)**, while **Paid Plans** unlock highly expressive voices, Voice Design prompting, and Audio Tags (`[laughs]`, `[whispers]`, `[sighs]`) via BreezeBlue API—complete with Stripe billing, Cloudflare R2 audio CDN, native Google OAuth 2.0, and atomic Cloudflare D1 credit accounting.
+- **中文**：**VoxoraTTS** 是一套基于 **Cloudflare（Workers + D1 + R2 + KV + Turnstile）** 构建的 **免费 & 收费** AI 文本转语音（TTS）SaaS 应用（零 Supabase 依赖）。**免费版**提供自然清晰人声（由 Google Cloud TTS 驱动）与合规的 Google AdSense 广告变现，并附带**新人免费引流套餐（注册即赠 100 限定收费积分）**；**收费专业版**支持 **Xiaomi MiMo-V2.5-TTS** 与 **BreezeBlue v2**（高表现力情感语音、Voice Design 指令提示与音频标签），结合 Stripe 积分包与月度订阅、Cloudflare KV 边缘缓存、Cloudflare R2 音频存储、邮箱注册/Google OAuth 2.0 以及 Cloudflare D1 原子积分账本。
+- **English**: **VoxoraTTS** is a production-ready **Free & Paid** AI Text-to-Speech (TTS) SaaS built natively on **Cloudflare Workers + D1 + R2 + KV + Turnstile** (zero Supabase dependency). The **Free Plan** offers crisp voices (via Google Cloud TTS REST) with policy-compliant **Google AdSense** slots plus a **Free Starter Lead-Gen Plan (100 limited paid trial credits on signup)**, while **Paid Plans** unlock **Xiaomi MiMo-V2.5-TTS** & **BreezeBlue v2** (highly expressive voices, Voice Design prompting, and Audio Tags like `[laughs]`, `[whispers]`, `[sighs]`)—complete with Stripe billing, Cloudflare R2 audio CDN, email/Google OAuth 2.0, and atomic Cloudflare D1 credit accounting.
 
 ---
 
@@ -102,9 +103,12 @@ npx wrangler secret put STRIPE_PRICE_PRO_MONTHLY
 npx wrangler secret put UPSTASH_REDIS_REST_URL
 npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
 
-# Build & Deploy with OpenNext for Cloudflare Workers
+# Validate wrangler.jsonc placeholders, then build & deploy
+npm run cf:check
 npm run cf:deploy
 ```
+
+> 完整一步步上线清单（包含 R2 CORS JSON、必填/可选 Secrets 分级、`/api/health` 绑定自检、Cloudflare WAF 限流规则与 GitHub Actions 自动部署 [`.github/workflows/cloudflare.yml`](./.github/workflows/cloudflare.yml)），请参阅 **[CLOUDFLARE_DEPLOY.md](./CLOUDFLARE_DEPLOY.md)**。
 
 ### 7. Stripe Webhook Setup
 Point your Stripe Webhook endpoint to `https://your-domain.com/api/stripe/webhook` and subscribe to:

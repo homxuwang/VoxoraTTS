@@ -2,8 +2,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "voxora-tts",
   "main": ".open-next/worker.js",
-  "compatibility_date": "2025-05-01",
+  "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": {
+    "enabled": true
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -31,6 +34,7 @@
   "vars": {
     "NEXT_PUBLIC_APP_URL": "https://voxora-tts.your-subdomain.workers.dev",
     "R2_PUBLIC_URL": "https://audio.yourdomain.com",
-    "BREEZE_MAX_CONCURRENCY": "5"
+    "BREEZE_MAX_CONCURRENCY": "5",
+    "MIMO_TTS_MODEL": "mimo-v2.5-tts"
   }
 }

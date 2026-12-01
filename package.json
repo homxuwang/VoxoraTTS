@@ -1,7 +1,7 @@
 {
   "name": "voxora-tts",
   "version": "0.1.0",
-  "description": "Dual-Engine Freemium AI Text-to-Speech (TTS) SaaS powered by Google Cloud TTS and BreezeBlue API.",
+  "description": "Free & Paid AI Text-to-Speech (TTS) SaaS running on Cloudflare Workers, D1, and R2.",
   "author": "homxuwang <https://github.com/homxuwang>",
   "license": "Apache-2.0",
   "private": true,

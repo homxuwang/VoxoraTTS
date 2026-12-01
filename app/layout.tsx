@@ -23,11 +23,11 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "VoxoraTTS — Dual-Engine AI Text-to-Speech Studio",
+    default: "VoxoraTTS — Free & Pro AI Text-to-Speech Studio",
     template: "%s | VoxoraTTS",
   },
   description:
-    "Production freemium Text-to-Speech SaaS powered by Cloudflare Workers, D1, R2, Google Cloud Neural2 (Free Tier), and BreezeBlue Expressive Voices (Pro Tier).",
+    "Freemium AI Text-to-Speech SaaS with free standard/neural voices and paid expressive voices supporting Audio Tags & Voice Design.",
 };
 
 export default async function RootLayout({

@@ -1,6 +1,6 @@
 # VoxoraTTS
 
-> **双引擎免费增值 AI 语音合成 SaaS 平台（Cloudflare Workers + D1 + R2） | Dual-Engine Freemium AI Text-to-Speech SaaS on Cloudflare**
+> **免费 & 收费 AI 语音合成 SaaS 平台（Cloudflare Workers + D1 + R2） | Free & Paid AI Text-to-Speech SaaS on Cloudflare**
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-teal.svg)](./LICENSE)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black.svg)](https://nextjs.org/)
@@ -11,8 +11,8 @@
 
 ## 项目简介 / Overview
 
-- **中文**：**VoxoraTTS** 是一套生产级、基于 **Cloudflare 全家桶（Workers + D1 + R2 + KV + Turnstile）** 与 **双引擎架构（Dual-Engine Architecture）** 构建的免费增值（Freemium）文本转语音（TTS）SaaS 应用（**零 Supabase 依赖**）。免费层基于 **Google Cloud TTS**（Workers 原生 REST API，无 gRPC 依赖）承接公开流量并通过合规的 **Google AdSense** 广告位变现，同时提供**免费引流套餐（注册即赠 100 限定 Pro 积分）**；专业层接入 **BreezeBlue API** 提供高表现力语音、Voice Design 指令提示与音频标签（Audio Tags），结合 Stripe 积分包与月度订阅、Cloudflare KV / Upstash Redis 两级缓存、Cloudflare R2 零出网费音频存储、原生 Google OAuth 2.0（Web Crypto 会话）以及 Cloudflare D1 原子积分账本。
-- **English**: **VoxoraTTS** is a production-ready, freemium Text-to-Speech (TTS) SaaS built natively on **Cloudflare Workers + D1 + R2 + KV + Turnstile** (zero Supabase dependency) using a **Dual-Engine Architecture**. Its **Free Tier** runs on **Google Cloud TTS** (Workers-native REST API via Web Crypto RS256 JWT—no gRPC!) with policy-compliant **Google AdSense** slots and a **Free Starter Lead-Gen Plan (100 limited Pro trial credits on signup)**, while its **Pro Tier** leverages the **BreezeBlue API** for highly expressive voices, Voice Design prompting, and Audio Tags (`[laughs]`, `[whispers]`, `[sighs]`), backed by Stripe billing, Cloudflare R2 audio CDN, native Google OAuth 2.0, and atomic Cloudflare D1 credit accounting.
+- **中文**：**VoxoraTTS** 是一套基于 **Cloudflare（Workers + D1 + R2 + KV + Turnstile）** 构建的 **免费 & 收费** AI 文本转语音（TTS）SaaS 应用（零 Supabase 依赖）。**免费版**提供自然清晰人声（由 Google Cloud TTS 驱动）与合规的 Google AdSense 广告变现，并附带**新人免费引流套餐（注册即赠 100 限定收费积分）**；**收费专业版**提供高表现力情感语音、Voice Design 指令提示与音频标签（由 BreezeBlue API 驱动），结合 Stripe 积分包与月度订阅、Cloudflare KV 边缘缓存、Cloudflare R2 音频存储、原生 Google OAuth 2.0 以及 Cloudflare D1 原子积分账本。
+- **English**: **VoxoraTTS** is a production-ready **Free & Paid** AI Text-to-Speech (TTS) SaaS built natively on **Cloudflare Workers + D1 + R2 + KV + Turnstile** (zero Supabase dependency). The **Free Plan** offers crisp voices (via Google Cloud TTS REST) with policy-compliant **Google AdSense** slots plus a **Free Starter Lead-Gen Plan (100 limited paid trial credits on signup)**, while **Paid Plans** unlock highly expressive voices, Voice Design prompting, and Audio Tags (`[laughs]`, `[whispers]`, `[sighs]`) via BreezeBlue API—complete with Stripe billing, Cloudflare R2 audio CDN, native Google OAuth 2.0, and atomic Cloudflare D1 credit accounting.
 
 ---
 

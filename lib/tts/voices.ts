@@ -2,9 +2,9 @@ import type { TTSProviderName } from "@/types/database";
 import type { VoiceOption } from "./types";
 
 /**
- * Curated voice catalog for VoxoraTTS's Dual-Engine Architecture.
+ * Curated voice catalog for VoxoraTTS:
  * - Free Tier: Google Cloud TTS Standard & Neural2 (English & Chinese)
- * - Pro Tier: BreezeBlue Expressive Voices (supports Voice Design instructions & Audio Tags)
+ * - Paid/Pro Tier: BreezeBlue Expressive Voices (supports Voice Design instructions & Audio Tags)
  *
  * Preview audio URLs can point to pre-cached R2 CDN assets (configured via
  * NEXT_PUBLIC_R2_PUBLIC_URL) or static /audio/previews/* files.
@@ -95,7 +95,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     engine: "Google Standard",
     description: "Composed Mandarin male narrator ideal for news summaries and educational videos.",
     tags: ["Mandarin", "News", "Composed"],
-    sampleText: "双引擎语音架构兼顾免费高速体验与专业级情感表达。",
+    sampleText: "清晰自然的中文播报，兼顾免费高速体验与专业级情感表达。",
   },
   {
     id: "cmn-TW-Standard-A",
@@ -159,7 +159,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     engine: "BreezeBlue v2",
     description: "Energetic, conversational podcast host voice tuned for natural banter and enthusiasm.",
     tags: ["Podcast", "Energetic", "Conversational"],
-    sampleText: "[laughs] Honestly, I didn't expect the dual-engine latency to feel this snappy—let's dive right in!",
+    sampleText: "[laughs] Honestly, I didn't expect the voice synthesis to feel this natural and snappy—let's dive right in!",
     supportsInstructions: true,
     supportsAudioTags: true,
   },

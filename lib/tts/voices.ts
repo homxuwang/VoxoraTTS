@@ -4,7 +4,7 @@ import type { FreeTierChannel, VoiceOption } from "./types";
 /**
  * Expanded voice & character catalog for VoxoraTTS:
  * - Free Basic (1M free chars/mo each): Google Cloud Chirp 3: HD & Neural2 (500 chars/req)
- * - Free Massive (4M free chars/mo each + Open-Source fallback): Google Cloud WaveNet / Standard & Open-Source TTS (1,500 chars/req)
+ * - Free Massive (4M free chars/mo each + Open-Source fallback): Google Cloud WaveNet / Standard & Open-Source TTS (800 chars/req)
  * - Paid Models: Xiaomi MiMo-V2.5-TTS & BreezeBlue v2 Expressive Characters (5,000 chars/req)
  */
 export const VOICE_CATALOG: VoiceOption[] = [
@@ -333,7 +333,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "清晰干练的开源普通话男声，适合技术文档朗读与批量草稿生成。",
     tags: ["Open-Source", "Clear", "Tech"],
     tagsZh: ["开源 TTS", "清晰", "长文朗读"],
-    sampleText: "免费海量版支持高达 1,500 字单次输入，轻松满足长篇文案朗读需求。",
+    sampleText: "免费海量版支持高达 800 字单次输入，轻松满足长篇文案朗读需求。",
   },
   {
     id: "zm_yunyang",
@@ -1744,7 +1744,7 @@ export function getDefaultVoiceForProvider(
 /**
  * Classifies a free-tier voice into:
  * - "basic": Google Cloud Chirp 3: HD & Neural2 (1M free chars/mo each, 500 chars/req)
- * - "massive": Google Cloud WaveNet & Standard (4M free chars/mo each) + Open-Source TTS (1,500 chars/req)
+ * - "massive": Google Cloud WaveNet & Standard (4M free chars/mo each) + Open-Source TTS (800 chars/req)
  */
 export function getVoiceFreeChannel(
   voice: Pick<VoiceOption, "id" | "provider" | "freeChannel">

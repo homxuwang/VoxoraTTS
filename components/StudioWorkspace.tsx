@@ -1214,8 +1214,8 @@ export function StudioWorkspace() {
                       </span>
                       <span className="mt-0.5 text-[10px] leading-tight text-stone-500">
                         {isZh
-                          ? "WaveNet / 开源TTS · 1,500字"
-                          : "WaveNet / Open-Src · 1.5k"}
+                          ? "WaveNet / 开源TTS · 800字"
+                          : "WaveNet / Open-Src · 800c"}
                       </span>
                     </button>
                   </div>

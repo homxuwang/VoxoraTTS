@@ -8,7 +8,7 @@ const FAQ_ITEMS = {
   zh: [
     {
       q: "免费版支持哪些语音模型？单次可以转换多少字？",
-      a: "免费版提供两个 0 积分档位：免费基础版使用 Google Cloud Chirp 3: HD 与 Neural2 自然高清音色（单次最高 500 字）；免费海量版使用 Google Cloud WaveNet / Standard 与开源 Kokoro TTS（单次最高 1,500 字），满足日常口播与长文本朗读。",
+      a: "免费版提供两个 0 积分档位：免费基础版使用 Google Cloud Chirp 3: HD 与 Neural2 自然高清音色（单次最高 500 字）；免费海量版使用 Google Cloud WaveNet / Standard 与开源 Kokoro TTS（单次最高 800 字），满足日常口播与长文本朗读。",
     },
     {
       q: "注册送的 100 体验积分怎么用？",
@@ -26,7 +26,7 @@ const FAQ_ITEMS = {
   en: [
     {
       q: "Which AI voice models are available for free, and what are the character limits?",
-      a: "Free users get two 0-credit tiers: Free Basic powered by Google Cloud Chirp 3: HD & Neural2 lifelike voices (up to 500 characters/request), and Free Massive powered by Google Cloud WaveNet / Standard & Open-Source Kokoro TTS (up to 1,500 characters/request) for long-form reading.",
+      a: "Free users get two 0-credit tiers: Free Basic powered by Google Cloud Chirp 3: HD & Neural2 lifelike voices (up to 500 characters/request), and Free Massive powered by Google Cloud WaveNet / Standard & Open-Source Kokoro TTS (up to 800 characters/request) for long-form reading.",
     },
     {
       q: "What can I do with the 100 free signup trial credits?",
@@ -80,8 +80,8 @@ export function StudioSeoSection() {
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
               {isZh
-                ? "免费基础版接入 Google Cloud Chirp 3: HD 与 Neural2（500 字/次），音质自然贴近真人；免费海量版接入 WaveNet / 开源 Kokoro TTS（1,500 字/次），适合文章与课件朗读。"
-                : "Free Basic delivers Google Cloud Chirp 3: HD and Neural2 (500 chars/req), while Free Massive unlocks WaveNet and Open-Source Kokoro TTS (1,500 chars/req) for articles and study notes."}
+                ? "免费基础版接入 Google Cloud Chirp 3: HD 与 Neural2（500 字/次），音质自然贴近真人；免费海量版接入 WaveNet / 开源 Kokoro TTS（800 字/次），适合文章与课件朗读。"
+                : "Free Basic delivers Google Cloud Chirp 3: HD and Neural2 (500 chars/req), while Free Massive unlocks WaveNet and Open-Source Kokoro TTS (800 chars/req) for articles and study notes."}
             </p>
           </article>
 

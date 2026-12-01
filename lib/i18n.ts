@@ -216,8 +216,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     studio: {
       title: "AI 语音合成工作室",
       subtitle:
-        "免费版提供基础高清（Google Chirp 3 HD / Neural2，500 字）与海量兜底（WaveNet / 开源 TTS，1,500 字）；收费版提供小米 MiMo-V2.5-TTS 与 BreezeBlue v2 情感模型。",
-      freeChip: "免费：Chirp 3 HD / WaveNet / 开源 TTS（500–1,500 字）",
+        "免费版提供基础高清（Google Chirp 3 HD / Neural2，500 字）与海量兜底（WaveNet / 开源 TTS，800 字）；收费版提供小米 MiMo-V2.5-TTS 与 BreezeBlue v2 情感模型。",
+      freeChip: "免费：Chirp 3 HD / WaveNet / 开源 TTS（500–800 字）",
       proChip: "收费：MiMo-V2.5-TTS / BreezeBlue v2（5,000 字）",
       leadBannerTitle: "免费注册即领 100 限定收费积分",
       leadBannerDesc:
@@ -235,7 +235,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       placeholderPro:
         "输入或粘贴中文、英文或中英混合文案，支持风格指令与情感表达...",
       placeholderFree:
-        "输入或粘贴中英文文案（基础版 500 字 / 海量版 1,500 字），通过 Cloudflare 验证即可免费合成...",
+        "输入或粘贴中英文文案（基础版 500 字 / 海量版 800 字），通过 Cloudflare 验证即可免费合成...",
       charsLabel: "字符",
       unitsFormula: (cjk, other, units) =>
         `（${cjk} CJK×2 + ${other}×1 = ${units} 计费单位）`,
@@ -405,7 +405,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         },
         {
           feature: "单次最大字符数",
-          free: "基础版 500 字 / 海量版 1,500 字",
+          free: "基础版 500 字 / 海量版 800 字",
           pro: "5,000 字符 / 次",
         },
         {
@@ -496,8 +496,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     studio: {
       title: "AI Voice Studio",
       subtitle:
-        "Free tier offers Free Basic (Google Chirp 3 HD / Neural2, 500 chars) and Free Massive (WaveNet / Open-Source TTS, 1,500 chars). Paid tier offers Xiaomi MiMo-V2.5-TTS & BreezeBlue v2.",
-      freeChip: "Free: Chirp 3 HD / WaveNet / Open-Source (500–1,500 chars)",
+        "Free tier offers Free Basic (Google Chirp 3 HD / Neural2, 500 chars) and Free Massive (WaveNet / Open-Source TTS, 800 chars). Paid tier offers Xiaomi MiMo-V2.5-TTS & BreezeBlue v2.",
+      freeChip: "Free: Chirp 3 HD / WaveNet / Open-Source (500–800 chars)",
       proChip: "Paid: MiMo-V2.5-TTS / BreezeBlue v2 (5,000 chars)",
       leadBannerTitle: "Register Free to Claim 100 Limited Paid Credits",
       leadBannerDesc:
@@ -515,7 +515,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       placeholderPro:
         "Write or paste your script in English, Chinese, or mixed languages...",
       placeholderFree:
-        "Write or paste text (Free Basic: 500 chars / Free Massive: 1,500 chars · Cloudflare verified)...",
+        "Write or paste text (Free Basic: 500 chars / Free Massive: 800 chars · Cloudflare verified)...",
       charsLabel: "chars",
       unitsFormula: (cjk, other, units) =>
         `(${cjk} CJK×2 + ${other}×1 = ${units} units)`,
@@ -689,7 +689,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         },
         {
           feature: "Max Characters per Request",
-          free: "500 chars (Basic) / 1,500 chars (Massive)",
+          free: "500 chars (Basic) / 800 chars (Massive)",
           pro: "5,000 characters",
         },
         {

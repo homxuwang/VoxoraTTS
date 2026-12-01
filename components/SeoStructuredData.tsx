@@ -17,7 +17,7 @@ export function SeoStructuredData() {
     operatingSystem: "Web",
     inLanguage: ["zh-CN", "en-US", "ja-JP", "ko-KR", "fr-FR", "de-DE", "es-ES"],
     description:
-      "免费 & 收费在线 AI 文本转语音（TTS）工作室：免费版提供 Google Cloud Chirp 3 HD / Neural2（500字）与 WaveNet / 开源 TTS（1,500字）；收费版支持小米 MiMo-V2.5-TTS 文字捏声与 BreezeBlue v2 情感音频标签，注册即赠 100 试用积分。",
+      "免费 & 收费在线 AI 文本转语音（TTS）工作室：免费版提供 Google Cloud Chirp 3 HD / Neural2（500字）与 WaveNet / 开源 TTS（800字）；收费版支持小米 MiMo-V2.5-TTS 文字捏声与 BreezeBlue v2 情感音频标签，注册即赠 100 试用积分。",
     license: "https://www.apache.org/licenses/LICENSE-2.0",
     author: {
       "@type": "Person",
@@ -26,7 +26,7 @@ export function SeoStructuredData() {
     },
     featureList: [
       "Free Google Cloud Chirp 3: HD & Neural2 voices (up to 500 characters/request)",
-      "Free Google Cloud WaveNet / Standard & Open-Source Kokoro TTS (up to 1,500 characters/request)",
+      "Free Google Cloud WaveNet / Standard & Open-Source Kokoro TTS (up to 800 characters/request)",
       "Paid Xiaomi MiMo-V2.5-TTS with 9 official voices & Voice Design",
       "Paid BreezeBlue v2 expressive characters with Audio Tags ([laughs], [whispers], [sighs])",
       "Automatic text language detection with one-click same-style voice matching",
@@ -77,7 +77,7 @@ export function SeoStructuredData() {
         name: "VoxoraTTS 免费版提供哪些 AI 语音模型和字数上限？",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "VoxoraTTS 免费版分为两个档位，均消耗 0 积分：免费基础版采用 Google Cloud Chirp 3: HD 与 Neural2 自然高清音色（单次最高 500 字）；免费海量版采用 Google Cloud WaveNet / Standard 与开源 Kokoro TTS 接口（单次最高 1,500 字），适合长文本朗读与高频使用。",
+          text: "VoxoraTTS 免费版分为两个档位，均消耗 0 积分：免费基础版采用 Google Cloud Chirp 3: HD 与 Neural2 自然高清音色（单次最高 500 字）；免费海量版采用 Google Cloud WaveNet / Standard 与开源 Kokoro TTS 接口（单次最高 800 字），适合长文本朗读与高频使用。",
         },
       },
       {
@@ -109,7 +109,7 @@ export function SeoStructuredData() {
         name: "What AI voice models are included in VoxoraTTS Free and Paid plans?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "The Free plan includes Google Cloud Chirp 3: HD and Neural2 (up to 500 characters per request) plus Google WaveNet/Standard and Open-Source Kokoro TTS (up to 1,500 characters per request) at 0 credits. Paid plans and the 100 free signup trial credits unlock Xiaomi MiMo-V2.5-TTS (with Voice Design) and BreezeBlue v2 (with inline Audio Tags) up to 5,000 characters per request.",
+          text: "The Free plan includes Google Cloud Chirp 3: HD and Neural2 (up to 500 characters per request) plus Google WaveNet/Standard and Open-Source Kokoro TTS (up to 800 characters per request) at 0 credits. Paid plans and the 100 free signup trial credits unlock Xiaomi MiMo-V2.5-TTS (with Voice Design) and BreezeBlue v2 (with inline Audio Tags) up to 5,000 characters per request.",
         },
       },
     ],

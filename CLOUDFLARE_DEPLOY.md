@@ -78,15 +78,15 @@ npx wrangler secret put AUTH_SESSION_SECRET
 # Cloudflare Turnstile 防刷（在 Cloudflare Dashboard → Turnstile 创建）
 npx wrangler secret put TURNSTILE_SECRET_KEY
 
-# 免费模型：支持单账户或多账户（最多 10 个）按月字符数自动均匀分流 + 故障自动切换！
-# 【多账户配置方式 A（推荐，每个账户粘贴其 JSON 的 Base64 或原始 JSON）】：
+# 免费模型：方式 A（推荐，每个账户一份 JSON 的 Base64 或原始 JSON，按月按 SKU 自动均分流量 + 故障切换）
+# 最省事的一键导入方式（自动校验 JSON、转为 Base64 并写入 Cloudflare Secrets）：
+npm run cf:google-accounts -- ./account1.json ./account2.json ./account3.json
+
+# 或手动逐个写入（粘贴 JSON 原始内容或其 Base64 均可）：
 npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_1
 npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_2
 npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_3
-# 或者使用拆分的 EMAIL/KEY：GOOGLE_CLOUD_CLIENT_EMAIL_1/_2/_3 + GOOGLE_CLOUD_PRIVATE_KEY_1/_2/_3
-# 【多账户配置方式 B（单个 JSON 数组 Secret 一次配齐）】：
-# npx wrangler secret put GOOGLE_CLOUD_CREDENTIALS_POOL
-# 【单账户兼容】：GOOGLE_CLOUD_CLIENT_EMAIL + GOOGLE_CLOUD_PRIVATE_KEY
+# （也兼容单个账户 GOOGLE_APPLICATION_CREDENTIALS_JSON 或 GOOGLE_CLOUD_CREDENTIALS_POOL）
 
 # 可选：免费海量版自建开源 TTS（支持逗号分隔多节点 OPENSOURCE_TTS_BASE_URLS 均匀分流）
 npx wrangler secret put OPENSOURCE_TTS_BASE_URL

@@ -8,6 +8,7 @@ import {
   Coins,
   Eraser,
   Gift,
+  Languages,
   Loader2,
   Play,
   Search,
@@ -22,6 +23,10 @@ import {
   getMaxCharsForVoice,
   isFreeProvider,
 } from "@/lib/tts/billing";
+import {
+  detectTextLanguage,
+  findStyleMatchedVoice,
+} from "@/lib/tts/lang-detect";
 import type {
   FreeTierChannel,
   VoiceLanguageGroup,
@@ -159,6 +164,43 @@ export function StudioWorkspace() {
     () => estimateProviderCost(provider, text),
     [provider, text]
   );
+
+  // Automatic text language detection + same-style voice recommendation (for Free Google / Open-Source models)
+  const [autoMatchVoice, setAutoMatchVoice] = useState(false);
+  const [dismissedMismatchKey, setDismissedMismatchKey] = useState<
+    string | null
+  >(null);
+
+  const detectedLang = useMemo(() => detectTextLanguage(text), [text]);
+  const suggestedVoice = useMemo(
+    () =>
+      detectedLang
+        ? findStyleMatchedVoice(selectedVoice, detectedLang, allVoices)
+        : null,
+    [selectedVoice, detectedLang, allVoices]
+  );
+
+  const mismatchKey =
+    detectedLang && suggestedVoice
+      ? `${selectedVoice.id}->${detectedLang.group}`
+      : null;
+
+  const applyMatchedVoice = useCallback((nextVoice: VoiceOption) => {
+    setSelectedVoice(nextVoice);
+    const nextChannel = getVoiceFreeChannel(nextVoice);
+    if (nextChannel) {
+      setActiveTab("free");
+      setFreeChannel(nextChannel);
+    }
+    setDismissedMismatchKey(null);
+    setErrorMessage(null);
+  }, []);
+
+  useEffect(() => {
+    if (autoMatchVoice && suggestedVoice) {
+      applyMatchedVoice(suggestedVoice);
+    }
+  }, [autoMatchVoice, suggestedVoice, applyMatchedVoice]);
 
   const isOverLimit = costEstimate.charCount > maxChars;
   const hasInsufficientCredits =
@@ -736,6 +778,93 @@ export function StudioWorkspace() {
                     : "border-stone-200 focus:border-teal-700 focus:ring-teal-700/15"
               )}
             />
+
+            {/* Smart Language Detection + One-Click Same-Style Voice Switch (Free Google / Open-Source models) */}
+            {!isPaidProvider &&
+              detectedLang &&
+              suggestedVoice &&
+              mismatchKey &&
+              dismissedMismatchKey !== mismatchKey && (
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-3.5 py-2.5 text-xs text-teal-950">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Languages className="h-4 w-4 shrink-0 text-teal-800" />
+                    <span className="leading-snug">
+                      {isZh ? (
+                        <>
+                          检测到输入为
+                          <strong className="mx-0.5 font-semibold">
+                            {detectedLang.labelZh}
+                          </strong>
+                          ，当前为{selectedVoiceLangLabel}音色 · 推荐同风格：
+                          <strong className="ml-0.5 font-semibold">
+                            {suggestedVoice.nameZh || suggestedVoice.name}
+                          </strong>
+                        </>
+                      ) : (
+                        <>
+                          Detected{" "}
+                          <strong className="font-semibold">
+                            {detectedLang.labelEn}
+                          </strong>{" "}
+                          text while using a {selectedVoiceLangLabel} voice ·
+                          Matched:{" "}
+                          <strong className="font-semibold">
+                            {suggestedVoice.name}
+                          </strong>
+                        </>
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="default"
+                      className="h-7 px-2.5 text-[11px]"
+                      onClick={() => applyMatchedVoice(suggestedVoice)}
+                    >
+                      {isZh ? "一键切换音色" : "Switch Voice"}
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAutoMatchVoice(true);
+                        applyMatchedVoice(suggestedVoice);
+                      }}
+                      className="rounded-md border border-teal-300 bg-white px-2 py-1 text-[11px] font-medium text-teal-900 transition-colors hover:bg-teal-100 cursor-pointer"
+                    >
+                      {isZh ? "开启自动匹配" : "Auto-Match"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDismissedMismatchKey(mismatchKey)}
+                      aria-label={isZh ? "忽略提示" : "Dismiss"}
+                      className="rounded-md p-1 text-teal-700 hover:bg-teal-100 cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+            {!isPaidProvider && autoMatchVoice && (
+              <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-stone-200/80 bg-white px-3 py-1.5 text-[11px] text-stone-600">
+                <span className="inline-flex items-center gap-1.5">
+                  <Languages className="h-3.5 w-3.5 text-teal-700" />
+                  {isZh
+                    ? "已开启「自动识语种切换同风格音色」"
+                    : "Auto-matching same-style voice to detected input language"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAutoMatchVoice(false)}
+                  className="font-medium text-stone-500 underline underline-offset-2 hover:text-stone-900 cursor-pointer"
+                >
+                  {isZh ? "关闭" : "Turn off"}
+                </button>
+              </div>
+            )}
 
             {/* Live Character Counter & Real-Time Credit Cost Estimator */}
             <div className="mt-3 rounded-xl border border-stone-200/80 bg-stone-50/90 px-3.5 py-2.5">

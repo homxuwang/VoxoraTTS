@@ -28,10 +28,17 @@ function parseServiceAccountJson(
   raw: string,
   fallbackId: string
 ): GoogleServiceAccount {
-  const trimmed = raw.trim();
-  const jsonStr = trimmed.startsWith("{")
-    ? trimmed
-    : Buffer.from(trimmed, "base64").toString("utf-8");
+  let cleaned = raw.replace(/^\uFEFF/, "").trim();
+  if (
+    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+    (cleaned.startsWith("'") && cleaned.endsWith("'"))
+  ) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+
+  const jsonStr = cleaned.startsWith("{")
+    ? cleaned
+    : Buffer.from(cleaned.replace(/\s+/g, ""), "base64").toString("utf-8");
   const parsed = JSON.parse(jsonStr) as Partial<GoogleServiceAccount>;
   if (!parsed.client_email || !parsed.private_key) {
     throw new Error(

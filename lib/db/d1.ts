@@ -117,14 +117,19 @@ function mapUserRow(row: Record<string, unknown>): Profile {
 }
 
 function mapJobRow(row: Record<string, unknown>): TTSJob {
-  return {
-    id: String(row.id),
-    user_id: (row.user_id as string | null) ?? null,
-    provider: (row.provider === "breeze"
+  const provider: TTSProviderName =
+    row.provider === "breeze"
       ? "breeze"
       : row.provider === "mimo"
         ? "mimo"
-        : "google") as TTSProviderName,
+        : row.provider === "opensource"
+          ? "opensource"
+          : "google";
+
+  return {
+    id: String(row.id),
+    user_id: (row.user_id as string | null) ?? null,
+    provider,
     voice_id: String(row.voice_id),
     voice_name: (row.voice_name as string | null) ?? null,
     text_preview: (row.text_preview as string | null) ?? null,
@@ -135,6 +140,7 @@ function mapJobRow(row: Record<string, unknown>): TTSJob {
     cache_hit: Boolean(Number(row.cache_hit ?? 0)),
     status: (row.status as TTSJob["status"]) ?? "pending",
     error_message: (row.error_message as string | null) ?? null,
+    expires_at: (row.expires_at as string | null) ?? null,
     created_at: String(row.created_at),
   };
 }
@@ -517,39 +523,73 @@ export async function insertTTSJob(params: {
   audioUrl?: string | null;
   cacheHit: boolean;
   status: TTSJob["status"];
+  expiresAt?: string | null;
 }): Promise<void> {
   if (!(await isD1Configured())) return;
-  await executeQuery(
-    `INSERT INTO tts_jobs (
-       id, user_id, provider, voice_id, voice_name, text_preview,
-       text_hash, char_count, credits_charged, audio_url, cache_hit, status
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      params.id,
-      params.userId,
-      params.provider,
-      params.voiceId,
-      params.voiceName,
-      params.textPreview,
-      params.textHash,
-      params.charCount,
-      params.creditsCharged,
-      params.audioUrl ?? null,
-      params.cacheHit ? 1 : 0,
-      params.status,
-    ]
-  );
+  try {
+    await executeQuery(
+      `INSERT INTO tts_jobs (
+         id, user_id, provider, voice_id, voice_name, text_preview,
+         text_hash, char_count, credits_charged, audio_url, cache_hit, status, expires_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        params.id,
+        params.userId,
+        params.provider,
+        params.voiceId,
+        params.voiceName,
+        params.textPreview,
+        params.textHash,
+        params.charCount,
+        params.creditsCharged,
+        params.audioUrl ?? null,
+        params.cacheHit ? 1 : 0,
+        params.status,
+        params.expiresAt ?? null,
+      ]
+    );
+  } catch {
+    // Graceful fallback if migration 0005_job_retention.sql has not been applied yet
+    await executeQuery(
+      `INSERT INTO tts_jobs (
+         id, user_id, provider, voice_id, voice_name, text_preview,
+         text_hash, char_count, credits_charged, audio_url, cache_hit, status
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        params.id,
+        params.userId,
+        params.provider,
+        params.voiceId,
+        params.voiceName,
+        params.textPreview,
+        params.textHash,
+        params.charCount,
+        params.creditsCharged,
+        params.audioUrl ?? null,
+        params.cacheHit ? 1 : 0,
+        params.status,
+      ]
+    );
+  }
 }
 
 export async function markTTSJobCompleted(
   jobId: string,
-  audioUrl: string
+  audioUrl: string,
+  expiresAt?: string | null
 ): Promise<void> {
   if (!(await isD1Configured())) return;
-  await executeQuery(
-    `UPDATE tts_jobs SET status = 'completed', audio_url = ? WHERE id = ?`,
-    [audioUrl, jobId]
-  );
+  try {
+    await executeQuery(
+      `UPDATE tts_jobs SET status = 'completed', audio_url = ?, expires_at = COALESCE(?, expires_at) WHERE id = ?`,
+      [audioUrl, expiresAt ?? null, jobId]
+    );
+  } catch {
+    await executeQuery(
+      `UPDATE tts_jobs SET status = 'completed', audio_url = ? WHERE id = ?`,
+      [audioUrl, jobId]
+    );
+  }
 }
 
 export async function markTTSJobFailed(

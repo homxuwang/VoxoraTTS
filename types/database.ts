@@ -37,6 +37,7 @@ export interface TTSJob {
   cache_hit: boolean;
   status: TTSJobStatus;
   error_message: string | null;
+  expires_at?: string | null;
   created_at: string;
 }
 

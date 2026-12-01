@@ -31,6 +31,7 @@ export interface R2BucketLike {
         contentType?: string;
         cacheControl?: string;
       };
+      customMetadata?: Record<string, string>;
     }
   ): Promise<unknown>;
 }

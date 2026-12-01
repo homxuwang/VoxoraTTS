@@ -7,10 +7,10 @@ import type { SynthesizeExtraParams } from "./tts/types";
 
 const CACHE_KEY_PREFIX = "tts:cache:";
 
-/** 7 days in seconds for Free tier audio cache */
-export const FREE_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
+/** 1 day (24 hours) in seconds for Free users — matches R2 `tts/free/` lifecycle */
+export const FREE_CACHE_TTL_SECONDS = 1 * 24 * 60 * 60;
 
-/** 30 days in seconds for Pro/Paid tier audio cache */
+/** 30 days (1 month) in seconds for Paid users — matches R2 `tts/pro/` lifecycle */
 export const PRO_CACHE_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 export interface CacheKeyInput {
@@ -31,6 +31,10 @@ function canonicalizeExtraParams(
     .sort(([a], [b]) => a.localeCompare(b));
 
   return JSON.stringify(Object.fromEntries(entries));
+}
+
+function buildCacheKey(hash: string, retentionTier: UserTier): string {
+  return `${CACHE_KEY_PREFIX}${retentionTier}:${hash}`;
 }
 
 /**
@@ -59,10 +63,14 @@ export function computeTTSCacheHash(input: CacheKeyInput): {
 
 /**
  * Tier-1 lookup in Cloudflare KV (`TTS_CACHE` binding) and/or Upstash Redis.
- * Returns the cached Cloudflare R2 public CDN URL on hit, or null on miss.
+ * Namespaced by retention tier (`free` 1-day vs `pro` 30-day) so Paid users never
+ * receive a Free-tier R2 URL that expires in 24 hours.
  */
-export async function getCachedAudioUrl(hash: string): Promise<string | null> {
-  const cacheKey = `${CACHE_KEY_PREFIX}${hash}`;
+export async function getCachedAudioUrl(
+  hash: string,
+  retentionTier: UserTier = "free"
+): Promise<string | null> {
+  const cacheKey = buildCacheKey(hash, retentionTier);
 
   // 1. Check native Cloudflare KV edge cache first (zero external network hop)
   const bindings = await getCloudflareBindings();
@@ -94,16 +102,16 @@ export async function getCachedAudioUrl(hash: string): Promise<string | null> {
 
 /**
  * Stores the Cloudflare R2 CDN URL in Cloudflare KV and/or Upstash Redis
- * with tier-appropriate TTL (7 days free / 30 days pro).
+ * with tier-matched TTL (1 day free / 30 days paid).
  */
 export async function setCachedAudioUrl(
   hash: string,
   audioUrl: string,
-  tier: UserTier
+  retentionTier: UserTier
 ): Promise<void> {
-  const cacheKey = `${CACHE_KEY_PREFIX}${hash}`;
+  const cacheKey = buildCacheKey(hash, retentionTier);
   const ttlSeconds =
-    tier === "pro" ? PRO_CACHE_TTL_SECONDS : FREE_CACHE_TTL_SECONDS;
+    retentionTier === "pro" ? PRO_CACHE_TTL_SECONDS : FREE_CACHE_TTL_SECONDS;
 
   const tasks: Promise<unknown>[] = [];
 

@@ -1,6 +1,13 @@
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getCloudflareBindings } from "@/lib/cloudflare";
-import type { TTSProviderName } from "@/types/database";
+import type { TTSProviderName, UserTier } from "@/types/database";
+
+/** R2 audio retention windows (enforced via Cloudflare R2 Bucket Lifecycle Rules) */
+export const FREE_RETENTION_DAYS = 1;
+export const PRO_RETENTION_DAYS = 30;
+
+export const FREE_R2_PREFIX = "tts/free";
+export const PRO_R2_PREFIX = "tts/pro";
 
 let cachedS3Client: S3Client | null = null;
 
@@ -31,31 +38,64 @@ function getR2S3Client(): S3Client {
   return cachedS3Client;
 }
 
+export function getRetentionDays(retentionTier: UserTier): number {
+  return retentionTier === "pro" ? PRO_RETENTION_DAYS : FREE_RETENTION_DAYS;
+}
+
+export function computeAudioExpiration(
+  retentionTier: UserTier,
+  fromDate = new Date()
+): { retentionDays: number; expiresAt: string } {
+  const retentionDays = getRetentionDays(retentionTier);
+  const expiresMs = fromDate.getTime() + retentionDays * 24 * 60 * 60 * 1000;
+  return {
+    retentionDays,
+    expiresAt: new Date(expiresMs).toISOString(),
+  };
+}
+
 export interface UploadAudioOptions {
   buffer: Buffer;
   provider: TTSProviderName;
   hash: string;
+  retentionTier: UserTier;
   contentType?: string;
 }
 
 /**
- * Uploads synthesized MP3 audio to Cloudflare R2 and returns the public CDN URL.
- * - On Cloudflare Workers: uses the native zero-egress `AUDIO_BUCKET` R2 binding directly.
- * - Outside Workers (local `next dev`): falls back to S3-compatible `@aws-sdk/client-s3`.
+ * Uploads synthesized MP3 audio to Cloudflare R2 under tier-specific lifecycle prefixes:
+ * - Free users: `tts/free/{provider}/{hash}.mp3` (auto-deleted by R2 lifecycle after 1 day)
+ * - Paid users: `tts/pro/{provider}/{hash}.mp3`  (auto-deleted by R2 lifecycle after 30 days)
+ *
+ * Uses the native zero-egress `AUDIO_BUCKET` binding on Cloudflare Workers, with
+ * S3-compatible `@aws-sdk/client-s3` fallback for local `next dev`.
  */
 export async function uploadAudioToR2({
   buffer,
   provider,
   hash,
+  retentionTier,
   contentType = "audio/mpeg",
-}: UploadAudioOptions): Promise<{ key: string; publicUrl: string }> {
+}: UploadAudioOptions): Promise<{
+  key: string;
+  publicUrl: string;
+  retentionDays: number;
+  expiresAt: string;
+}> {
   const publicBase = process.env.R2_PUBLIC_URL;
   if (!publicBase) {
-    throw new Error("R2_PUBLIC_URL is missing. Set your R2 public custom domain or r2.dev URL.");
+    throw new Error(
+      "R2_PUBLIC_URL is missing. Set your R2 public custom domain or r2.dev URL."
+    );
   }
 
-  const key = `tts/${provider}/${hash}.mp3`;
+  const prefix = retentionTier === "pro" ? PRO_R2_PREFIX : FREE_R2_PREFIX;
+  const key = `${prefix}/${provider}/${hash}.mp3`;
   const normalizedBase = publicBase.replace(/\/+$/, "");
+
+  const { retentionDays, expiresAt } = computeAudioExpiration(retentionTier);
+  const maxAgeSeconds = retentionDays * 24 * 60 * 60;
+  const cacheControl = `public, max-age=${maxAgeSeconds}`;
 
   // 1. Prefer native Cloudflare Workers R2 binding when available
   const bindings = await getCloudflareBindings();
@@ -63,12 +103,19 @@ export async function uploadAudioToR2({
     await bindings.AUDIO_BUCKET.put(key, buffer, {
       httpMetadata: {
         contentType,
-        cacheControl: "public, max-age=31536000, immutable",
+        cacheControl,
+      },
+      customMetadata: {
+        retentionTier,
+        retentionDays: String(retentionDays),
+        expiresAt,
       },
     });
     return {
       key,
       publicUrl: `${normalizedBase}/${key}`,
+      retentionDays,
+      expiresAt,
     };
   }
 
@@ -85,12 +132,19 @@ export async function uploadAudioToR2({
       Key: key,
       Body: buffer,
       ContentType: contentType,
-      CacheControl: "public, max-age=31536000, immutable",
+      CacheControl: cacheControl,
+      Metadata: {
+        retentiontier: retentionTier,
+        retentiondays: String(retentionDays),
+        expiresat: expiresAt,
+      },
     })
   );
 
   return {
     key,
     publicUrl: `${normalizedBase}/${key}`,
+    retentionDays,
+    expiresAt,
   };
 }

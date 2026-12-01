@@ -23,8 +23,8 @@
   - **Runtime**: Next.js 15 on **Cloudflare Workers** via `@opennextjs/cloudflare` (`wrangler.jsonc`).
   - **Database (`lib/db/d1.ts`)**: **Cloudflare D1** (SQLite) with atomic conditional credit deductions (`WHERE credits_balance >= ?`), idempotent refunds & Stripe webhook grants (`UNIQUE(type, reference_id)`), and automatic REST API fallback for local `next dev`.
   - **Authentication (`lib/auth/session.ts`, `app/api/auth/*`)**: Native **Google OAuth 2.0** + Web Crypto HMAC-SHA256 `HttpOnly` session cookies; new users are automatically provisioned in D1 with **100 Free Starter Pro credits**.
-  - **Audio Storage (`lib/r2.ts`)**: Native zero-egress **Cloudflare R2 Binding (`AUDIO_BUCKET.put`)** on Workers with automatic `@aws-sdk/client-s3` fallback locally.
-  - **Two-Tier Cache (`lib/cache.ts`)**: Native **Cloudflare KV Binding (`TTS_CACHE`)** + optional **Upstash Redis** (`7 days` free / `30 days` Pro), checked **before** deducting credits.
+  - **Audio Storage (`lib/r2.ts`)**: Native zero-egress **Cloudflare R2 Binding (`AUDIO_BUCKET.put`)** on Workers with tiered retention prefixes (`tts/free/` auto-deleted after **1 day**, `tts/pro/` retained for **30 days** via `npm run r2:lifecycle`) and automatic `@aws-sdk/client-s3` fallback locally.
+  - **Two-Tier Cache (`lib/cache.ts`)**: Native **Cloudflare KV Binding (`TTS_CACHE`)** + optional **Upstash Redis** (**1 day** free / **30 days** paid, namespaced by retention tier), checked **before** deducting credits.
 - **Unified TTS Provider Layer (`lib/tts/`)**:
   - **Free Model (`GoogleCloudTTSProvider`, `lib/tts/google.ts`)**: Workers-native Web Crypto RS256 Service Account JWT + Google Cloud TTS REST API (`Standard` / `Wavenet` / `Neural2`, 500-char limit, zero gRPC bloat).
   - **Paid Model — Xiaomi MiMo (`MiMoTTSProvider`, `lib/tts/mimo.ts`)**: Calls Xiaomi MiMo's OpenAI-compatible `/v1/chat/completions` audio endpoint (`mimo-v2.5-tts` + `mimo-v2.5-tts-voicedesign`) supporting 9 official voices (`mimo_default`, `冰糖`, `茉莉`, `苏打`, `白桦`, `Mia`, `Chloe`, `Milo`, `Dean`) plus natural-language Voice Design.

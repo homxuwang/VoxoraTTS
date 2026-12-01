@@ -34,7 +34,7 @@ npx wrangler kv namespace create TTS_CACHE
 - `NEXT_PUBLIC_APP_URL` → 你的线上域名（如 `https://tts.yourdomain.com`）
 - `R2_PUBLIC_URL` → 你的 R2 公开访问域名（如 `https://audio.yourdomain.com`）
 
-### 配置 R2 公开域名与 CORS（必须）
+### 配置 R2 公开域名、CORS 与自动过期生命周期（必须）
 1. 进入 **Cloudflare Dashboard → R2 → `voxora-tts-audio` → Settings**。
 2. 在 **Public Access** 中绑定自定义域名（推荐 `audio.yourdomain.com`）或启用 `r2.dev`。
 3. 在 **CORS Policy** 中粘贴以下规则（允许前端波形播放与 MP3 下载）：
@@ -48,6 +48,13 @@ npx wrangler kv namespace create TTS_CACHE
   }
 ]
 ```
+4. **一键配置 R2 自动清理规则（免费用户仅保留 1 天，付费用户保留 30 天）**：
+```bash
+npm run r2:lifecycle
+```
+该命令会自动为 `voxora-tts-audio` 绑定两条 Cloudflare R2 原生生命周期规则（$0 额外费用）：
+- `tts/free/`（免费 / 匿名用户）：**1 天后自动永久删除**
+- `tts/pro/`（付费会员 / 已购积分包用户）：**30 天后自动永久删除**
 
 ---
 

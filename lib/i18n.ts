@@ -322,7 +322,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           "免费模型：Google Cloud Neural2 / Standard（500 字符/次）",
           "注册即领 100 限定积分，免费试用收费模型 BreezeBlue v2",
           "接入 Cloudflare Turnstile 人机校验 + 频控防刷",
-          "7 天 Cloudflare R2 缓存与波形播放器下载",
+          "1 天（24 小时）Cloudflare R2 结果保存与 MP3 下载",
           "无需信用卡，含合规 AdSense 广告支持",
         ],
         ctaGuest: "免费注册领 100 积分",
@@ -336,10 +336,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           cycle: "一次性购买",
           creditsSuffix: "积分",
           features: [
-            "500 收费模型（BreezeBlue v2）积分",
+            "500 收费模型（MiMo-V2.5 / BreezeBlue v2）积分",
             "约 5,000 英文字符或 2,500 中文字符",
             "支持音频标签与 Voice Design 指令提示",
-            "30 天 R2 音频历史记录留存",
+            "30 天（1 个月）R2 音频历史记录留存",
             "积分永久有效、永不过期",
           ],
           ctaBuy: "购买 500 积分",
@@ -347,15 +347,15 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         pro_monthly: {
           name: "月度收费会员",
           badge: "最受欢迎",
-          tagline: "100% 无广告专业工作台，每月自动续充 BreezeBlue v2 积分。",
+          tagline: "100% 无广告专业工作台，每月自动续充收费模型积分。",
           cycle: "/ 月",
           creditsSuffix: "积分 / 月",
           features: [
             "每月自动发放 1,500 收费模型积分",
             "全站 100% 无广告纯净体验",
-            "完整 BreezeBlue v2 Voice Design 与音频标签",
+            "完整 MiMo-V2.5 & BreezeBlue v2 情感指令与音频标签",
             "单次最高支持 5,000 字符合成",
-            "30 天高速 CDN 缓存与完整历史回放",
+            "30 天（1 个月）R2 云端保存与完整历史回放",
           ],
           ctaBuy: "订阅月度会员",
         },
@@ -366,10 +366,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           cycle: "一次性购买",
           creditsSuffix: "积分",
           features: [
-            "2,000 收费模型（BreezeBlue v2）积分",
+            "2,000 收费模型（MiMo-V2.5 / BreezeBlue v2）积分",
             "约 20,000 英文字符或 10,000 中文字符",
             "单次最高支持 5,000 字符长文本合成",
-            "相同文本缓存命中 0 积分秒出音频",
+            "30 天（1 个月）R2 音频保存 · 缓存命中 0 积分",
             "积分永久有效、永不过期",
           ],
           ctaBuy: "购买 2,000 积分",
@@ -377,7 +377,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       },
       ctaSignInPurchase: "注册 / 登录并购买",
       ctaRedirecting: "正在跳转 Stripe...",
-      billingTitle: "收费模型（BreezeBlue v2）积分计算规则",
+      billingTitle: "收费模型（MiMo-V2.5 / BreezeBlue v2）积分计算规则",
       billingCards: {
         cjkTitle: "中日韩字符 = 2 单位",
         cjkDesc: "汉字、日文假名与韩文谚文每个字符计 2 个计费单位。",
@@ -396,12 +396,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       compareRows: [
         {
           feature: "语音模型",
-          free: "Google Cloud Neural2 / Standard（注册赠 100 积分试用 BreezeBlue v2）",
-          pro: "BreezeBlue v2 情感模型 + 全部免费模型",
+          free: "Chirp 3 HD / Neural2 + WaveNet / 开源 TTS（注册赠 100 试用积分）",
+          pro: "MiMo-V2.5-TTS / BreezeBlue v2 + 全部免费模型",
         },
         {
           feature: "单次最大字符数",
-          free: "免费语音 500 字符（试用积分支持长文本）",
+          free: "基础版 500 字 / 海量版 1,500 字",
           pro: "5,000 字符 / 次",
         },
         {
@@ -415,9 +415,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           pro: "收费订阅享 100% 无广告纯净工作台",
         },
         {
-          feature: "CDN 音频缓存留存",
-          free: "7 天（Cloudflare R2 + KV）",
-          pro: "30 天 + 云端历史记录随时回放与下载",
+          feature: "R2 云端音频留存时长",
+          free: "仅保留 1 天（24 小时后自动清理）",
+          pro: "保留 30 天（1 个月）随时回放与下载",
         },
         {
           feature: "Cloudflare 防刷与限流",
@@ -601,7 +601,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           "Free model: Google Cloud Neural2 / Standard (500 chars/req)",
           "100 free trial credits on signup for BreezeBlue v2 voices",
           "Protected by Cloudflare Turnstile + anti-abuse rate limits",
-          "7-day Cloudflare R2 cache & waveform MP3 download",
+          "1-day (24h) Cloudflare R2 audio storage & MP3 download",
           "No credit card required · Ad-supported workspace",
         ],
         ctaGuest: "Register & Claim 100 Credits",
@@ -615,10 +615,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           cycle: "one-time",
           creditsSuffix: "credits",
           features: [
-            "500 BreezeBlue v2 paid voice credits",
+            "500 paid voice credits (MiMo-V2.5 / BreezeBlue v2)",
             "~5,000 Latin chars or ~2,500 CJK chars",
             "Audio Tags & Voice Design prompting",
-            "30-day R2 audio history retention",
+            "30-day (1 month) R2 audio history retention",
             "Credits never expire",
           ],
           ctaBuy: "Buy 500 Credits",
@@ -626,15 +626,15 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         pro_monthly: {
           name: "Paid Monthly",
           badge: "Most Popular",
-          tagline: "100% ad-free studio workspace with monthly BreezeBlue v2 credits.",
+          tagline: "100% ad-free studio workspace with monthly paid voice credits.",
           cycle: "/ month",
           creditsSuffix: "credits / mo",
           features: [
-            "1,500 BreezeBlue v2 credits refilled monthly",
+            "1,500 paid voice credits refilled monthly",
             "100% Ad-free workspace experience",
-            "Full BreezeBlue v2 Voice Design & Audio Tags",
+            "Full MiMo-V2.5 & BreezeBlue v2 Voice Design & Audio Tags",
             "Up to 5,000 characters per request",
-            "30-day cached CDN audio & full history",
+            "30-day (1 month) R2 cloud storage & full history",
           ],
           ctaBuy: "Subscribe Monthly",
         },
@@ -646,10 +646,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           cycle: "one-time",
           creditsSuffix: "credits",
           features: [
-            "2,000 BreezeBlue v2 paid voice credits",
+            "2,000 paid voice credits (MiMo-V2.5 / BreezeBlue v2)",
             "~20,000 Latin chars or ~10,000 CJK chars",
             "Up to 5,000 characters per synthesis",
-            "Instant zero-credit repeat cache hits",
+            "30-day (1 month) R2 audio retention · 0-credit cache hits",
             "Credits never expire",
           ],
           ctaBuy: "Buy 2,000 Credits",
@@ -657,7 +657,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       },
       ctaSignInPurchase: "Register / Sign In & Buy",
       ctaRedirecting: "Redirecting to Stripe...",
-      billingTitle: "How Paid Model (BreezeBlue v2) Credits Work",
+      billingTitle: "How Paid Models (MiMo-V2.5 / BreezeBlue v2) Credits Work",
       billingCards: {
         cjkTitle: "CJK Characters = 2 units",
         cjkDesc:
@@ -678,12 +678,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       compareRows: [
         {
           feature: "Voice Model",
-          free: "Google Cloud Neural2 / Standard (+ 100 trial credits for BreezeBlue v2)",
-          pro: "BreezeBlue v2 Expressive + all free models",
+          free: "Chirp 3 HD / Neural2 + WaveNet / Open-Source TTS (+ 100 trial credits)",
+          pro: "MiMo-V2.5-TTS / BreezeBlue v2 + all free models",
         },
         {
           feature: "Max Characters per Request",
-          free: "500 characters (free voices)",
+          free: "500 chars (Basic) / 1,500 chars (Massive)",
           pro: "5,000 characters",
         },
         {
@@ -697,9 +697,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           pro: "100% Ad-Free Studio (with Monthly subscription)",
         },
         {
-          feature: "CDN Audio Cache Retention",
-          free: "7 days (Cloudflare R2 + KV)",
-          pro: "30 days + full cloud history replay",
+          feature: "Cloudflare R2 Audio Retention",
+          free: "1 day only (auto-deleted after 24h)",
+          pro: "30 days (1 month) cloud replay & download",
         },
         {
           feature: "Cloudflare Anti-Abuse & Limits",

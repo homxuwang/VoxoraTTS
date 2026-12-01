@@ -102,6 +102,36 @@ export function HistoryClient({
     );
   }
 
+  const isPaidUser = Boolean(
+    profile && (profile.tier === "pro" || Boolean(profile.stripe_customer_id))
+  );
+
+  const resolveJobExpiration = (job: TTSJob): {
+    expiresAtMs: number;
+    isExpired: boolean;
+    retentionDays: number;
+  } => {
+    const inferredDays = job.audio_url?.includes("/tts/pro/") ? 30 : 1;
+    if (job.expires_at) {
+      const parsed = Date.parse(job.expires_at);
+      if (!Number.isNaN(parsed)) {
+        return {
+          expiresAtMs: parsed,
+          isExpired: Date.now() > parsed,
+          retentionDays: inferredDays,
+        };
+      }
+    }
+    const createdMs = Date.parse(job.created_at);
+    const baseMs = Number.isNaN(createdMs) ? Date.now() : createdMs;
+    const expiresAtMs = baseMs + inferredDays * 24 * 60 * 60 * 1000;
+    return {
+      expiresAtMs,
+      isExpired: Date.now() > expiresAtMs,
+      retentionDays: inferredDays,
+    };
+  };
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Header */}
@@ -113,7 +143,28 @@ export function HistoryClient({
           <p className="mt-1 text-sm text-stone-600">{t.history.subtitle}</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs">
+            <Clock className="h-3.5 w-3.5 text-teal-700" />
+            <span className="text-stone-600">
+              {isPaidUser
+                ? locale === "zh"
+                  ? "R2 音频保留：30 天（1 个月）"
+                  : "R2 Retention: 30 days (1 month)"
+                : locale === "zh"
+                  ? "R2 音频保留：1 天"
+                  : "R2 Retention: 1 day"}
+            </span>
+            {!isPaidUser && (
+              <Link
+                href="/pricing"
+                className="ml-1 font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-950"
+              >
+                {locale === "zh" ? "升级享 30 天" : "Upgrade to 30d"}
+              </Link>
+            )}
+          </div>
+
           <div className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs">
             <Coins className="h-3.5 w-3.5 text-amber-700" />
             <span className="font-mono font-semibold text-stone-900">
@@ -165,7 +216,9 @@ export function HistoryClient({
             </div>
           ) : (
             <div className="space-y-4">
-              {jobs.map((job) => (
+              {jobs.map((job) => {
+                const expiration = resolveJobExpiration(job);
+                return (
                 <article
                   key={job.id}
                   className="studio-surface rounded-2xl p-4 sm:p-5"
@@ -221,6 +274,17 @@ export function HistoryClient({
                             : `${job.credits_charged} ${t.history.creditsUnit}`}
                         </Badge>
                       )}
+                      {job.status === "completed" && (
+                        <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-stone-600">
+                          {expiration.isExpired
+                            ? locale === "zh"
+                              ? "R2 已过期清理"
+                              : "Expired"
+                            : locale === "zh"
+                              ? `保留至 ${formatDate(new Date(expiration.expiresAtMs).toISOString(), locale)}`
+                              : `Kept until ${formatDate(new Date(expiration.expiresAtMs).toISOString(), locale)}`}
+                        </span>
+                      )}
                       <span className="inline-flex items-center gap-1 font-mono text-[11px]">
                         <Clock className="h-3 w-3" />
                         {formatDate(job.created_at, locale)}
@@ -236,16 +300,36 @@ export function HistoryClient({
                   )}
 
                   {job.audio_url && job.status === "completed" && (
-                    <div className="mt-3.5">
-                      <AudioPlayer
-                        src={job.audio_url}
-                        compact
-                        downloadFileName={`voxora-${job.voice_id}-${job.id.slice(
-                          0,
-                          8
-                        )}.mp3`}
-                      />
-                    </div>
+                    expiration.isExpired ? (
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-stone-200 bg-stone-50/70 px-3.5 py-2.5 text-xs text-stone-500">
+                        <span>
+                          {locale === "zh"
+                            ? `该音频已超过 ${expiration.retentionDays} 天 R2 保存期并自动清理。`
+                            : `Audio file exceeded its ${expiration.retentionDays}-day R2 retention window and was removed.`}
+                        </span>
+                        {!isPaidUser && (
+                          <Link
+                            href="/pricing"
+                            className="font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-950"
+                          >
+                            {locale === "zh"
+                              ? "升级付费版保留 30 天 →"
+                              : "Upgrade for 30-day retention →"}
+                          </Link>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="mt-3.5">
+                        <AudioPlayer
+                          src={job.audio_url}
+                          compact
+                          downloadFileName={`voxora-${job.voice_id}-${job.id.slice(
+                            0,
+                            8
+                          )}.mp3`}
+                        />
+                      </div>
+                    )
                   )}
 
                   {job.status === "failed" && job.error_message && (
@@ -254,7 +338,8 @@ export function HistoryClient({
                     </p>
                   )}
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
         </TabsContent>

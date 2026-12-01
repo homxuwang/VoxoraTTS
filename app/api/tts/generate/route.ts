@@ -16,7 +16,8 @@ import {
   markTTSJobFailed,
   refundCredits,
 } from "@/lib/db/d1";
-import { uploadAudioToR2 } from "@/lib/r2";
+import { computeAudioExpiration, uploadAudioToR2 } from "@/lib/r2";
+import type { UserTier } from "@/types/database";
 import {
   acquireBreezeConcurrencySlot,
   checkFreeTierRateLimit,
@@ -226,8 +227,17 @@ export async function POST(request: NextRequest) {
 
     const textPreview = normalizedText.slice(0, 240);
 
-    // 5. Tier-1 Cache Check (Cloudflare KV / Upstash Redis -> R2 CDN URL) BEFORE deducting credits
-    const cachedAudioUrl = await getCachedAudioUrl(hash);
+    // Retention policy:
+    // - Paid users (Pro Monthly subscriber or purchased a credit pack): 30 days (`tts/pro/`)
+    // - Free / anonymous users: 1 day (`tts/free/`)
+    const isPaidUser = Boolean(
+      user && (user.tier === "pro" || Boolean(user.stripe_customer_id))
+    );
+    const retentionTier: UserTier = isPaidUser ? "pro" : "free";
+    const { retentionDays, expiresAt } = computeAudioExpiration(retentionTier);
+
+    // 5. Tier-1 Cache Check (namespaced by retentionTier) BEFORE deducting credits
+    const cachedAudioUrl = await getCachedAudioUrl(hash, retentionTier);
     if (cachedAudioUrl) {
       const jobId = randomUUID();
       await insertTTSJob({
@@ -243,6 +253,7 @@ export async function POST(request: NextRequest) {
         audioUrl: cachedAudioUrl,
         cacheHit: true,
         status: "completed",
+        expiresAt,
       }).catch((err) => console.error("[tts/generate] D1 job log failed:", err));
 
       return NextResponse.json({
@@ -255,6 +266,8 @@ export async function POST(request: NextRequest) {
         billableUnits: estimate.billableUnits,
         creditsCharged: 0,
         cacheHit: true,
+        retentionDays,
+        expiresAt,
       });
     }
 
@@ -276,6 +289,7 @@ export async function POST(request: NextRequest) {
       creditsCharged: creditsRequired,
       cacheHit: false,
       status: "pending",
+      expiresAt,
     }).catch((err) => console.error("[tts/generate] D1 pending insert failed:", err));
 
     if (isPaidProvider && user && creditsRequired > 0) {
@@ -393,19 +407,22 @@ export async function POST(request: NextRequest) {
         fallbackUsed = true;
       }
 
-      const { publicUrl } = await uploadAudioToR2({
+      const upload = await uploadAudioToR2({
         buffer: result.audioBuffer,
         provider: effectiveProvider,
         hash,
+        retentionTier,
         contentType: result.contentType,
       });
 
-      await setCachedAudioUrl(hash, publicUrl, voice.tier);
-      await markTTSJobCompleted(jobId, publicUrl).catch(() => {});
+      await setCachedAudioUrl(hash, upload.publicUrl, retentionTier);
+      await markTTSJobCompleted(jobId, upload.publicUrl, upload.expiresAt).catch(
+        () => {}
+      );
 
       return NextResponse.json({
         jobId,
-        audioUrl: publicUrl,
+        audioUrl: upload.publicUrl,
         provider: effectiveProvider,
         voiceId: result.voiceId,
         voiceName: fallbackUsed
@@ -417,6 +434,8 @@ export async function POST(request: NextRequest) {
         remainingBalance,
         cacheHit: false,
         fallbackUsed,
+        retentionDays: upload.retentionDays,
+        expiresAt: upload.expiresAt,
       });
     } catch (synthesisError) {
       const message =

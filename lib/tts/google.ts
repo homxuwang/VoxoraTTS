@@ -4,7 +4,7 @@ import {
   getMaxCharsForVoice,
   normalizeTTSText,
 } from "./billing";
-import { runWithBalancedAccounts } from "./loadbalancer";
+import { loadKeyPoolFromEnv, runWithBalancedAccounts } from "./loadbalancer";
 import type {
   CostEstimate,
   SynthesizeRequest,
@@ -13,11 +13,18 @@ import type {
 } from "./types";
 import { getVoiceById } from "./voices";
 
-export interface GoogleServiceAccount {
-  id: string;
-  client_email: string;
-  private_key: string;
-}
+export type GoogleTTSAccount =
+  | {
+      id: string;
+      authType: "api_key";
+      apiKey: string;
+    }
+  | {
+      id: string;
+      authType: "service_account";
+      client_email: string;
+      private_key: string;
+    };
 
 const accessTokenCache = new Map<
   string,
@@ -27,7 +34,7 @@ const accessTokenCache = new Map<
 function parseServiceAccountJson(
   raw: string,
   fallbackId: string
-): GoogleServiceAccount {
+): Extract<GoogleTTSAccount, { authType: "service_account" }> {
   let cleaned = raw.replace(/^\uFEFF/, "").trim();
   if (
     (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
@@ -39,7 +46,11 @@ function parseServiceAccountJson(
   const jsonStr = cleaned.startsWith("{")
     ? cleaned
     : Buffer.from(cleaned.replace(/\s+/g, ""), "base64").toString("utf-8");
-  const parsed = JSON.parse(jsonStr) as Partial<GoogleServiceAccount>;
+  const parsed = JSON.parse(jsonStr) as {
+    id?: string;
+    client_email?: string;
+    private_key?: string;
+  };
   if (!parsed.client_email || !parsed.private_key) {
     throw new Error(
       `Google service account (${fallbackId}) must contain client_email and private_key.`
@@ -47,47 +58,77 @@ function parseServiceAccountJson(
   }
   return {
     id: parsed.id?.trim() || fallbackId,
+    authType: "service_account",
     client_email: parsed.client_email.trim(),
     private_key: parsed.private_key.replace(/\\n/g, "\n"),
   };
 }
 
 /**
- * Loads all configured Google Cloud TTS service accounts (1 to 10+ accounts).
+ * Loads all configured Google Cloud TTS accounts (1 to 10+ accounts).
  *
- * Supported configuration styles (can be combined; deduplicated by client_email):
- * 1. JSON array (raw or Base64): `GOOGLE_CLOUD_CREDENTIALS_POOL`
- * 2. Numbered accounts (`_1` .. `_10`):
- *    - `GOOGLE_CLOUD_CLIENT_EMAIL_1` + `GOOGLE_CLOUD_PRIVATE_KEY_1` (or `GOOGLE_APPLICATION_CREDENTIALS_JSON_1`)
- *    - `GOOGLE_CLOUD_CLIENT_EMAIL_2` + `GOOGLE_CLOUD_PRIVATE_KEY_2` (or `GOOGLE_APPLICATION_CREDENTIALS_JSON_2`)
- *    - `GOOGLE_CLOUD_CLIENT_EMAIL_3` + `GOOGLE_CLOUD_PRIVATE_KEY_3` (or `GOOGLE_APPLICATION_CREDENTIALS_JSON_3`)
- * 3. Single legacy account:
- *    - `GOOGLE_APPLICATION_CREDENTIALS_JSON` or `GOOGLE_CLOUD_CLIENT_EMAIL` + `GOOGLE_CLOUD_PRIVATE_KEY`
+ * Supported Cloudflare Dashboard / Wrangler Secrets formats (can be mixed; deduplicated):
+ * 1. Simple API Keys (easiest in Cloudflare Dashboard UI — uses `X-Goog-Api-Key` header):
+ *    - `GOOGLE_TTS_API_KEYS` = "AIzaSy...1,AIzaSy...2,AIzaSy...3"
+ *    - `GOOGLE_TTS_API_KEY_1` .. `_10` (or `GOOGLE_CLOUD_API_KEY_1` .. `_10`)
+ *    - `GOOGLE_TTS_API_KEY` or `GOOGLE_CLOUD_API_KEY`
+ * 2. Service Account JSON / Base64 (Option A):
+ *    - `GOOGLE_APPLICATION_CREDENTIALS_JSON_1` .. `_10`
+ *    - `GOOGLE_CLOUD_CREDENTIALS_POOL` (JSON array or Base64 JSON array)
+ *    - `GOOGLE_CLOUD_CLIENT_EMAIL_1..10` + `GOOGLE_CLOUD_PRIVATE_KEY_1..10`
+ *    - Legacy single `GOOGLE_APPLICATION_CREDENTIALS_JSON` / `GOOGLE_CLOUD_CLIENT_EMAIL` + `GOOGLE_CLOUD_PRIVATE_KEY`
  */
-export function loadGoogleAccountPool(): GoogleServiceAccount[] {
-  const accounts: GoogleServiceAccount[] = [];
-  const seenEmails = new Set<string>();
+export function loadGoogleAccountPool(): GoogleTTSAccount[] {
+  const accounts: GoogleTTSAccount[] = [];
+  const seenKeys = new Set<string>();
 
-  const pushUnique = (acct: GoogleServiceAccount) => {
-    const key = acct.client_email.toLowerCase();
-    if (seenEmails.has(key)) return;
-    seenEmails.add(key);
+  const pushUnique = (acct: GoogleTTSAccount) => {
+    const dedupeKey =
+      acct.authType === "api_key"
+        ? `key:${acct.apiKey}`
+        : `sa:${acct.client_email.toLowerCase()}`;
+    if (seenKeys.has(dedupeKey)) return;
+    seenKeys.add(dedupeKey);
     accounts.push(acct);
   };
 
-  // 1. JSON pool secret
+  // 1. Simple Google Cloud API Keys (GOOGLE_TTS_API_KEYS / _1..10 / GOOGLE_CLOUD_API_KEY*)
+  const ttsApiKeys = loadKeyPoolFromEnv({
+    pluralEnv: "GOOGLE_TTS_API_KEYS",
+    singularEnv: "GOOGLE_TTS_API_KEY",
+    idPrefix: "google-key",
+  });
+  for (const item of ttsApiKeys) {
+    pushUnique({ id: item.id, authType: "api_key", apiKey: item.value });
+  }
+
+  const cloudApiKeys = loadKeyPoolFromEnv({
+    pluralEnv: "GOOGLE_CLOUD_API_KEYS",
+    singularEnv: "GOOGLE_CLOUD_API_KEY",
+    idPrefix: "google-key",
+  });
+  for (const item of cloudApiKeys) {
+    pushUnique({ id: item.id, authType: "api_key", apiKey: item.value });
+  }
+
+  // 2. Service Account JSON array pool
   const poolRaw = process.env.GOOGLE_CLOUD_CREDENTIALS_POOL?.trim();
   if (poolRaw) {
     try {
       const jsonStr = poolRaw.startsWith("[")
         ? poolRaw
-        : Buffer.from(poolRaw, "base64").toString("utf-8");
-      const parsed = JSON.parse(jsonStr) as Array<Partial<GoogleServiceAccount>>;
+        : Buffer.from(poolRaw.replace(/\s+/g, ""), "base64").toString("utf-8");
+      const parsed = JSON.parse(jsonStr) as Array<{
+        id?: string;
+        client_email?: string;
+        private_key?: string;
+      }>;
       if (Array.isArray(parsed)) {
         parsed.forEach((item, idx) => {
           if (item?.client_email && item?.private_key) {
             pushUnique({
               id: item.id?.trim() || `google-${idx + 1}`,
+              authType: "service_account",
               client_email: item.client_email.trim(),
               private_key: item.private_key.replace(/\\n/g, "\n"),
             });
@@ -99,7 +140,7 @@ export function loadGoogleAccountPool(): GoogleServiceAccount[] {
     }
   }
 
-  // 2. Numbered accounts (_1 .. _10)
+  // 3. Numbered Service Accounts (_1 .. _10)
   for (let i = 1; i <= 10; i++) {
     const jsonEnv = process.env[`GOOGLE_APPLICATION_CREDENTIALS_JSON_${i}`]?.trim();
     if (jsonEnv) {
@@ -119,13 +160,14 @@ export function loadGoogleAccountPool(): GoogleServiceAccount[] {
     if (email && key) {
       pushUnique({
         id: `google-${i}`,
+        authType: "service_account",
         client_email: email,
         private_key: key.replace(/\\n/g, "\n"),
       });
     }
   }
 
-  // 3. Legacy single account
+  // 4. Legacy single Service Account
   const singleJson = process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON?.trim();
   if (singleJson) {
     try {
@@ -139,6 +181,7 @@ export function loadGoogleAccountPool(): GoogleServiceAccount[] {
     if (email && key) {
       pushUnique({
         id: "google-default",
+        authType: "service_account",
         client_email: email,
         private_key: key.replace(/\\n/g, "\n"),
       });
@@ -183,7 +226,7 @@ function pemToArrayBuffer(pem: string): ArrayBuffer {
  * using Web Crypto RS256 JWT (100% Cloudflare Workers compatible).
  */
 async function getGoogleAccessToken(
-  creds: GoogleServiceAccount
+  creds: Extract<GoogleTTSAccount, { authType: "service_account" }>
 ): Promise<string> {
   const cached = accessTokenCache.get(creds.client_email);
   if (cached && Date.now() < cached.expiresAtMs - 60_000) {
@@ -267,7 +310,7 @@ export class GoogleCloudTTSProvider implements TTSProvider {
     const accounts = loadGoogleAccountPool();
     if (accounts.length === 0) {
       throw new Error(
-        "Google Cloud TTS credentials are not configured. Set GOOGLE_CLOUD_CLIENT_EMAIL_1/_2/_3 + GOOGLE_CLOUD_PRIVATE_KEY_1/_2/_3, GOOGLE_CLOUD_CREDENTIALS_POOL, or GOOGLE_CLOUD_CLIENT_EMAIL + GOOGLE_CLOUD_PRIVATE_KEY."
+        "Google Cloud TTS credentials are not configured. Set GOOGLE_TTS_API_KEYS (e.g. key1,key2,key3), GOOGLE_TTS_API_KEY, or GOOGLE_APPLICATION_CREDENTIALS_JSON_1/_2/_3."
       );
     }
 
@@ -320,15 +363,22 @@ export class GoogleCloudTTSProvider implements TTSProvider {
       accounts,
       charCount: estimate.charCount,
       execute: async (account) => {
-        const accessToken = await getGoogleAccessToken(account);
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+        };
+
+        if (account.authType === "api_key") {
+          headers["X-Goog-Api-Key"] = account.apiKey;
+        } else {
+          const accessToken = await getGoogleAccessToken(account);
+          headers.Authorization = `Bearer ${accessToken}`;
+        }
+
         const response = await fetch(
           "https://texttospeech.googleapis.com/v1/text:synthesize",
           {
             method: "POST",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              "Content-Type": "application/json",
-            },
+            headers,
             body: JSON.stringify({
               input: { text: normalizedText },
               voice: {

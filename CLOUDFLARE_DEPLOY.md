@@ -78,15 +78,18 @@ npx wrangler secret put AUTH_SESSION_SECRET
 # Cloudflare Turnstile 防刷（在 Cloudflare Dashboard → Turnstile 创建）
 npx wrangler secret put TURNSTILE_SECRET_KEY
 
-# 免费模型：方式 A（推荐，每个账户一份 JSON 的 Base64 或原始 JSON，按月按 SKU 自动均分流量 + 故障切换）
-# 最省事的一键导入方式（自动校验 JSON、转为 Base64 并写入 Cloudflare Secrets）：
+# 免费模型：支持在 Cloudflare 控制台直接填【API Key】或【服务账号 JSON】（均支持多账户自动均流）
+# ✅ 最简单（适合直接在 Cloudflare Dashboard → Workers → Settings → Variables and Secrets 网页端添加 Secret）：
+#    变量名：GOOGLE_TTS_API_KEYS
+#    值（3个账户的 Google Cloud API Key 用逗号隔开）：AIzaSy...1,AIzaSy...2,AIzaSy...3
+#    或用命令行：npx wrangler secret put GOOGLE_TTS_API_KEYS
+#
+# ✅ 方式 A（服务账号 JSON / Base64，同样可在网页端添加 Secret 或一键导入）：
 npm run cf:google-accounts -- ./account1.json ./account2.json ./account3.json
-
-# 或手动逐个写入（粘贴 JSON 原始内容或其 Base64 均可）：
-npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_1
-npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_2
-npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_3
-# （也兼容单个账户 GOOGLE_APPLICATION_CREDENTIALS_JSON 或 GOOGLE_CLOUD_CREDENTIALS_POOL）
+# 或手动写入：
+# npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_1
+# npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_2
+# npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON_3
 
 # 可选：免费海量版自建开源 TTS（支持逗号分隔多节点 OPENSOURCE_TTS_BASE_URLS 均匀分流）
 npx wrangler secret put OPENSOURCE_TTS_BASE_URL

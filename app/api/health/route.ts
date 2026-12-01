@@ -39,6 +39,7 @@ export async function GET() {
     },
     models: {
       googleCloudTts: googleTtsReady,
+      openSourceTts: Boolean(process.env.OPENSOURCE_TTS_BASE_URL),
       xiaomiMiMoTts: Boolean(process.env.MIMO_API_KEY),
       breezeBlueTts: Boolean(process.env.BREEZE_API_KEY),
     },

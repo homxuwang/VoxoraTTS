@@ -1,6 +1,7 @@
 import {
   estimateGoogleCost,
-  FREE_TIER_MAX_CHARS,
+  FREE_MASSIVE_MAX_CHARS,
+  getMaxCharsForVoice,
   normalizeTTSText,
 } from "./billing";
 import type {
@@ -147,7 +148,7 @@ async function getGoogleAccessToken(): Promise<string> {
 export class GoogleCloudTTSProvider implements TTSProvider {
   readonly name = "google" as const;
   readonly tier = "free" as const;
-  readonly maxCharacters = FREE_TIER_MAX_CHARS;
+  readonly maxCharacters = FREE_MASSIVE_MAX_CHARS;
 
   estimateCost(text: string): CostEstimate {
     return estimateGoogleCost(text);
@@ -161,20 +162,39 @@ export class GoogleCloudTTSProvider implements TTSProvider {
       throw new Error("Input text must not be empty.");
     }
 
-    if (estimate.charCount > this.maxCharacters) {
+    const voiceMeta = getVoiceById(request.voiceId);
+    const voiceMaxChars = getMaxCharsForVoice(
+      "google",
+      request.voiceId,
+      voiceMeta?.freeChannel
+    );
+
+    if (estimate.charCount > voiceMaxChars) {
       throw new Error(
-        `Free tier limit exceeded: maximum ${this.maxCharacters} characters per request (received ${estimate.charCount}).`
+        `Free tier limit exceeded: maximum ${voiceMaxChars} characters per request for this voice (received ${estimate.charCount}).`
       );
     }
 
-    const voiceMeta = getVoiceById(request.voiceId);
     const languageCode =
       request.languageCode ??
       voiceMeta?.languageCode ??
       request.voiceId.split("-").slice(0, 2).join("-");
 
+    const isChirp3HD = request.voiceId.includes("-Chirp3-HD-");
     const speakingRate = request.extraParams?.speakingRate ?? 1.0;
     const pitch = request.extraParams?.pitch ?? 0.0;
+
+    // Google Cloud Chirp 3: HD voices do not accept `pitch` and support speakingRate in [0.25, 2.0].
+    const audioConfig: Record<string, unknown> = isChirp3HD
+      ? {
+          audioEncoding: "MP3",
+          speakingRate: Math.min(2.0, Math.max(0.25, speakingRate)),
+        }
+      : {
+          audioEncoding: "MP3",
+          speakingRate: Math.min(4.0, Math.max(0.25, speakingRate)),
+          pitch: Math.min(20.0, Math.max(-20.0, pitch)),
+        };
 
     const accessToken = await getGoogleAccessToken();
 
@@ -192,11 +212,7 @@ export class GoogleCloudTTSProvider implements TTSProvider {
             languageCode,
             name: request.voiceId,
           },
-          audioConfig: {
-            audioEncoding: "MP3",
-            speakingRate: Math.min(4.0, Math.max(0.25, speakingRate)),
-            pitch: Math.min(20.0, Math.max(-20.0, pitch)),
-          },
+          audioConfig,
         }),
       }
     );

@@ -11,7 +11,38 @@ const CJK_CHAR_REGEX =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
 export const FREE_TIER_MAX_CHARS = 500;
+export const FREE_MASSIVE_MAX_CHARS = 1500;
 export const PRO_TIER_MAX_CHARS = 5000;
+
+export function isFreeProvider(provider: TTSProviderName): boolean {
+  return provider === "google" || provider === "opensource";
+}
+
+/**
+ * Resolves the per-request character ceiling based on provider & free sub-channel:
+ * - Free Basic (Chirp 3: HD / Neural2): 500 chars
+ * - Free Massive (WaveNet / Standard / Open-Source TTS): 1,500 chars
+ * - Paid (MiMo-V2.5-TTS / BreezeBlue v2): 5,000 chars
+ */
+export function getMaxCharsForVoice(
+  provider: TTSProviderName,
+  voiceId?: string,
+  freeChannel?: "basic" | "massive"
+): number {
+  if (provider === "mimo" || provider === "breeze") {
+    return PRO_TIER_MAX_CHARS;
+  }
+  if (provider === "opensource" || freeChannel === "massive") {
+    return FREE_MASSIVE_MAX_CHARS;
+  }
+  if (
+    voiceId &&
+    (voiceId.includes("-Wavenet-") || voiceId.includes("-Standard-"))
+  ) {
+    return FREE_MASSIVE_MAX_CHARS;
+  }
+  return FREE_TIER_MAX_CHARS;
+}
 
 /**
  * Normalizes input text for deterministic caching and consistent character counting.
@@ -58,7 +89,7 @@ export function estimateBreezeCost(text: string): CostEstimate {
 }
 
 /**
- * Estimates cost for Google Cloud TTS (Free Tier).
+ * Estimates cost for Free Tier models (Google Cloud TTS & Open-Source TTS).
  * Always costs 0 user credits; character count is still computed accurately.
  */
 export function estimateGoogleCost(text: string): CostEstimate {
@@ -89,7 +120,7 @@ export function estimateProviderCost(
   provider: TTSProviderName,
   text: string
 ): CostEstimate {
-  return provider === "google"
+  return isFreeProvider(provider)
     ? estimateGoogleCost(text)
     : estimateBreezeCost(text);
 }

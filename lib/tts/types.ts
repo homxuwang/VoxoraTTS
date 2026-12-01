@@ -2,12 +2,20 @@ import type { TTSProviderName, UserTier } from "@/types/database";
 
 export type VoiceLanguageGroup = "zh" | "en" | "ja" | "ko" | "eu";
 
+/**
+ * Free-tier sub-channels:
+ * - "basic": Google Cloud Chirp 3: HD / Neural2 (1M free chars/mo each, natural HD quality, 500 chars/req)
+ * - "massive": Google Cloud WaveNet / Standard (4M free chars/mo each) + Open-Source TTS (1,500 chars/req, high-volume fallback)
+ */
+export type FreeTierChannel = "basic" | "massive";
+
 export interface VoiceOption {
   id: string;
   name: string;
   nameZh?: string;
   provider: TTSProviderName;
   tier: UserTier;
+  freeChannel?: FreeTierChannel;
   languageCode: string;
   languageGroup: VoiceLanguageGroup;
   languageLabel: string;

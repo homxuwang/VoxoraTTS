@@ -71,10 +71,18 @@ npx wrangler secret put AUTH_SESSION_SECRET
 # Cloudflare Turnstile 防刷（在 Cloudflare Dashboard → Turnstile 创建）
 npx wrangler secret put TURNSTILE_SECRET_KEY
 
-# 免费模型：Google Cloud TTS（二选一：拆开填 email+key 或 整份 JSON Base64）
+# 免费模型（共用同一份 Google Cloud 服务账号）：
+# - 免费基础版：Chirp 3: HD（100万字/月免费）+ Neural2（100万字/月免费），单次 500 字
+# - 免费海量版：WaveNet（400万字/月免费）+ Standard（400万字/月免费），单次 1,500 字
 npx wrangler secret put GOOGLE_CLOUD_CLIENT_EMAIL
 npx wrangler secret put GOOGLE_CLOUD_PRIVATE_KEY
 # 或者：npx wrangler secret put GOOGLE_APPLICATION_CREDENTIALS_JSON
+
+# 可选：免费海量版自建开源 TTS（兼容 OpenAI /v1/audio/speech，如 Kokoro-FastAPI / CosyVoice / Edge-TTS）
+# 配置后不仅可直接选择开源音色，还能在 Google WaveNet 触及配额时自动兜底切换
+npx wrangler secret put OPENSOURCE_TTS_BASE_URL
+# 如果你的开源 TTS 需要 Bearer 鉴权，再设置：
+# npx wrangler secret put OPENSOURCE_TTS_API_KEY
 ```
 
 > 客户端公开变量（`NEXT_PUBLIC_TURNSTILE_SITE_KEY`、`NEXT_PUBLIC_ADSENSE_CLIENT_ID` 等）可写入 `wrangler.jsonc` 的 `vars` 或在构建前以环境变量传入。

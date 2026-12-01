@@ -19,11 +19,19 @@ import {
 } from "lucide-react";
 import {
   estimateProviderCost,
-  FREE_TIER_MAX_CHARS,
-  PRO_TIER_MAX_CHARS,
+  getMaxCharsForVoice,
+  isFreeProvider,
 } from "@/lib/tts/billing";
-import type { VoiceLanguageGroup, VoiceOption } from "@/lib/tts/types";
-import { AUDIO_TAG_PRESETS, VOICE_CATALOG } from "@/lib/tts/voices";
+import type {
+  FreeTierChannel,
+  VoiceLanguageGroup,
+  VoiceOption,
+} from "@/lib/tts/types";
+import {
+  AUDIO_TAG_PRESETS,
+  getVoiceFreeChannel,
+  VOICE_CATALOG,
+} from "@/lib/tts/voices";
 import type { TTSProviderName } from "@/types/database";
 import { cn } from "@/lib/utils";
 import { AdSlot } from "./AdSlot";
@@ -48,6 +56,7 @@ interface GeneratedTrack {
   cacheHit: boolean;
 }
 
+type StudioTab = "free" | "mimo" | "breeze";
 type LangFilter = "all" | VoiceLanguageGroup;
 type GenderFilter = "all" | "Female" | "Male";
 
@@ -58,17 +67,23 @@ export function StudioWorkspace() {
   const isStaticPreview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true";
 
   const [allVoices, setAllVoices] = useState<VoiceOption[]>(VOICE_CATALOG);
-  const [provider, setProvider] = useState<TTSProviderName>("google");
+  const [activeTab, setActiveTab] = useState<StudioTab>("free");
+  const [freeChannel, setFreeChannel] = useState<FreeTierChannel>("basic");
   const [selectedVoice, setSelectedVoice] = useState<VoiceOption>(
-    VOICE_CATALOG.find((v) => v.provider === "google") ?? VOICE_CATALOG[0]
+    VOICE_CATALOG.find(
+      (v) => v.provider === "google" && getVoiceFreeChannel(v) === "basic"
+    ) ?? VOICE_CATALOG[0]
   );
   const [languageFilter, setLanguageFilter] = useState<LangFilter>("all");
   const [genderFilter, setGenderFilter] = useState<GenderFilter>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   const [text, setText] = useState<string>(
-    (VOICE_CATALOG.find((v) => v.provider === "google") ?? VOICE_CATALOG[0])
-      .sampleText
+    (
+      VOICE_CATALOG.find(
+        (v) => v.provider === "google" && getVoiceFreeChannel(v) === "basic"
+      ) ?? VOICE_CATALOG[0]
+    ).sampleText
   );
   const [speakingRate, setSpeakingRate] = useState<number>(1.0);
   const [instructions, setInstructions] = useState<string>("");
@@ -105,10 +120,23 @@ export function StudioWorkspace() {
     };
   }, [isStaticPreview]);
 
-  const freeVoices = useMemo(
-    () => allVoices.filter((v) => v.provider === "google"),
+  const freeBasicVoices = useMemo(
+    () =>
+      allVoices.filter(
+        (v) => isFreeProvider(v.provider) && getVoiceFreeChannel(v) === "basic"
+      ),
     [allVoices]
   );
+  const freeMassiveVoices = useMemo(
+    () =>
+      allVoices.filter(
+        (v) =>
+          isFreeProvider(v.provider) && getVoiceFreeChannel(v) === "massive"
+      ),
+    [allVoices]
+  );
+  const freeVoicesCount = freeBasicVoices.length + freeMassiveVoices.length;
+
   const mimoVoices = useMemo(
     () => allVoices.filter((v) => v.provider === "mimo"),
     [allVoices]
@@ -118,10 +146,15 @@ export function StudioWorkspace() {
     [allVoices]
   );
 
-  const isPaidProvider = provider === "mimo" || provider === "breeze";
+  const provider: TTSProviderName = selectedVoice.provider;
+  const isPaidProvider = !isFreeProvider(provider);
+  const selectedFreeChannel = getVoiceFreeChannel(selectedVoice);
 
-  const maxChars =
-    provider === "google" ? FREE_TIER_MAX_CHARS : PRO_TIER_MAX_CHARS;
+  const maxChars = getMaxCharsForVoice(
+    provider,
+    selectedVoice.id,
+    selectedFreeChannel
+  );
 
   const costEstimate = useMemo(
     () => estimateProviderCost(provider, text),
@@ -137,9 +170,11 @@ export function StudioWorkspace() {
 
   const filteredVoices = useMemo(() => {
     const source =
-      provider === "google"
-        ? freeVoices
-        : provider === "mimo"
+      activeTab === "free"
+        ? freeChannel === "basic"
+          ? freeBasicVoices
+          : freeMassiveVoices
+        : activeTab === "mimo"
           ? mimoVoices
           : proVoices;
     const q = searchQuery.trim().toLowerCase();
@@ -171,8 +206,10 @@ export function StudioWorkspace() {
       return true;
     });
   }, [
-    provider,
-    freeVoices,
+    activeTab,
+    freeChannel,
+    freeBasicVoices,
+    freeMassiveVoices,
     mimoVoices,
     proVoices,
     languageFilter,
@@ -181,19 +218,31 @@ export function StudioWorkspace() {
   ]);
 
   const handleTabChange = (nextTab: string) => {
-    const nextProvider: TTSProviderName =
+    const resolvedTab: StudioTab =
       nextTab === "breeze"
         ? "breeze"
         : nextTab === "mimo"
           ? "mimo"
-          : "google";
-    setProvider(nextProvider);
+          : "free";
+    setActiveTab(resolvedTab);
     const nextList =
-      nextProvider === "google"
-        ? freeVoices
-        : nextProvider === "mimo"
+      resolvedTab === "free"
+        ? freeChannel === "basic"
+          ? freeBasicVoices
+          : freeMassiveVoices
+        : resolvedTab === "mimo"
           ? mimoVoices
           : proVoices;
+    if (nextList.length > 0 && !nextList.some((v) => v.id === selectedVoice.id)) {
+      setSelectedVoice(nextList[0]);
+    }
+    setErrorMessage(null);
+  };
+
+  const handleFreeChannelChange = (nextChannel: FreeTierChannel) => {
+    setFreeChannel(nextChannel);
+    const nextList =
+      nextChannel === "basic" ? freeBasicVoices : freeMassiveVoices;
     if (nextList.length > 0 && !nextList.some((v) => v.id === selectedVoice.id)) {
       setSelectedVoice(nextList[0]);
     }
@@ -337,7 +386,15 @@ export function StudioWorkspace() {
       setErrorMessage(
         t.studio.errors.overLimit(
           maxChars.toLocaleString(),
-          provider === "google" ? t.studio.engineFree : t.studio.enginePro
+          !isPaidProvider
+            ? selectedFreeChannel === "massive"
+              ? isZh
+                ? "免费海量版"
+                : "Free Massive"
+              : isZh
+                ? "免费基础版"
+                : "Free Basic"
+            : t.studio.enginePro
         )
       );
       return;
@@ -385,7 +442,7 @@ export function StudioWorkspace() {
     }
 
     if (
-      provider === "google" &&
+      !isPaidProvider &&
       process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY &&
       !turnstileToken
     ) {
@@ -403,7 +460,7 @@ export function StudioWorkspace() {
           text,
           voiceId: selectedVoice.id,
           provider,
-          turnstileToken: provider === "google" ? turnstileToken : undefined,
+          turnstileToken: !isPaidProvider ? turnstileToken : undefined,
           extraParams: {
             speakingRate,
             instructions:
@@ -443,7 +500,7 @@ export function StudioWorkspace() {
       setErrorMessage(t.studio.errors.networkError);
     } finally {
       setIsGenerating(false);
-      if (provider === "google") {
+      if (!isPaidProvider) {
         setTurnstileResetKey((prev) => prev + 1);
       }
     }
@@ -565,6 +622,10 @@ export function StudioWorkspace() {
                       <Sparkles className="h-3 w-3" />
                       {isZh ? "收费 · 小米 MiMo-V2.5" : "Paid · MiMo-V2.5-TTS"}
                     </>
+                  ) : provider === "opensource" ? (
+                    isZh ? "免费海量 · 开源 TTS" : "Free Massive · Open-Source TTS"
+                  ) : selectedFreeChannel === "massive" ? (
+                    isZh ? "免费海量 · WaveNet/Standard" : "Free Massive · WaveNet"
                   ) : (
                     t.studio.engineFree
                   )}
@@ -705,7 +766,7 @@ export function StudioWorkspace() {
                 </div>
 
                 <div className="flex items-center gap-1.5 font-mono">
-                  {provider === "google" ? (
+                  {!isPaidProvider ? (
                     <span className="font-semibold text-teal-800">
                       {t.studio.freeCostLabel}
                     </span>
@@ -773,8 +834,8 @@ export function StudioWorkspace() {
               </span>
             </div>
 
-            {/* Cloudflare Turnstile (Required for Free Tier requests) */}
-            {provider === "google" && (
+            {/* Cloudflare Turnstile (Required for all Free Tier requests) */}
+            {!isPaidProvider && (
               <div className="mt-4">
                 <TurnstileWidget
                   onVerify={(token) => setTurnstileToken(token)}
@@ -879,7 +940,11 @@ export function StudioWorkspace() {
                       ? isZh
                         ? "收费 · 小米 MiMo-V2.5"
                         : "Paid · MiMo-V2.5-TTS"
-                      : t.studio.engineFree
+                      : generatedTrack.provider === "opensource"
+                        ? isZh
+                          ? "免费海量 · 开源 TTS"
+                          : "Free Massive · Open-Source TTS"
+                        : t.studio.engineFree
                 }`}
                 subtitle={`${generatedTrack.charCount} ${t.studio.charsLabel} · #${generatedTrack.jobId.slice(
                   0,
@@ -911,7 +976,7 @@ export function StudioWorkspace() {
           className="flex flex-col gap-6 lg:col-span-5"
         >
           <div className="studio-surface rounded-2xl p-5">
-            <Tabs value={provider} onValueChange={handleTabChange}>
+            <Tabs value={activeTab} onValueChange={handleTabChange}>
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold text-stone-900">
@@ -941,16 +1006,16 @@ export function StudioWorkspace() {
                   </div>
                 </div>
 
-                {/* Free vs Paid Model Tabs (Google / MiMo / BreezeBlue) */}
+                {/* Free vs Paid Model Tabs (Free / MiMo / BreezeBlue) */}
                 <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger
-                    value="google"
+                    value="free"
                     id="tab-free-voices"
                     className="px-1.5 text-xs"
                   >
-                    {t.studio.tabFreeVoices}
+                    {isZh ? "免费版" : "Free"}
                     <span className="font-mono text-[10px] text-stone-500">
-                      ({freeVoices.length})
+                      ({freeVoicesCount})
                     </span>
                   </TabsTrigger>
                   <TabsTrigger
@@ -977,6 +1042,57 @@ export function StudioWorkspace() {
                   </TabsTrigger>
                 </TabsList>
 
+                {/* Free Sub-Channel Switcher: Free Basic (Chirp 3 HD / Neural2) vs Free Massive (WaveNet / Open-Source TTS) */}
+                {activeTab === "free" && (
+                  <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-teal-200/80 bg-teal-50/40 p-1">
+                    <button
+                      type="button"
+                      onClick={() => handleFreeChannelChange("basic")}
+                      className={cn(
+                        "flex flex-col items-start rounded-lg px-2.5 py-1.5 text-left transition-all cursor-pointer",
+                        freeChannel === "basic"
+                          ? "bg-white text-stone-950 shadow-2xs ring-1 ring-teal-700/25"
+                          : "text-stone-600 hover:bg-white/60 hover:text-stone-900"
+                      )}
+                    >
+                      <span className="flex w-full items-center justify-between text-[11px] font-semibold">
+                        <span>{isZh ? "免费基础版" : "Free Basic"}</span>
+                        <span className="font-mono text-[10px] text-teal-800">
+                          ({freeBasicVoices.length})
+                        </span>
+                      </span>
+                      <span className="mt-0.5 text-[10px] leading-tight text-stone-500">
+                        {isZh
+                          ? "Chirp 3 HD / Neural2 · 500字"
+                          : "Chirp 3 HD / Neural2 · 500c"}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleFreeChannelChange("massive")}
+                      className={cn(
+                        "flex flex-col items-start rounded-lg px-2.5 py-1.5 text-left transition-all cursor-pointer",
+                        freeChannel === "massive"
+                          ? "bg-white text-stone-950 shadow-2xs ring-1 ring-teal-700/25"
+                          : "text-stone-600 hover:bg-white/60 hover:text-stone-900"
+                      )}
+                    >
+                      <span className="flex w-full items-center justify-between text-[11px] font-semibold">
+                        <span>{isZh ? "免费海量版" : "Free Massive"}</span>
+                        <span className="font-mono text-[10px] text-teal-800">
+                          ({freeMassiveVoices.length})
+                        </span>
+                      </span>
+                      <span className="mt-0.5 text-[10px] leading-tight text-stone-500">
+                        {isZh
+                          ? "WaveNet / 开源TTS · 1,500字"
+                          : "WaveNet / Open-Src · 1.5k"}
+                      </span>
+                    </button>
+                  </div>
+                )}
+
                 {/* Search Input */}
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-stone-400" />
@@ -986,8 +1102,8 @@ export function StudioWorkspace() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={
                       isZh
-                        ? "搜索音色名、口音、场景（如：冰糖、粤语、播客、文字捏声）..."
-                        : "Search voice, accent, style (e.g., MiMo, British, ASMR)..."
+                        ? "搜索音色名、口音、场景（如：Chirp、Kokoro、冰糖、粤语）..."
+                        : "Search voice, model, style (e.g., Chirp, Kokoro, MiMo)..."
                     }
                     className="w-full rounded-lg border border-stone-200 bg-stone-50/70 py-1.5 pl-8 pr-8 text-xs text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/15"
                   />
@@ -1023,7 +1139,7 @@ export function StudioWorkspace() {
                 </div>
               </div>
 
-              <TabsContent value="google" className="mt-3.5">
+              <TabsContent value="free" className="mt-3.5">
                 <VoiceList
                   voices={filteredVoices}
                   selectedVoiceId={selectedVoice.id}
@@ -1110,7 +1226,7 @@ function VoiceList({
       {voices.map((voice) => {
         const isSelected = voice.id === selectedVoiceId;
         const isPreviewing = previewingVoiceId === voice.id;
-        const isPro = voice.provider !== "google";
+        const isPro = !isFreeProvider(voice.provider);
 
         const displayName = isZh && voice.nameZh ? voice.nameZh : voice.name;
         const displayLang =

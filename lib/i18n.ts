@@ -212,16 +212,16 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     studio: {
       title: "AI 语音合成工作室",
       subtitle:
-        "免费版使用 Google Cloud Neural2 / Standard 模型（含 Cloudflare 防刷保护），收费版提供小米 MiMo-V2.5-TTS 与 BreezeBlue v2 情感模型（支持风格指令、文字捏声与音频标签）。",
-      freeChip: "免费模型：Google Cloud（500 字）",
-      proChip: "收费模型：MiMo-V2.5-TTS / BreezeBlue v2（5,000 字）",
+        "免费版提供基础高清（Google Chirp 3 HD / Neural2，500 字）与海量兜底（WaveNet / 开源 TTS，1,500 字）；收费版提供小米 MiMo-V2.5-TTS 与 BreezeBlue v2 情感模型。",
+      freeChip: "免费：Chirp 3 HD / WaveNet / 开源 TTS（500–1,500 字）",
+      proChip: "收费：MiMo-V2.5-TTS / BreezeBlue v2（5,000 字）",
       leadBannerTitle: "免费注册即领 100 限定收费积分",
       leadBannerDesc:
         "支持邮箱注册或 Google 登录，无需绑卡即可体验收费模型 MiMo-V2.5-TTS 与 BreezeBlue v2（约 500 中文或 1,000 英文字符），并提升每日免费额度至 30 次。",
       leadBannerCta: "免费注册领 100 积分",
       leadBannerPricing: "查看免费套餐",
       enginePro: "收费 · BreezeBlue v2",
-      engineFree: "免费 · Google Neural2/Standard",
+      engineFree: "免费 · Chirp 3 HD / Neural2",
       useSample: "填入示例",
       clear: "清空",
       audioTagsLabel: "情感音频标签：",
@@ -230,7 +230,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         "例如：温暖沉稳的纪录片旁白风格，语速适中；或使用 MiMo 文字捏声描述人设...",
       placeholderPro:
         "输入或粘贴中文、英文或中英混合文案，支持风格指令与情感表达...",
-      placeholderFree: "输入或粘贴最多 500 个中英文字符，通过 Cloudflare 验证即可免费合成...",
+      placeholderFree:
+        "输入或粘贴中英文文案（基础版 500 字 / 海量版 1,500 字），通过 Cloudflare 验证即可免费合成...",
       charsLabel: "字符",
       unitsFormula: (cjk, other, units) =>
         `（${cjk} CJK×2 + ${other}×1 = ${units} 计费单位）`,
@@ -489,16 +490,16 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     studio: {
       title: "AI Voice Studio",
       subtitle:
-        "Free tier uses Google Cloud Neural2 / Standard (protected by Cloudflare Turnstile). Paid tier offers Xiaomi MiMo-V2.5-TTS and BreezeBlue v2 for expressive delivery, Voice Design, and Audio Tags.",
-      freeChip: "Free Model: Google Cloud (500 chars)",
-      proChip: "Paid Models: MiMo-V2.5-TTS / BreezeBlue v2 (5,000 chars)",
+        "Free tier offers Free Basic (Google Chirp 3 HD / Neural2, 500 chars) and Free Massive (WaveNet / Open-Source TTS, 1,500 chars). Paid tier offers Xiaomi MiMo-V2.5-TTS & BreezeBlue v2.",
+      freeChip: "Free: Chirp 3 HD / WaveNet / Open-Source (500–1,500 chars)",
+      proChip: "Paid: MiMo-V2.5-TTS / BreezeBlue v2 (5,000 chars)",
       leadBannerTitle: "Register Free to Claim 100 Limited Paid Credits",
       leadBannerDesc:
         "Sign up with email or Google—no credit card required—to try MiMo-V2.5-TTS & BreezeBlue v2 (~1,000 Latin or ~500 CJK chars) and raise your free daily quota to 30/day.",
       leadBannerCta: "Register & Claim 100 Credits",
       leadBannerPricing: "View Free Plan",
       enginePro: "Paid · BreezeBlue v2",
-      engineFree: "Free · Google Neural2/Standard",
+      engineFree: "Free · Chirp 3 HD / Neural2",
       useSample: "Use sample",
       clear: "Clear",
       audioTagsLabel: "Audio Tags:",
@@ -508,7 +509,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       placeholderPro:
         "Write or paste your script in English, Chinese, or mixed languages...",
       placeholderFree:
-        "Write or paste up to 500 characters in English or Chinese (Cloudflare verified)...",
+        "Write or paste text (Free Basic: 500 chars / Free Massive: 1,500 chars · Cloudflare verified)...",
       charsLabel: "chars",
       unitsFormula: (cjk, other, units) =>
         `(${cjk} CJK×2 + ${other}×1 = ${units} units)`,

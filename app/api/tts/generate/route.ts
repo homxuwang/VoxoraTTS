@@ -25,10 +25,13 @@ import {
   type SemaphoreLease,
 } from "@/lib/ratelimit";
 import {
-  FREE_TIER_MAX_CHARS,
+  getMaxCharsForVoice,
   getTTSProvider,
   getVoiceById,
+  getVoiceFreeChannel,
+  isFreeProvider,
   PRO_TIER_MAX_CHARS,
+  resolveOpenSourceFallbackVoice,
   type SynthesizeExtraParams,
 } from "@/lib/tts";
 
@@ -37,7 +40,7 @@ export const maxDuration = 60;
 const generateSchema = z.object({
   text: z.string().trim().min(1, "Please enter text to synthesize."),
   voiceId: z.string().min(1, "Voice selection is required."),
-  provider: z.enum(["google", "mimo", "breeze"]),
+  provider: z.enum(["google", "opensource", "mimo", "breeze"]),
   turnstileToken: z.string().optional(),
   extraParams: z
     .object({
@@ -69,7 +72,8 @@ export async function POST(request: NextRequest) {
     const { text, voiceId, provider: providerName, turnstileToken, extraParams } =
       parsed.data;
 
-    const isPaidProvider = providerName === "breeze" || providerName === "mimo";
+    const isFree = isFreeProvider(providerName);
+    const isPaidProvider = !isFree;
 
     // 1. Validate voice belongs to the requested provider (or is a valid dynamic BreezeBlue voc_* ID)
     const catalogVoice = getVoiceById(voiceId);
@@ -96,13 +100,15 @@ export async function POST(request: NextRequest) {
       languageCode: "en-US",
     };
 
+    const freeChannel = getVoiceFreeChannel(voice);
+
     // 2. Resolve authenticated Cloudflare D1 profile (optional for free tier, required for paid)
     const user = await getSessionProfile();
     const clientIp = getClientIp(request.headers);
 
     // 3. Enforce model-specific anti-abuse & auth gates
-    if (providerName === "google") {
-      // Turnstile verification required for ALL free-tier requests
+    if (isFree) {
+      // Turnstile verification required for ALL free-tier requests (Basic & Massive)
       const turnstile = await verifyTurnstileToken(turnstileToken, clientIp);
       if (!turnstile.success) {
         return NextResponse.json(
@@ -170,12 +176,18 @@ export async function POST(request: NextRequest) {
     const sanitizedExtra: SynthesizeExtraParams | undefined = extraParams
       ? {
           speakingRate: extraParams.speakingRate,
-          pitch: providerName === "google" ? extraParams.pitch : undefined,
+          pitch:
+            providerName === "google" && !voiceId.includes("-Chirp3-HD-")
+              ? extraParams.pitch
+              : undefined,
           volume: providerName === "breeze" ? extraParams.volume : undefined,
           guidanceScale:
             providerName === "breeze" ? extraParams.guidanceScale : undefined,
           instructions: isPaidProvider ? extraParams.instructions : undefined,
-          modelId: isPaidProvider ? extraParams.modelId : undefined,
+          modelId:
+            isPaidProvider || providerName === "opensource"
+              ? extraParams.modelId
+              : undefined,
         }
       : undefined;
 
@@ -188,8 +200,7 @@ export async function POST(request: NextRequest) {
     });
 
     const estimate = ttsProvider.estimateCost(normalizedText);
-    const maxChars =
-      providerName === "google" ? FREE_TIER_MAX_CHARS : PRO_TIER_MAX_CHARS;
+    const maxChars = getMaxCharsForVoice(providerName, voiceId, freeChannel);
 
     if (estimate.charCount === 0) {
       return NextResponse.json(
@@ -201,10 +212,9 @@ export async function POST(request: NextRequest) {
     if (estimate.charCount > maxChars) {
       return NextResponse.json(
         {
-          error:
-            providerName === "google"
-              ? `Free tier supports up to ${FREE_TIER_MAX_CHARS} characters per request. Switch to a Paid model for up to ${PRO_TIER_MAX_CHARS.toLocaleString()} characters.`
-              : `Paid models support up to ${PRO_TIER_MAX_CHARS.toLocaleString()} characters per request.`,
+          error: isFree
+            ? `This Free channel supports up to ${maxChars.toLocaleString()} characters per request. Switch to Free Massive (1,500 chars) or a Paid model (${PRO_TIER_MAX_CHARS.toLocaleString()} chars).`
+            : `Paid models support up to ${PRO_TIER_MAX_CHARS.toLocaleString()} characters per request.`,
           code: "CHARACTER_LIMIT_EXCEEDED",
           charCount: estimate.charCount,
           maxChars,
@@ -341,18 +351,50 @@ export async function POST(request: NextRequest) {
 
     // 8. Synthesize audio -> Upload to Cloudflare R2 -> Cache URL in Cloudflare KV / Redis
     try {
-      const result = await ttsProvider.synthesize({
-        text: normalizedText,
-        voiceId,
-        languageCode: voice.languageCode,
-        outputFormat: "mp3",
-        idempotencyKey: jobId,
-        extraParams: sanitizedExtra,
-      });
+      let result;
+      let effectiveProvider = providerName;
+      let fallbackUsed = false;
+
+      try {
+        result = await ttsProvider.synthesize({
+          text: normalizedText,
+          voiceId,
+          languageCode: voice.languageCode,
+          outputFormat: "mp3",
+          idempotencyKey: jobId,
+          extraParams: sanitizedExtra,
+        });
+      } catch (primaryErr) {
+        const canFallbackToOpenSource =
+          providerName === "google" &&
+          freeChannel === "massive" &&
+          Boolean(process.env.OPENSOURCE_TTS_BASE_URL);
+
+        if (!canFallbackToOpenSource) {
+          throw primaryErr;
+        }
+
+        console.warn(
+          "[tts/generate] Google Massive TTS failed; falling back to Open-Source TTS:",
+          primaryErr instanceof Error ? primaryErr.message : primaryErr
+        );
+        const fallbackProvider = getTTSProvider("opensource");
+        const fallbackVoiceId = resolveOpenSourceFallbackVoice(voice.languageCode);
+        result = await fallbackProvider.synthesize({
+          text: normalizedText,
+          voiceId: fallbackVoiceId,
+          languageCode: voice.languageCode,
+          outputFormat: "mp3",
+          idempotencyKey: jobId,
+          extraParams: sanitizedExtra,
+        });
+        effectiveProvider = "opensource";
+        fallbackUsed = true;
+      }
 
       const { publicUrl } = await uploadAudioToR2({
         buffer: result.audioBuffer,
-        provider: providerName,
+        provider: effectiveProvider,
         hash,
         contentType: result.contentType,
       });
@@ -363,14 +405,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         jobId,
         audioUrl: publicUrl,
-        provider: providerName,
-        voiceId,
-        voiceName: voice.name,
+        provider: effectiveProvider,
+        voiceId: result.voiceId,
+        voiceName: fallbackUsed
+          ? `${voice.name} (Open-Source Fallback)`
+          : voice.name,
         charCount: result.charCount,
         billableUnits: result.billableUnits,
         creditsCharged: creditsRequired,
         remainingBalance,
         cacheHit: false,
+        fallbackUsed,
       });
     } catch (synthesisError) {
       const message =

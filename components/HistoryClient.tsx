@@ -173,7 +173,12 @@ export function HistoryClient({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge
-                        variant={job.provider === "google" ? "free" : "pro"}
+                        variant={
+                          job.provider === "google" ||
+                          job.provider === "opensource"
+                            ? "free"
+                            : "pro"
+                        }
                       >
                         {job.provider === "breeze" ? (
                           <>
@@ -185,6 +190,8 @@ export function HistoryClient({
                             <Sparkles className="h-3 w-3" />
                             MiMo-V2.5-TTS
                           </>
+                        ) : job.provider === "opensource" ? (
+                          locale === "zh" ? "开源 TTS" : "Open-Source TTS"
                         ) : (
                           "Google Cloud"
                         )}

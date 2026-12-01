@@ -111,11 +111,24 @@ npx wrangler secret put BREEZE_API_KEY
 # 或多账户：npx wrangler secret put BREEZE_API_KEYS
 ```
 
-### 3. Google 一键登录与 Stripe 支付（按需配置）
+### 3. Google / GitHub 一键登录、邮箱验证码发信与 Stripe 支付（按需配置）
 ```bash
 # Google OAuth 2.0（回调地址填 https://你的域名/api/auth/callback/google）
 npx wrangler secret put GOOGLE_OAUTH_CLIENT_ID
 npx wrangler secret put GOOGLE_OAUTH_CLIENT_SECRET
+
+# GitHub OAuth App（https://github.com/settings/developers 创建，回调地址填 https://你的域名/api/auth/callback/github）
+npx wrangler secret put GITHUB_OAUTH_CLIENT_ID
+npx wrangler secret put GITHUB_OAUTH_CLIENT_SECRET
+
+# 邮箱注册 6 位验证码发信（二选一）：
+# 公共发件人地址（需为您已验证域名下的邮箱）：
+npx wrangler secret put EMAIL_FROM
+# 方式 A — Cloudflare Email Service（给任意外部用户发验证码需 Workers Paid $5/月，含 3,000 封/月）：
+#   在 wrangler.jsonc 添加 send_email 绑定（name: "EMAIL"），或配置 REST Token：
+#   npx wrangler secret put CLOUDFLARE_EMAIL_API_TOKEN
+# 方式 B — Resend HTTP API（Workers 免费版即可给任意外部用户发验证码，$0 免费额度 3,000 封/月）：
+npx wrangler secret put RESEND_API_KEY
 
 # Stripe 积分包 & 月度会员（Webhook 地址填 https://你的域名/api/stripe/webhook）
 npx wrangler secret put STRIPE_SECRET_KEY

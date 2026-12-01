@@ -260,6 +260,189 @@ export async function upsertGoogleUser(params: {
   return created;
 }
 
+export async function getUserByEmail(email: string): Promise<Profile | null> {
+  if (!(await isD1Configured())) return null;
+  const normalized = email.trim().toLowerCase();
+  const { results } = await executeQuery(
+    "SELECT * FROM users WHERE lower(email) = ? LIMIT 1",
+    [normalized]
+  );
+  return results[0] ? mapUserRow(results[0]) : null;
+}
+
+export async function upsertGitHubUser(params: {
+  githubId: string;
+  email: string;
+  fullName: string | null;
+  avatarUrl: string | null;
+}): Promise<Profile> {
+  const normalizedEmail = params.email.trim().toLowerCase();
+
+  // Check if user already exists by github_id or email
+  const existing = await executeQuery(
+    "SELECT * FROM users WHERE github_id = ? OR lower(email) = ? LIMIT 1",
+    [params.githubId, normalizedEmail]
+  );
+
+  if (existing.results[0]) {
+    const existingId = String(existing.results[0].id);
+    await executeQuery(
+      `UPDATE users
+          SET github_id = COALESCE(github_id, ?),
+              email = COALESCE(email, ?),
+              full_name = COALESCE(?, full_name),
+              avatar_url = COALESCE(?, avatar_url),
+              updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        WHERE id = ?`,
+      [
+        params.githubId,
+        normalizedEmail,
+        params.fullName,
+        params.avatarUrl,
+        existingId,
+      ]
+    );
+    const updated = await getUserById(existingId);
+    if (!updated) throw new Error("Failed to load updated GitHub user.");
+    return updated;
+  }
+
+  const newUserId = randomUUID();
+  const txId = randomUUID();
+
+  await executeQuery(
+    `INSERT INTO users (id, github_id, email, full_name, avatar_url, credits_balance, tier)
+     VALUES (?, ?, ?, ?, ?, ?, 'free')`,
+    [
+      newUserId,
+      params.githubId,
+      normalizedEmail,
+      params.fullName,
+      params.avatarUrl,
+      FREE_STARTER_CREDITS,
+    ]
+  );
+
+  await executeQuery(
+    `INSERT OR IGNORE INTO credit_transactions (id, user_id, amount, type, reference_id, metadata)
+     VALUES (?, ?, ?, 'signup_bonus', ?, ?)`,
+    [
+      txId,
+      newUserId,
+      FREE_STARTER_CREDITS,
+      newUserId,
+      JSON.stringify({ reason: "Free Starter welcome trial credits (GitHub)" }),
+    ]
+  );
+
+  const created = await getUserById(newUserId);
+  if (!created) throw new Error("Failed to load newly provisioned GitHub user.");
+  return created;
+}
+
+// -----------------------------------------------------------------------------
+// Email Registration OTP Verification (Cloudflare D1)
+// -----------------------------------------------------------------------------
+
+export class OtpCooldownError extends Error {
+  readonly retryAfterSeconds: number;
+  constructor(retryAfterSeconds: number) {
+    super(`Please wait ${retryAfterSeconds}s before requesting another code.`);
+    this.name = "OtpCooldownError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+export class InvalidOtpError extends Error {
+  constructor(message = "Invalid or expired verification code.") {
+    super(message);
+    this.name = "InvalidOtpError";
+  }
+}
+
+const OTP_COOLDOWN_MS = 60_000;
+const OTP_MAX_ATTEMPTS = 5;
+
+export async function storeEmailVerificationCode(params: {
+  email: string;
+  codeHash: string;
+  expiresAtMs: number;
+}): Promise<void> {
+  const normalizedEmail = params.email.trim().toLowerCase();
+  const now = Date.now();
+
+  const existing = await executeQuery<{ last_sent_at: number }>(
+    "SELECT last_sent_at FROM email_verifications WHERE email = ? LIMIT 1",
+    [normalizedEmail]
+  );
+
+  if (existing.results[0]) {
+    const elapsed = now - Number(existing.results[0].last_sent_at ?? 0);
+    if (elapsed < OTP_COOLDOWN_MS) {
+      const waitSec = Math.max(1, Math.ceil((OTP_COOLDOWN_MS - elapsed) / 1000));
+      throw new OtpCooldownError(waitSec);
+    }
+  }
+
+  await executeQuery(
+    `INSERT INTO email_verifications (email, code_hash, expires_at, attempts, last_sent_at)
+     VALUES (?, ?, ?, 0, ?)
+     ON CONFLICT(email) DO UPDATE SET
+       code_hash = excluded.code_hash,
+       expires_at = excluded.expires_at,
+       attempts = 0,
+       last_sent_at = excluded.last_sent_at`,
+    [normalizedEmail, params.codeHash, params.expiresAtMs, now]
+  );
+}
+
+export async function verifyAndConsumeEmailCode(params: {
+  email: string;
+  codeHash: string;
+}): Promise<void> {
+  const normalizedEmail = params.email.trim().toLowerCase();
+  const { results } = await executeQuery<{
+    code_hash: string;
+    expires_at: number;
+    attempts: number;
+  }>(
+    "SELECT code_hash, expires_at, attempts FROM email_verifications WHERE email = ? LIMIT 1",
+    [normalizedEmail]
+  );
+
+  const row = results[0];
+  if (!row) {
+    throw new InvalidOtpError("Please request an email verification code first.");
+  }
+
+  if (Date.now() > Number(row.expires_at)) {
+    await executeQuery("DELETE FROM email_verifications WHERE email = ?", [
+      normalizedEmail,
+    ]);
+    throw new InvalidOtpError("Verification code has expired. Please request a new one.");
+  }
+
+  if (Number(row.attempts) >= OTP_MAX_ATTEMPTS) {
+    await executeQuery("DELETE FROM email_verifications WHERE email = ?", [
+      normalizedEmail,
+    ]);
+    throw new InvalidOtpError("Too many incorrect attempts. Please request a new code.");
+  }
+
+  if (row.code_hash !== params.codeHash) {
+    await executeQuery(
+      "UPDATE email_verifications SET attempts = attempts + 1 WHERE email = ?",
+      [normalizedEmail]
+    );
+    throw new InvalidOtpError("Incorrect verification code. Please check and try again.");
+  }
+
+  // Valid match — consume code immediately so it cannot be reused
+  await executeQuery("DELETE FROM email_verifications WHERE email = ?", [
+    normalizedEmail,
+  ]);
+}
+
 export class EmailAlreadyExistsError extends Error {
   constructor(message = "EMAIL_ALREADY_EXISTS") {
     super(message);

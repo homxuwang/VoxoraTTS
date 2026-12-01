@@ -22,6 +22,7 @@ interface AuthContextValue {
   loading: boolean;
   openAuthModal: (mode?: "login" | "register", nextPath?: string) => void;
   signInWithGoogle: (nextPath?: string) => Promise<void>;
+  signInWithGitHub: (nextPath?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateCreditsBalance: (newBalance: number) => void;
@@ -110,6 +111,24 @@ export function AuthProvider({
     [isStaticPreview]
   );
 
+  const signInWithGitHub = useCallback(
+    async (nextPath = "/") => {
+      if (isStaticPreview) {
+        setModalMode("register");
+        setPendingNextPath(nextPath);
+        setModalOpen(true);
+        return;
+      }
+
+      const safeNext =
+        nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
+      window.location.href = `/api/auth/github?next=${encodeURIComponent(
+        safeNext
+      )}`;
+    },
+    [isStaticPreview]
+  );
+
   const signOut = useCallback(async () => {
     if (!isStaticPreview) {
       await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
@@ -130,6 +149,7 @@ export function AuthProvider({
       loading,
       openAuthModal,
       signInWithGoogle,
+      signInWithGitHub,
       signOut,
       refreshProfile,
       updateCreditsBalance,
@@ -140,6 +160,7 @@ export function AuthProvider({
       loading,
       openAuthModal,
       signInWithGoogle,
+      signInWithGitHub,
       signOut,
       refreshProfile,
       updateCreditsBalance,
@@ -156,6 +177,7 @@ export function AuthProvider({
         onOpenChange={setModalOpen}
         onSuccess={(nextProfile) => setProfile(nextProfile)}
         onGoogleLogin={() => signInWithGoogle(pendingNextPath)}
+        onGitHubLogin={() => signInWithGitHub(pendingNextPath)}
       />
     </AuthContext.Provider>
   );

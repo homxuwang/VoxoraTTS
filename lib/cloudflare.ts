@@ -45,10 +45,21 @@ export interface KVNamespaceLike {
   ): Promise<void>;
 }
 
+export interface SendEmailBindingLike {
+  send(message: {
+    from: string;
+    to: string | string[];
+    subject: string;
+    html?: string;
+    text?: string;
+  }): Promise<unknown>;
+}
+
 export interface VoxoraCloudflareEnv {
   DB?: D1DatabaseLike;
   AUDIO_BUCKET?: R2BucketLike;
   TTS_CACHE?: KVNamespaceLike;
+  EMAIL?: SendEmailBindingLike;
 }
 
 /**

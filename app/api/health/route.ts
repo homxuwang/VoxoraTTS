@@ -5,6 +5,7 @@ import {
   getMonthlyAccountUsageSummary,
   isD1Configured,
 } from "@/lib/db/d1";
+import { detectEmailProvider } from "@/lib/email";
 import {
   loadBreezeAccountPool,
   loadGoogleAccountPool,
@@ -20,6 +21,7 @@ import {
 export async function GET() {
   const bindings = await getCloudflareBindings();
   const d1Ready = await isD1Configured();
+  const emailOtpProvider = await detectEmailProvider();
 
   const googleAccounts = loadGoogleAccountPool();
   const openSourceNodes = loadOpenSourceNodePool();
@@ -43,6 +45,7 @@ export async function GET() {
       d1: Boolean(bindings?.DB),
       r2: Boolean(bindings?.AUDIO_BUCKET),
       kv: Boolean(bindings?.TTS_CACHE),
+      email: Boolean(bindings?.EMAIL),
     },
     storageAndDb: {
       d1Ready,
@@ -77,6 +80,11 @@ export async function GET() {
         process.env.GOOGLE_OAUTH_CLIENT_ID &&
           process.env.GOOGLE_OAUTH_CLIENT_SECRET
       ),
+      githubOAuth: Boolean(
+        process.env.GITHUB_OAUTH_CLIENT_ID &&
+          process.env.GITHUB_OAUTH_CLIENT_SECRET
+      ),
+      emailOtpProvider,
       cloudflareTurnstile: Boolean(
         process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY &&
           process.env.TURNSTILE_SECRET_KEY

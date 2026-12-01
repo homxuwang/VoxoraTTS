@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { hashPassword } from "@/lib/auth/password";
@@ -8,9 +9,12 @@ import {
 } from "@/lib/auth/session";
 import {
   EmailAlreadyExistsError,
+  InvalidOtpError,
   isD1Configured,
   registerEmailUser,
+  verifyAndConsumeEmailCode,
 } from "@/lib/db/d1";
+import { isEmailSenderConfigured } from "@/lib/email";
 import {
   checkRegisterRateLimit,
   getClientIp,
@@ -24,8 +28,20 @@ const registerSchema = z.object({
     .min(8, "Password must be at least 8 characters long.")
     .max(128, "Password is too long."),
   fullName: z.string().trim().max(64).optional(),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "Please enter the 6-digit verification code.")
+    .optional(),
   turnstileToken: z.string().optional(),
 });
+
+function hashOtpCode(email: string, code: string): string {
+  const secret = process.env.AUTH_SESSION_SECRET || "voxora-otp-salt";
+  return createHash("sha256")
+    .update(`${email.trim().toLowerCase()}:${code.trim()}:${secret}`, "utf8")
+    .digest("hex");
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -49,7 +65,8 @@ export async function POST(request: NextRequest) {
     if (!turnstile.success) {
       return NextResponse.json(
         {
-          error: "Human verification failed. Please complete the Cloudflare Turnstile check.",
+          error:
+            "Human verification failed. Please complete the Cloudflare Turnstile check.",
           code: "TURNSTILE_FAILED",
         },
         { status: 403 }
@@ -61,7 +78,8 @@ export async function POST(request: NextRequest) {
     if (!regLimit.allowed) {
       return NextResponse.json(
         {
-          error: "Too many accounts created from this IP today. Please try again tomorrow.",
+          error:
+            "Too many accounts created from this IP today. Please try again tomorrow.",
           code: "REGISTER_RATE_LIMIT",
         },
         { status: 429 }
@@ -73,6 +91,26 @@ export async function POST(request: NextRequest) {
         { error: "Cloudflare D1 database is not configured." },
         { status: 500 }
       );
+    }
+
+    // 3. Enforce 6-digit email verification code whenever an email sender is configured
+    //    (or whenever the user supplied a code)
+    const emailOtpRequired = await isEmailSenderConfigured();
+    if (emailOtpRequired || parsed.data.code) {
+      if (!parsed.data.code) {
+        return NextResponse.json(
+          {
+            error: "Please enter the 6-digit verification code sent to your email.",
+            code: "OTP_REQUIRED",
+          },
+          { status: 400 }
+        );
+      }
+
+      await verifyAndConsumeEmailCode({
+        email: parsed.data.email,
+        codeHash: hashOtpCode(parsed.data.email, parsed.data.code),
+      });
     }
 
     const passwordHash = await hashPassword(parsed.data.password);
@@ -91,6 +129,12 @@ export async function POST(request: NextRequest) {
     );
     return response;
   } catch (error) {
+    if (error instanceof InvalidOtpError) {
+      return NextResponse.json(
+        { error: error.message, code: "INVALID_OTP" },
+        { status: 400 }
+      );
+    }
     if (error instanceof EmailAlreadyExistsError) {
       return NextResponse.json(
         { error: "This email is already registered. Please sign in instead." },

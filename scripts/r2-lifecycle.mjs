@@ -53,7 +53,7 @@ for (const rule of rules) {
   }
 
   const combined = `${res.stdout || ""}\n${res.stderr || ""}`;
-  if (/already exists|duplicate/i.test(combined)) {
+  if (/already exists|duplicate|rule ids must be unique|code:\s*10061/i.test(combined)) {
     console.log(`   ℹ️  Rule "${rule.id}" already exists; keeping existing rule.`);
     continue;
   }

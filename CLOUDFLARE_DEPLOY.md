@@ -10,54 +10,40 @@
 
 - **仓库代码 100% 保持干净**：[`wrangler.jsonc`](./wrangler.jsonc) 永远保留通用占位符，不需要提交任何个人 D1 ID、KV ID、域名或密钥；其他人克隆或 Fork 你的公开仓库完全不受影响。
 - **Secrets / Variables 仅对你可见**：GitHub 的 `Settings → Secrets and variables → Actions` 不会被 `git clone` 或 Fork 带走，且该工作流**仅支持手动触发（`workflow_dispatch`）**，外部 PR 无法触发或读取你的任何密钥。
-- **CI 临时注入**：每次点击运行，[`scripts/cf-prepare-wrangler.mjs`](./scripts/cf-prepare-wrangler.mjs) 仅在 GitHub Runner 临时内存中改写 `wrangler.jsonc`，执行 D1 建表迁移、R2 生命周期（1天/30天）、OpenNext 构建发布，最后由 [`scripts/cf-sync-secrets.mjs`](./scripts/cf-sync-secrets.mjs) 批量同步非空密钥到 Cloudflare Workers，任务结束即销毁。
+- **全自动建资源 + CI 临时注入**：只需在 GitHub Secrets 填入 **`CLOUDFLARE_API_TOKEN`** 和 **`CLOUDFLARE_ACCOUNT_ID`** 这 **2 个必填项**，[`scripts/cf-bootstrap.mjs`](./scripts/cf-bootstrap.mjs) 就会自动检查/创建 D1、KV、R2、开启 `r2.dev` 公开地址、配置浏览器 CORS、识别 `workers.dev` 域名并自动生成 `AUTH_SESSION_SECRET`；随后完成 D1 建表迁移、R2 生命周期（免费 1 天 / 付费 30 天）、OpenNext 发布与密钥同步，任务结束即销毁临时配置。
 
-### 1. 先在 Cloudflare 控制台一次性创建 4 样东西
-1. **D1 数据库**：名称 `voxora-tts-db` → 记下 `Database ID`
-2. **R2 存储桶**：名称 `voxora-tts-audio` → 开启 Public Access（自定义域名或 `r2.dev`）并配置下方 CORS 规则
-3. **KV 命名空间**：名称 `TTS_CACHE` → 记下 `Namespace ID`
-4. **Cloudflare API Token**（`My Profile → API Tokens → Create Custom Token`），最小权限：
-   - `Account → Workers Scripts → Edit`
-   - `Account → D1 → Edit`
-   - `Account → Workers KV Storage → Edit`
-   - `Account → Workers R2 Storage → Edit`
-   - `Account → Account Settings → Read`
+### 1. 只需在 Cloudflare 创建一个 API Token（1 分钟）
+打开 Cloudflare 控制台右上角 **My Profile → API Tokens → Create Token → Create Custom Token**，勾选以下 5 项权限：
+- `Account → Workers Scripts → Edit`
+- `Account → D1 → Edit`
+- `Account → Workers KV Storage → Edit`
+- `Account → Workers R2 Storage → Edit`
+- `Account → Account Settings → Read`
 
-### 2. 在 GitHub 仓库配置环境变量
-进入 GitHub 仓库 → **Settings → Secrets and variables → Actions**：
+同时从 Cloudflare 控制台地址栏或首页右侧复制你的 **`Account ID`**（32 位字符）。
+> 首次使用 R2 的账号，需先在 Cloudflare 控制台左侧点一次 **R2 Object Storage** 启用免费套餐（\$0/月，含 10 GB 存储）。
 
-**A. Variables（公开配置项，建议放在 Variables 选项卡）**
-| 名称 | 必填 | 示例值 |
-| --- | :---: | --- |
-| `NEXT_PUBLIC_APP_URL` | 必填 | `https://tts.yourdomain.com` 或 `https://voxora-tts.<subdomain>.workers.dev` |
-| `R2_PUBLIC_URL` | 必填 | `https://audio.yourdomain.com` 或 `https://pub-xxx.r2.dev` |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | 推荐 | Turnstile 公钥（Site Key） |
-| `CF_WORKER_NAME` | 可选 | 自定义 Worker 名称（默认 `voxora-tts`） |
-| `CF_D1_DATABASE_NAME` | 可选 | 自定义 D1 名称（默认 `voxora-tts-db`） |
-| `CF_R2_BUCKET_NAME` | 可选 | 自定义 R2 桶名（默认 `voxora-tts-audio`） |
-| `CF_ENABLE_EMAIL_BINDING` | 可选 | 设为 `true` 时自动开启 Cloudflare `send_email` 绑定（需 Workers Paid） |
+### 2. 在 GitHub 仓库添加这 2 个必填 Secret（其余均为可选）
+进入 GitHub 仓库 → **Settings → Secrets and variables → Actions → Secrets**：
 
-**B. Secrets（加密密钥，全部放在 Secrets 选项卡）**
 | 名称 | 必填 | 说明 |
 | --- | :---: | --- |
-| `CLOUDFLARE_API_TOKEN` | 必填 | 上一步创建的 Cloudflare API Token |
-| `CLOUDFLARE_ACCOUNT_ID` | 必填 | Cloudflare 控制台右上角 / URL 中的 Account ID |
-| `CF_D1_DATABASE_ID` | 必填 | D1 的 `Database ID` |
-| `CF_KV_NAMESPACE_ID` | 必填 | KV 的 `Namespace ID` |
-| `AUTH_SESSION_SECRET` | 必填 | 64 位随机串（`openssl rand -hex 32`） |
-| `GOOGLE_TTS_API_KEYS` | 至少配一个模型 | 逗号分隔的 Google Cloud API Keys（或改配 `GOOGLE_APPLICATION_CREDENTIALS_JSON_1..3`） |
-| `TURNSTILE_SECRET_KEY` | 推荐 | Cloudflare Turnstile 私钥 |
-| `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | 按需 | Google 一键登录 |
-| `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` | 按需 | GitHub 一键登录 |
-| `EMAIL_FROM` + `RESEND_API_KEY`（或 `CLOUDFLARE_EMAIL_API_TOKEN`） | 按需 | 邮箱注册 6 位验证码发信 |
-| `OPENSOURCE_TTS_BASE_URLS` / `OPENSOURCE_TTS_API_KEY` | 按需 | 免费海量版自建开源 TTS 兜底 |
-| `MIMO_API_KEYS` / `BREEZE_API_KEYS` | 按需 | 收费模型密钥（支持逗号分隔多账户均流） |
-| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRICE_*` | 按需 | Stripe 积分与会员支付 |
+| `CLOUDFLARE_API_TOKEN` | **必填** | 上一步创建的 Cloudflare API Token |
+| `CLOUDFLARE_ACCOUNT_ID` | **必填** | Cloudflare 账号 ID |
+| `GOOGLE_TTS_API_KEYS` | 推荐 | 逗号分隔的 Google Cloud API Keys（用于免费语音合成；也支持 `GOOGLE_APPLICATION_CREDENTIALS_JSON_1..3`） |
+| `TURNSTILE_SECRET_KEY` | 可选 | Cloudflare Turnstile 防刷私钥（对应公开变量 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`） |
+| `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | 可选 | Google 一键登录 |
+| `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` | 可选 | GitHub 一键登录 |
+| `EMAIL_FROM` + `RESEND_API_KEY`（或 `CLOUDFLARE_EMAIL_API_TOKEN`） | 可选 | 邮箱注册 6 位验证码发信 |
+| `OPENSOURCE_TTS_BASE_URLS` / `OPENSOURCE_TTS_API_KEY` | 可选 | 免费海量版自建开源 TTS 兜底 |
+| `MIMO_API_KEYS` / `BREEZE_API_KEYS` | 可选 | 收费模型密钥（支持逗号分隔多账户均流） |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRICE_*` | 可选 | Stripe 积分与会员支付 |
 
-> 未填写的可选 Secret 会自动跳过，不会覆盖你在 Cloudflare Dashboard 中手动配好的密钥。
+> 可选 **Variables**（自定义域名时才需要填，不填则自动使用 `workers.dev` 与 `r2.dev`）：
+> `NEXT_PUBLIC_APP_URL`、`R2_PUBLIC_URL`、`NEXT_PUBLIC_TURNSTILE_SITE_KEY`、`CF_WORKER_NAME`、`CF_D1_DATABASE_NAME`、`CF_R2_BUCKET_NAME`、`CF_ENABLE_EMAIL_BINDING`。
 
-### 3. 一键触发发布
-进入 GitHub 仓库 → **Actions → Deploy to Cloudflare Workers → Run workflow**，等待约 1–2 分钟即可完成线上发布，随后访问 `https://你的域名/api/health` 验收。
+### 3. 一键触发全自动配置与发布
+进入 GitHub 仓库 → **Actions → Deploy to Cloudflare Workers → Run workflow**，约 1–2 分钟即可完成全部资源创建、建表、R2 生命周期/CORS 配置与线上发布，完成后在运行 Summary 中即可看到线上地址与 `/api/health` 诊断链接。
 
 ---
 

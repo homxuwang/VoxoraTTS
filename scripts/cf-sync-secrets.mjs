@@ -8,6 +8,7 @@
  *   in Cloudflare Dashboard are preserved untouched.
  */
 import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
 
 const ALLOWED_SECRET_KEYS = [
   // Core Auth & Security
@@ -62,32 +63,74 @@ const ALLOWED_SECRET_KEYS = [
   "UPSTASH_REDIS_REST_TOKEN",
 ];
 
-const payload = {};
-for (const key of ALLOWED_SECRET_KEYS) {
-  const value = process.env[key];
-  if (typeof value === "string" && value.trim().length > 0) {
-    payload[key] = value.trim();
+async function workerHasSecret(secretName) {
+  const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const workerName = process.env.CF_WORKER_NAME?.trim() || "voxora-tts";
+  if (!token || !accountId) return false;
+
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${encodeURIComponent(workerName)}/secrets`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (!res.ok) return false;
+    const json = await res.json();
+    const list = Array.isArray(json.result) ? json.result : [];
+    return list.some((item) => item?.name === secretName);
+  } catch {
+    return false;
   }
 }
 
-const keys = Object.keys(payload);
-if (keys.length === 0) {
+async function main() {
+  const payload = {};
+  for (const key of ALLOWED_SECRET_KEYS) {
+    const value = process.env[key];
+    if (typeof value === "string" && value.trim().length > 0) {
+      payload[key] = value.trim();
+    }
+  }
+
+  // Ensure AUTH_SESSION_SECRET exists on first deploy without rotating an already-set secret.
+  if (!payload.AUTH_SESSION_SECRET) {
+    const alreadyExists = await workerHasSecret("AUTH_SESSION_SECRET");
+    if (alreadyExists) {
+      console.log(
+        "ℹ️  AUTH_SESSION_SECRET already exists on Cloudflare Worker; keeping existing value."
+      );
+    } else {
+      payload.AUTH_SESSION_SECRET = crypto.randomBytes(32).toString("hex");
+      console.log(
+        "🔐 Auto-generated a secure 64-char AUTH_SESSION_SECRET for first-time deployment."
+      );
+    }
+  }
+
+  const keys = Object.keys(payload);
+  if (keys.length === 0) {
+    console.log(
+      "ℹ️  No runtime secrets to update; preserving existing Cloudflare Dashboard secrets."
+    );
+    process.exit(0);
+  }
+
   console.log(
-    "ℹ️  No runtime secrets provided in CI environment; preserving existing Cloudflare Dashboard secrets."
+    `Syncing ${keys.length} runtime secret(s) to Cloudflare Workers via wrangler secret bulk:`
   );
-  process.exit(0);
+  for (const k of keys) {
+    console.log(`   - ${k}`);
+  }
+
+  execFileSync("npx", ["wrangler", "secret", "bulk"], {
+    input: JSON.stringify(payload),
+    stdio: ["pipe", "inherit", "inherit"],
+  });
+
+  console.log("✅ Runtime secrets synced.");
 }
 
-console.log(
-  `Syncing ${keys.length} runtime secret(s) to Cloudflare Workers via wrangler secret bulk:`
-);
-for (const k of keys) {
-  console.log(`   - ${k}`);
-}
-
-execFileSync("npx", ["wrangler", "secret", "bulk"], {
-  input: JSON.stringify(payload),
-  stdio: ["pipe", "inherit", "inherit"],
+main().catch((err) => {
+  console.error(`❌ Failed to sync secrets: ${err.message}`);
+  process.exit(1);
 });
-
-console.log("✅ Runtime secrets synced.");

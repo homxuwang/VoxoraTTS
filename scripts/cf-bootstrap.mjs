@@ -274,6 +274,10 @@ async function main() {
 
   const d1Id = await ensureD1Database();
   const kvId = await ensureKvNamespace();
+  if (process.env.GITHUB_ACTIONS === "true") {
+    console.log(`::add-mask::${d1Id}`);
+    console.log(`::add-mask::${kvId}`);
+  }
   const r2PublicUrl = await ensureR2BucketAndPublicUrl();
   const appUrl = await ensureAppUrl();
   await ensureR2Cors(appUrl);

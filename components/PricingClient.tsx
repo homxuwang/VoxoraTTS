@@ -103,10 +103,10 @@ export function PricingClient() {
   const paidPlans: PlanId[] = ["credits_500", "pro_monthly", "credits_2000"];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
       {/* Checkout Feedback Banners */}
       {checkoutStatus === "success" && (
-        <div className="mb-8 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm text-emerald-900">
+        <div className="voxora-fade-up mb-8 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-3.5 text-sm text-emerald-900">
           <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" />
           <div>
             <p className="font-semibold">{t.pricing.checkoutSuccessTitle}</p>
@@ -118,20 +118,20 @@ export function PricingClient() {
       )}
 
       {checkoutStatus === "canceled" && (
-        <div className="mb-8 flex items-center gap-3 rounded-xl border border-stone-200 bg-stone-100 px-4 py-3 text-sm text-stone-700">
-          <XCircle className="h-5 w-5 shrink-0 text-stone-500" />
+        <div className="voxora-fade-up mb-8 flex items-center gap-3 rounded-2xl border border-[#dfe3de] bg-[#eff2ef] px-4 py-3 text-sm text-[#495552]">
+          <XCircle className="h-5 w-5 shrink-0 text-[#727e7b]" />
           <span>{t.pricing.checkoutCanceled}</span>
         </div>
       )}
 
       {/* Header */}
       <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-stone-950 sm:text-4xl">
+        <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#0e1413] sm:text-4xl">
           {t.pricing.title}
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
+        <p className="mt-3 text-sm leading-relaxed text-[#55615e] sm:text-base">
           {t.pricing.subtitlePrefix}
-          <strong className="font-semibold text-stone-950">
+          <strong className="font-semibold text-[#0e1413]">
             {t.pricing.subtitleStrong}
           </strong>
           {t.pricing.subtitleSuffix}
@@ -171,10 +171,10 @@ export function PricingClient() {
       {/* 4-Column Pricing Grid: Free Lead-Gen Plan + 3 Paid Stripe Plans */}
       <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         {/* FREE LEAD-GEN PLAN ($0 + 100 Limited Paid Credits) */}
-        <div className="studio-surface flex flex-col justify-between rounded-2xl border-teal-700/40 bg-[#f7fbfa] p-6">
+        <div className="studio-card-interactive flex flex-col justify-between rounded-2xl p-6">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-stone-950">
+              <h2 className="text-base font-bold tracking-[-0.015em] text-[#0e1413]">
                 {t.pricing.freePlan.name}
               </h2>
               <Badge variant="free">
@@ -183,25 +183,25 @@ export function PricingClient() {
               </Badge>
             </div>
 
-            <p className="mt-2 text-xs leading-relaxed text-stone-600">
+            <p className="mt-2 text-xs leading-relaxed text-[#586461]">
               {t.pricing.freePlan.tagline}
             </p>
 
             <div className="mt-5 flex items-baseline gap-1.5">
-              <span className="text-4xl font-bold tracking-tight text-stone-950">
+              <span className="text-4xl font-bold tracking-[-0.03em] tabular-nums text-[#0e1413]">
                 {t.pricing.freePlan.priceDisplay}
               </span>
-              <span className="text-xs font-medium text-stone-500">
+              <span className="text-xs font-medium text-[#707c79]">
                 / {t.pricing.freePlan.cycle}
               </span>
             </div>
 
-            <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-teal-200/80 bg-teal-50 px-2.5 py-1 font-mono text-xs font-semibold text-teal-900">
+            <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-teal-200/80 bg-teal-50/80 px-2.5 py-1 font-mono text-xs font-semibold text-teal-900">
               <Coins className="h-3.5 w-3.5 text-teal-700" />
               {t.pricing.freePlan.creditsChip}
             </div>
 
-            <ul className="mt-6 space-y-2.5 text-xs text-stone-700">
+            <ul className="mt-6 space-y-2.5 text-xs text-[#3b4744]">
               {t.pricing.freePlan.features.map((feat) => (
                 <li key={feat} className="flex items-start gap-2">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700" />
@@ -254,46 +254,92 @@ export function PricingClient() {
             <div
               key={plan.id}
               className={cn(
-                "studio-surface flex flex-col justify-between rounded-2xl p-6 transition-transform",
-                isProSub &&
-                  "border-amber-700/50 bg-[#fffdf9] ring-1 ring-amber-700/15"
+                "flex flex-col justify-between rounded-2xl p-6 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                isProSub
+                  ? "studio-console-pro text-white hover:-translate-y-0.5"
+                  : "studio-card-interactive"
               )}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-bold text-stone-950">
+                  <h2
+                    className={cn(
+                      "text-base font-bold tracking-[-0.015em]",
+                      isProSub ? "text-white" : "text-[#0e1413]"
+                    )}
+                  >
                     {copy.name}
                   </h2>
-                  {copy.badge && (
-                    <Badge variant={isProSub ? "pro" : "secondary"}>
-                      {isProSub && <Sparkles className="h-3 w-3" />}
-                      {copy.badge}
-                    </Badge>
-                  )}
+                  {copy.badge &&
+                    (isProSub ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">
+                        <Sparkles className="h-3 w-3" />
+                        {copy.badge}
+                      </span>
+                    ) : (
+                      <Badge variant="secondary">{copy.badge}</Badge>
+                    ))}
                 </div>
 
-                <p className="mt-2 text-xs leading-relaxed text-stone-600">
+                <p
+                  className={cn(
+                    "mt-2 text-xs leading-relaxed",
+                    isProSub ? "text-white/65" : "text-[#586461]"
+                  )}
+                >
                   {copy.tagline}
                 </p>
 
                 <div className="mt-5 flex items-baseline gap-1.5">
-                  <span className="text-4xl font-bold tracking-tight text-stone-950">
+                  <span
+                    className={cn(
+                      "text-4xl font-bold tracking-[-0.03em] tabular-nums",
+                      isProSub ? "text-white" : "text-[#0e1413]"
+                    )}
+                  >
                     {plan.priceDisplay}
                   </span>
-                  <span className="text-xs font-medium text-stone-500">
+                  <span
+                    className={cn(
+                      "text-xs font-medium",
+                      isProSub ? "text-white/55" : "text-[#707c79]"
+                    )}
+                  >
                     {copy.cycle}
                   </span>
                 </div>
 
-                <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-stone-100 px-2.5 py-1 font-mono text-xs font-semibold text-stone-800">
-                  <Coins className="h-3.5 w-3.5 text-amber-700" />
+                <div
+                  className={cn(
+                    "mt-3 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-xs font-semibold tabular-nums",
+                    isProSub
+                      ? "border border-white/12 bg-white/[0.07] text-amber-200"
+                      : "bg-[#eff2ef] text-[#1c2624]"
+                  )}
+                >
+                  <Coins
+                    className={cn(
+                      "h-3.5 w-3.5",
+                      isProSub ? "text-amber-400" : "text-amber-700"
+                    )}
+                  />
                   {plan.credits.toLocaleString()} {copy.creditsSuffix}
                 </div>
 
-                <ul className="mt-6 space-y-2.5 text-xs text-stone-700">
+                <ul
+                  className={cn(
+                    "mt-6 space-y-2.5 text-xs",
+                    isProSub ? "text-white/80" : "text-[#3b4744]"
+                  )}
+                >
                   {copy.features.map((feat) => (
                     <li key={feat} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700" />
+                      <Check
+                        className={cn(
+                          "mt-0.5 h-3.5 w-3.5 shrink-0",
+                          isProSub ? "text-amber-400" : "text-teal-700"
+                        )}
+                      />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -311,7 +357,7 @@ export function PricingClient() {
                     variant="outline"
                     onClick={() => void handleOpenBillingPortal()}
                     disabled={openingPortal}
-                    className="w-full border-amber-300 bg-amber-50/70 text-amber-950 hover:bg-amber-100"
+                    className="w-full border-amber-400/35 bg-amber-400/15 text-amber-100 hover:bg-amber-400/25 hover:border-amber-300/50"
                   >
                     {openingPortal ? (
                       <>
@@ -324,7 +370,7 @@ export function PricingClient() {
                       "Manage / Cancel Plan"
                     )}
                   </Button>
-                  <p className="text-center text-[11px] leading-snug text-stone-500">
+                  <p className="text-center text-[11px] leading-snug text-white/50">
                     {isZh
                       ? "可在账单门户随时取消自动续费，当期权益不受影响"
                       : "Cancel auto-renewal anytime in the billing portal."}
@@ -338,7 +384,11 @@ export function PricingClient() {
                   variant={isProSub ? "pro" : "default"}
                   onClick={() => void handleCheckout(plan.id)}
                   disabled={loadingPlan !== null}
-                  className="mt-7 w-full"
+                  className={cn(
+                    "mt-7 w-full",
+                    isProSub &&
+                      "bg-amber-500 text-[#140e07] hover:bg-amber-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_24px_-8px_rgba(245,158,11,0.55)]"
+                  )}
                 >
                   {isBusy ? (
                     <>
@@ -358,35 +408,38 @@ export function PricingClient() {
       </div>
 
       {/* Billing Formula Transparency Card */}
-      <div className="mt-10 rounded-2xl border border-stone-200 bg-stone-100/70 p-6">
-        <h3 className="text-sm font-semibold text-stone-950">
-          {t.pricing.billingTitle}
-        </h3>
-        <div className="mt-3 grid grid-cols-1 gap-4 text-xs text-stone-600 sm:grid-cols-3">
-          <div className="rounded-xl border border-stone-200 bg-white p-3.5">
-            <p className="font-mono font-semibold text-stone-900">
+      <div className="studio-surface mt-10 rounded-2xl p-6">
+        <div className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
+          <h3 className="text-sm font-semibold tracking-[-0.01em] text-[#0e1413]">
+            {t.pricing.billingTitle}
+          </h3>
+        </div>
+        <div className="mt-4 grid grid-cols-1 gap-3.5 text-xs text-[#596562] sm:grid-cols-3">
+          <div className="rounded-xl border border-[#e7ebe7] bg-[#f7f9f7] p-4">
+            <p className="font-mono font-semibold text-[#0e1413]">
               {t.pricing.billingCards.cjkTitle}
             </p>
-            <p className="mt-1">{t.pricing.billingCards.cjkDesc}</p>
+            <p className="mt-1 leading-relaxed">{t.pricing.billingCards.cjkDesc}</p>
           </div>
-          <div className="rounded-xl border border-stone-200 bg-white p-3.5">
-            <p className="font-mono font-semibold text-stone-900">
+          <div className="rounded-xl border border-[#e7ebe7] bg-[#f7f9f7] p-4">
+            <p className="font-mono font-semibold text-[#0e1413]">
               {t.pricing.billingCards.latinTitle}
             </p>
-            <p className="mt-1">{t.pricing.billingCards.latinDesc}</p>
+            <p className="mt-1 leading-relaxed">{t.pricing.billingCards.latinDesc}</p>
           </div>
-          <div className="rounded-xl border border-stone-200 bg-white p-3.5">
-            <p className="font-mono font-semibold text-stone-900">
+          <div className="rounded-xl border border-[#e7ebe7] bg-[#f7f9f7] p-4">
+            <p className="font-mono font-semibold text-[#0e1413]">
               {t.pricing.billingCards.formulaTitle}
             </p>
-            <p className="mt-1">{t.pricing.billingCards.formulaDesc}</p>
+            <p className="mt-1 leading-relaxed">{t.pricing.billingCards.formulaDesc}</p>
           </div>
         </div>
       </div>
 
       {/* Free vs Pro Comparison Table */}
       <div className="mt-12">
-        <h2 className="text-xl font-bold tracking-tight text-stone-950">
+        <h2 className="text-xl font-bold tracking-[-0.025em] text-[#0e1413]">
           {t.pricing.compareTitle}
         </h2>
 
@@ -394,26 +447,29 @@ export function PricingClient() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-stone-200 bg-stone-50">
-                  <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                <tr className="border-b border-[#e6e9e5] bg-[#f7f9f7]">
+                  <th className="px-5 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#6a7673]">
                     {t.pricing.compareHeaders.capability}
                   </th>
-                  <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-teal-800">
+                  <th className="px-5 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-teal-800">
                     {t.pricing.compareHeaders.free}
                   </th>
-                  <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-amber-800">
+                  <th className="px-5 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-800">
                     {t.pricing.compareHeaders.pro}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-200/80 text-xs sm:text-sm">
+              <tbody className="divide-y divide-[#eaede9] text-xs sm:text-sm">
                 {t.pricing.compareRows.map((row) => (
-                  <tr key={row.feature} className="bg-white">
-                    <td className="px-5 py-3.5 font-medium text-stone-900">
+                  <tr
+                    key={row.feature}
+                    className="bg-white transition-colors hover:bg-[#fafbfa]"
+                  >
+                    <td className="px-5 py-3.5 font-medium text-[#0e1413]">
                       {row.feature}
                     </td>
-                    <td className="px-5 py-3.5 text-stone-600">{row.free}</td>
-                    <td className="px-5 py-3.5 font-medium text-stone-900">
+                    <td className="px-5 py-3.5 text-[#586461]">{row.free}</td>
+                    <td className="px-5 py-3.5 font-medium text-[#0e1413]">
                       {row.pro}
                     </td>
                   </tr>
@@ -425,7 +481,7 @@ export function PricingClient() {
       </div>
 
       {/* Official Support & Feedback Contact */}
-      <div className="mt-10 rounded-2xl border border-stone-200/90 bg-white px-5 py-4 text-center text-xs text-stone-600">
+      <div className="studio-surface mt-10 rounded-2xl px-5 py-4 text-center text-xs text-[#596562]">
         {isZh ? (
           <>
             对账单、退订、发票或产品功能有任何问题与建议？欢迎联系官方支持邮箱：{" "}

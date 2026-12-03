@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Globe2, HelpCircle, Mic2, Shield } from "lucide-react";
+import { ArrowRight, Globe2, Mic2, Shield } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 
 const FAQ_ITEMS = {
@@ -48,103 +48,132 @@ export function StudioSeoSection() {
   const isZh = locale === "zh";
   const faqs = FAQ_ITEMS[locale];
 
+  const capabilities = [
+    {
+      index: "01",
+      icon: Mic2,
+      iconBg: "bg-[#0e1b1a] text-teal-300",
+      title: isZh
+        ? "免费高清 + 海量长文（0 积分）"
+        : "Free HD & High-Volume Tiers (0 Credits)",
+      desc: isZh
+        ? "免费基础版接入 Google Cloud Chirp 3: HD 与 Neural2（500 字/次），音质自然贴近真人；免费海量版接入 WaveNet / 开源 Kokoro TTS（800 字/次），适合文章与课件朗读。"
+        : "Free Basic delivers Google Cloud Chirp 3: HD and Neural2 (500 chars/req), while Free Massive unlocks WaveNet and Open-Source Kokoro TTS (800 chars/req) for articles and study notes.",
+    },
+    {
+      index: "02",
+      icon: Globe2,
+      iconBg: "bg-amber-700/12 text-amber-800",
+      title: isZh
+        ? "85+ 多语种音色与情感表达"
+        : "85+ Multilingual Voices & Expressive Controls",
+      desc: isZh
+        ? "覆盖普通话、台湾国语、粤语、美/英/澳式英语、日韩法德西多语种，支持自动识语种一键切换；收费版支持小米 MiMo-V2.5 文字捏声与 BreezeBlue v2 音频标签。"
+        : "Covers Mandarin, Cantonese, Taiwanese, US/UK/AU English, Japanese, Korean, French, German, and Spanish with auto language detection—plus MiMo-V2.5 Voice Design & BreezeBlue v2 Audio Tags.",
+    },
+    {
+      index: "03",
+      icon: Shield,
+      iconBg: "bg-[#eef1ee] text-[#1c2624]",
+      title: isZh
+        ? "透明计费、失败自动退款与云端留存"
+        : "Transparent Credits, Auto-Refunds & Cloud Storage",
+      desc: isZh
+        ? "相同文案命中缓存 0 积分秒出；付费任务若上游失败将自动全额退还积分。免费音频保留 1 天，付费用户保留 30 天随时回放与下载。"
+        : "Repeat cache hits cost 0 credits, and failed paid jobs trigger automatic full credit refunds. Free audio is retained for 1 day; Paid accounts keep cloud history for 30 days.",
+    },
+  ];
+
   return (
     <section
       aria-label={isZh ? "关于 VoxoraTTS 与常见问题" : "About VoxoraTTS & FAQ"}
-      className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8"
+      className="mx-auto max-w-7xl px-4 pb-8 pt-8 sm:px-6 lg:px-8"
     >
-      <div className="border-t border-stone-200/80 pt-10">
-        <div className="max-w-3xl">
-          <h2 className="text-xl font-bold tracking-tight text-stone-950 sm:text-2xl">
-            {isZh
-              ? "为什么选择 VoxoraTTS 在线 AI 配音工作室"
-              : "Built for Natural Multilingual AI Voice Generation"}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-stone-600">
-            {isZh
-              ? "VoxoraTTS 将免费高清合成、长文本海量朗读与专业级情感语音整合于同一工作台，提供低延迟语音合成与即点即下的 MP3 配音体验。"
-              : "VoxoraTTS unifies lifelike free voices, high-volume long-text reading, and expressive studio characters in one clean workspace with fast synthesis and instant MP3 downloads."}
-          </p>
-        </div>
-
-        {/* Feature & Model Capability Cards (Crawlable Summary for SEO & GEO) */}
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <article className="rounded-2xl border border-stone-200/90 bg-white p-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
-              <Mic2 className="h-4 w-4" />
-            </div>
-            <h3 className="mt-3 text-sm font-semibold text-stone-950">
-              {isZh
-                ? "免费高清 + 海量长文（0 积分）"
-                : "Free HD & High-Volume Tiers (0 Credits)"}
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
-              {isZh
-                ? "免费基础版接入 Google Cloud Chirp 3: HD 与 Neural2（500 字/次），音质自然贴近真人；免费海量版接入 WaveNet / 开源 Kokoro TTS（800 字/次），适合文章与课件朗读。"
-                : "Free Basic delivers Google Cloud Chirp 3: HD and Neural2 (500 chars/req), while Free Massive unlocks WaveNet and Open-Source Kokoro TTS (800 chars/req) for articles and study notes."}
+      <div className="border-t border-[#e3e6e2] pt-12">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-teal-700">
+              {isZh ? "ACOUSTIC ARCHITECTURE" : "ACOUSTIC ARCHITECTURE"}
             </p>
-          </article>
-
-          <article className="rounded-2xl border border-stone-200/90 bg-white p-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
-              <Globe2 className="h-4 w-4" />
-            </div>
-            <h3 className="mt-3 text-sm font-semibold text-stone-950">
+            <h2 className="mt-1.5 text-xl font-bold tracking-[-0.025em] text-[#0e1413] sm:text-2xl">
               {isZh
-                ? "85+ 多语种音色与情感表达"
-                : "85+ Multilingual Voices & Expressive Controls"}
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
-              {isZh
-                ? "覆盖普通话、台湾国语、粤语、美/英/澳式英语、日韩法德西多语种，支持自动识语种一键切换；收费版支持小米 MiMo-V2.5 文字捏声与 BreezeBlue v2 音频标签。"
-                : "Covers Mandarin, Cantonese, Taiwanese, US/UK/AU English, Japanese, Korean, French, German, and Spanish with auto language detection—plus MiMo-V2.5 Voice Design & BreezeBlue v2 Audio Tags."}
-            </p>
-          </article>
-
-          <article className="rounded-2xl border border-stone-200/90 bg-white p-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-100 text-stone-800">
-              <Shield className="h-4 w-4" />
-            </div>
-            <h3 className="mt-3 text-sm font-semibold text-stone-950">
-              {isZh
-                ? "透明计费、失败自动退款与云端留存"
-                : "Transparent Credits, Auto-Refunds & Cloud Storage"}
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
-              {isZh
-                ? "相同文案命中缓存 0 积分秒出；付费任务若上游失败将自动全额退还积分。免费音频保留 1 天，付费用户保留 30 天随时回放与下载。"
-                : "Repeat cache hits cost 0 credits, and failed paid jobs trigger automatic full credit refunds. Free audio is retained for 1 day; Paid accounts keep cloud history for 30 days."}
-            </p>
-          </article>
-        </div>
-
-        {/* Structured FAQ Block (Matches JSON-LD FAQPage Schema) */}
-        <div className="mt-10 rounded-2xl border border-stone-200/90 bg-white p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight text-stone-950">
-              <HelpCircle className="h-4 w-4 text-teal-800" />
-              {isZh ? "常见问题（FAQ）" : "Frequently Asked Questions"}
+                ? "为什么选择 VoxoraTTS 在线 AI 配音工作室"
+                : "Built for Natural Multilingual AI Voice Generation"}
             </h2>
-            <Link
-              href="/pricing"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800 hover:text-teal-950"
-            >
-              {isZh ? "查看完整套餐与计费对比" : "View full pricing & comparison"}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <p className="mt-2 text-sm leading-relaxed text-[#55615e]">
+              {isZh
+                ? "VoxoraTTS 将免费高清合成、长文本海量朗读与专业级情感语音整合于同一工作台，提供低延迟语音合成与即点即下的 MP3 配音体验。"
+                : "VoxoraTTS unifies lifelike free voices, high-volume long-text reading, and expressive studio characters in one clean workspace with fast synthesis and instant MP3 downloads."}
+            </p>
+          </div>
+          <Link
+            href="/pricing"
+            className="group inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#0e1413] transition-colors hover:text-teal-800"
+          >
+            {isZh ? "查看完整套餐与计费对比" : "View full pricing & comparison"}
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+
+        {/* Architectural Capability Cards */}
+        <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {capabilities.map((cap) => {
+            const Icon = cap.icon;
+            return (
+              <article
+                key={cap.index}
+                className="studio-card-interactive rounded-2xl p-6"
+              >
+                <div className="flex items-center justify-between">
+                  <div
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl ${cap.iconBg}`}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <span className="font-mono text-[11px] font-medium text-[#9aa5a2]">
+                    {cap.index}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-[15px] font-semibold tracking-[-0.015em] text-[#0e1413]">
+                  {cap.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#586461]">
+                  {cap.desc}
+                </p>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Clean Hairline-Divided FAQ Matrix (Crawlable Summary for SEO & GEO) */}
+        <div className="studio-surface mt-10 overflow-hidden rounded-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e8ebe7] px-6 py-4 sm:px-8">
+            <div className="flex items-center gap-2.5">
+              <span className="h-2 w-2 rounded-full bg-teal-600" />
+              <h2 className="text-base font-bold tracking-[-0.02em] text-[#0e1413]">
+                {isZh ? "常见问题（FAQ）" : "Frequently Asked Questions"}
+              </h2>
+            </div>
+            <span className="font-mono text-[11px] text-[#7c8885]">
+              01 — 04
+            </span>
           </div>
 
-          <dl className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {faqs.map((item) => (
+          <dl className="grid grid-cols-1 divide-y divide-[#eaede9] md:grid-cols-2 md:divide-y-0">
+            {faqs.map((item, idx) => (
               <div
                 key={item.q}
-                className="rounded-xl border border-stone-100 bg-stone-50/70 p-4"
+                className={`p-6 sm:p-7 transition-colors hover:bg-[#fafbfa] ${
+                  idx % 2 === 1 ? "md:border-l md:border-[#eaede9]" : ""
+                } ${idx >= 2 ? "md:border-t md:border-[#eaede9]" : ""}`}
               >
-                <dt className="flex items-start gap-2 text-sm font-semibold text-stone-950">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+                <dt className="flex items-start gap-3 text-sm font-semibold leading-snug text-[#0e1413]">
+                  <span className="mt-0.5 font-mono text-[11px] font-semibold text-teal-700">
+                    Q{idx + 1}
+                  </span>
                   <span>{item.q}</span>
                 </dt>
-                <dd className="mt-2 pl-6 text-xs leading-relaxed text-stone-600">
+                <dd className="mt-2.5 pl-7 text-xs leading-relaxed text-[#596562]">
                   {item.a}
                 </dd>
               </div>

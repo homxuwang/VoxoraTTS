@@ -115,14 +115,14 @@ export function HistoryClient({
   if (!user) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        <div className="studio-surface rounded-2xl p-8">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
-            <FileAudio className="h-6 w-6" />
+        <div className="studio-surface rounded-2xl p-9">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#0e1b1a] text-teal-300 shadow-xs">
+            <FileAudio className="h-5 w-5" />
           </span>
-          <h1 className="mt-4 text-xl font-bold text-stone-950">
+          <h1 className="mt-4 text-xl font-bold tracking-[-0.025em] text-[#0e1413]">
             {t.history.signInTitle}
           </h1>
-          <p className="mt-2 text-sm text-stone-600">{t.history.signInDesc}</p>
+          <p className="mt-2 text-sm leading-relaxed text-[#55615e]">{t.history.signInDesc}</p>
           <Button
             className="mt-6"
             size="lg"
@@ -171,16 +171,16 @@ export function HistoryClient({
       {/* Header */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-stone-950">
+          <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0e1413]">
             {t.history.title}
           </h1>
-          <p className="mt-1 text-sm text-stone-600">{t.history.subtitle}</p>
+          <p className="mt-1 text-sm text-[#55615e]">{t.history.subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs">
+          <div className="flex items-center gap-1.5 rounded-xl border border-[#dfe3de] bg-white px-3 py-1.5 text-xs shadow-2xs">
             <Clock className="h-3.5 w-3.5 text-teal-700" />
-            <span className="text-stone-600">
+            <span className="text-[#525e5b]">
               {isPaidUser
                 ? locale === "zh"
                   ? "云端音频保留：30 天（1 个月）"
@@ -199,12 +199,12 @@ export function HistoryClient({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs">
-            <Coins className="h-3.5 w-3.5 text-amber-700" />
-            <span className="font-mono font-semibold text-stone-900">
+          <div className="flex items-center gap-1.5 rounded-xl border border-[#dfe3de] bg-white px-3 py-1.5 text-xs shadow-2xs">
+            <Coins className="h-3.5 w-3.5 text-amber-600" />
+            <span className="font-mono font-semibold tabular-nums text-[#0e1413]">
               {profile?.credits_balance ?? 0}
             </span>
-            <span className="text-stone-500">{t.history.creditsRemaining}</span>
+            <span className="text-[#697572]">{t.history.creditsRemaining}</span>
           </div>
 
           {profile?.stripe_customer_id && (

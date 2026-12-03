@@ -50,21 +50,21 @@ export function BlogPostClient({
       </nav>
 
       {/* Article Header */}
-      <header className="mb-8 border-b border-stone-200/90 pb-8">
-        <div className="mb-4 flex flex-wrap items-center gap-2.5 text-xs text-stone-500">
-          <span className="rounded-full bg-teal-50 px-3 py-1 font-medium text-teal-900 border border-teal-200/70">
+      <header className="mb-8 border-b border-[#e3e6e2] pb-8">
+        <div className="mb-4 flex flex-wrap items-center gap-2.5 text-xs text-[#697572]">
+          <span className="rounded-full border border-teal-200/80 bg-teal-50/90 px-3 py-1 font-medium text-teal-900">
             {CATEGORY_LABELS[post.category][locale]}
           </span>
           {post.featuredModel && (
-            <span className="rounded-full border border-stone-200 bg-white px-3 py-1 font-medium text-stone-700">
+            <span className="rounded-full border border-[#dfe3de] bg-white px-3 py-1 font-mono text-[11px] font-medium text-[#3b4744]">
               {post.featuredModel}
             </span>
           )}
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px]">
             <Calendar className="h-3.5 w-3.5" />
             {post.publishedAt}
           </span>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 font-mono text-[11px]">
             <Clock className="h-3.5 w-3.5" />
             {locale === "zh"
               ? `约 ${post.readingMinutes} 分钟阅读`
@@ -72,17 +72,17 @@ export function BlogPostClient({
           </span>
         </div>
 
-        <h1 className="text-3xl font-bold leading-tight tracking-tight text-stone-950 sm:text-4xl">
+        <h1 className="text-3xl font-bold leading-tight tracking-[-0.03em] text-[#0e1413] sm:text-4xl">
           {loc.title}
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-stone-600 sm:text-lg">
+        <p className="mt-4 text-base leading-relaxed text-[#55615e] sm:text-lg">
           {loc.excerpt}
         </p>
 
         {/* Quick Table of Contents */}
         {loc.sections.length > 1 && (
-          <div className="mt-6 rounded-xl border border-stone-200/80 bg-white/80 p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+          <div className="studio-surface mt-6 rounded-2xl p-4 sm:p-5">
+            <p className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6d7976]">
               {locale === "zh" ? "本文目录" : "In this article"}
             </p>
             <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
@@ -231,26 +231,26 @@ export function BlogPostClient({
       </div>
 
       {/* Studio CTA Card */}
-      <section className="mt-10 rounded-2xl border border-teal-800/15 bg-gradient-to-br from-teal-900 to-teal-800 p-6 text-white sm:p-8">
+      <section className="studio-console mt-10 rounded-2xl p-6 text-white sm:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-100">
-              <Volume2 className="h-4 w-4" />
+            <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-teal-300">
+              <Volume2 className="h-3.5 w-3.5" />
               <span>VoxoraTTS</span>
             </div>
-            <h2 className="mt-1.5 text-xl font-bold tracking-tight">
+            <h2 className="mt-2 text-xl font-bold tracking-[-0.025em]">
               {loc.ctaTitle}
             </h2>
-            <p className="mt-1.5 max-w-xl text-sm text-teal-100/90">
+            <p className="mt-1.5 max-w-xl text-sm text-white/65">
               {loc.ctaDescription}
             </p>
           </div>
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-teal-950 shadow-xs transition-colors hover:bg-stone-100"
+            className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-400 px-5 py-3 text-sm font-semibold text-[#071514] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_24px_-8px_rgba(45,212,191,0.5)] transition-all hover:bg-teal-300"
           >
-            {locale === "zh" ? "前往免费试听" : "Try Live in Studio"}
-            <ArrowRight className="h-4 w-4" />
+            <span>{locale === "zh" ? "前往免费试听" : "Try Live in Studio"}</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
         </div>
       </section>
@@ -259,7 +259,7 @@ export function BlogPostClient({
       {related.length > 0 && (
         <section className="mt-12">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-stone-950">
+            <h2 className="text-lg font-bold tracking-[-0.02em] text-[#0e1413]">
               {locale === "zh" ? "延伸阅读" : "Related Articles"}
             </h2>
             <Link
@@ -277,13 +277,13 @@ export function BlogPostClient({
                 <Link
                   key={item.slug}
                   href={`/blog/${item.slug}`}
-                  className="rounded-xl border border-stone-200/90 bg-white p-4 transition-colors hover:border-teal-700/40"
+                  className="studio-card-interactive block rounded-2xl p-5"
                 >
-                  <p className="text-xs text-stone-500">{item.publishedAt}</p>
-                  <h3 className="mt-1 text-sm font-semibold text-stone-950">
+                  <p className="font-mono text-[11px] text-[#75817e]">{item.publishedAt}</p>
+                  <h3 className="mt-1.5 text-sm font-semibold text-[#0e1413]">
                     {itemLoc.title}
                   </h3>
-                  <p className="mt-1.5 line-clamp-2 text-xs text-stone-600">
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#586461]">
                     {itemLoc.excerpt}
                   </p>
                 </Link>

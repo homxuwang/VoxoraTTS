@@ -325,18 +325,18 @@ export function LegalPageClient({ type }: { type: "privacy" | "terms" }) {
       </div>
 
       <article className="studio-surface rounded-2xl p-6 sm:p-10">
-        <header className="border-b border-stone-200/80 pb-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50/70 px-3 py-1 text-xs font-medium text-teal-900">
+        <header className="border-b border-[#e6e9e5] pb-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#dfe3de] bg-[#f4f7f5] px-3 py-1 font-mono text-[11px] font-medium text-teal-800">
             <Icon className="h-3.5 w-3.5" />
             <span>VoxoraTTS</span>
           </div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-stone-950 sm:text-3xl">
+          <h1 className="mt-3 text-2xl font-bold tracking-[-0.03em] text-[#0e1413] sm:text-3xl">
             {doc.title}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-stone-600">
+          <p className="mt-2 text-sm leading-relaxed text-[#55615e]">
             {doc.subtitle}
           </p>
-          <p className="mt-2 font-mono text-xs text-stone-400">
+          <p className="mt-2 font-mono text-xs text-[#818c89]">
             {doc.updatedAt}
           </p>
         </header>

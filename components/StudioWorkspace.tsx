@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  ArrowRight,
   Check,
   Coins,
   Eraser,
@@ -41,6 +42,7 @@ import {
 } from "@/lib/tts/voices";
 import type { TTSProviderName } from "@/types/database";
 import { cn } from "@/lib/utils";
+import { AcousticWaveCanvas } from "./AcousticWaveCanvas";
 import { AudioPlayer } from "./AudioPlayer";
 import { useAuth } from "./AuthProvider";
 import { useLanguage } from "./LanguageProvider";
@@ -792,27 +794,29 @@ export function StudioWorkspace() {
       : selectedVoice.languageLabel;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Studio Heading */}
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-stone-950 sm:text-3xl">
+    <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+      {/* Studio Heading & Live Telemetry */}
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#0e1413] sm:text-[32px] sm:leading-[1.12]">
             {t.studio.title}
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-stone-600">
+          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#55615e]">
             {t.studio.subtitle}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
-          {/* Minimalist Live Acoustic Signal Indicator */}
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#596562] sm:max-w-[520px] sm:justify-end">
+          {/* Precision Live Acoustic Signal Indicator */}
           <span
             aria-live="polite"
             className={cn(
-              "inline-flex items-center gap-2 rounded-lg border px-2.5 py-1 font-mono text-[11px] transition-colors",
+              "inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[11px] font-medium transition-all duration-200",
               isGenerating || previewingVoiceId
-                ? "border-teal-300/90 bg-teal-50/80 text-teal-900"
-                : "border-stone-200 bg-white text-stone-600"
+                ? isPaidProvider
+                  ? "border-amber-300 bg-amber-50/90 text-amber-950 shadow-2xs"
+                  : "border-teal-300 bg-teal-50/90 text-teal-950 shadow-2xs"
+                : "border-[#dfe3de] bg-white/90 text-[#495552] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
             )}
           >
             <span className="flex h-3.5 items-center gap-[2px]" aria-hidden="true">
@@ -826,13 +830,15 @@ export function StudioWorkspace() {
                   className={cn(
                     "w-[2px] rounded-full transition-colors",
                     isGenerating || previewingVoiceId
-                      ? "voxora-eq-bar bg-teal-600"
-                      : "voxora-eq-bar-idle bg-teal-700/60"
+                      ? isPaidProvider
+                        ? "voxora-eq-bar bg-amber-600"
+                        : "voxora-eq-bar bg-teal-600"
+                      : "voxora-eq-bar-idle bg-teal-700/55"
                   )}
                 />
               ))}
             </span>
-            <span>
+            <span className="tabular-nums">
               {isGenerating
                 ? isZh
                   ? "声学合成中"
@@ -845,29 +851,29 @@ export function StudioWorkspace() {
             </span>
           </span>
 
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1">
-            <span className="h-2 w-2 rounded-full bg-teal-600" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dfe3de] bg-white/90 px-2.5 py-1 text-[11px] font-medium text-[#3b4744]">
+            <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
             {t.studio.freeChip}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1">
-            <span className="h-2 w-2 rounded-full bg-amber-600" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dfe3de] bg-white/90 px-2.5 py-1 text-[11px] font-medium text-[#3b4744]">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
             {t.studio.proChip}
           </span>
         </div>
       </div>
 
-      {/* Lead-Gen Free Plan Banner (visible to signed-out visitors) */}
+      {/* Architectural Lead-Gen Banner (visible to signed-out visitors) */}
       {!user && (
-        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-teal-200/90 bg-teal-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-800 text-white shadow-2xs">
+        <div className="studio-surface mb-5 flex flex-col gap-3 rounded-2xl px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3.5">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0e1b1a] text-teal-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
               <Gift className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-stone-950">
+              <p className="text-sm font-semibold tracking-[-0.01em] text-[#0e1413]">
                 {t.studio.leadBannerTitle}
               </p>
-              <p className="mt-0.5 text-xs text-stone-600">
+              <p className="mt-0.5 text-xs leading-relaxed text-[#596562]">
                 {t.studio.leadBannerDesc}
               </p>
             </div>
@@ -881,25 +887,27 @@ export function StudioWorkspace() {
               size="sm"
               variant="default"
               onClick={() => openAuthModal("register", "/")}
+              className="group"
             >
-              {t.studio.leadBannerCta}
+              <span>{t.studio.leadBannerCta}</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Button>
           </div>
         </div>
       )}
 
-      {/* Main Two-Column Workspace */}
+      {/* Main Two-Column Acoustic Studio Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* LEFT COLUMN: Text Editor, Estimator, Controls & Audio Player */}
+        {/* LEFT COLUMN: Script Deck, Acoustic Controls & Obsidian Output Monitor */}
         <section
           aria-label="Text-to-speech script editor"
-          className="flex flex-col gap-5 lg:col-span-7"
+          className="flex flex-col gap-4 lg:col-span-7"
         >
           <div className="studio-surface rounded-2xl p-5 sm:p-6">
-            {/* Active Voice Header */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/80 pb-3.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={isPaidProvider ? "pro" : "free"}>
+            {/* Active Voice Console Header */}
+            <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#eaede9] pb-3.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+                <Badge variant={isPaidProvider ? "pro" : "free"} className="shrink-0">
                   {provider === "breeze" ? (
                     <>
                       <Sparkles className="h-3 w-3" />
@@ -918,15 +926,15 @@ export function StudioWorkspace() {
                     t.studio.engineFree
                   )}
                 </Badge>
-                <span className="text-sm font-semibold text-stone-900">
+                <span className="truncate text-sm font-semibold tracking-[-0.01em] text-[#0e1413]">
                   {selectedVoiceDisplayName}
                 </span>
-                <span className="hidden sm:inline text-xs text-stone-500">
+                <span className="hidden xl:inline shrink-0 font-mono text-[11px] text-[#7a8683]">
                   · {selectedVoiceLangLabel}
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1">
                 <Button
                   type="button"
                   size="sm"
@@ -951,7 +959,7 @@ export function StudioWorkspace() {
 
             {/* Expressive Audio Tags (BreezeBlue) + Style / Voice Design Instructions (MiMo & BreezeBlue) */}
             {isPaidProvider && (
-              <div className="mb-3.5 space-y-2.5">
+              <div className="mb-4 space-y-3 rounded-xl border border-[#ece9e2] bg-[#faf8f4] p-3.5">
                 {provider === "breeze" && (() => {
                   const useChineseTags =
                     /[\u4e00-\u9fff]/.test(text) ||
@@ -964,7 +972,7 @@ export function StudioWorkspace() {
                   return (
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="mr-1 text-xs font-medium text-stone-500">
+                        <span className="mr-1 text-[11px] font-medium text-[#6b6357]">
                           {t.studio.audioTagsLabel}
                         </span>
                         {activePresets.map((preset) => (
@@ -972,13 +980,13 @@ export function StudioWorkspace() {
                             key={preset.tag}
                             type="button"
                             onClick={() => handleInsertAudioTag(preset.tag)}
-                            className="rounded-md border border-amber-200/90 bg-amber-50/70 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-900 transition-colors hover:bg-amber-100 cursor-pointer"
+                            className="rounded-lg border border-amber-200/90 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-amber-900 shadow-2xs transition-all hover:-translate-y-[0.5px] hover:border-amber-300 hover:bg-amber-50 active:translate-y-0 cursor-pointer"
                           >
                             {t.studio.audioTags[preset.tag] ?? preset.tag}
                           </button>
                         ))}
                       </div>
-                      <p className="text-[11px] leading-snug text-stone-500">
+                      <p className="text-[11px] leading-snug text-[#787166]">
                         {isZh
                           ? "点击插入光标处，BreezeBlue 会将其演绎为对应声音动作（不会念出标签文字）；中文脚本用 [方括号]，英文脚本用 (圆括号)。"
                           : "Inserted at cursor — BreezeBlue performs these as vocal actions instead of reading the tag text aloud (English uses parentheses, Chinese uses square brackets)."}
@@ -990,7 +998,7 @@ export function StudioWorkspace() {
                 <div>
                   <label
                     htmlFor="voice-design-instructions"
-                    className="mb-1 flex items-center gap-1.5 text-xs font-medium text-stone-600"
+                    className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#4e483f]"
                   >
                     <Wand2 className="h-3.5 w-3.5 text-amber-700" />
                     {selectedVoice.id === "mimo_voicedesign"
@@ -1012,36 +1020,117 @@ export function StudioWorkspace() {
                           : "e.g., Warm 28-year-old female radio host, calm smile, slightly husky texture..."
                         : t.studio.instructionsPlaceholder
                     }
-                    className="w-full rounded-lg border border-stone-200 bg-stone-50/70 px-3 py-2 text-xs text-stone-900 placeholder:text-stone-400 focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/15"
+                    className="w-full rounded-xl border border-[#e3dfd7] bg-white px-3.5 py-2 text-xs text-[#0e1413] placeholder:text-[#969086] transition-all focus:border-amber-600 focus:outline-none focus:ring-3 focus:ring-amber-600/12"
                   />
                 </div>
               </div>
             )}
 
-            {/* Script Textarea */}
-            <label htmlFor="tts-script-input" className="sr-only">
-              Text to convert to speech
-            </label>
-            <textarea
-              id="tts-script-input"
-              ref={textareaRef}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              rows={7}
-              placeholder={
-                isPaidProvider
-                  ? t.studio.placeholderPro
-                  : t.studio.placeholderFree
-              }
+            {/* Unified Recessed Script Editor Frame + Integrated Telemetry Footer */}
+            <div
               className={cn(
-                "w-full resize-y rounded-xl border bg-stone-50/50 p-4 text-[15px] leading-relaxed text-stone-950 placeholder:text-stone-400 transition-colors focus:bg-white focus:outline-none focus:ring-2",
+                "overflow-hidden rounded-2xl border bg-[#f7f9f7] transition-all duration-200 focus-within:bg-white",
                 isOverLimit
-                  ? "border-red-400 focus:border-red-500 focus:ring-red-500/15"
+                  ? "border-red-400 focus-within:border-red-500 focus-within:ring-3 focus-within:ring-red-500/12"
                   : isPaidProvider
-                    ? "border-stone-200 focus:border-amber-600 focus:ring-amber-600/15"
-                    : "border-stone-200 focus:border-teal-700 focus:ring-teal-700/15"
+                    ? "border-[#dfe3de] focus-within:border-amber-600/80 focus-within:ring-3 focus-within:ring-amber-600/10"
+                    : "border-[#dfe3de] focus-within:border-teal-700/75 focus-within:ring-3 focus-within:ring-teal-700/10"
               )}
-            />
+            >
+              <label htmlFor="tts-script-input" className="sr-only">
+                Text to convert to speech
+              </label>
+              <textarea
+                id="tts-script-input"
+                ref={textareaRef}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                rows={5}
+                placeholder={
+                  isPaidProvider
+                    ? t.studio.placeholderPro
+                    : t.studio.placeholderFree
+                }
+                className="block w-full resize-y bg-transparent px-4 pt-4 pb-3 text-[15px] leading-relaxed text-[#0e1413] placeholder:text-[#939e9b] focus:outline-none"
+              />
+
+              {/* Seamless Integrated Character & Cost Telemetry Strip */}
+              <div className="border-t border-[#e7ebe7] bg-white/80 px-4 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 font-mono tabular-nums">
+                    <span
+                      className={cn(
+                        "font-semibold",
+                        isOverLimit ? "text-red-600" : "text-[#0e1413]"
+                      )}
+                    >
+                      {costEstimate.charCount.toLocaleString()}
+                    </span>
+                    <span className="text-[#a3aeab]">/</span>
+                    <span className="text-[#636f6c]">
+                      {maxChars.toLocaleString()} {t.studio.charsLabel}
+                    </span>
+                    {isPaidProvider && costEstimate.charCount > 0 && (
+                      <span className="hidden sm:inline text-[#7a8683]">
+                        {t.studio.unitsFormula(
+                          costEstimate.cjkCount,
+                          costEstimate.otherCount,
+                          costEstimate.billableUnits
+                        )}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 font-mono tabular-nums">
+                    {!isPaidProvider ? (
+                      <span className="font-semibold text-teal-800">
+                        {t.studio.freeCostLabel}
+                      </span>
+                    ) : (
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1 font-semibold",
+                          hasInsufficientCredits ? "text-red-600" : "text-amber-800"
+                        )}
+                      >
+                        <Coins className="h-3.5 w-3.5" />
+                        {t.studio.proCostLabel(costEstimate.credits)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Hairline Precision Progress Meter */}
+                <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[#e6eae6]">
+                  <div
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        (costEstimate.charCount / maxChars) * 100
+                      )}%`,
+                    }}
+                    className={cn(
+                      "h-full rounded-full transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                      isOverLimit
+                        ? "bg-red-500"
+                        : isPaidProvider
+                          ? "bg-amber-600"
+                          : "bg-teal-600"
+                    )}
+                  />
+                </div>
+
+                {isPaidProvider && (
+                  <p className="mt-1.5 text-[11px] text-[#6d7976]">
+                    {t.studio.breezeBillingHintPrefix}
+                    <strong className="font-medium text-[#2c3634]">
+                      {t.studio.breezeBillingHintZero}
+                    </strong>
+                    .
+                  </p>
+                )}
+              </div>
+            </div>
 
             {/* Smart Language Detection + One-Click Same-Style Voice Switch (Free Google / Open-Source models) */}
             {!isPaidProvider &&
@@ -1049,9 +1138,9 @@ export function StudioWorkspace() {
               suggestedVoice &&
               mismatchKey &&
               dismissedMismatchKey !== mismatchKey && (
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-3.5 py-2.5 text-xs text-teal-950">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Languages className="h-4 w-4 shrink-0 text-teal-800" />
+                <div className="voxora-fade-up mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200/90 bg-teal-50/75 px-3.5 py-2.5 text-xs text-teal-950">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <Languages className="h-4 w-4 shrink-0 text-teal-700" />
                     <span className="leading-snug">
                       {isZh ? (
                         <>
@@ -1096,7 +1185,7 @@ export function StudioWorkspace() {
                         setAutoMatchVoice(true);
                         applyMatchedVoice(suggestedVoice);
                       }}
-                      className="rounded-md border border-teal-300 bg-white px-2 py-1 text-[11px] font-medium text-teal-900 transition-colors hover:bg-teal-100 cursor-pointer"
+                      className="rounded-lg border border-teal-300 bg-white px-2 py-1 text-[11px] font-medium text-teal-900 transition-colors hover:bg-teal-100 cursor-pointer"
                     >
                       {isZh ? "开启自动匹配" : "Auto-Match"}
                     </button>
@@ -1104,7 +1193,7 @@ export function StudioWorkspace() {
                       type="button"
                       onClick={() => setDismissedMismatchKey(mismatchKey)}
                       aria-label={isZh ? "忽略提示" : "Dismiss"}
-                      className="rounded-md p-1 text-teal-700 hover:bg-teal-100 cursor-pointer"
+                      className="rounded-lg p-1 text-teal-700 hover:bg-teal-100 cursor-pointer"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -1113,7 +1202,7 @@ export function StudioWorkspace() {
               )}
 
             {!isPaidProvider && autoMatchVoice && (
-              <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-stone-200/80 bg-white px-3 py-1.5 text-[11px] text-stone-600">
+              <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-[#e3e6e2] bg-[#f8faf8] px-3 py-1.5 text-[11px] text-[#55615e]">
                 <span className="inline-flex items-center gap-1.5">
                   <Languages className="h-3.5 w-3.5 text-teal-700" />
                   {isZh
@@ -1123,107 +1212,54 @@ export function StudioWorkspace() {
                 <button
                   type="button"
                   onClick={() => setAutoMatchVoice(false)}
-                  className="font-medium text-stone-500 underline underline-offset-2 hover:text-stone-900 cursor-pointer"
+                  className="font-medium text-[#596562] underline underline-offset-2 hover:text-[#0e1413] cursor-pointer"
                 >
                   {isZh ? "关闭" : "Turn off"}
                 </button>
               </div>
             )}
 
-            {/* Live Character Counter & Real-Time Credit Cost Estimator */}
-            <div className="mt-3 rounded-xl border border-stone-200/80 bg-stone-50/90 px-3.5 py-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2 font-mono">
-                  <span
-                    className={cn(
-                      "font-semibold",
-                      isOverLimit ? "text-red-600" : "text-stone-900"
-                    )}
-                  >
-                    {costEstimate.charCount.toLocaleString()}
-                  </span>
-                  <span className="text-stone-400">/</span>
-                  <span className="text-stone-600">
-                    {maxChars.toLocaleString()} {t.studio.charsLabel}
-                  </span>
-                  {isPaidProvider && costEstimate.charCount > 0 && (
-                    <span className="hidden sm:inline text-stone-500">
-                      {t.studio.unitsFormula(
-                        costEstimate.cjkCount,
-                        costEstimate.otherCount,
-                        costEstimate.billableUnits
-                      )}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-1.5 font-mono">
-                  {!isPaidProvider ? (
-                    <span className="font-semibold text-teal-800">
-                      {t.studio.freeCostLabel}
-                    </span>
-                  ) : (
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1 font-semibold",
-                        hasInsufficientCredits ? "text-red-600" : "text-amber-800"
-                      )}
-                    >
-                      <Coins className="h-3.5 w-3.5" />
-                      {t.studio.proCostLabel(costEstimate.credits)}
-                    </span>
-                  )}
-                </div>
+            {/* Precision Speaking Rate Deck with Quick-Snap Presets */}
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#e5e8e4] bg-[#f8faf8] px-4 py-3 sm:flex-nowrap">
+              <div className="flex shrink-0 items-center gap-2 text-xs font-medium text-[#374340]">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#6b7774]" />
+                <span>{t.studio.speakingSpeed}</span>
               </div>
 
-              {/* Character progress bar */}
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-200/80">
-                <div
-                  style={{
-                    width: `${Math.min(
-                      100,
-                      (costEstimate.charCount / maxChars) * 100
-                    )}%`,
-                  }}
-                  className={cn(
-                    "h-full rounded-full transition-all duration-150",
-                    isOverLimit
-                      ? "bg-red-500"
-                      : isPaidProvider
-                        ? "bg-amber-600"
-                        : "bg-teal-700"
-                  )}
+              <div className="flex-1 min-w-[140px]">
+                <Slider
+                  value={[speakingRate]}
+                  min={0.75}
+                  max={1.5}
+                  step={0.05}
+                  accent={isPaidProvider ? "amber" : "teal"}
+                  onValueChange={([val]) => setSpeakingRate(val)}
+                  aria-label={t.studio.speakingSpeed}
                 />
               </div>
 
-              {isPaidProvider && (
-                <p className="mt-1.5 text-[11px] text-stone-500">
-                  {t.studio.breezeBillingHintPrefix}
-                  <strong className="font-medium text-stone-700">
-                    {t.studio.breezeBillingHintZero}
-                  </strong>
-                  .
-                </p>
-              )}
-            </div>
-
-            {/* Speaking Rate Slider */}
-            <div className="mt-4 flex items-center gap-4 rounded-xl border border-stone-200/70 bg-white px-4 py-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-stone-700 shrink-0">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-stone-500" />
-                <span>{t.studio.speakingSpeed}</span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <div className="hidden sm:flex items-center gap-0.5 rounded-lg bg-[#ecefec] p-0.5">
+                  {[0.85, 1.0, 1.25].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setSpeakingRate(preset)}
+                      className={cn(
+                        "rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums transition-all cursor-pointer",
+                        Math.abs(speakingRate - preset) < 0.01
+                          ? "bg-white text-[#0e1413] shadow-2xs"
+                          : "text-[#6d7976] hover:text-[#0e1413]"
+                      )}
+                    >
+                      {preset}×
+                    </button>
+                  ))}
+                </div>
+                <span className="w-12 text-right font-mono text-xs font-semibold tabular-nums text-[#0e1413]">
+                  {speakingRate.toFixed(2)}x
+                </span>
               </div>
-              <Slider
-                value={[speakingRate]}
-                min={0.75}
-                max={1.5}
-                step={0.05}
-                onValueChange={([val]) => setSpeakingRate(val)}
-                aria-label={t.studio.speakingSpeed}
-              />
-              <span className="w-12 text-right font-mono text-xs font-semibold text-stone-800">
-                {speakingRate.toFixed(2)}x
-              </span>
             </div>
 
             {/* Cloudflare Turnstile (Required for all Free Tier requests) */}
@@ -1241,7 +1277,7 @@ export function StudioWorkspace() {
             {errorMessage && (
               <div
                 role="alert"
-                className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-800"
+                className="voxora-fade-up mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-3 text-xs text-red-800"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
                 <div className="flex-1">
@@ -1347,13 +1383,13 @@ export function StudioWorkspace() {
                 );
               })()}
 
-            {/* Primary Generate Action */}
+            {/* Primary Generate Action Bar */}
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-xs text-stone-500">
+              <div className="text-xs text-[#636f6c]">
                 {isPaidProvider && !user ? (
                   <span>
                     {t.studio.signInTrialHintPrefix}
-                    <strong className="font-semibold text-stone-800">
+                    <strong className="font-semibold text-[#0e1413]">
                       {t.studio.signInTrialHintStrong}
                     </strong>
                     .
@@ -1388,7 +1424,7 @@ export function StudioWorkspace() {
                   isOverLimit ||
                   hasInsufficientCredits
                 }
-                className="w-full sm:w-auto sm:min-w-[195px]"
+                className="w-full sm:w-auto sm:min-w-[204px]"
               >
                 {isGenerating ? (
                   <>
@@ -1424,98 +1460,121 @@ export function StudioWorkspace() {
             </div>
           </div>
 
-          {/* Integrated HTML5 Audio Player / Synthesis Acoustic Feedback */}
+          {/* Machined Obsidian Acoustic Monitor / Live Audio Player Console */}
           {isGenerating ? (
-            <div className="studio-surface rounded-2xl px-6 py-5">
-              <div className="flex flex-col items-center justify-center gap-3 text-center">
-                <div
-                  aria-hidden="true"
-                  className="flex h-10 items-center justify-center gap-1"
-                >
-                  {[26, 52, 78, 44, 96, 68, 100, 82, 54, 92, 64, 88, 46, 70, 42, 24].map(
-                    (h, i) => (
-                      <span
-                        key={i}
-                        style={{
-                          height: `${Math.round((h / 100) * 34)}px`,
-                          animationDelay: `${(i % 7) * 0.11}s`,
-                        }}
-                        className={cn(
-                          "voxora-eq-bar w-[3px] rounded-full",
-                          isPaidProvider ? "bg-amber-600" : "bg-teal-700"
-                        )}
-                      />
-                    )
-                  )}
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-stone-900">
-                    {isZh
-                      ? `正在为「${selectedVoiceDisplayName}」声学合成语音...`
-                      : `Synthesizing acoustic waveform for "${selectedVoiceDisplayName}"...`}
-                  </p>
-                  <p className="mt-0.5 font-mono text-[11px] text-stone-500">
-                    {selectedVoice.engine} · MP3 · 24 kHz
-                  </p>
-                </div>
+            <div
+              className={cn(
+                "voxora-fade-up rounded-2xl p-5 text-white",
+                isPaidProvider ? "studio-console-pro" : "studio-console"
+              )}
+            >
+              <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-white/55">
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full animate-pulse",
+                      isPaidProvider ? "bg-amber-400" : "bg-teal-400"
+                    )}
+                  />
+                  {isZh ? "ACOUSTIC SYNTHESIS · 运行中" : "ACOUSTIC SYNTHESIS · LIVE"}
+                </span>
+                <span>{selectedVoice.engine} · 24 kHz</span>
+              </div>
+
+              <div className="h-16 w-full overflow-hidden rounded-xl bg-black/30 ring-1 ring-white/[0.06]">
+                <AcousticWaveCanvas
+                  mode="synthesizing"
+                  accent={isPaidProvider ? "amber" : "teal"}
+                />
+              </div>
+
+              <div className="mt-3 flex items-center justify-between text-xs">
+                <p className="font-medium text-white/90">
+                  {isZh
+                    ? `正在为「${selectedVoiceDisplayName}」声学合成语音...`
+                    : `Synthesizing acoustic waveform for "${selectedVoiceDisplayName}"...`}
+                </p>
+                <span className="font-mono text-[11px] text-white/45">MP3</span>
               </div>
             </div>
           ) : generatedTrack ? (
-            <div className="studio-surface rounded-2xl p-5">
-              <AudioPlayer
-                src={generatedTrack.audioUrl}
-                title={`${generatedTrack.voiceName} · ${
-                  generatedTrack.provider === "breeze"
-                    ? t.studio.enginePro
-                    : generatedTrack.provider === "mimo"
+            <AudioPlayer
+              src={generatedTrack.audioUrl}
+              title={`${generatedTrack.voiceName} · ${
+                generatedTrack.provider === "breeze"
+                  ? t.studio.enginePro
+                  : generatedTrack.provider === "mimo"
+                    ? isZh
+                      ? "收费 · 小米 MiMo-V2.5"
+                      : "Paid · MiMo-V2.5-TTS"
+                    : generatedTrack.provider === "opensource"
                       ? isZh
-                        ? "收费 · 小米 MiMo-V2.5"
-                        : "Paid · MiMo-V2.5-TTS"
-                      : generatedTrack.provider === "opensource"
-                        ? isZh
-                          ? "免费海量 · 开源 TTS"
-                          : "Free Massive · Open-Source TTS"
-                        : t.studio.engineFree
-                }`}
-                subtitle={`${generatedTrack.charCount} ${t.studio.charsLabel} · #${generatedTrack.jobId.slice(
-                  0,
-                  8
-                )}`}
-                cacheHit={generatedTrack.cacheHit}
-                creditsCharged={generatedTrack.creditsCharged}
-                downloadFileName={`voxora-${generatedTrack.voiceId}-${generatedTrack.jobId.slice(
-                  0,
-                  8
-                )}.mp3`}
-              />
-            </div>
+                        ? "免费海量 · 开源 TTS"
+                        : "Free Massive · Open-Source TTS"
+                      : t.studio.engineFree
+              }`}
+              subtitle={`${generatedTrack.charCount} ${t.studio.charsLabel} · #${generatedTrack.jobId.slice(
+                0,
+                8
+              )}`}
+              cacheHit={generatedTrack.cacheHit}
+              creditsCharged={generatedTrack.creditsCharged}
+              downloadFileName={`voxora-${generatedTrack.voiceId}-${generatedTrack.jobId.slice(
+                0,
+                8
+              )}.mp3`}
+            />
           ) : (
-            <div className="rounded-2xl border border-dashed border-stone-300/80 bg-white/70 px-6 py-5 text-center">
-              <div
-                aria-hidden="true"
-                className="mx-auto mb-2.5 flex h-6 items-center justify-center gap-[3px]"
-              >
-                {[28, 52, 74, 42, 92, 64, 100, 64, 92, 42, 74, 52, 28].map(
-                  (h, i) => (
-                    <span
-                      key={i}
-                      style={{ height: `${Math.round((h / 100) * 18)}px` }}
-                      className="w-[2.5px] rounded-full bg-stone-300/85"
-                    />
-                  )
-                )}
+            <div
+              className={cn(
+                "rounded-2xl p-5 text-white transition-all",
+                isPaidProvider ? "studio-console-pro" : "studio-console"
+              )}
+            >
+              <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-white/65">
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full transition-colors",
+                      previewingVoiceId
+                        ? isPaidProvider
+                          ? "bg-amber-400"
+                          : "bg-teal-400"
+                        : "bg-white/40"
+                    )}
+                  />
+                  {previewingVoiceId
+                    ? isZh
+                      ? "VOICE MONITOR · 试听中"
+                      : "VOICE MONITOR · PREVIEWING"
+                    : isZh
+                      ? "ACOUSTIC MONITOR · 待命"
+                      : "ACOUSTIC MONITOR · STANDBY"}
+                </span>
+                <span>{selectedVoice.engine} · 24 kHz</span>
               </div>
-              <p className="text-sm font-medium text-stone-700">
-                {t.studio.emptyPlayerTitle}
-              </p>
-              <p className="mt-1 text-xs text-stone-500">
-                {t.studio.emptyPlayerDesc}
-              </p>
+
+              <div className="h-14 w-full overflow-hidden rounded-xl bg-black/30 ring-1 ring-white/[0.06]">
+                <AcousticWaveCanvas
+                  mode={previewingVoiceId ? "active" : "idle"}
+                  accent={isPaidProvider ? "amber" : "teal"}
+                  activityPulse={text.length}
+                />
+              </div>
+
+              <div className="mt-3 flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs font-medium text-white/90">
+                  {t.studio.emptyPlayerTitle}
+                </p>
+                <p className="text-[11px] text-white/65">
+                  {t.studio.emptyPlayerDesc}
+                </p>
+              </div>
             </div>
           )}
         </section>
 
-        {/* RIGHT COLUMN: Expanded Voice & Character Library + Compliant Sidebar AdSlot */}
+        {/* RIGHT COLUMN: Precision Voice & Character Library */}
         <aside
           aria-label={t.studio.voiceLibrary}
           className="flex flex-col gap-6 lg:col-span-5"
@@ -1524,25 +1583,25 @@ export function StudioWorkspace() {
             <Tabs value={activeTab} onValueChange={handleTabChange}>
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-stone-900">
-                    {t.studio.voiceLibrary}
-                    <span className="ml-1.5 font-mono text-xs font-normal text-stone-400">
-                      ({filteredVoices.length})
+                  <h2 className="flex items-baseline gap-1.5 text-sm font-semibold tracking-[-0.01em] text-[#0e1413]">
+                    <span>{t.studio.voiceLibrary}</span>
+                    <span className="font-mono text-xs font-normal tabular-nums text-[#818c89]">
+                      {filteredVoices.length}
                     </span>
                   </h2>
 
-                  {/* Gender Filter */}
-                  <div className="flex items-center gap-0.5 rounded-lg bg-stone-100 p-0.5 text-[11px]">
+                  {/* Segmented Gender Filter */}
+                  <div className="flex items-center gap-0.5 rounded-lg border border-[#e3e6e2] bg-[#eef1ee] p-0.5 text-[11px]">
                     {genderFilterOptions.map((opt) => (
                       <button
                         key={opt.key}
                         type="button"
                         onClick={() => setGenderFilter(opt.key)}
                         className={cn(
-                          "rounded-md px-2 py-1 font-medium transition-colors cursor-pointer",
+                          "rounded-md px-2 py-0.5 font-medium transition-all duration-150 cursor-pointer",
                           genderFilter === opt.key
-                            ? "bg-white text-stone-950 shadow-2xs"
-                            : "text-stone-600 hover:text-stone-900"
+                            ? "bg-white text-[#0e1413] shadow-2xs"
+                            : "text-[#616d6a] hover:text-[#0e1413]"
                         )}
                       >
                         {opt.label}
@@ -1559,7 +1618,7 @@ export function StudioWorkspace() {
                     className="px-1.5 text-xs"
                   >
                     {isZh ? "免费版" : "Free"}
-                    <span className="font-mono text-[10px] text-stone-500">
+                    <span className="font-mono text-[10px] tabular-nums text-[#7a8683]">
                       ({freeVoicesCount})
                     </span>
                   </TabsTrigger>
@@ -1568,9 +1627,9 @@ export function StudioWorkspace() {
                     id="tab-mimo-voices"
                     className="px-1.5 text-xs"
                   >
-                    <Sparkles className="h-3 w-3 text-amber-700 shrink-0" />
+                    <Sparkles className="h-3 w-3 shrink-0 text-amber-600" />
                     {isZh ? "收费·MiMo" : "Paid·MiMo"}
-                    <span className="font-mono text-[10px] text-stone-500">
+                    <span className="font-mono text-[10px] tabular-nums text-[#7a8683]">
                       ({mimoVoices.length})
                     </span>
                   </TabsTrigger>
@@ -1579,34 +1638,34 @@ export function StudioWorkspace() {
                     id="tab-pro-voices"
                     className="px-1.5 text-xs"
                   >
-                    <Sparkles className="h-3 w-3 text-amber-700 shrink-0" />
+                    <Sparkles className="h-3 w-3 shrink-0 text-amber-600" />
                     {t.studio.tabProVoices}
-                    <span className="font-mono text-[10px] text-stone-500">
+                    <span className="font-mono text-[10px] tabular-nums text-[#7a8683]">
                       ({proVoices.length})
                     </span>
                   </TabsTrigger>
                 </TabsList>
 
-                {/* Free Sub-Channel Switcher: Free Basic (Chirp 3 HD / Neural2) vs Free Massive (WaveNet / Open-Source TTS) */}
+                {/* Free Sub-Channel Switcher: Free Basic vs Free Massive */}
                 {activeTab === "free" && (
-                  <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-teal-200/80 bg-teal-50/40 p-1">
+                  <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#dfe5e2] bg-[#f1f5f3] p-1">
                     <button
                       type="button"
                       onClick={() => handleFreeChannelChange("basic")}
                       className={cn(
-                        "flex flex-col items-start rounded-lg px-2.5 py-1.5 text-left transition-all cursor-pointer",
+                        "flex flex-col items-start rounded-lg px-2.5 py-2 text-left transition-all duration-200 cursor-pointer",
                         freeChannel === "basic"
-                          ? "bg-white text-stone-950 shadow-2xs ring-1 ring-teal-700/25"
-                          : "text-stone-600 hover:bg-white/60 hover:text-stone-900"
+                          ? "bg-white text-[#0e1413] shadow-[0_1px_4px_rgba(14,20,19,0.08)]"
+                          : "text-[#586461] hover:bg-white/60 hover:text-[#0e1413]"
                       )}
                     >
                       <span className="flex w-full items-center justify-between text-[11px] font-semibold">
                         <span>{isZh ? "免费基础版" : "Free Basic"}</span>
-                        <span className="font-mono text-[10px] text-teal-800">
-                          ({freeBasicVoices.length})
+                        <span className="font-mono text-[10px] tabular-nums text-teal-700">
+                          {freeBasicVoices.length}
                         </span>
                       </span>
-                      <span className="mt-0.5 text-[10px] leading-tight text-stone-500">
+                      <span className="mt-0.5 font-mono text-[10px] leading-tight text-[#74807d]">
                         {isZh
                           ? "Chirp 3 HD / Neural2 · 500字"
                           : "Chirp 3 HD / Neural2 · 500c"}
@@ -1617,19 +1676,19 @@ export function StudioWorkspace() {
                       type="button"
                       onClick={() => handleFreeChannelChange("massive")}
                       className={cn(
-                        "flex flex-col items-start rounded-lg px-2.5 py-1.5 text-left transition-all cursor-pointer",
+                        "flex flex-col items-start rounded-lg px-2.5 py-2 text-left transition-all duration-200 cursor-pointer",
                         freeChannel === "massive"
-                          ? "bg-white text-stone-950 shadow-2xs ring-1 ring-teal-700/25"
-                          : "text-stone-600 hover:bg-white/60 hover:text-stone-900"
+                          ? "bg-white text-[#0e1413] shadow-[0_1px_4px_rgba(14,20,19,0.08)]"
+                          : "text-[#586461] hover:bg-white/60 hover:text-[#0e1413]"
                       )}
                     >
                       <span className="flex w-full items-center justify-between text-[11px] font-semibold">
                         <span>{isZh ? "免费海量版" : "Free Massive"}</span>
-                        <span className="font-mono text-[10px] text-teal-800">
-                          ({freeMassiveVoices.length})
+                        <span className="font-mono text-[10px] tabular-nums text-teal-700">
+                          {freeMassiveVoices.length}
                         </span>
                       </span>
-                      <span className="mt-0.5 text-[10px] leading-tight text-stone-500">
+                      <span className="mt-0.5 font-mono text-[10px] leading-tight text-[#74807d]">
                         {isZh
                           ? "WaveNet / 开源TTS · 800字"
                           : "WaveNet / Open-Src · 800c"}
@@ -1638,9 +1697,9 @@ export function StudioWorkspace() {
                   </div>
                 )}
 
-                {/* Search Input */}
+                {/* Recessed Search Input */}
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-stone-400" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#85918e]" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -1650,14 +1709,14 @@ export function StudioWorkspace() {
                         ? "搜索音色名、口音、场景（如：Chirp、Kokoro、冰糖、粤语）..."
                         : "Search voice, model, style (e.g., Chirp, Kokoro, MiMo)..."
                     }
-                    className="w-full rounded-lg border border-stone-200 bg-stone-50/70 py-1.5 pl-8 pr-8 text-xs text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+                    className="w-full rounded-xl border border-[#e0e4e0] bg-[#f6f8f6] py-2 pl-8.5 pr-8 text-xs text-[#0e1413] placeholder:text-[#8f9b98] transition-all focus:border-teal-700/75 focus:bg-white focus:outline-none focus:ring-3 focus:ring-teal-700/10"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
                       aria-label="Clear search"
-                      className="absolute right-2.5 top-2 text-stone-400 hover:text-stone-700 cursor-pointer"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#85918e] transition-colors hover:text-[#0e1413] cursor-pointer"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -1665,17 +1724,17 @@ export function StudioWorkspace() {
                 </div>
 
                 {/* Multilingual Filter Pills */}
-                <div className="flex flex-wrap items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {langFilterOptions.map((opt) => (
                     <button
                       key={opt.key}
                       type="button"
                       onClick={() => setLanguageFilter(opt.key)}
                       className={cn(
-                        "rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer",
+                        "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-all duration-150 cursor-pointer",
                         languageFilter === opt.key
-                          ? "border-stone-900 bg-stone-900 text-white"
-                          : "border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-stone-900"
+                          ? "border-[#0e1b1a] bg-[#0e1b1a] text-white shadow-2xs"
+                          : "border-[#dfe3de] bg-white text-[#576360] hover:border-[#c6cdc7] hover:text-[#0e1413]"
                       )}
                     >
                       {opt.label}
@@ -1685,7 +1744,7 @@ export function StudioWorkspace() {
               </div>
 
               {previewError && (
-                <div className="mt-3 flex items-start justify-between gap-2 rounded-lg border border-red-200 bg-red-50/90 px-3 py-2 text-xs text-red-800">
+                <div className="mt-3 flex items-start justify-between gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3 py-2 text-xs text-red-800">
                   <div className="flex items-start gap-1.5">
                     <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>{previewError}</span>
@@ -1778,12 +1837,12 @@ function VoiceList({
 }) {
   if (voices.length === 0) {
     return (
-      <p className="py-8 text-center text-xs text-stone-500">{emptyLabel}</p>
+      <p className="py-10 text-center text-xs text-[#6f7b78]">{emptyLabel}</p>
     );
   }
 
   return (
-    <div className="flex max-h-[540px] flex-col gap-2.5 overflow-y-auto pr-1">
+    <div className="voxora-scrollbar flex max-h-[560px] flex-col gap-2 overflow-y-auto pr-1">
       {voices.map((voice) => {
         const isSelected = voice.id === selectedVoiceId;
         const isPreviewing = previewingVoiceId === voice.id;
@@ -1807,7 +1866,7 @@ function VoiceList({
               : "中性"
           : voice.gender;
 
-        // Subtle deterministic 5-bar timbre signature per voice
+        // Deterministic 5-bar timbre signature per voice
         let seed = 7;
         for (let i = 0; i < voice.id.length; i++) {
           seed = (seed * 31 + voice.id.charCodeAt(i)) % 997;
@@ -1830,17 +1889,28 @@ function VoiceList({
               }
             }}
             className={cn(
-              "group flex items-start justify-between gap-3 rounded-xl border p-3.5 text-left transition-all cursor-pointer",
+              "group relative flex items-start justify-between gap-3 rounded-xl border p-3.5 text-left transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer",
               isSelected
                 ? isPro
-                  ? "border-amber-700/60 bg-amber-50/45 shadow-2xs"
-                  : "border-teal-800/60 bg-teal-50/45 shadow-2xs"
-                : "border-stone-200/90 bg-white hover:border-stone-300 hover:bg-stone-50/70"
+                  ? "border-[#e5d8c5] bg-[#fcf9f3] shadow-[0_2px_10px_-6px_rgba(180,83,9,0.2)]"
+                  : "border-[#cde0dc] bg-[#f4faf8] shadow-[0_2px_10px_-6px_rgba(15,118,110,0.2)]"
+                : "border-[#e6e9e5] bg-white hover:-translate-y-[1px] hover:border-[#cfd5cf] hover:bg-[#fafbfa] hover:shadow-[0_6px_18px_-12px_rgba(14,20,19,0.16)]"
             )}
           >
-            <div className="min-w-0 flex-1">
+            {/* Precision Left Active Indicator Pill */}
+            {isSelected && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full",
+                  isPro ? "bg-amber-600" : "bg-teal-700"
+                )}
+              />
+            )}
+
+            <div className="min-w-0 flex-1 pl-0.5">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-sm font-semibold text-stone-950">
+                <span className="text-sm font-semibold tracking-[-0.01em] text-[#0e1413]">
                   {displayName}
                 </span>
                 {isSelected && (
@@ -1848,15 +1918,15 @@ function VoiceList({
                     className={cn(
                       "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
                       isPro
-                        ? "bg-amber-100 text-amber-900"
-                        : "bg-teal-100 text-teal-900"
+                        ? "bg-amber-100/90 text-amber-900"
+                        : "bg-teal-100/90 text-teal-900"
                     )}
                   >
                     <Check className="h-2.5 w-2.5" />
                     {isZh ? "已选中" : "Selected"}
                   </span>
                 )}
-                {/* Subtle acoustic timbre signature (animates live while previewing) */}
+                {/* Acoustic timbre signature (animates fluidly while previewing) */}
                 <span
                   aria-hidden="true"
                   className="ml-0.5 inline-flex h-3.5 items-center gap-[1.5px]"
@@ -1869,31 +1939,33 @@ function VoiceList({
                         animationDelay: isPreviewing ? `${i * 0.11}s` : undefined,
                       }}
                       className={cn(
-                        "w-[2px] rounded-full transition-colors",
+                        "w-[2px] rounded-full transition-colors duration-200",
                         isPreviewing
                           ? isPro
                             ? "voxora-eq-bar bg-amber-600"
                             : "voxora-eq-bar bg-teal-600"
                           : isSelected
                             ? isPro
-                              ? "bg-amber-600/70"
-                              : "bg-teal-700/70"
-                            : "bg-stone-300/90 group-hover:bg-stone-400/80"
+                              ? "bg-amber-600/75"
+                              : "bg-teal-700/75"
+                            : "bg-[#cfd5d0] group-hover:bg-[#9aa6a2]"
                       )}
                     />
                   ))}
                 </span>
               </div>
 
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#6d7976]">
                 <span>{displayLang}</span>
-                <span>·</span>
+                <span className="text-[#c5ccc8]">·</span>
                 <span>{displayGender}</span>
-                <span>·</span>
-                <span className="font-mono text-stone-600">{voice.engine}</span>
+                <span className="text-[#c5ccc8]">·</span>
+                <span className="font-mono text-[10.5px] text-[#55615e]">
+                  {voice.engine}
+                </span>
               </div>
 
-              <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#576360]">
                 {displayDesc}
               </p>
 
@@ -1901,7 +1973,7 @@ function VoiceList({
                 {displayTags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-medium text-stone-600"
+                    className="rounded-md bg-[#eff2ef] px-1.5 py-0.5 text-[10px] font-medium text-[#525e5b]"
                   >
                     {tag}
                   </span>
@@ -1915,7 +1987,7 @@ function VoiceList({
                   aria-hidden="true"
                   className={cn(
                     "voxora-sonic-ring pointer-events-none absolute inset-0 rounded-full border",
-                    isPro ? "border-amber-600/60" : "border-teal-700/60"
+                    isPro ? "border-amber-600/60" : "border-teal-600/60"
                   )}
                 />
               )}
@@ -1944,12 +2016,12 @@ function VoiceList({
                       : playLabel
                 }
                 className={cn(
-                  "relative flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer",
+                  "relative flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-200 active:scale-95 cursor-pointer",
                   isPreviewing || isLoadingPreview
                     ? isPro
-                      ? "border-amber-700 bg-amber-700 text-white"
-                      : "border-teal-800 bg-teal-800 text-white"
-                    : "border-stone-200 bg-stone-50 text-stone-700 hover:border-stone-300 hover:bg-stone-100"
+                      ? "border-amber-700 bg-amber-700 text-white shadow-xs"
+                      : "border-[#0e1b1a] bg-[#0e1b1a] text-teal-300 shadow-xs"
+                    : "border-[#e0e4e0] bg-[#f7f9f7] text-[#3a4643] hover:border-[#0e1b1a] hover:bg-[#0e1b1a] hover:text-white"
                 )}
               >
                 {isLoadingPreview ? (

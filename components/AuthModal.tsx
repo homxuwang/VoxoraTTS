@@ -229,13 +229,13 @@ export function AuthModal({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-stone-950/45 backdrop-blur-xs" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[92vh] w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl focus:outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#080f0e]/55 backdrop-blur-sm transition-opacity" />
+        <Dialog.Content className="voxora-modal-in fixed left-1/2 top-1/2 z-50 max-h-[92vh] w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-[#dfe3de] bg-white p-6 shadow-[0_24px_64px_-20px_rgba(8,15,14,0.45)] focus:outline-none">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <VoxoraLogoMark size={36} className="mt-0.5 rounded-[10px] shadow-xs" />
+              <VoxoraLogoMark size={38} className="mt-0.5 rounded-[11px] shadow-[0_4px_12px_-3px_rgba(11,31,30,0.45)]" />
               <div>
-                <Dialog.Title className="text-lg font-bold tracking-tight text-stone-950">
+                <Dialog.Title className="text-lg font-bold tracking-[-0.025em] text-[#0e1413]">
                   {mode === "register"
                     ? isZh
                       ? "注册免费账号"
@@ -244,7 +244,7 @@ export function AuthModal({
                       ? "登录 VoxoraTTS"
                       : "Sign in to VoxoraTTS"}
                 </Dialog.Title>
-                <Dialog.Description className="mt-1 text-xs text-stone-500">
+                <Dialog.Description className="mt-1 text-xs leading-relaxed text-[#5c6865]">
                   {mode === "register"
                     ? isZh
                       ? "注册即赠 100 限定收费积分，可立即体验 MiMo-V2.5 与 BreezeBlue v2 情感音色。"
@@ -259,7 +259,7 @@ export function AuthModal({
               <button
                 type="button"
                 aria-label="Close"
-                className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700 cursor-pointer"
+                className="rounded-lg p-1.5 text-[#7a8683] transition-colors hover:bg-[#eff2ef] hover:text-[#0e1413] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

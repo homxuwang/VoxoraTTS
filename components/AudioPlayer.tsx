@@ -9,8 +9,6 @@ import {
   VolumeX,
   Zap,
 } from "lucide-react";
-import { Badge } from "./ui/badge";
-import { Button } from "./ui/button";
 import { useLanguage } from "./LanguageProvider";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +22,7 @@ interface AudioPlayerProps {
   compact?: boolean;
 }
 
-const WAVEFORM_BARS = 44;
+const WAVEFORM_BARS = 52;
 
 /** Generates deterministic, natural-looking studio waveform heights from the URL */
 function buildWaveformBars(seedText: string): number[] {
@@ -38,10 +36,11 @@ function buildWaveformBars(seedText: string): number[] {
   for (let i = 0; i < WAVEFORM_BARS; i++) {
     hash = Math.imul(hash ^ (i * 2654435761), 1597334677);
     const normalized = ((hash >>> 0) % 100) / 100;
-    // Envelope curve so edges taper naturally like spoken audio
     const edgeWeight = Math.sin(((i + 1) / (WAVEFORM_BARS + 1)) * Math.PI);
-    const height = Math.round(22 + (normalized * 68 + 10) * (0.45 + 0.55 * edgeWeight));
-    bars.push(Math.min(100, Math.max(18, height)));
+    const height = Math.round(
+      20 + (normalized * 70 + 10) * (0.42 + 0.58 * edgeWeight)
+    );
+    bars.push(Math.min(100, Math.max(16, height)));
   }
   return bars;
 }
@@ -69,6 +68,7 @@ export function AudioPlayer({
   const [duration, setDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
+  const [hoverRatio, setHoverRatio] = useState<number | null>(null);
 
   const bars = useMemo(() => buildWaveformBars(src), [src]);
 
@@ -76,6 +76,7 @@ export function AudioPlayer({
     setIsPlaying(false);
     setCurrentTime(0);
     setDuration(0);
+    setHoverRatio(null);
   }, [src]);
 
   const togglePlay = async () => {
@@ -120,12 +121,15 @@ export function AudioPlayer({
 
   const progressRatio = duration > 0 ? currentTime / duration : 0;
   const activeBarIndex = Math.floor(progressRatio * bars.length);
+  const isDarkDeck = !compact;
 
   return (
     <div
       className={cn(
-        "rounded-2xl border border-stone-200/90 bg-white/95 shadow-2xs transition-all",
-        compact ? "p-3" : "p-4 sm:p-5"
+        "transition-all",
+        isDarkDeck
+          ? "studio-console voxora-fade-up rounded-2xl p-5 text-white"
+          : "rounded-xl border border-[#e3e6e2] bg-[#f8faf8] p-3"
       )}
     >
       <audio
@@ -140,97 +144,109 @@ export function AudioPlayer({
       />
 
       {!compact && (
-        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            {/* Minimal live acoustic level indicator */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.08] pb-3.5">
+          <div className="flex min-w-0 items-center gap-3">
+            {/* Machined live acoustic level meter */}
             <span
               aria-hidden="true"
               className={cn(
-                "flex h-7 w-7 shrink-0 items-center justify-center gap-[2px] rounded-lg border transition-colors",
+                "flex h-8 w-8 shrink-0 items-center justify-center gap-[2.5px] rounded-xl border transition-colors",
                 isPlaying
-                  ? "border-teal-200 bg-teal-50/80"
-                  : "border-stone-200 bg-stone-50"
+                  ? "border-teal-400/35 bg-teal-400/12"
+                  : "border-white/10 bg-white/[0.04]"
               )}
             >
-              {[58, 95, 72, 46].map((h, i) => (
+              {[56, 95, 72, 48].map((h, i) => (
                 <span
                   key={i}
                   style={{
-                    height: `${Math.round(h * 0.14)}px`,
+                    height: `${Math.round(h * 0.16)}px`,
                     animationDelay: `${i * 0.13}s`,
                   }}
                   className={cn(
                     "w-[2px] rounded-full transition-colors",
                     isPlaying
-                      ? "voxora-eq-bar bg-teal-700"
-                      : "bg-stone-400/80"
+                      ? "voxora-eq-bar bg-teal-300"
+                      : "bg-white/40"
                   )}
                 />
               ))}
             </span>
+
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-stone-950">
+              <p className="truncate text-sm font-semibold tracking-tight text-white">
                 {title ?? t.player.generatedAudio}
               </p>
               {subtitle && (
-                <p className="truncate text-xs text-stone-500">{subtitle}</p>
+                <p className="truncate font-mono text-[11px] text-white/50">
+                  {subtitle}
+                </p>
               )}
             </div>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="hidden sm:inline-flex items-center gap-1 rounded-md border border-stone-200/80 bg-stone-50 px-2 py-0.5 font-mono text-[10px] font-medium tracking-wide text-stone-500">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] font-medium tracking-wider text-white/65">
               <span
                 className={cn(
                   "h-1.5 w-1.5 rounded-full transition-colors",
-                  isPlaying ? "bg-teal-500" : "bg-stone-300"
+                  isPlaying ? "bg-teal-400" : "bg-white/30"
                 )}
               />
-              MP3 · 24kHz
+              MP3 · 24 kHz
             </span>
+
             {cacheHit && (
-              <Badge variant="success">
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-400/12 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
                 <Zap className="h-3 w-3" />
                 {t.player.cacheHitBadge}
-              </Badge>
+              </span>
             )}
+
             {typeof creditsCharged === "number" && !cacheHit && (
-              <Badge variant="secondary">
+              <span className="inline-flex items-center rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-medium text-white/80">
                 {creditsCharged === 0
                   ? t.player.freeLabel
                   : t.player.creditsLabel(creditsCharged)}
-              </Badge>
+              </span>
             )}
           </div>
         </div>
       )}
 
       <div className="flex items-center gap-3.5">
+        {/* Tactile Play / Pause Control */}
         <div className="relative shrink-0">
           {isPlaying && (
             <span
               aria-hidden="true"
-              className="voxora-sonic-ring pointer-events-none absolute inset-0 rounded-full border border-teal-600/50"
+              className={cn(
+                "voxora-sonic-ring pointer-events-none absolute inset-0 rounded-full border",
+                isDarkDeck ? "border-teal-300/60" : "border-teal-600/50"
+              )}
             />
           )}
-          <Button
+          <button
             type="button"
-            size="icon"
-            variant="default"
             onClick={() => void togglePlay()}
             aria-label={isPlaying ? "Pause audio" : "Play audio"}
-            className="relative h-10 w-10 rounded-full shadow-xs"
+            className={cn(
+              "relative flex items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer",
+              isDarkDeck
+                ? "h-11 w-11 bg-teal-400 text-[#071514] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_16px_-2px_rgba(45,212,191,0.48)] hover:bg-teal-300"
+                : "h-9 w-9 bg-[#0e1b1a] text-white shadow-xs hover:bg-[#162b29]"
+            )}
           >
             {isPlaying ? (
               <Pause className="h-4 w-4 fill-current" />
             ) : (
               <Play className="h-4 w-4 translate-x-[1px] fill-current" />
             )}
-          </Button>
+          </button>
         </div>
 
-        {/* Precision Acoustic Waveform Scrubber with Playhead */}
-        <div className="flex-1 min-w-0">
+        {/* Precision Interactive Acoustic Waveform Scrubber */}
+        <div className="min-w-0 flex-1">
           <div
             role="slider"
             tabIndex={0}
@@ -242,30 +258,84 @@ export function AudioPlayer({
               const rect = e.currentTarget.getBoundingClientRect();
               handleSeek((e.clientX - rect.left) / rect.width);
             }}
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const r = Math.max(
+                0,
+                Math.min(1, (e.clientX - rect.left) / rect.width)
+              );
+              setHoverRatio(r);
+            }}
+            onMouseLeave={() => setHoverRatio(null)}
             onKeyDown={(e) => {
               if (e.key === "ArrowRight") handleSeek(progressRatio + 0.05);
               if (e.key === "ArrowLeft") handleSeek(progressRatio - 0.05);
             }}
-            className="group relative flex h-11 cursor-pointer items-center gap-[3px] rounded-xl bg-stone-50/90 px-2.5 ring-1 ring-stone-200/70 transition-colors hover:bg-stone-100/70"
+            className={cn(
+              "group relative flex cursor-pointer items-center gap-[2.5px] rounded-xl px-3 transition-colors",
+              isDarkDeck
+                ? "h-12 bg-black/35 ring-1 ring-white/[0.08] hover:ring-white/[0.15]"
+                : "h-10 bg-white ring-1 ring-[#e2e6e2] hover:ring-[#cbd2cc]"
+            )}
           >
-            {/* Subtle acoustic center axis */}
+            {/* Subtle center axis */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-2.5 top-1/2 h-px -translate-y-1/2 bg-stone-200/70"
+              className={cn(
+                "pointer-events-none absolute inset-x-3 top-1/2 h-px -translate-y-1/2",
+                isDarkDeck ? "bg-white/[0.08]" : "bg-[#e7ebe7]"
+              )}
             />
 
-            {/* Precision playhead hairline */}
+            {/* Hover scrub precision hairline & timestamp */}
+            {hoverRatio !== null && (
+              <>
+                <span
+                  aria-hidden="true"
+                  style={{ left: `${hoverRatio * 100}%` }}
+                  className={cn(
+                    "pointer-events-none absolute top-1.5 bottom-1.5 z-10 w-px",
+                    isDarkDeck ? "bg-white/40" : "bg-[#0e1413]/30"
+                  )}
+                />
+                {duration > 0 && (
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      left: `clamp(16px, ${hoverRatio * 100}%, calc(100% - 16px))`,
+                    }}
+                    className={cn(
+                      "pointer-events-none absolute -top-6 z-20 -translate-x-1/2 rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums shadow-xs",
+                      isDarkDeck
+                        ? "bg-white text-[#0b1313]"
+                        : "bg-[#0e1413] text-white"
+                    )}
+                  >
+                    {formatTime(hoverRatio * duration)}
+                  </span>
+                )}
+              </>
+            )}
+
+            {/* Active playhead hairline */}
             {duration > 0 && (
               <span
                 aria-hidden="true"
-                style={{ left: `calc(${Math.min(100, Math.max(0, progressRatio * 100))}% )` }}
-                className="pointer-events-none absolute top-1.5 bottom-1.5 z-10 w-[1.5px] rounded-full bg-teal-600/90 transition-[left] duration-100"
+                style={{
+                  left: `${Math.min(100, Math.max(0, progressRatio * 100))}%`,
+                }}
+                className={cn(
+                  "pointer-events-none absolute top-1.5 bottom-1.5 z-10 w-[1.5px] rounded-full transition-[left] duration-100",
+                  isDarkDeck ? "bg-teal-300" : "bg-teal-700"
+                )}
               />
             )}
 
             {bars.map((height, idx) => {
               const barProgress = (idx + 0.5) / bars.length;
               const isPlayed = barProgress <= progressRatio;
+              const isHovered =
+                hoverRatio !== null && barProgress <= hoverRatio && !isPlayed;
               const isNearPlayhead =
                 isPlaying && Math.abs(idx - activeBarIndex) <= 2;
 
@@ -280,17 +350,41 @@ export function AudioPlayer({
                   }}
                   className={cn(
                     "relative z-[1] flex-1 rounded-full transition-colors duration-150",
-                    isPlayed
-                      ? "bg-teal-700"
-                      : "bg-stone-300/85 group-hover:bg-stone-400/75",
-                    isNearPlayhead && "voxora-eq-bar bg-teal-500"
+                    isDarkDeck
+                      ? isPlayed
+                        ? "bg-teal-400"
+                        : isHovered
+                          ? "bg-white/45"
+                          : "bg-white/20 group-hover:bg-white/28"
+                      : isPlayed
+                        ? "bg-teal-700"
+                        : isHovered
+                          ? "bg-teal-600/35"
+                          : "bg-[#d2d7d2] group-hover:bg-[#bec5bf]",
+                    isNearPlayhead &&
+                      (isDarkDeck
+                        ? "voxora-eq-bar bg-teal-200"
+                        : "voxora-eq-bar bg-teal-500")
                   )}
                 />
               );
             })}
           </div>
-          <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums text-stone-500">
-            <span className={cn(isPlaying && "font-medium text-teal-800")}>
+
+          <div
+            className={cn(
+              "mt-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums",
+              isDarkDeck ? "text-white/45" : "text-[#6c7875]"
+            )}
+          >
+            <span
+              className={cn(
+                isPlaying &&
+                  (isDarkDeck
+                    ? "font-medium text-teal-300"
+                    : "font-medium text-teal-800")
+              )}
+            >
               {formatTime(currentTime)}
             </span>
             <span>{formatTime(duration)}</span>
@@ -298,11 +392,16 @@ export function AudioPlayer({
         </div>
 
         {/* Speed, Mute & MP3 Download */}
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={cycleRate}
-            className="rounded-md border border-stone-200 bg-white px-2 py-1 font-mono text-[11px] font-medium text-stone-700 hover:bg-stone-100 cursor-pointer"
+            className={cn(
+              "h-8 rounded-lg border px-2 font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer",
+              isDarkDeck
+                ? "border-white/12 bg-white/[0.06] text-white/80 hover:bg-white/[0.12] hover:text-white"
+                : "border-[#dfe3de] bg-white text-[#2e3835] hover:bg-[#f0f2ef]"
+            )}
             title="Playback speed"
           >
             {playbackRate}x
@@ -311,7 +410,12 @@ export function AudioPlayer({
           <button
             type="button"
             onClick={toggleMute}
-            className="hidden sm:flex h-8 w-8 items-center justify-center rounded-md text-stone-600 hover:bg-stone-200/70 hover:text-stone-900 cursor-pointer"
+            className={cn(
+              "hidden sm:flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer",
+              isDarkDeck
+                ? "text-white/65 hover:bg-white/10 hover:text-white"
+                : "text-[#576360] hover:bg-[#e8ece8] hover:text-[#0e1413]"
+            )}
             aria-label={isMuted ? "Unmute" : "Mute"}
           >
             {isMuted ? (
@@ -326,7 +430,12 @@ export function AudioPlayer({
             download={downloadFileName}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-800 shadow-2xs transition-colors hover:bg-stone-100"
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-all",
+              isDarkDeck
+                ? "bg-white text-[#0b1313] shadow-xs hover:bg-teal-50"
+                : "border border-[#d5dad5] bg-white text-[#1a2220] shadow-2xs hover:bg-[#f0f2ef]"
+            )}
             title={t.player.downloadMp3}
           >
             <Download className="h-3.5 w-3.5" />

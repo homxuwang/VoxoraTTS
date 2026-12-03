@@ -55,21 +55,21 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Masthead */}
-      <header className="mb-10 border-b border-stone-200/90 pb-8">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50/80 px-3 py-1 text-xs font-medium text-teal-900">
-          <BookOpen className="h-3.5 w-3.5 text-teal-700" />
+      <header className="mb-10 border-b border-[#e3e6e2] pb-8">
+        <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-teal-700">
+          <BookOpen className="h-3.5 w-3.5" />
           <span>
             {locale === "zh"
               ? "每日更新 · AI 语音合成模型评测与实战专栏"
-              : "Daily TTS Journal · Model Reviews, Benchmarks & Voice Workflows"}
+              : "Daily TTS Journal · Model Reviews & Voice Workflows"}
           </span>
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight text-stone-950 sm:text-4xl">
+        </p>
+        <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-[#0e1413] sm:text-4xl">
           {locale === "zh"
             ? "VoxoraTTS 语音博客"
             : "VoxoraTTS Blog & Model Library"}
         </h1>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-stone-600">
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#55615e]">
           {locale === "zh"
             ? "每天更新一篇高质量 AI 文字转语音（TTS）深度文章：拆解 Chirp 3: HD、小米 MiMo-V2.5-TTS、BreezeBlue v2、Kokoro-82M、CosyVoice 等主流模型，分享高完播配音工作流与音色选择技巧。"
             : "Fresh daily deep dives into AI Text-to-Speech models—comparing Chirp 3: HD, Xiaomi MiMo-V2.5-TTS, BreezeBlue v2, Kokoro-82M, CosyVoice, and practical creator workflows."}
@@ -85,10 +85,10 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
                   type="button"
                   onClick={() => setCategory(key)}
                   className={cn(
-                    "rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                    "rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer",
                     category === key
-                      ? "bg-teal-800 text-white shadow-2xs"
-                      : "border border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50"
+                      ? "bg-[#0e1b1a] text-white shadow-2xs"
+                      : "border border-[#dfe3de] bg-white text-[#525e5b] hover:border-[#c6cdc7] hover:text-[#0e1413]"
                   )}
                 >
                   {CATEGORY_LABELS[key][locale]}
@@ -98,7 +98,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#85918e]" />
             <input
               type="search"
               value={query}
@@ -108,7 +108,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
                   ? "搜索模型或关键词，如 Chirp / MiMo..."
                   : "Search models, e.g. Chirp, Kokoro..."
               }
-              className="w-full rounded-lg border border-stone-200 bg-white py-1.5 pl-8 pr-3 text-xs text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+              className="w-full rounded-xl border border-[#dfe3de] bg-white py-2 pl-8.5 pr-3 text-xs text-[#0e1413] placeholder:text-[#8f9b98] transition-all focus:border-teal-700/75 focus:outline-none focus:ring-3 focus:ring-teal-700/10"
             />
           </div>
         </div>
@@ -116,21 +116,21 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
 
       {/* Featured Latest Post */}
       {featured && (
-        <article className="mb-10 overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs transition-shadow hover:shadow-md">
-          <Link href={`/blog/${featured.slug}`} className="block p-6 sm:p-8">
-            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-stone-500">
-              <span className="inline-flex items-center gap-1 rounded-full bg-teal-800 px-2.5 py-0.5 font-medium text-white">
+        <article className="studio-card-interactive mb-10 overflow-hidden rounded-2xl">
+          <Link href={`/blog/${featured.slug}`} className="group block p-6 sm:p-8">
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-[#697572]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#0e1b1a] px-2.5 py-0.5 font-medium text-teal-300">
                 <Sparkles className="h-3 w-3" />
                 {locale === "zh" ? "最新推荐" : "Latest"}
               </span>
-              <span className="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 font-medium text-stone-700">
+              <span className="rounded-full border border-[#e3e6e2] bg-[#f6f8f6] px-2.5 py-0.5 font-medium text-[#3b4744]">
                 {CATEGORY_LABELS[featured.category][locale]}
               </span>
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-1 font-mono text-[11px]">
                 <Calendar className="h-3.5 w-3.5" />
                 {featured.publishedAt}
               </span>
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-1 font-mono text-[11px]">
                 <Clock className="h-3.5 w-3.5" />
                 {locale === "zh"
                   ? `${featured.readingMinutes} 分钟阅读`
@@ -138,10 +138,10 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
               </span>
             </div>
 
-            <h2 className="text-2xl font-bold tracking-tight text-stone-950 sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#0e1413] transition-colors group-hover:text-teal-800 sm:text-3xl">
               {(locale === "zh" ? featured.zh : featured.en).title}
             </h2>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-stone-600 sm:text-base">
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#55615e] sm:text-base">
               {(locale === "zh" ? featured.zh : featured.en).excerpt}
             </p>
 
@@ -150,15 +150,15 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
                 {featured.tags.slice(0, 5).map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600"
+                    className="rounded-md bg-[#eff2ef] px-2 py-0.5 text-[11px] font-medium text-[#55615e]"
                   >
                     #{tag}
                   </span>
                 ))}
               </div>
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-800">
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0e1413] transition-colors group-hover:text-teal-800">
                 {locale === "zh" ? "阅读全文" : "Read article"}
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </span>
             </div>
           </Link>
@@ -173,18 +173,18 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
             return (
               <article
                 key={post.slug}
-                className="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-6 shadow-2xs transition-all hover:border-teal-700/40 hover:shadow-sm"
+                className="studio-card-interactive flex flex-col justify-between rounded-2xl p-6"
               >
                 <div>
-                  <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-stone-500">
-                    <span className="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 font-medium text-stone-700">
+                  <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-[#697572]">
+                    <span className="rounded-full border border-[#e3e6e2] bg-[#f6f8f6] px-2.5 py-0.5 font-medium text-[#3b4744]">
                       {CATEGORY_LABELS[post.category][locale]}
                     </span>
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px]">
                       <Calendar className="h-3 w-3" />
                       {post.publishedAt}
                     </span>
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px]">
                       <Clock className="h-3 w-3" />
                       {locale === "zh"
                         ? `${post.readingMinutes} 分钟`
@@ -193,21 +193,21 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
                   </div>
 
                   <Link href={`/blog/${post.slug}`} className="group block">
-                    <h2 className="text-lg font-bold leading-snug text-stone-950 transition-colors group-hover:text-teal-800">
+                    <h2 className="text-lg font-bold leading-snug tracking-[-0.015em] text-[#0e1413] transition-colors group-hover:text-teal-800">
                       {loc.title}
                     </h2>
-                    <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-stone-600">
+                    <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#55615e]">
                       {loc.excerpt}
                     </p>
                   </Link>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-4">
+                <div className="mt-5 flex items-center justify-between border-t border-[#eaede9] pt-4">
                   <div className="flex flex-wrap gap-1.5">
                     {post.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] text-stone-600"
+                        className="rounded-md bg-[#eff2ef] px-2 py-0.5 text-[11px] text-[#55615e]"
                       >
                         {tag}
                       </span>
@@ -215,10 +215,10 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
                   </div>
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-teal-800 hover:text-teal-950"
+                    className="group inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#0e1413] transition-colors hover:text-teal-800"
                   >
                     {locale === "zh" ? "阅读" : "Read"}
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </Link>
                 </div>
               </article>
@@ -226,27 +226,27 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
           })}
         </div>
       ) : !featured ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-white/70 p-10 text-center text-sm text-stone-500">
+        <div className="rounded-2xl border border-dashed border-[#cfd5cf] bg-white/70 p-10 text-center text-sm text-[#636f6c]">
           {locale === "zh"
             ? "没有找到匹配的 TTS 文章，换个关键词试试吧。"
             : "No matching TTS articles found. Try another keyword."}
         </div>
       ) : null}
 
-      {/* Bottom Studio Conversion Banner */}
-      <section className="mt-12 rounded-2xl border border-teal-800/15 bg-gradient-to-br from-teal-900 to-teal-800 p-6 text-white sm:p-8">
+      {/* Bottom Machined Obsidian Studio Conversion Banner */}
+      <section className="studio-console mt-12 rounded-2xl p-6 text-white sm:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-100">
-              <Volume2 className="h-4 w-4" />
+            <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-teal-300">
+              <Volume2 className="h-3.5 w-3.5" />
               <span>VoxoraTTS Studio</span>
             </div>
-            <h2 className="mt-1.5 text-xl font-bold tracking-tight sm:text-2xl">
+            <h2 className="mt-2 text-xl font-bold tracking-[-0.025em] sm:text-2xl">
               {locale === "zh"
                 ? "看完评测想亲自试听？立即免费生成你的第一段 AI 配音"
                 : "Ready to hear the difference? Try these TTS models live for free"}
             </h2>
-            <p className="mt-1.5 max-w-2xl text-sm text-teal-100/90">
+            <p className="mt-1.5 max-w-2xl text-sm text-white/65">
               {locale === "zh"
                 ? "免费试听 Google Chirp 3: HD、Neural2、WaveNet；免费注册再送 100 积分体验小米 MiMo-V2.5-TTS 与 BreezeBlue v2。"
                 : "Synthesize free with Google Chirp 3: HD, Neural2, and WaveNet—or register free for 100 trial credits on MiMo-V2.5-TTS & BreezeBlue v2."}
@@ -254,10 +254,10 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
           </div>
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-teal-950 shadow-xs transition-colors hover:bg-stone-100"
+            className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-400 px-5 py-3 text-sm font-semibold text-[#071514] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_24px_-8px_rgba(45,212,191,0.5)] transition-all hover:bg-teal-300"
           >
-            {locale === "zh" ? "打开语音工作室" : "Open Voice Studio"}
-            <ArrowRight className="h-4 w-4" />
+            <span>{locale === "zh" ? "打开语音工作室" : "Open Voice Studio"}</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
         </div>
       </section>

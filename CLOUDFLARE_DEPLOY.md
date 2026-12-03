@@ -33,7 +33,7 @@
 | `GOOGLE_TTS_API_KEYS` | 推荐 | 逗号分隔的 Google Cloud API Keys（用于免费语音合成；也支持 `GOOGLE_APPLICATION_CREDENTIALS_JSON_1..3`） |
 | `TURNSTILE_SECRET_KEY` | 可选 | Cloudflare Turnstile 防刷私钥（对应公开变量 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`） |
 | `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | 可选 | Google 一键登录 |
-| `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` | 可选 | GitHub 一键登录 |
+| `GH_OAUTH_CLIENT_ID` / `GH_OAUTH_CLIENT_SECRET` | 可选 | GitHub 一键登录（GitHub 禁止自定义 Secret 以 `GITHUB_` 开头，工作流会自动映射为 Cloudflare 里的 `GITHUB_OAUTH_*`） |
 | `EMAIL_FROM` + `RESEND_API_KEY`（或 `CLOUDFLARE_EMAIL_API_TOKEN`） | 可选 | 邮箱注册 6 位验证码发信 |
 | `OPENSOURCE_TTS_BASE_URLS` / `OPENSOURCE_TTS_API_KEY` | 可选 | 免费海量版自建开源 TTS 兜底 |
 | `MIMO_API_KEYS` / `BREEZE_API_KEYS` | 可选 | 收费模型密钥（支持逗号分隔多账户均流） |

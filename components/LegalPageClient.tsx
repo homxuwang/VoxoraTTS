@@ -85,7 +85,7 @@ const PRIVACY_CONTENT: Record<
       {
         heading: "7. 隐私政策的更新与联系方式",
         paragraphs: [
-          "我们可能会随着业务发展与法规变化适时更新本隐私政策，更新后将在本页面公布并标注最新日期。如对本政策有任何疑问，请通过项目主页（https://github.com/homxuwang/VoxoraTTS）提交 Issue 或联系站点管理员。",
+          "我们可能会随着业务发展与法规变化适时更新本隐私政策，更新后将在本页面公布并标注最新日期。如对本政策有任何疑问、数据删除请求或功能反馈，请发送邮件至官方支持邮箱 support@voxoratts.com，或通过项目主页（https://github.com/homxuwang/VoxoraTTS）联系我们。",
         ],
       },
     ],
@@ -150,7 +150,7 @@ const PRIVACY_CONTENT: Record<
       {
         heading: "6. Your Rights & Contact",
         paragraphs: [
-          "You may request access to, correction of, or deletion of your account data at any time. For privacy inquiries or deletion requests, please contact us via https://github.com/homxuwang/VoxoraTTS or the site administrator.",
+          "You may request access to, correction of, or deletion of your account data at any time. For privacy inquiries, support, or deletion requests, please email us at support@voxoratts.com or reach out via https://github.com/homxuwang/VoxoraTTS.",
         ],
       },
     ],
@@ -364,6 +364,29 @@ export function LegalPageClient({ type }: { type: "privacy" | "terms" }) {
               )}
             </section>
           ))}
+        </div>
+        <div className="mt-8 border-t border-stone-200/80 pt-6 text-xs text-stone-600">
+          {isZh ? (
+            <>
+              官方支持与反馈邮箱：{" "}
+              <a
+                href="mailto:support@voxoratts.com?subject=VoxoraTTS%20%E6%94%AF%E6%8C%81%E4%B8%8E%E5%8F%8D%E9%A6%88"
+                className="font-mono font-semibold text-teal-800 underline underline-offset-2 hover:text-teal-950"
+              >
+                support@voxoratts.com
+              </a>
+            </>
+          ) : (
+            <>
+              Official support & feedback email:{" "}
+              <a
+                href="mailto:support@voxoratts.com?subject=VoxoraTTS%20Support%20%26%20Feedback"
+                className="font-mono font-semibold text-teal-800 underline underline-offset-2 hover:text-teal-950"
+              >
+                support@voxoratts.com
+              </a>
+            </>
+          )}
         </div>
       </article>
     </div>

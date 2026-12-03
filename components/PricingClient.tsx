@@ -423,6 +423,32 @@ export function PricingClient() {
           </div>
         </div>
       </div>
+
+      {/* Official Support & Feedback Contact */}
+      <div className="mt-10 rounded-2xl border border-stone-200/90 bg-white px-5 py-4 text-center text-xs text-stone-600">
+        {isZh ? (
+          <>
+            对账单、退订、发票或产品功能有任何问题与建议？欢迎联系官方支持邮箱：{" "}
+            <a
+              href="mailto:support@voxoratts.com?subject=VoxoraTTS%20%E8%B4%A6%E5%8D%95%E4%B8%8E%E5%8F%8D%E9%A6%88"
+              className="font-mono font-semibold text-teal-800 underline underline-offset-2 hover:text-teal-950"
+            >
+              support@voxoratts.com
+            </a>
+          </>
+        ) : (
+          <>
+            Questions about billing, invoices, or feature feedback? Contact our
+            official support email:{" "}
+            <a
+              href="mailto:support@voxoratts.com?subject=VoxoraTTS%20Support%20%26%20Feedback"
+              className="font-mono font-semibold text-teal-800 underline underline-offset-2 hover:text-teal-950"
+            >
+              support@voxoratts.com
+            </a>
+          </>
+        )}
+      </div>
     </div>
   );
 }

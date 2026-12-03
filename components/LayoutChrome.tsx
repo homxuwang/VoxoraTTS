@@ -1,8 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { Check, Copy, Mail } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 import { VoxoraLogoMark } from "./VoxoraLogo";
+
+const SUPPORT_EMAIL = "support@voxoratts.com";
 
 export function PreviewBanner({ show }: { show: boolean }) {
   const { t } = useLanguage();
@@ -25,7 +29,19 @@ export function PreviewBanner({ show }: { show: boolean }) {
 }
 
 export function SiteFooter() {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
+  const isZh = locale === "zh";
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SUPPORT_EMAIL);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
 
   return (
     <footer className="mt-16 border-t border-stone-200/80 bg-white/60">
@@ -64,6 +80,36 @@ export function SiteFooter() {
           <Link href="/terms" className="hover:text-stone-900">
             {t.footer.terms}
           </Link>
+          <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-stone-700 shadow-2xs">
+            <a
+              href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+                isZh ? "VoxoraTTS 意见反馈与支持" : "VoxoraTTS Feedback & Support"
+              )}`}
+              title={
+                isZh
+                  ? "发送邮件到官方反馈邮箱"
+                  : "Send feedback to official support email"
+              }
+              className="inline-flex items-center gap-1.5 font-medium text-stone-700 transition-colors hover:text-teal-800"
+            >
+              <Mail className="h-3.5 w-3.5 text-teal-700" />
+              <span>{isZh ? "反馈：" : "Support: "}</span>
+              <span className="font-mono text-[11px]">{SUPPORT_EMAIL}</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => void handleCopyEmail()}
+              title={isZh ? "复制邮箱地址" : "Copy email address"}
+              aria-label={isZh ? "复制官方反馈邮箱" : "Copy support email"}
+              className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded text-stone-400 transition-colors hover:text-stone-800 cursor-pointer"
+            >
+              {copiedEmail ? (
+                <Check className="h-3 w-3 text-emerald-600" />
+              ) : (
+                <Copy className="h-3 w-3" />
+              )}
+            </button>
+          </span>
           <a
             href="https://github.com/homxuwang/VoxoraTTS"
             target="_blank"

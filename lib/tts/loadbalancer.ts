@@ -1,3 +1,4 @@
+import { notifyApiError } from "@/lib/alerts";
 import {
   getAccountUsageMap,
   markAccountCooldown,
@@ -118,6 +119,17 @@ export async function runWithBalancedAccounts<TAccount extends BalancedAccount, 
       console.warn(
         `[loadbalancer] ${provider}/${bucket} account "${account.id}" failed (${errMsg.slice(0, 160)}); failing over if another account is available.`
       );
+
+      if (ordered.length > 1) {
+        notifyApiError({
+          source: "loadbalancer/failover",
+          provider,
+          severity: "warning",
+          accountId: account.id,
+          error: err,
+          metadata: { bucket, totalAccounts: ordered.length },
+        });
+      }
     }
   }
 

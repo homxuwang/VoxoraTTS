@@ -1,6 +1,7 @@
 import { BreezeBlueClient } from "@breeze.blue/sdk";
 import { createHash, randomUUID } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { notifyApiError } from "@/lib/alerts";
 import { getCloudflareBindings } from "@/lib/cloudflare";
 import { getVoicePreviewFromR2, saveVoicePreviewToR2 } from "@/lib/r2";
 import { getClientIp } from "@/lib/ratelimit";
@@ -80,7 +81,7 @@ async function resolvePreviewTarget(
         timeout: 10_000,
       });
       const liveVoice = await client.voices.get(voiceId);
-      const langCode = String(liveVoice.languageCode || "en-US");
+      const langCode = String(liveVoice.languageCode || "en");
       const lower = langCode.toLowerCase();
       const sampleText = lower.startsWith("zh")
         ? "你好，这是一段高表现力情感语音试听，支持自由控制语气与停顿。"
@@ -112,8 +113,9 @@ async function resolvePreviewTarget(
  * Serves an authentic MP3 preview synthesized by the EXACT model & voiceId labeled
  * in the catalog—never a mismatched browser OS fallback voice.
  *
- * Previews are permanently cached in Cloudflare R2 (`tts/previews/v1/`) so each
- * voice is synthesized only once across all visitors.
+ * ALL previews (Google, MiMo, and BreezeBlue—including official catalog previewUrls)
+ * are permanently cached in Cloudflare R2 (`tts/previews/v1/`) so every voice is
+ * fetched or synthesized only ONCE across all visitors with zero wasted model quota.
  */
 export async function GET(request: NextRequest) {
   const voiceId = request.nextUrl.searchParams.get("voiceId")?.trim();
@@ -132,38 +134,9 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // If the voice carries a direct official HTTPS preview URL, proxy its audio bytes
-  // server-side (avoids cross-origin CORS failures when fetched via fetch()) with
-  // graceful fallback to R2 cache / live synthesis if the remote URL fails.
-  if (voice.previewUrl && /^https?:\/\//i.test(voice.previewUrl)) {
-    try {
-      const upstream = await fetch(voice.previewUrl);
-      if (upstream.ok) {
-        const audioBytes = await upstream.arrayBuffer();
-        if (audioBytes.byteLength > 0) {
-          return new NextResponse(audioBytes, {
-            status: 200,
-            headers: {
-              "Content-Type":
-                upstream.headers.get("content-type") || "audio/mpeg",
-              "Cache-Control": "public, max-age=604800, s-maxage=2592000",
-              "X-Preview-Cache": "UPSTREAM",
-              "X-Preview-Voice": encodeURIComponent(voice.id),
-            },
-          });
-        }
-      }
-    } catch (proxyErr) {
-      console.warn(
-        `[api/voices/preview] Official previewUrl fetch failed for ${voice.id}, falling back to synthesis:`,
-        proxyErr
-      );
-    }
-  }
-
   const previewKey = buildPreviewR2Key(voice.id, voice.sampleText);
 
-  // 1. Check permanent Cloudflare R2 preview cache (0 API cost, instant)
+  // 1. ALWAYS check permanent Cloudflare R2 preview cache FIRST (0 API cost, instant)
   try {
     const cached = await getVoicePreviewFromR2(previewKey);
     if (cached && cached.body.byteLength > 0) {
@@ -181,7 +154,50 @@ export async function GET(request: NextRequest) {
     console.warn("[api/voices/preview] R2 read warning:", err);
   }
 
-  // 2. Gentle IP rate limit on uncached preview generation
+  // 2. If the voice carries an official HTTPS preview URL (e.g. BreezeBlue live catalog),
+  //    download it ONCE and persist it permanently into Cloudflare R2 so future requests
+  //    serve straight from R2 with zero external dependency or model calls.
+  if (voice.previewUrl && /^https?:\/\//i.test(voice.previewUrl)) {
+    try {
+      const upstream = await fetch(voice.previewUrl);
+      if (upstream.ok) {
+        const audioBytes = await upstream.arrayBuffer();
+        const contentType =
+          upstream.headers.get("content-type") || "audio/mpeg";
+        if (audioBytes.byteLength > 0) {
+          try {
+            await saveVoicePreviewToR2(
+              previewKey,
+              Buffer.from(audioBytes),
+              contentType
+            );
+          } catch (saveErr) {
+            console.warn(
+              "[api/voices/preview] R2 save warning (upstream previewUrl):",
+              saveErr
+            );
+          }
+
+          return new NextResponse(audioBytes, {
+            status: 200,
+            headers: {
+              "Content-Type": contentType,
+              "Cache-Control": "public, max-age=604800, s-maxage=2592000",
+              "X-Preview-Cache": "MISS-UPSTREAM",
+              "X-Preview-Voice": encodeURIComponent(voice.id),
+            },
+          });
+        }
+      }
+    } catch (proxyErr) {
+      console.warn(
+        `[api/voices/preview] Official previewUrl fetch failed for ${voice.id}, falling back to synthesis:`,
+        proxyErr
+      );
+    }
+  }
+
+  // 3. Gentle IP rate limit on uncached preview synthesis
   const ip = getClientIp(request.headers);
   const allowed = await checkPreviewMissRateLimit(ip);
   if (!allowed) {
@@ -191,7 +207,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // 3. Synthesize the authentic voice sample using the EXACT labeled provider & voiceId
+  // 4. Synthesize the authentic voice sample ONCE using the EXACT labeled provider & voiceId
   try {
     const ttsProvider = getTTSProvider(voice.provider);
     const result = await ttsProvider.synthesize({
@@ -211,7 +227,7 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    // Persist permanently to R2 so all future users hear this exact sample instantly
+    // Persist permanently to R2 so all future visitors hear this exact sample instantly
     try {
       await saveVoicePreviewToR2(previewKey, result.audioBuffer, result.contentType);
     } catch (saveErr) {
@@ -236,6 +252,17 @@ export async function GET(request: NextRequest) {
     const message =
       error instanceof Error ? error.message : "Failed to synthesize voice preview.";
     console.error(`[api/voices/preview] Failed for ${voice.id}:`, message);
+    notifyApiError({
+      source: "/api/voices/preview",
+      provider: voice.provider,
+      voiceId: voice.id,
+      statusCode: 502,
+      error,
+      metadata: {
+        voiceName: voice.name,
+        languageCode: voice.languageCode,
+      },
+    });
     return NextResponse.json(
       {
         error: `Preview unavailable for ${voice.name}: ${message}`,

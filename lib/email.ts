@@ -80,17 +80,32 @@ function buildOtpEmailContent(code: string, expiresMinutes: number) {
   return { subject, text, html };
 }
 
+export interface SendTransactionalEmailParams {
+  to: string | string[];
+  subject: string;
+  text: string;
+  html: string;
+}
+
 /**
- * Dispatches a 6-digit registration OTP email using Cloudflare Email Service
+ * Dispatches a transactional email using Cloudflare Email Service
  * (Workers Binding or REST API) or Resend HTTP API.
  */
-export async function sendVerificationCodeEmail({
+export async function sendTransactionalEmail({
   to,
-  code,
-  expiresMinutes = 10,
-}: SendOtpEmailParams): Promise<{ provider: EmailProviderType }> {
+  subject,
+  text,
+  html,
+}: SendTransactionalEmailParams): Promise<{ provider: EmailProviderType }> {
   const provider = await detectEmailProvider();
-  const { subject, text, html } = buildOtpEmailContent(code, expiresMinutes);
+  const recipients = (Array.isArray(to) ? to : [to])
+    .map((addr) => addr.trim())
+    .filter(Boolean);
+
+  if (recipients.length === 0) {
+    throw new Error("At least one recipient email address is required.");
+  }
+
   const from =
     process.env.EMAIL_FROM?.trim() || "VoxoraTTS <onboarding@resend.dev>";
 
@@ -101,7 +116,7 @@ export async function sendVerificationCodeEmail({
     }
     await bindings.EMAIL.send({
       from,
-      to,
+      to: recipients.length === 1 ? recipients[0] : recipients,
       subject,
       html,
       text,
@@ -123,7 +138,7 @@ export async function sendVerificationCodeEmail({
         },
         body: JSON.stringify({
           from,
-          to: [to],
+          to: recipients,
           subject,
           html,
           text,
@@ -151,7 +166,7 @@ export async function sendVerificationCodeEmail({
       },
       body: JSON.stringify({
         from,
-        to: [to],
+        to: recipients,
         subject,
         html,
         text,
@@ -171,4 +186,17 @@ export async function sendVerificationCodeEmail({
   throw new Error(
     "No email delivery provider configured. Configure Cloudflare Email Service (EMAIL binding / CLOUDFLARE_EMAIL_API_TOKEN + EMAIL_FROM) or RESEND_API_KEY."
   );
+}
+
+/**
+ * Dispatches a 6-digit registration OTP email using Cloudflare Email Service
+ * (Workers Binding or REST API) or Resend HTTP API.
+ */
+export async function sendVerificationCodeEmail({
+  to,
+  code,
+  expiresMinutes = 10,
+}: SendOtpEmailParams): Promise<{ provider: EmailProviderType }> {
+  const { subject, text, html } = buildOtpEmailContent(code, expiresMinutes);
+  return sendTransactionalEmail({ to, subject, text, html });
 }

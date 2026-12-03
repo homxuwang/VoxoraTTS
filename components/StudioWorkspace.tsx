@@ -472,28 +472,17 @@ export function StudioWorkspace() {
         return;
       }
 
-      // Production Cloudflare Workers mode: ALWAYS play the authentic audio from the exact model & voiceId
+      // Production Cloudflare Workers mode: ALWAYS serve through our permanent R2-cached
+      // /api/voices/preview endpoint (zero repeated upstream model/CDN calls across all visitors)
       try {
-        // 1. Direct official HTTPS preview URL (e.g. BreezeBlue live catalog voices)
-        if (voice.previewUrl && /^https?:\/\//i.test(voice.previewUrl)) {
-          try {
-            setPreviewLoadingVoiceId(voice.id);
-            await playAudioUrl(voice.previewUrl);
-            return;
-          } catch {
-            if (previewRequestIdRef.current !== requestId) return;
-            // Fall through to /api/voices/preview server proxy & synthesis
-          }
-        }
-
-        // 2. Instant in-memory session cache hit
+        // 1. Instant in-memory session cache hit
         const cachedBlobUrl = previewBlobCacheRef.current.get(voice.id);
         if (cachedBlobUrl) {
           await playAudioUrl(cachedBlobUrl);
           return;
         }
 
-        // 3. Fetch authentic server-synthesized MP3 (permanently cached in Cloudflare R2)
+        // 2. Fetch authentic MP3 permanently cached in Cloudflare R2 (`tts/previews/v1/`)
         setPreviewLoadingVoiceId(voice.id);
         const controller = new AbortController();
         previewAbortRef.current = controller;

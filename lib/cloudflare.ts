@@ -87,3 +87,29 @@ export async function getCloudflareBindings(): Promise<VoxoraCloudflareEnv | nul
     return null;
   }
 }
+
+/**
+ * Schedules a non-blocking background task on Cloudflare Workers via `ctx.waitUntil`
+ * so alert emails / telemetry finish reliably after the HTTP response is returned.
+ * Falls back to awaiting/catching safely outside Workers.
+ */
+export async function runInBackground(task: Promise<unknown>): Promise<void> {
+  const safeTask = task.catch((err) => {
+    console.warn("[cloudflare] Background task error:", err);
+  });
+
+  if (process.env.GITHUB_PAGES !== "true") {
+    try {
+      const ctx = await getCloudflareContext({ async: true });
+      if (ctx?.ctx && typeof ctx.ctx.waitUntil === "function") {
+        ctx.ctx.waitUntil(safeTask);
+        return;
+      }
+    } catch {
+      // Fallback below when outside Cloudflare Workers runtime
+    }
+  }
+
+  await safeTask;
+}
+

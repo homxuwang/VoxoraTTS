@@ -1,5 +1,6 @@
 import { BreezeBlueClient } from "@breeze.blue/sdk";
 import { NextResponse } from "next/server";
+import { notifyApiError } from "@/lib/alerts";
 import { loadBreezeAccountPool } from "@/lib/tts/breeze";
 import { loadOpenSourceNodePool } from "@/lib/tts/opensource";
 import type { VoiceLanguageGroup, VoiceOption } from "@/lib/tts/types";
@@ -95,6 +96,13 @@ async function fetchLiveBreezeVoices(): Promise<VoiceOption[]> {
     if (voicesList.length === 0) {
       if (lastError) {
         console.error("[api/voices] All BreezeBlue search attempts failed:", lastError);
+        notifyApiError({
+          source: "/api/voices",
+          provider: "breeze",
+          severity: "warning",
+          error: lastError,
+          metadata: { note: "All live BreezeBlue voice catalog queries failed" },
+        });
       }
       return [];
     }

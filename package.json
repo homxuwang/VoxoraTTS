@@ -17,6 +17,7 @@
     "d1:migrate:local": "wrangler d1 migrations apply voxora-tts-db --local",
     "d1:migrate:remote": "wrangler d1 migrations apply voxora-tts-db --remote",
     "r2:lifecycle": "node scripts/r2-lifecycle.mjs",
+    "previews:prewarm": "node scripts/prewarm-previews.mjs",
     "blog:build": "node scripts/build-blog-index.mjs",
     "blog:publish": "node scripts/publish-daily-post.mjs",
     "start": "next start",

@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { notifyApiError } from "@/lib/alerts";
 import { getSessionProfile } from "@/lib/auth/session";
 import {
   computeTTSCacheHash,
@@ -323,6 +324,15 @@ export async function POST(request: NextRequest) {
         }
 
         console.error("[tts/generate] Credit deduction error:", deductError);
+        notifyApiError({
+          source: "/api/tts/generate",
+          provider: providerName,
+          severity: "critical",
+          voiceId,
+          statusCode: 500,
+          error: deductError,
+          metadata: { stage: "credit_deduction", jobId },
+        });
         return NextResponse.json(
           { error: "Unable to process credit balance. Please try again." },
           { status: 500 }
@@ -339,6 +349,15 @@ export async function POST(request: NextRequest) {
             `[tts/generate] CRITICAL: Refund failed for job ${jobId}:`,
             refundError
           );
+          notifyApiError({
+            source: "/api/tts/generate",
+            provider: providerName,
+            severity: "critical",
+            voiceId,
+            statusCode: 500,
+            error: refundError,
+            metadata: { stage: "credit_refund_failed", jobId, creditsRequired },
+          });
         }
       }
       await markTTSJobFailed(jobId, reason).catch(() => {});
@@ -352,6 +371,15 @@ export async function POST(request: NextRequest) {
         await handleFailureWithRefund(
           "BreezeBlue concurrency semaphore saturated"
         );
+        notifyApiError({
+          source: "/api/tts/generate",
+          provider: "breeze",
+          severity: "warning",
+          voiceId,
+          statusCode: 429,
+          error: "BreezeBlue concurrency semaphore saturated",
+          metadata: { jobId },
+        });
         return NextResponse.json(
           {
             error:
@@ -445,6 +473,19 @@ export async function POST(request: NextRequest) {
 
       console.error("[tts/generate] Synthesis/Upload error:", synthesisError);
       await handleFailureWithRefund(message);
+      notifyApiError({
+        source: "/api/tts/generate",
+        provider: providerName,
+        severity: "error",
+        voiceId,
+        statusCode: 502,
+        error: synthesisError,
+        metadata: {
+          jobId,
+          charCount: estimate.charCount,
+          refunded: creditsDeducted,
+        },
+      });
 
       return NextResponse.json(
         {
@@ -465,6 +506,13 @@ export async function POST(request: NextRequest) {
     }
   } catch (error) {
     console.error("[tts/generate] Unhandled error:", error);
+    notifyApiError({
+      source: "/api/tts/generate",
+      provider: "system",
+      severity: "critical",
+      statusCode: 500,
+      error,
+    });
     return NextResponse.json(
       { error: "Unexpected server error while generating audio." },
       { status: 500 }

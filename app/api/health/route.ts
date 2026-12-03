@@ -85,6 +85,9 @@ export async function GET() {
           process.env.GITHUB_OAUTH_CLIENT_SECRET
       ),
       emailOtpProvider,
+      apiErrorAlertEmail: Boolean(
+        process.env.ALERT_EMAIL?.trim() || process.env.ADMIN_ALERT_EMAIL?.trim()
+      ),
       cloudflareTurnstile: Boolean(
         process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY &&
           process.env.TURNSTILE_SECRET_KEY

@@ -1,6 +1,7 @@
 import { BreezeBlueClient } from "@breeze.blue/sdk";
 import { NextResponse } from "next/server";
 import { loadBreezeAccountPool } from "@/lib/tts/breeze";
+import { loadOpenSourceNodePool } from "@/lib/tts/opensource";
 import type { VoiceLanguageGroup, VoiceOption } from "@/lib/tts/types";
 import { VOICE_CATALOG } from "@/lib/tts/voices";
 
@@ -20,6 +21,28 @@ function inferLanguageGroup(code: string): VoiceLanguageGroup {
   if (lower.startsWith("ko")) return "ko";
   if (lower.startsWith("en")) return "en";
   return "eu";
+}
+
+function formatLanguageLabels(code: string): { en: string; zh: string } {
+  const lower = code.toLowerCase();
+  if (lower.startsWith("zh-tw") || lower.startsWith("cmn-tw")) {
+    return { en: "Chinese (Taiwan)", zh: "中文（台湾）" };
+  }
+  if (lower.startsWith("yue") || lower.startsWith("zh-hk")) {
+    return { en: "Cantonese", zh: "粤语" };
+  }
+  if (lower.startsWith("zh") || lower.startsWith("cmn")) {
+    return { en: "Chinese (Mandarin)", zh: "中文（普通话）" };
+  }
+  if (lower.startsWith("en-gb")) return { en: "English (UK)", zh: "英语（英国）" };
+  if (lower.startsWith("en-au")) return { en: "English (AU)", zh: "英语（澳洲）" };
+  if (lower.startsWith("en")) return { en: "English", zh: "英语" };
+  if (lower.startsWith("ja")) return { en: "Japanese", zh: "日语" };
+  if (lower.startsWith("ko")) return { en: "Korean", zh: "韩语" };
+  if (lower.startsWith("fr")) return { en: "French", zh: "法语" };
+  if (lower.startsWith("de")) return { en: "German", zh: "德语" };
+  if (lower.startsWith("es")) return { en: "Spanish", zh: "西班牙语" };
+  return { en: code, zh: code };
 }
 
 function normalizeGender(raw: string | null | undefined): VoiceOption["gender"] {
@@ -54,14 +77,18 @@ async function fetchLiveBreezeVoices(): Promise<VoiceOption[]> {
 
     const mapped: VoiceOption[] = result.voices.map((v) => {
       const langCode = String(v.languageCode || "en-US");
+      const langGroup = inferLanguageGroup(langCode);
+      const labels = formatLanguageLabels(langCode);
+
       return {
         id: v.voiceId,
         name: v.name,
         provider: "breeze",
         tier: "pro",
         languageCode: langCode,
-        languageGroup: inferLanguageGroup(langCode),
-        languageLabel: langCode,
+        languageGroup: langGroup,
+        languageLabel: labels.en,
+        languageLabelZh: labels.zh,
         accent: v.accent ? String(v.accent) : "Multilingual",
         gender: normalizeGender(v.gender ? String(v.gender) : null),
         engine: "BreezeBlue v2",
@@ -70,9 +97,13 @@ async function fetchLiveBreezeVoices(): Promise<VoiceOption[]> {
           "Expressive BreezeBlue v2 voice supporting Voice Design instructions & Audio Tags.",
         tags: v.tags?.length ? v.tags.slice(0, 4) : ["Expressive", "BreezeBlue"],
         sampleText:
-          inferLanguageGroup(langCode) === "zh"
+          langGroup === "zh"
             ? "你好，这是一段高表现力情感语音试听，支持自由控制语气与停顿。"
-            : "Hello! This is a live expressive voice from the BreezeBlue v2 catalog.",
+            : langGroup === "ja"
+              ? "こんにちは。表現力豊かな音声合成のサンプルです。"
+              : langGroup === "ko"
+                ? "안녕하세요. 자연스럽고 생생한 감정 음성 합성 샘플입니다."
+                : "Hello! This is a live expressive voice from the BreezeBlue v2 catalog.",
         previewUrl: v.previewUrl ?? undefined,
         supportsInstructions: true,
         supportsAudioTags: true,
@@ -92,11 +123,22 @@ async function fetchLiveBreezeVoices(): Promise<VoiceOption[]> {
 
 export async function GET() {
   const dynamicBreeze = await fetchLiveBreezeVoices();
-  const seen = new Set(VOICE_CATALOG.map((v) => v.id));
-  const merged = [
-    ...VOICE_CATALOG,
-    ...dynamicBreeze.filter((v) => !seen.has(v.id)),
-  ];
+  const hasOpenSourceNodes = loadOpenSourceNodePool().length > 0;
+
+  // 1. Drop unconfigured open-source voices so every voice shown in production can play real audio.
+  // 2. When live BreezeBlue voices are available, replace placeholder `voc_breeze_*` entries with
+  //    real BreezeBlue catalog voices (whose IDs, genders, languages, and previewUrls match 100%).
+  const baseCatalog = VOICE_CATALOG.filter((v) => {
+    if (v.provider === "opensource" && !hasOpenSourceNodes) {
+      return false;
+    }
+    if (v.provider === "breeze" && dynamicBreeze.length > 0) {
+      return false;
+    }
+    return true;
+  });
+
+  const merged = [...baseCatalog, ...dynamicBreeze];
 
   return NextResponse.json(
     {

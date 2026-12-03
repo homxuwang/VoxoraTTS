@@ -1055,7 +1055,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     sampleText: "명확하고 안정적인 목소리로 콘텐츠의 전달력을 한층 높여 보세요.",
   },
   {
-    id: "fr-FR-Neural2-A",
+    id: "fr-FR-Neural2-F",
     name: "Camille (French)",
     nameZh: "Camille · 法语女声",
     provider: "google",
@@ -1074,7 +1074,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     sampleText: "Bonjour et bienvenue. Transformez vos textes en audio clair et naturel en quelques secondes.",
   },
   {
-    id: "fr-FR-Neural2-B",
+    id: "fr-FR-Neural2-G",
     name: "Lucas (French)",
     nameZh: "Lucas · 法语男声",
     provider: "google",
@@ -1093,7 +1093,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     sampleText: "Découvrez une synthèse vocale fluide pour vos vidéos et vos présentations.",
   },
   {
-    id: "de-DE-Neural2-A",
+    id: "de-DE-Neural2-G",
     name: "Clara (German)",
     nameZh: "Clara · 德语女声",
     provider: "google",
@@ -1112,7 +1112,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     sampleText: "Hallo und willkommen. Erstellen Sie im Handumdrehen natürliche deutsche Sprachausgaben.",
   },
   {
-    id: "de-DE-Neural2-B",
+    id: "de-DE-Neural2-H",
     name: "Jonas (German)",
     nameZh: "Jonas · 德语男声",
     provider: "google",
@@ -1131,7 +1131,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     sampleText: "Präzise Aussprache und angenehmes Tempo für professionelle Erklärvideos.",
   },
   {
-    id: "es-ES-Neural2-A",
+    id: "es-ES-Neural2-E",
     name: "Lucía (Spanish)",
     nameZh: "Lucía · 西班牙语女声",
     provider: "google",
@@ -1150,7 +1150,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     sampleText: "Hola, bienvenido. Convierte tus guiones en audio natural con solo un clic.",
   },
   {
-    id: "es-ES-Neural2-B",
+    id: "es-ES-Neural2-F",
     name: "Mateo (Spanish)",
     nameZh: "Mateo · 西班牙语男声",
     provider: "google",

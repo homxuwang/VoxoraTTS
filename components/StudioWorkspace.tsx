@@ -104,10 +104,17 @@ export function StudioWorkspace() {
   const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(
     null
   );
+  const [previewLoadingVoiceId, setPreviewLoadingVoiceId] = useState<
+    string | null
+  >(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const previewAbortRef = useRef<AbortController | null>(null);
+  const previewRequestIdRef = useRef<number>(0);
+  const previewBlobCacheRef = useRef<Map<string, string>>(new Map());
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Hydrate additional live BreezeBlue voices from backend when deployed on Cloudflare Workers
+  // Hydrate live voices from backend when deployed on Cloudflare Workers
   useEffect(() => {
     if (isStaticPreview) return;
     let active = true;
@@ -115,7 +122,17 @@ export function StudioWorkspace() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { voices?: VoiceOption[] } | null) => {
         if (active && data?.voices && data.voices.length > 0) {
-          setAllVoices(data.voices);
+          const liveVoices = data.voices;
+          setAllVoices(liveVoices);
+          setSelectedVoice((current) => {
+            if (liveVoices.some((v) => v.id === current.id)) {
+              return current;
+            }
+            return (
+              liveVoices.find((v) => v.provider === current.provider) ??
+              liveVoices[0]
+            );
+          });
         }
       })
       .catch(() => {});
@@ -123,6 +140,25 @@ export function StudioWorkspace() {
       active = false;
     };
   }, [isStaticPreview]);
+
+  // Clean up audio, pending preview requests, and object URLs on unmount
+  useEffect(() => {
+    const cache = previewBlobCacheRef.current;
+    return () => {
+      previewAbortRef.current?.abort();
+      if (previewAudioRef.current) {
+        previewAudioRef.current.pause();
+        previewAudioRef.current = null;
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      for (const blobUrl of cache.values()) {
+        URL.revokeObjectURL(blobUrl);
+      }
+      cache.clear();
+    };
+  }, []);
 
   const freeBasicVoices = useMemo(
     () =>
@@ -317,7 +353,14 @@ export function StudioWorkspace() {
   };
 
   const stopPreview = useCallback(() => {
+    previewRequestIdRef.current += 1;
+    if (previewAbortRef.current) {
+      previewAbortRef.current.abort();
+      previewAbortRef.current = null;
+    }
     if (previewAudioRef.current) {
+      previewAudioRef.current.onended = null;
+      previewAudioRef.current.onerror = null;
       previewAudioRef.current.pause();
       previewAudioRef.current.currentTime = 0;
       previewAudioRef.current = null;
@@ -325,56 +368,178 @@ export function StudioWorkspace() {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
+    setPreviewLoadingVoiceId(null);
     setPreviewingVoiceId(null);
   }, []);
 
   const handlePreviewVoice = useCallback(
-    (voice: VoiceOption) => {
-      if (previewingVoiceId === voice.id) {
+    async (voice: VoiceOption) => {
+      if (
+        previewingVoiceId === voice.id ||
+        previewLoadingVoiceId === voice.id
+      ) {
         stopPreview();
         return;
       }
 
       stopPreview();
-      setPreviewingVoiceId(voice.id);
+      setPreviewError(null);
+      const requestId = previewRequestIdRef.current;
 
-      const fallbackSpeech = () => {
+      const playAudioUrl = async (url: string) => {
+        if (previewRequestIdRef.current !== requestId) return;
+        const audio = new Audio(url);
+        previewAudioRef.current = audio;
+
+        audio.onended = () => {
+          if (previewRequestIdRef.current === requestId) {
+            previewAudioRef.current = null;
+            setPreviewingVoiceId(null);
+          }
+        };
+        audio.onerror = () => {
+          if (previewRequestIdRef.current === requestId) {
+            previewAudioRef.current = null;
+            setPreviewLoadingVoiceId(null);
+            setPreviewingVoiceId(null);
+            setPreviewError(
+              isZh
+                ? `音色「${voice.nameZh || voice.name}」音频播放失败，请稍后重试。`
+                : `Failed to play audio preview for "${voice.name}". Please retry.`
+            );
+          }
+        };
+
+        setPreviewLoadingVoiceId(null);
+        setPreviewingVoiceId(voice.id);
+        await audio.play();
+      };
+
+      // Static GitHub Pages demo mode (no backend API available)
+      if (isStaticPreview) {
+        if (voice.previewUrl && /^https?:\/\//i.test(voice.previewUrl)) {
+          try {
+            await playAudioUrl(voice.previewUrl);
+            return;
+          } catch {
+            // fall through to matched browser speech demo in static-only preview
+          }
+        }
         if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-          setPreviewingVoiceId(null);
           return;
         }
-        const utterance = new SpeechSynthesisUtterance(
-          voice.sampleText.replace(/\[[^\]]+\]/g, "")
-        );
-        utterance.lang = voice.languageCode.startsWith("cmn-TW")
+        const targetLang = voice.languageCode.startsWith("cmn-TW")
           ? "zh-TW"
           : voice.languageCode.startsWith("yue")
             ? "zh-HK"
             : voice.languageCode.startsWith("cmn")
               ? "zh-CN"
               : voice.languageCode;
+        const utterance = new SpeechSynthesisUtterance(
+          voice.sampleText.replace(/\[[^\]]+\]/g, "")
+        );
+        utterance.lang = targetLang;
+        const browserVoices = window.speechSynthesis.getVoices();
+        const langPrefix = targetLang.split("-")[0].toLowerCase();
+        const langCandidates = browserVoices.filter((bv) =>
+          bv.lang.toLowerCase().startsWith(langPrefix)
+        );
+        const femaleHints = /female|woman|xiaoxiao|tingting|meijia|samantha|victoria|karen|kyoko|yuna|amélie|anna|mónica|zira|aria|jenny/i;
+        const maleHints = /male|man|yunxi|yunjian|kangkang|daniel|alex|fred|otoya|thomas|mark|guy|davis|eric|george/i;
+        const genderMatch = langCandidates.find((bv) =>
+          voice.gender === "Female"
+            ? femaleHints.test(bv.name)
+            : voice.gender === "Male"
+              ? maleHints.test(bv.name)
+              : true
+        );
+        if (genderMatch || langCandidates[0]) {
+          utterance.voice = genderMatch ?? langCandidates[0];
+        }
         utterance.rate = 1.0;
-        utterance.onend = () => setPreviewingVoiceId(null);
-        utterance.onerror = () => setPreviewingVoiceId(null);
+        utterance.onend = () => {
+          if (previewRequestIdRef.current === requestId) {
+            setPreviewingVoiceId(null);
+          }
+        };
+        utterance.onerror = () => {
+          if (previewRequestIdRef.current === requestId) {
+            setPreviewingVoiceId(null);
+          }
+        };
+        setPreviewingVoiceId(voice.id);
         window.speechSynthesis.speak(utterance);
-      };
+        return;
+      }
 
-      const staticPreviewUrl =
-        voice.previewUrl || `/audio/previews/${voice.id}.mp3`;
+      // Production Cloudflare Workers mode: ALWAYS play the authentic audio from the exact model & voiceId
+      try {
+        // 1. Direct official HTTPS preview URL (e.g. BreezeBlue live catalog voices)
+        if (voice.previewUrl && /^https?:\/\//i.test(voice.previewUrl)) {
+          setPreviewLoadingVoiceId(voice.id);
+          await playAudioUrl(voice.previewUrl);
+          return;
+        }
 
-      const audio = new Audio(staticPreviewUrl);
-      previewAudioRef.current = audio;
-      audio.onended = () => setPreviewingVoiceId(null);
-      audio.onerror = () => {
-        previewAudioRef.current = null;
-        fallbackSpeech();
-      };
-      audio.play().catch(() => {
-        previewAudioRef.current = null;
-        fallbackSpeech();
-      });
+        // 2. Instant in-memory session cache hit
+        const cachedBlobUrl = previewBlobCacheRef.current.get(voice.id);
+        if (cachedBlobUrl) {
+          await playAudioUrl(cachedBlobUrl);
+          return;
+        }
+
+        // 3. Fetch authentic server-synthesized MP3 (permanently cached in Cloudflare R2)
+        setPreviewLoadingVoiceId(voice.id);
+        const controller = new AbortController();
+        previewAbortRef.current = controller;
+
+        const res = await fetch(
+          `/api/voices/preview?voiceId=${encodeURIComponent(voice.id)}`,
+          { signal: controller.signal }
+        );
+
+        if (previewRequestIdRef.current !== requestId) return;
+
+        if (!res.ok) {
+          let detail = "";
+          try {
+            const errJson = (await res.json()) as { error?: string };
+            detail = errJson.error || "";
+          } catch {
+            // ignore non-JSON error body
+          }
+          setPreviewLoadingVoiceId(null);
+          setPreviewingVoiceId(null);
+          setPreviewError(
+            isZh
+              ? `无法试听「${voice.nameZh || voice.name}」${detail ? `：${detail}` : "，请检查对应模型密钥配置。"}`
+              : `Unable to preview "${voice.name}"${detail ? `: ${detail}` : "."}`
+          );
+          return;
+        }
+
+        const blob = await res.blob();
+        if (previewRequestIdRef.current !== requestId) return;
+
+        const blobUrl = URL.createObjectURL(blob);
+        previewBlobCacheRef.current.set(voice.id, blobUrl);
+        await playAudioUrl(blobUrl);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        if (previewRequestIdRef.current === requestId) {
+          setPreviewLoadingVoiceId(null);
+          setPreviewingVoiceId(null);
+          setPreviewError(
+            isZh
+              ? `试听「${voice.nameZh || voice.name}」时网络异常，请重试。`
+              : `Network error while loading preview for "${voice.name}".`
+          );
+        }
+      }
     },
-    [previewingVoiceId, stopPreview]
+    [previewingVoiceId, previewLoadingVoiceId, stopPreview, isStaticPreview, isZh]
   );
 
   const createDemoWavUrl = (durationSeconds = 2.6): string => {
@@ -1267,13 +1432,31 @@ export function StudioWorkspace() {
                 </div>
               </div>
 
+              {previewError && (
+                <div className="mt-3 flex items-start justify-between gap-2 rounded-lg border border-red-200 bg-red-50/90 px-3 py-2 text-xs text-red-800">
+                  <div className="flex items-start gap-1.5">
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <span>{previewError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewError(null)}
+                    aria-label="Dismiss preview error"
+                    className="shrink-0 text-red-500 hover:text-red-800 cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
               <TabsContent value="free" className="mt-3.5">
                 <VoiceList
                   voices={filteredVoices}
                   selectedVoiceId={selectedVoice.id}
                   previewingVoiceId={previewingVoiceId}
+                  previewLoadingVoiceId={previewLoadingVoiceId}
                   onSelect={(voice) => setSelectedVoice(voice)}
-                  onPreview={handlePreviewVoice}
+                  onPreview={(voice) => void handlePreviewVoice(voice)}
                   emptyLabel={t.studio.noVoicesMatch}
                   playLabel={t.studio.playPreview}
                   stopLabel={t.studio.stopPreview}
@@ -1286,8 +1469,9 @@ export function StudioWorkspace() {
                   voices={filteredVoices}
                   selectedVoiceId={selectedVoice.id}
                   previewingVoiceId={previewingVoiceId}
+                  previewLoadingVoiceId={previewLoadingVoiceId}
                   onSelect={(voice) => setSelectedVoice(voice)}
-                  onPreview={handlePreviewVoice}
+                  onPreview={(voice) => void handlePreviewVoice(voice)}
                   emptyLabel={t.studio.noVoicesMatch}
                   playLabel={t.studio.playPreview}
                   stopLabel={t.studio.stopPreview}
@@ -1300,8 +1484,9 @@ export function StudioWorkspace() {
                   voices={filteredVoices}
                   selectedVoiceId={selectedVoice.id}
                   previewingVoiceId={previewingVoiceId}
+                  previewLoadingVoiceId={previewLoadingVoiceId}
                   onSelect={(voice) => setSelectedVoice(voice)}
-                  onPreview={handlePreviewVoice}
+                  onPreview={(voice) => void handlePreviewVoice(voice)}
                   emptyLabel={t.studio.noVoicesMatch}
                   playLabel={t.studio.playPreview}
                   stopLabel={t.studio.stopPreview}
@@ -1320,6 +1505,7 @@ function VoiceList({
   voices,
   selectedVoiceId,
   previewingVoiceId,
+  previewLoadingVoiceId,
   onSelect,
   onPreview,
   emptyLabel,
@@ -1330,6 +1516,7 @@ function VoiceList({
   voices: VoiceOption[];
   selectedVoiceId: string;
   previewingVoiceId: string | null;
+  previewLoadingVoiceId: string | null;
   onSelect: (voice: VoiceOption) => void;
   onPreview: (voice: VoiceOption) => void;
   emptyLabel: string;
@@ -1348,6 +1535,7 @@ function VoiceList({
       {voices.map((voice) => {
         const isSelected = voice.id === selectedVoiceId;
         const isPreviewing = previewingVoiceId === voice.id;
+        const isLoadingPreview = previewLoadingVoiceId === voice.id;
         const isPro = !isFreeProvider(voice.provider);
 
         const displayName = isZh && voice.nameZh ? voice.nameZh : voice.name;
@@ -1433,18 +1621,36 @@ function VoiceList({
                 e.stopPropagation();
                 onPreview(voice);
               }}
-              aria-label={isPreviewing ? stopLabel : playLabel}
-              title={isPreviewing ? stopLabel : playLabel}
+              aria-label={
+                isLoadingPreview
+                  ? isZh
+                    ? "正在加载真实音色试听..."
+                    : "Loading voice preview..."
+                  : isPreviewing
+                    ? stopLabel
+                    : playLabel
+              }
+              title={
+                isLoadingPreview
+                  ? isZh
+                    ? "正在生成并缓存真实音色试听..."
+                    : "Loading real voice preview..."
+                  : isPreviewing
+                    ? stopLabel
+                    : playLabel
+              }
               className={cn(
                 "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer",
-                isPreviewing
+                isPreviewing || isLoadingPreview
                   ? isPro
                     ? "border-amber-700 bg-amber-700 text-white"
                     : "border-teal-800 bg-teal-800 text-white"
                   : "border-stone-200 bg-stone-50 text-stone-700 hover:border-stone-300 hover:bg-stone-100"
               )}
             >
-              {isPreviewing ? (
+              {isLoadingPreview ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : isPreviewing ? (
                 <Square className="h-3.5 w-3.5 fill-current" />
               ) : (
                 <Play className="h-3.5 w-3.5 translate-x-[1px] fill-current" />

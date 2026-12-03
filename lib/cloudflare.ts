@@ -22,7 +22,16 @@ export interface D1DatabaseLike {
   ): Promise<Array<{ results: T[]; success: boolean; meta?: { changes?: number } }>>;
 }
 
+export interface R2ObjectBodyLike {
+  arrayBuffer(): Promise<ArrayBuffer>;
+  httpMetadata?: {
+    contentType?: string;
+    cacheControl?: string;
+  };
+}
+
 export interface R2BucketLike {
+  get(key: string): Promise<R2ObjectBodyLike | null>;
   put(
     key: string,
     value: ReadableStream | ArrayBuffer | ArrayBufferView | string | null | Blob,

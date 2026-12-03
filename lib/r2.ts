@@ -1,4 +1,4 @@
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getCloudflareBindings } from "@/lib/cloudflare";
 import type { TTSProviderName, UserTier } from "@/types/database";
 
@@ -8,6 +8,7 @@ export const PRO_RETENTION_DAYS = 30;
 
 export const FREE_R2_PREFIX = "tts/free";
 export const PRO_R2_PREFIX = "tts/pro";
+export const PREVIEW_R2_PREFIX = "tts/previews/v1";
 
 let cachedS3Client: S3Client | null = null;
 
@@ -147,4 +148,87 @@ export async function uploadAudioToR2({
     retentionDays,
     expiresAt,
   };
+}
+
+/**
+ * Fetches a permanently cached voice preview sample from Cloudflare R2 (`tts/previews/v1/`).
+ * Returns `null` if not yet generated.
+ */
+export async function getVoicePreviewFromR2(
+  previewKey: string
+): Promise<{ body: ArrayBuffer; contentType: string } | null> {
+  const key = `${PREVIEW_R2_PREFIX}/${previewKey}.mp3`;
+  const bindings = await getCloudflareBindings();
+
+  if (bindings?.AUDIO_BUCKET) {
+    const obj = await bindings.AUDIO_BUCKET.get(key);
+    if (!obj) return null;
+    return {
+      body: await obj.arrayBuffer(),
+      contentType: obj.httpMetadata?.contentType || "audio/mpeg",
+    };
+  }
+
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket || !process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY) {
+    return null;
+  }
+
+  try {
+    const client = getR2S3Client();
+    const res = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: key })
+    );
+    const bytes = await res.Body?.transformToByteArray();
+    if (!bytes) return null;
+    return {
+      body: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
+      contentType: res.ContentType || "audio/mpeg",
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Stores a permanently cached voice preview sample in Cloudflare R2 under `tts/previews/v1/`
+ * (unaffected by the 1-day `tts/free/` and 30-day `tts/pro/` lifecycle expiry rules).
+ */
+export async function saveVoicePreviewToR2(
+  previewKey: string,
+  buffer: Buffer,
+  contentType = "audio/mpeg"
+): Promise<void> {
+  const key = `${PREVIEW_R2_PREFIX}/${previewKey}.mp3`;
+  const cacheControl = "public, max-age=31536000, immutable";
+  const bindings = await getCloudflareBindings();
+
+  if (bindings?.AUDIO_BUCKET) {
+    await bindings.AUDIO_BUCKET.put(key, buffer, {
+      httpMetadata: {
+        contentType,
+        cacheControl,
+      },
+      customMetadata: {
+        kind: "voice-preview",
+      },
+    });
+    return;
+  }
+
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket || !process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY) {
+    return;
+  }
+
+  const client = getR2S3Client();
+  await client.send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: buffer,
+      ContentType: contentType,
+      CacheControl: cacheControl,
+    })
+  );
 }

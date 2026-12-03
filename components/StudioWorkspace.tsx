@@ -757,11 +757,51 @@ export function StudioWorkspace() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1">
+          {/* Minimalist Live Acoustic Signal Indicator */}
+          <span
+            aria-live="polite"
+            className={cn(
+              "inline-flex items-center gap-2 rounded-lg border px-2.5 py-1 font-mono text-[11px] transition-colors",
+              isGenerating || previewingVoiceId
+                ? "border-teal-300/90 bg-teal-50/80 text-teal-900"
+                : "border-stone-200 bg-white text-stone-600"
+            )}
+          >
+            <span className="flex h-3.5 items-center gap-[2px]" aria-hidden="true">
+              {[45, 85, 100, 70, 40].map((h, i) => (
+                <span
+                  key={i}
+                  style={{
+                    height: `${Math.round((h / 100) * 12)}px`,
+                    animationDelay: `${i * 0.14}s`,
+                  }}
+                  className={cn(
+                    "w-[2px] rounded-full transition-colors",
+                    isGenerating || previewingVoiceId
+                      ? "voxora-eq-bar bg-teal-600"
+                      : "voxora-eq-bar-idle bg-teal-700/60"
+                  )}
+                />
+              ))}
+            </span>
+            <span>
+              {isGenerating
+                ? isZh
+                  ? "声学合成中"
+                  : "SYNTHESIZING"
+                : previewingVoiceId
+                  ? isZh
+                    ? "音色试听中"
+                    : "PLAYING"
+                  : "24 kHz · MP3"}
+            </span>
+          </span>
+
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1">
             <span className="h-2 w-2 rounded-full bg-teal-600" />
             {t.studio.freeChip}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1">
             <span className="h-2 w-2 rounded-full bg-amber-600" />
             {t.studio.proChip}
           </span>
@@ -1215,8 +1255,43 @@ export function StudioWorkspace() {
             </div>
           </div>
 
-          {/* Integrated HTML5 Audio Player */}
-          {generatedTrack ? (
+          {/* Integrated HTML5 Audio Player / Synthesis Acoustic Feedback */}
+          {isGenerating ? (
+            <div className="studio-surface rounded-2xl px-6 py-5">
+              <div className="flex flex-col items-center justify-center gap-3 text-center">
+                <div
+                  aria-hidden="true"
+                  className="flex h-10 items-center justify-center gap-1"
+                >
+                  {[26, 52, 78, 44, 96, 68, 100, 82, 54, 92, 64, 88, 46, 70, 42, 24].map(
+                    (h, i) => (
+                      <span
+                        key={i}
+                        style={{
+                          height: `${Math.round((h / 100) * 34)}px`,
+                          animationDelay: `${(i % 7) * 0.11}s`,
+                        }}
+                        className={cn(
+                          "voxora-eq-bar w-[3px] rounded-full",
+                          isPaidProvider ? "bg-amber-600" : "bg-teal-700"
+                        )}
+                      />
+                    )
+                  )}
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-stone-900">
+                    {isZh
+                      ? `正在为「${selectedVoiceDisplayName}」声学合成语音...`
+                      : `Synthesizing acoustic waveform for "${selectedVoiceDisplayName}"...`}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] text-stone-500">
+                    {selectedVoice.engine} · MP3 · 24 kHz
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : generatedTrack ? (
             <div className="studio-surface rounded-2xl p-5">
               <AudioPlayer
                 src={generatedTrack.audioUrl}
@@ -1246,7 +1321,21 @@ export function StudioWorkspace() {
               />
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-stone-300/80 bg-white/60 px-6 py-5 text-center">
+            <div className="rounded-2xl border border-dashed border-stone-300/80 bg-white/70 px-6 py-5 text-center">
+              <div
+                aria-hidden="true"
+                className="mx-auto mb-2.5 flex h-6 items-center justify-center gap-[3px]"
+              >
+                {[28, 52, 74, 42, 92, 64, 100, 64, 92, 42, 74, 52, 28].map(
+                  (h, i) => (
+                    <span
+                      key={i}
+                      style={{ height: `${Math.round((h / 100) * 18)}px` }}
+                      className="w-[2.5px] rounded-full bg-stone-300/85"
+                    />
+                  )
+                )}
+              </div>
               <p className="text-sm font-medium text-stone-700">
                 {t.studio.emptyPlayerTitle}
               </p>
@@ -1549,6 +1638,16 @@ function VoiceList({
               : "中性"
           : voice.gender;
 
+        // Subtle deterministic 5-bar timbre signature per voice
+        let seed = 7;
+        for (let i = 0; i < voice.id.length; i++) {
+          seed = (seed * 31 + voice.id.charCodeAt(i)) % 997;
+        }
+        const timbreBars = [0, 1, 2, 3, 4].map((idx) => {
+          const v = ((seed * (idx + 3) + idx * 37) % 62) + 34;
+          return Math.round((v / 100) * 12);
+        });
+
         return (
           <div
             key={voice.id}
@@ -1583,6 +1682,33 @@ function VoiceList({
                     )}
                   />
                 )}
+                {/* Subtle acoustic timbre signature (animates live while previewing) */}
+                <span
+                  aria-hidden="true"
+                  className="ml-0.5 inline-flex h-3.5 items-center gap-[1.5px]"
+                >
+                  {timbreBars.map((px, i) => (
+                    <span
+                      key={i}
+                      style={{
+                        height: `${px}px`,
+                        animationDelay: isPreviewing ? `${i * 0.11}s` : undefined,
+                      }}
+                      className={cn(
+                        "w-[2px] rounded-full transition-colors",
+                        isPreviewing
+                          ? isPro
+                            ? "voxora-eq-bar bg-amber-600"
+                            : "voxora-eq-bar bg-teal-600"
+                          : isSelected
+                            ? isPro
+                              ? "bg-amber-600/70"
+                              : "bg-teal-700/70"
+                            : "bg-stone-300/90 group-hover:bg-stone-400/80"
+                      )}
+                    />
+                  ))}
+                </span>
               </div>
 
               <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
@@ -1609,47 +1735,58 @@ function VoiceList({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onPreview(voice);
-              }}
-              aria-label={
-                isLoadingPreview
-                  ? isZh
-                    ? "正在加载真实音色试听..."
-                    : "Loading voice preview..."
-                  : isPreviewing
-                    ? stopLabel
-                    : playLabel
-              }
-              title={
-                isLoadingPreview
-                  ? isZh
-                    ? "正在生成并缓存真实音色试听..."
-                    : "Loading real voice preview..."
-                  : isPreviewing
-                    ? stopLabel
-                    : playLabel
-              }
-              className={cn(
-                "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer",
-                isPreviewing || isLoadingPreview
-                  ? isPro
-                    ? "border-amber-700 bg-amber-700 text-white"
-                    : "border-teal-800 bg-teal-800 text-white"
-                  : "border-stone-200 bg-stone-50 text-stone-700 hover:border-stone-300 hover:bg-stone-100"
+            <div className="relative shrink-0">
+              {isPreviewing && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "voxora-sonic-ring pointer-events-none absolute inset-0 rounded-full border",
+                    isPro ? "border-amber-600/60" : "border-teal-700/60"
+                  )}
+                />
               )}
-            >
-              {isLoadingPreview ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : isPreviewing ? (
-                <Square className="h-3.5 w-3.5 fill-current" />
-              ) : (
-                <Play className="h-3.5 w-3.5 translate-x-[1px] fill-current" />
-              )}
-            </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPreview(voice);
+                }}
+                aria-label={
+                  isLoadingPreview
+                    ? isZh
+                      ? "正在加载真实音色试听..."
+                      : "Loading voice preview..."
+                    : isPreviewing
+                      ? stopLabel
+                      : playLabel
+                }
+                title={
+                  isLoadingPreview
+                    ? isZh
+                      ? "正在生成并缓存真实音色试听..."
+                      : "Loading real voice preview..."
+                    : isPreviewing
+                      ? stopLabel
+                      : playLabel
+                }
+                className={cn(
+                  "relative flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer",
+                  isPreviewing || isLoadingPreview
+                    ? isPro
+                      ? "border-amber-700 bg-amber-700 text-white"
+                      : "border-teal-800 bg-teal-800 text-white"
+                    : "border-stone-200 bg-stone-50 text-stone-700 hover:border-stone-300 hover:bg-stone-100"
+                )}
+              >
+                {isLoadingPreview ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : isPreviewing ? (
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                ) : (
+                  <Play className="h-3.5 w-3.5 translate-x-[1px] fill-current" />
+                )}
+              </button>
+            </div>
           </div>
         );
       })}

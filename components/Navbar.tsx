@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Coins, Globe, History, LogOut, Sparkles, Volume2 } from "lucide-react";
+import { Coins, Globe, History, LogOut, Sparkles } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import { useLanguage } from "./LanguageProvider";
+import { VoxoraLogoMark } from "./VoxoraLogo";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
@@ -28,13 +29,16 @@ export function Navbar() {
         <div className="flex items-center gap-8">
           <Link
             href="/"
-            className="flex items-center gap-2.5 text-stone-950 transition-opacity hover:opacity-85"
+            className="group flex items-center gap-2.5 text-stone-950 transition-opacity hover:opacity-95"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-800 text-white shadow-xs">
-              <Volume2 className="h-4 w-4" />
-            </span>
-            <span className="text-base font-bold tracking-tight">
-              Voxora<span className="text-teal-800">TTS</span>
+            <VoxoraLogoMark
+              size={34}
+              className="rounded-[9px] shadow-xs transition-transform duration-200 group-hover:scale-[1.03]"
+            />
+            <span className="flex items-baseline gap-1">
+              <span className="text-[16px] font-bold tracking-tight text-stone-950">
+                Voxora<span className="text-teal-800">TTS</span>
+              </span>
             </span>
           </Link>
 

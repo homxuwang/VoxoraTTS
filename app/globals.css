@@ -41,3 +41,83 @@ body {
     0 1px 2px rgba(20, 20, 19, 0.04),
     0 6px 24px -12px rgba(20, 20, 19, 0.06);
 }
+
+/* Precision acoustic micro-animations (minimalist, GPU-composited) */
+@keyframes voxora-eq-bounce {
+  0%, 100% {
+    transform: scaleY(0.38);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes voxora-eq-idle {
+  0%, 100% {
+    transform: scaleY(0.62);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scaleY(0.95);
+    opacity: 1;
+  }
+}
+
+@keyframes voxora-sonic-ring {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+.voxora-eq-bar {
+  transform-origin: center;
+  animation: voxora-eq-bounce 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.voxora-eq-bar-idle {
+  transform-origin: center;
+  animation: voxora-eq-idle 2.8s ease-in-out infinite;
+}
+
+.voxora-bar-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: voxora-eq-bounce 1.05s ease-in-out infinite;
+}
+.voxora-bar-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: voxora-eq-bounce 0.85s ease-in-out 0.12s infinite;
+}
+.voxora-bar-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: voxora-eq-bounce 0.75s ease-in-out 0.22s infinite;
+}
+.voxora-bar-4 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: voxora-eq-bounce 0.95s ease-in-out 0.08s infinite;
+}
+
+.voxora-sonic-ring {
+  animation: voxora-sonic-ring 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voxora-eq-bar,
+  .voxora-eq-bar-idle,
+  .voxora-bar-1,
+  .voxora-bar-2,
+  .voxora-bar-3,
+  .voxora-bar-4,
+  .voxora-sonic-ring {
+    animation: none;
+  }
+}
+

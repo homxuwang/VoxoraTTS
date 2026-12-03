@@ -119,12 +119,13 @@ export function AudioPlayer({
   };
 
   const progressRatio = duration > 0 ? currentTime / duration : 0;
+  const activeBarIndex = Math.floor(progressRatio * bars.length);
 
   return (
     <div
       className={cn(
-        "rounded-xl border border-stone-200 bg-stone-50/80 transition-all",
-        compact ? "p-3" : "p-4"
+        "rounded-2xl border border-stone-200/90 bg-white/95 shadow-2xs transition-all",
+        compact ? "p-3" : "p-4 sm:p-5"
       )}
     >
       <audio
@@ -139,16 +140,54 @@ export function AudioPlayer({
       />
 
       {!compact && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-stone-900">
-              {title ?? t.player.generatedAudio}
-            </p>
-            {subtitle && (
-              <p className="truncate text-xs text-stone-500">{subtitle}</p>
-            )}
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {/* Minimal live acoustic level indicator */}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex h-7 w-7 shrink-0 items-center justify-center gap-[2px] rounded-lg border transition-colors",
+                isPlaying
+                  ? "border-teal-200 bg-teal-50/80"
+                  : "border-stone-200 bg-stone-50"
+              )}
+            >
+              {[58, 95, 72, 46].map((h, i) => (
+                <span
+                  key={i}
+                  style={{
+                    height: `${Math.round(h * 0.14)}px`,
+                    animationDelay: `${i * 0.13}s`,
+                  }}
+                  className={cn(
+                    "w-[2px] rounded-full transition-colors",
+                    isPlaying
+                      ? "voxora-eq-bar bg-teal-700"
+                      : "bg-stone-400/80"
+                  )}
+                />
+              ))}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-stone-950">
+                {title ?? t.player.generatedAudio}
+              </p>
+              {subtitle && (
+                <p className="truncate text-xs text-stone-500">{subtitle}</p>
+              )}
+            </div>
           </div>
+
           <div className="flex items-center gap-1.5">
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-md border border-stone-200/80 bg-stone-50 px-2 py-0.5 font-mono text-[10px] font-medium tracking-wide text-stone-500">
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full transition-colors",
+                  isPlaying ? "bg-teal-500" : "bg-stone-300"
+                )}
+              />
+              MP3 · 24kHz
+            </span>
             {cacheHit && (
               <Badge variant="success">
                 <Zap className="h-3 w-3" />
@@ -166,23 +205,31 @@ export function AudioPlayer({
         </div>
       )}
 
-      <div className="flex items-center gap-3">
-        <Button
-          type="button"
-          size="icon"
-          variant="default"
-          onClick={() => void togglePlay()}
-          aria-label={isPlaying ? "Pause audio" : "Play audio"}
-          className="h-10 w-10 shrink-0 rounded-full"
-        >
-          {isPlaying ? (
-            <Pause className="h-4 w-4 fill-current" />
-          ) : (
-            <Play className="h-4 w-4 translate-x-[1px] fill-current" />
+      <div className="flex items-center gap-3.5">
+        <div className="relative shrink-0">
+          {isPlaying && (
+            <span
+              aria-hidden="true"
+              className="voxora-sonic-ring pointer-events-none absolute inset-0 rounded-full border border-teal-600/50"
+            />
           )}
-        </Button>
+          <Button
+            type="button"
+            size="icon"
+            variant="default"
+            onClick={() => void togglePlay()}
+            aria-label={isPlaying ? "Pause audio" : "Play audio"}
+            className="relative h-10 w-10 rounded-full shadow-xs"
+          >
+            {isPlaying ? (
+              <Pause className="h-4 w-4 fill-current" />
+            ) : (
+              <Play className="h-4 w-4 translate-x-[1px] fill-current" />
+            )}
+          </Button>
+        </div>
 
-        {/* Interactive Waveform / Progress Scrubber */}
+        {/* Precision Acoustic Waveform Scrubber with Playhead */}
         <div className="flex-1 min-w-0">
           <div
             role="slider"
@@ -199,27 +246,53 @@ export function AudioPlayer({
               if (e.key === "ArrowRight") handleSeek(progressRatio + 0.05);
               if (e.key === "ArrowLeft") handleSeek(progressRatio - 0.05);
             }}
-            className="group flex h-10 cursor-pointer items-center gap-[3px] px-1"
+            className="group relative flex h-11 cursor-pointer items-center gap-[3px] rounded-xl bg-stone-50/90 px-2.5 ring-1 ring-stone-200/70 transition-colors hover:bg-stone-100/70"
           >
+            {/* Subtle acoustic center axis */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-2.5 top-1/2 h-px -translate-y-1/2 bg-stone-200/70"
+            />
+
+            {/* Precision playhead hairline */}
+            {duration > 0 && (
+              <span
+                aria-hidden="true"
+                style={{ left: `calc(${Math.min(100, Math.max(0, progressRatio * 100))}% )` }}
+                className="pointer-events-none absolute top-1.5 bottom-1.5 z-10 w-[1.5px] rounded-full bg-teal-600/90 transition-[left] duration-100"
+              />
+            )}
+
             {bars.map((height, idx) => {
               const barProgress = (idx + 0.5) / bars.length;
               const isPlayed = barProgress <= progressRatio;
+              const isNearPlayhead =
+                isPlaying && Math.abs(idx - activeBarIndex) <= 2;
+
               return (
                 <span
                   key={idx}
-                  style={{ height: `${height}%` }}
+                  style={{
+                    height: `${height}%`,
+                    animationDelay: isNearPlayhead
+                      ? `${(idx % 4) * 0.1}s`
+                      : undefined,
+                  }}
                   className={cn(
-                    "flex-1 rounded-full transition-colors duration-150",
+                    "relative z-[1] flex-1 rounded-full transition-colors duration-150",
                     isPlayed
                       ? "bg-teal-700"
-                      : "bg-stone-300/90 group-hover:bg-stone-400/80"
+                      : "bg-stone-300/85 group-hover:bg-stone-400/75",
+                    isNearPlayhead && "voxora-eq-bar bg-teal-500"
                   )}
                 />
               );
             })}
           </div>
-          <div className="mt-1 flex items-center justify-between font-mono text-[11px] text-stone-500">
-            <span>{formatTime(currentTime)}</span>
+          <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums text-stone-500">
+            <span className={cn(isPlaying && "font-medium text-teal-800")}>
+              {formatTime(currentTime)}
+            </span>
             <span>{formatTime(duration)}</span>
           </div>
         </div>

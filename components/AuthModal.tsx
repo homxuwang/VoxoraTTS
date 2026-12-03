@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 import { TurnstileWidget } from "./TurnstileWidget";
+import { VoxoraLogoMark } from "./VoxoraLogo";
 import { Button } from "./ui/button";
 import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
 import type { Profile } from "@/types/database";
@@ -231,25 +232,28 @@ export function AuthModal({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-stone-950/45 backdrop-blur-xs" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[92vh] w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl focus:outline-none">
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <Dialog.Title className="text-lg font-bold tracking-tight text-stone-950">
-                {mode === "register"
-                  ? isZh
-                    ? "注册免费账号"
-                    : "Create Free Account"
-                  : isZh
-                    ? "登录 VoxoraTTS"
-                    : "Sign in to VoxoraTTS"}
-              </Dialog.Title>
-              <Dialog.Description className="mt-1 text-xs text-stone-500">
-                {mode === "register"
-                  ? isZh
-                    ? "注册即赠 100 限定收费积分，可立即体验 MiMo-V2.5 与 BreezeBlue v2 情感音色。"
-                    : "Get 100 free trial credits for MiMo-V2.5 & BreezeBlue v2 voices on signup."
-                  : isZh
-                    ? "支持邮箱密码、Google 或 GitHub 一键登录。"
-                    : "Sign in with email & password, Google, or GitHub."}
-              </Dialog.Description>
+            <div className="flex items-start gap-3">
+              <VoxoraLogoMark size={36} className="mt-0.5 rounded-[10px] shadow-xs" />
+              <div>
+                <Dialog.Title className="text-lg font-bold tracking-tight text-stone-950">
+                  {mode === "register"
+                    ? isZh
+                      ? "注册免费账号"
+                      : "Create Free Account"
+                    : isZh
+                      ? "登录 VoxoraTTS"
+                      : "Sign in to VoxoraTTS"}
+                </Dialog.Title>
+                <Dialog.Description className="mt-1 text-xs text-stone-500">
+                  {mode === "register"
+                    ? isZh
+                      ? "注册即赠 100 限定收费积分，可立即体验 MiMo-V2.5 与 BreezeBlue v2 情感音色。"
+                      : "Get 100 free trial credits for MiMo-V2.5 & BreezeBlue v2 voices on signup."
+                    : isZh
+                      ? "支持邮箱密码、Google 或 GitHub 一键登录。"
+                      : "Sign in with email & password, Google, or GitHub."}
+                </Dialog.Description>
+              </div>
             </div>
             <Dialog.Close asChild>
               <button

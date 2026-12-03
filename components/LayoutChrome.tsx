@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLanguage } from "./LanguageProvider";
+import { VoxoraLogoMark } from "./VoxoraLogo";
 
 export function PreviewBanner({ show }: { show: boolean }) {
   const { t } = useLanguage();
@@ -29,17 +30,20 @@ export function SiteFooter() {
   return (
     <footer className="mt-16 border-t border-stone-200/80 bg-white/60">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-        <p>
-          © {new Date().getFullYear()} VoxoraTTS {t.footer.by}{" "}
-          <a
-            href="https://github.com/homxuwang"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-stone-700 hover:text-stone-950"
-          >
-            homxuwang
-          </a>{" "}
-          · {t.footer.license}
+        <p className="flex items-center gap-2">
+          <VoxoraLogoMark size={20} className="rounded-[5px]" />
+          <span>
+            © {new Date().getFullYear()} VoxoraTTS {t.footer.by}{" "}
+            <a
+              href="https://github.com/homxuwang"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-stone-700 hover:text-stone-950"
+            >
+              homxuwang
+            </a>{" "}
+            · {t.footer.license}
+          </span>
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/" className="hover:text-stone-900">

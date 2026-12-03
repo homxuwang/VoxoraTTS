@@ -12,6 +12,11 @@ import type {
 } from "./types";
 
 const DEFAULT_MIMO_BASE_URL = "https://api.xiaomimimo.com";
+const TOKEN_PLAN_BASE_URLS = [
+  "https://token-plan-cn.xiaomimimo.com",
+  "https://token-plan-sgp.xiaomimimo.com",
+  "https://token-plan-ams.xiaomimimo.com",
+] as const;
 const DEFAULT_MIMO_MODEL = "mimo-v2.5-tts";
 const MIMO_VOICE_DESIGN_MODEL = "mimo-v2.5-tts-voicedesign";
 export const MIMO_VOICE_DESIGN_ID = "mimo_voicedesign";
@@ -19,6 +24,58 @@ export const MIMO_VOICE_DESIGN_ID = "mimo_voicedesign";
 const MAX_RETRIES = 2;
 const BASE_BACKOFF_MS = 600;
 const MAX_BACKOFF_MS = 8_000;
+
+/**
+ * Remembers which regional base URL authenticated successfully for each API key
+ * so Token Plan keys (`tp-*` / `ttp-*`) skip cluster probing on subsequent calls.
+ */
+const resolvedBaseUrlCache = new Map<string, string>();
+
+function normalizeMiMoBaseUrl(raw: string): string {
+  return raw
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/\/v1\/chat\/completions$/i, "")
+    .replace(/\/v1$/i, "");
+}
+
+function isTokenPlanKey(apiKey: string): boolean {
+  const lower = apiKey.toLowerCase();
+  return lower.startsWith("tp-") || lower.startsWith("ttp-");
+}
+
+function resolveCandidateBaseUrls(apiKey: string): string[] {
+  const explicit = process.env.MIMO_API_BASE_URL?.trim();
+  if (explicit) {
+    return [normalizeMiMoBaseUrl(explicit)];
+  }
+
+  const ordered: string[] = [];
+  const pushUnique = (url: string) => {
+    if (!ordered.includes(url)) ordered.push(url);
+  };
+
+  const cached = resolvedBaseUrlCache.get(apiKey);
+  if (cached) {
+    pushUnique(cached);
+  }
+
+  if (isTokenPlanKey(apiKey)) {
+    for (const url of TOKEN_PLAN_BASE_URLS) {
+      pushUnique(url);
+    }
+  } else {
+    pushUnique(DEFAULT_MIMO_BASE_URL);
+    // If key doesn't use the standard pay-as-you-go `sk-` prefix, also allow fallback to Token Plan clusters
+    if (!apiKey.toLowerCase().startsWith("sk-")) {
+      for (const url of TOKEN_PLAN_BASE_URLS) {
+        pushUnique(url);
+      }
+    }
+  }
+
+  return ordered;
+}
 
 /**
  * Loads 1..N Xiaomi MiMo API keys from:
@@ -72,7 +129,8 @@ function sleep(ms: number): Promise<void> {
 
 /**
  * Xiaomi MiMo-TTS Provider (`mimo-v2.5-tts` / `mimo-v2.5-tts-voicedesign`).
- * Supports multi-account API key pools balanced by monthly character usage.
+ * Supports both Pay-as-you-go (`sk-*`) and Token Plan (`tp-*` / `ttp-*`) keys
+ * with automatic regional cluster routing and multi-account load balancing.
  */
 export class MiMoTTSProvider implements TTSProvider {
   readonly name = "mimo" as const;
@@ -103,10 +161,6 @@ export class MiMoTTSProvider implements TTSProvider {
         `Paid tier limit exceeded: maximum ${this.maxCharacters} characters per request (received ${estimate.charCount}).`
       );
     }
-
-    const baseUrl = (
-      process.env.MIMO_API_BASE_URL || DEFAULT_MIMO_BASE_URL
-    ).replace(/\/+$/, "");
 
     const isVoiceDesign = request.voiceId === MIMO_VOICE_DESIGN_ID;
     const model = isVoiceDesign
@@ -176,82 +230,104 @@ export class MiMoTTSProvider implements TTSProvider {
       accounts,
       charCount: estimate.charCount,
       execute: async (account) => {
+        const candidateBaseUrls = resolveCandidateBaseUrls(account.value);
         let lastError: unknown;
 
-        for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-          try {
-            const res = await fetch(`${baseUrl}/v1/chat/completions`, {
-              method: "POST",
-              headers: {
-                "api-key": account.value,
-                "Content-Type": "application/json",
-                "Idempotency-Key": request.idempotencyKey,
-              },
-              body: JSON.stringify(payload),
-            });
+        for (let urlIdx = 0; urlIdx < candidateBaseUrls.length; urlIdx++) {
+          const baseUrl = candidateBaseUrls[urlIdx];
+          const hasNextBaseUrl = urlIdx < candidateBaseUrls.length - 1;
 
-            if (res.status === 429 || res.status === 503) {
-              if (attempt === MAX_RETRIES || accounts.length > 1) {
-                const errText = await res.text().catch(() => "");
+          for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+            try {
+              const res = await fetch(`${baseUrl}/v1/chat/completions`, {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${account.value}`,
+                  "Content-Type": "application/json",
+                  "Idempotency-Key": request.idempotencyKey,
+                },
+                body: JSON.stringify(payload),
+              });
+
+              if (res.status === 429 || res.status === 503) {
+                if (attempt === MAX_RETRIES || accounts.length > 1) {
+                  const errText = await res.text().catch(() => "");
+                  throw new Error(
+                    `MiMo TTS rate-limited/unavailable on ${account.id} (${res.status}): ${errText}`
+                  );
+                }
+
+                const retryAfterMs = parseRetryAfterMs(res.headers);
+                const expDelay = Math.min(
+                  MAX_BACKOFF_MS,
+                  BASE_BACKOFF_MS * Math.pow(2, attempt)
+                );
+                const jitter = Math.floor(Math.random() * 250);
+                await sleep(
+                  retryAfterMs !== null
+                    ? Math.min(MAX_BACKOFF_MS, retryAfterMs + jitter)
+                    : expDelay + jitter
+                );
+                continue;
+              }
+
+              const data = (await res.json().catch(() => null)) as
+                | MiMoChatCompletionResponse
+                | null;
+
+              if (!res.ok) {
+                const rawMsg =
+                  data?.error?.message ||
+                  `MiMo TTS API error on ${account.id} (HTTP ${res.status})`;
+
+                const isAuthError =
+                  res.status === 401 || /invalid\s*api\s*key/i.test(rawMsg);
+
+                if (isAuthError && hasNextBaseUrl) {
+                  // Try the next MiMo regional cluster (e.g. token-plan-cn -> sgp -> ams)
+                  lastError = new Error(rawMsg);
+                  break;
+                }
+
+                if (isAuthError) {
+                  const keyHint = isTokenPlanKey(account.value)
+                    ? "Token Plan 密钥（tp-/ttp-）请确认订阅仍在有效期内"
+                    : "请在 platform.xiaomimimo.com 核对 MIMO_API_KEYS 是否为有效的按量付费 sk- 密钥或 Token Plan tp- 密钥";
+                  throw new Error(`${rawMsg}（${keyHint}）`);
+                }
+
+                throw new Error(rawMsg);
+              }
+
+              const audioBase64 = data?.choices?.[0]?.message?.audio?.data;
+              if (!audioBase64) {
                 throw new Error(
-                  `MiMo TTS rate-limited/unavailable on ${account.id} (${res.status}): ${errText}`
+                  `MiMo TTS API returned empty audio payload on ${account.id}.`
                 );
               }
 
-              const retryAfterMs = parseRetryAfterMs(res.headers);
-              const expDelay = Math.min(
-                MAX_BACKOFF_MS,
-                BASE_BACKOFF_MS * Math.pow(2, attempt)
-              );
-              const jitter = Math.floor(Math.random() * 250);
-              await sleep(
-                retryAfterMs !== null
-                  ? Math.min(MAX_BACKOFF_MS, retryAfterMs + jitter)
-                  : expDelay + jitter
-              );
-              continue;
-            }
+              const audioBuffer = Buffer.from(audioBase64, "base64");
+              if (audioBuffer.byteLength === 0) {
+                throw new Error(
+                  `Decoded MiMo TTS audio buffer is empty on ${account.id}.`
+                );
+              }
 
-            const data = (await res.json().catch(() => null)) as
-              | MiMoChatCompletionResponse
-              | null;
+              resolvedBaseUrlCache.set(account.value, baseUrl);
 
-            if (!res.ok) {
-              const msg =
-                data?.error?.message ||
-                `MiMo TTS API error on ${account.id} (HTTP ${res.status})`;
-              throw new Error(msg);
-            }
-
-            const audioBase64 = data?.choices?.[0]?.message?.audio?.data;
-            if (!audioBase64) {
-              throw new Error(
-                `MiMo TTS API returned empty audio payload on ${account.id}.`
-              );
-            }
-
-            const audioBuffer = Buffer.from(audioBase64, "base64");
-            if (audioBuffer.byteLength === 0) {
-              throw new Error(
-                `Decoded MiMo TTS audio buffer is empty on ${account.id}.`
-              );
-            }
-
-            return {
-              audioBuffer,
-              upstreamJobId:
-                data?.choices?.[0]?.message?.audio?.id ?? data?.id ?? null,
-            };
-          } catch (error) {
-            lastError = error;
-            if (attempt === MAX_RETRIES) {
+              return {
+                audioBuffer,
+                upstreamJobId:
+                  data?.choices?.[0]?.message?.audio?.id ?? data?.id ?? null,
+              };
+            } catch (error) {
+              lastError = error;
+              if (error instanceof TypeError && attempt < MAX_RETRIES) {
+                await sleep(BASE_BACKOFF_MS * Math.pow(2, attempt));
+                continue;
+              }
               throw error;
             }
-            if (error instanceof TypeError) {
-              await sleep(BASE_BACKOFF_MS * Math.pow(2, attempt));
-              continue;
-            }
-            throw error;
           }
         }
 

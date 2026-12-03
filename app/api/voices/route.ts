@@ -70,13 +70,37 @@ async function fetchLiveBreezeVoices(): Promise<VoiceOption[]> {
       timeout: 10_000,
     });
 
-    const result = await client.voices.search({
-      pageSize: 50,
-      sort: "trend",
-    });
+    const queryAttempts = [
+      { pageSize: 50, voiceType: "default" as const, sort: "trend" as const },
+      { pageSize: 50, voiceType: "default" as const },
+      { pageSize: 20 },
+    ];
 
-    const mapped: VoiceOption[] = result.voices.map((v) => {
-      const langCode = String(v.languageCode || "en-US");
+    let voicesList: Awaited<ReturnType<typeof client.voices.search>>["voices"] = [];
+    let lastError: unknown = null;
+
+    for (const query of queryAttempts) {
+      try {
+        const result = await client.voices.search(query);
+        if (result.voices.length > 0) {
+          voicesList = result.voices;
+          break;
+        }
+      } catch (err) {
+        lastError = err;
+        console.warn("[api/voices] BreezeBlue search attempt failed:", query, err);
+      }
+    }
+
+    if (voicesList.length === 0) {
+      if (lastError) {
+        console.error("[api/voices] All BreezeBlue search attempts failed:", lastError);
+      }
+      return [];
+    }
+
+    const mapped: VoiceOption[] = voicesList.map((v) => {
+      const langCode = String(v.languageCode || "en");
       const langGroup = inferLanguageGroup(langCode);
       const labels = formatLanguageLabels(langCode);
 

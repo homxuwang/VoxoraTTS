@@ -132,6 +132,19 @@ export async function runWithBalancedAccounts<TAccount extends BalancedAccount, 
  * 2. Numbered env vars (e.g. MIMO_API_KEY_1, MIMO_API_KEY_2, MIMO_API_KEY_3)
  * 3. Legacy single env var (e.g. MIMO_API_KEY)
  */
+function sanitizeApiKey(raw: string | undefined): string {
+  if (!raw) return "";
+  let val = raw.trim();
+  if (
+    (val.startsWith('"') && val.endsWith('"')) ||
+    (val.startsWith("'") && val.endsWith("'"))
+  ) {
+    val = val.slice(1, -1).trim();
+  }
+  val = val.replace(/^bearer\s+/i, "").trim();
+  return val;
+}
+
 export function loadKeyPoolFromEnv(params: {
   pluralEnv: string;
   singularEnv: string;
@@ -141,7 +154,7 @@ export function loadKeyPoolFromEnv(params: {
   const items: Array<{ id: string; value: string }> = [];
 
   const pushUnique = (id: string, raw: string | undefined) => {
-    const val = raw?.trim();
+    const val = sanitizeApiKey(raw);
     if (!val || seen.has(val)) return;
     seen.add(val);
     items.push({ id, value: val });
@@ -151,7 +164,7 @@ export function loadKeyPoolFromEnv(params: {
   if (pluralRaw) {
     const parts = pluralRaw
       .split(/[\n,]+/)
-      .map((s) => s.trim())
+      .map((s) => sanitizeApiKey(s))
       .filter(Boolean);
     parts.forEach((part, idx) => {
       pushUnique(`${params.idPrefix}-${idx + 1}`, part);

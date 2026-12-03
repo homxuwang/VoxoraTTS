@@ -51,8 +51,11 @@ const ALLOWED_SECRET_KEYS = [
   // Paid TTS Models
   "MIMO_API_KEY",
   "MIMO_API_KEYS",
+  "MIMO_API_BASE_URL",
+  "MIMO_TTS_MODEL",
   "BREEZE_API_KEY",
   "BREEZE_API_KEYS",
+  "BREEZE_API_BASE_URL",
   // Stripe Billing & Optional Redis
   "STRIPE_SECRET_KEY",
   "STRIPE_WEBHOOK_SECRET",

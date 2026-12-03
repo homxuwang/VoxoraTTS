@@ -3,6 +3,7 @@ import {
   BreezeBlueClient,
   BreezeBlueRateLimitError,
   BreezeBlueServiceUnavailableError,
+  VOICE_LANGUAGE_CODES,
   type TextToSpeechRequest,
 } from "@breeze.blue/sdk";
 import {
@@ -23,6 +24,34 @@ const BASE_BACKOFF_MS = 600;
 const MAX_BACKOFF_MS = 10_000;
 
 const clientCache = new Map<string, BreezeBlueClient>();
+const BREEZE_LANGUAGE_SET = new Set<string>(VOICE_LANGUAGE_CODES);
+
+/**
+ * BreezeBlue API requires 2-character ISO-639-1 language codes (e.g. "en", "zh", "ja"),
+ * rejecting BCP-47 tags like "en-US" or "zh-CN" with "String should have at most 2 characters".
+ */
+export function normalizeBreezeLanguageCode(
+  code?: string
+): string | undefined {
+  if (!code) return undefined;
+  const lower = code.trim().toLowerCase();
+  if (!lower) return undefined;
+
+  if (
+    lower.startsWith("zh") ||
+    lower.startsWith("cmn") ||
+    lower.startsWith("yue")
+  ) {
+    return "zh";
+  }
+
+  const primary = lower.split(/[-_]/)[0] ?? "";
+  if (BREEZE_LANGUAGE_SET.has(primary)) {
+    return primary;
+  }
+
+  return undefined;
+}
 
 /**
  * Loads 1..N BreezeBlue API keys from:
@@ -132,7 +161,7 @@ export class BreezeBlueTTSProvider implements TTSProvider {
     const payload: TextToSpeechRequest = {
       text: normalizedText,
       modelId: request.extraParams?.modelId ?? "breeze-tts-2",
-      languageCode: request.languageCode,
+      languageCode: normalizeBreezeLanguageCode(request.languageCode),
       instructions: request.extraParams?.instructions?.trim() || undefined,
       voiceSettings: {
         speed: request.extraParams?.speakingRate,

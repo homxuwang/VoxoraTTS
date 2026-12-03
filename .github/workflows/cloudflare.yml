@@ -112,8 +112,11 @@ jobs:
           OPENSOURCE_TTS_API_KEY: ${{ secrets.OPENSOURCE_TTS_API_KEY }}
           MIMO_API_KEY: ${{ secrets.MIMO_API_KEY }}
           MIMO_API_KEYS: ${{ secrets.MIMO_API_KEYS }}
+          MIMO_API_BASE_URL: ${{ vars.MIMO_API_BASE_URL || secrets.MIMO_API_BASE_URL }}
+          MIMO_TTS_MODEL: ${{ vars.MIMO_TTS_MODEL || secrets.MIMO_TTS_MODEL }}
           BREEZE_API_KEY: ${{ secrets.BREEZE_API_KEY }}
           BREEZE_API_KEYS: ${{ secrets.BREEZE_API_KEYS }}
+          BREEZE_API_BASE_URL: ${{ vars.BREEZE_API_BASE_URL || secrets.BREEZE_API_BASE_URL }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           STRIPE_PRICE_CREDITS_500: ${{ secrets.STRIPE_PRICE_CREDITS_500 }}

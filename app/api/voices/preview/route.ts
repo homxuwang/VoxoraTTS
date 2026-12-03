@@ -132,9 +132,33 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // If the voice already carries a direct official HTTPS preview URL, redirect to it.
+  // If the voice carries a direct official HTTPS preview URL, proxy its audio bytes
+  // server-side (avoids cross-origin CORS failures when fetched via fetch()) with
+  // graceful fallback to R2 cache / live synthesis if the remote URL fails.
   if (voice.previewUrl && /^https?:\/\//i.test(voice.previewUrl)) {
-    return NextResponse.redirect(voice.previewUrl, 302);
+    try {
+      const upstream = await fetch(voice.previewUrl);
+      if (upstream.ok) {
+        const audioBytes = await upstream.arrayBuffer();
+        if (audioBytes.byteLength > 0) {
+          return new NextResponse(audioBytes, {
+            status: 200,
+            headers: {
+              "Content-Type":
+                upstream.headers.get("content-type") || "audio/mpeg",
+              "Cache-Control": "public, max-age=604800, s-maxage=2592000",
+              "X-Preview-Cache": "UPSTREAM",
+              "X-Preview-Voice": encodeURIComponent(voice.id),
+            },
+          });
+        }
+      }
+    } catch (proxyErr) {
+      console.warn(
+        `[api/voices/preview] Official previewUrl fetch failed for ${voice.id}, falling back to synthesis:`,
+        proxyErr
+      );
+    }
   }
 
   const previewKey = buildPreviewR2Key(voice.id, voice.sampleText);

@@ -476,9 +476,14 @@ export function StudioWorkspace() {
       try {
         // 1. Direct official HTTPS preview URL (e.g. BreezeBlue live catalog voices)
         if (voice.previewUrl && /^https?:\/\//i.test(voice.previewUrl)) {
-          setPreviewLoadingVoiceId(voice.id);
-          await playAudioUrl(voice.previewUrl);
-          return;
+          try {
+            setPreviewLoadingVoiceId(voice.id);
+            await playAudioUrl(voice.previewUrl);
+            return;
+          } catch {
+            if (previewRequestIdRef.current !== requestId) return;
+            // Fall through to /api/voices/preview server proxy & synthesis
+          }
         }
 
         // 2. Instant in-memory session cache hit

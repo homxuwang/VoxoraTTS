@@ -33,8 +33,10 @@ import type {
   VoiceOption,
 } from "@/lib/tts/types";
 import {
-  AUDIO_TAG_PRESETS,
+  AUDIO_TAG_PRESETS_EN,
+  AUDIO_TAG_PRESETS_ZH,
   getVoiceFreeChannel,
+  stripInlineAudioTags,
   VOICE_CATALOG,
 } from "@/lib/tts/voices";
 import type { TTSProviderName } from "@/types/database";
@@ -353,11 +355,14 @@ export function StudioWorkspace() {
   };
 
   const handleInsertAudioTag = (tag: string) => {
+    const isBracketTag = tag.startsWith("[");
     const textarea = textareaRef.current;
     if (!textarea) {
-      setText(
-        (prev) => `${prev}${prev.endsWith(" ") || !prev ? "" : " "}${tag} `
-      );
+      setText((prev) => {
+        if (!prev) return `${tag}${isBracketTag ? "" : " "}`;
+        const needLeadingSpace = !isBracketTag && !prev.endsWith(" ");
+        return `${prev}${needLeadingSpace ? " " : ""}${tag}${isBracketTag ? "" : " "}`;
+      });
       return;
     }
 
@@ -365,8 +370,10 @@ export function StudioWorkspace() {
     const end = textarea.selectionEnd ?? text.length;
     const prefix = text.slice(0, start);
     const suffix = text.slice(end);
-    const spacerBefore = prefix.length > 0 && !prefix.endsWith(" ") ? " " : "";
-    const spacerAfter = suffix.length > 0 && !suffix.startsWith(" ") ? " " : "";
+    const spacerBefore =
+      !isBracketTag && prefix.length > 0 && !/\s$/.test(prefix) ? " " : "";
+    const spacerAfter =
+      !isBracketTag && suffix.length > 0 && !/^\s/.test(suffix) ? " " : "";
     const nextText = `${prefix}${spacerBefore}${tag}${spacerAfter}${suffix}`;
 
     setText(nextText);
@@ -462,7 +469,7 @@ export function StudioWorkspace() {
               ? "zh-CN"
               : voice.languageCode;
         const utterance = new SpeechSynthesisUtterance(
-          voice.sampleText.replace(/\[[^\]]+\]/g, "")
+          stripInlineAudioTags(voice.sampleText)
         );
         utterance.lang = targetLang;
         const browserVoices = window.speechSynthesis.getVoices();
@@ -933,23 +940,40 @@ export function StudioWorkspace() {
             {/* Expressive Audio Tags (BreezeBlue) + Style / Voice Design Instructions (MiMo & BreezeBlue) */}
             {isPaidProvider && (
               <div className="mb-3.5 space-y-2.5">
-                {provider === "breeze" && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="mr-1 text-xs font-medium text-stone-500">
-                      {t.studio.audioTagsLabel}
-                    </span>
-                    {AUDIO_TAG_PRESETS.map((preset) => (
-                      <button
-                        key={preset.tag}
-                        type="button"
-                        onClick={() => handleInsertAudioTag(preset.tag)}
-                        className="rounded-md border border-amber-200/90 bg-amber-50/70 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-900 transition-colors hover:bg-amber-100 cursor-pointer"
-                      >
-                        {t.studio.audioTags[preset.tag] ?? preset.tag}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {provider === "breeze" && (() => {
+                  const useChineseTags =
+                    /[\u4e00-\u9fff]/.test(text) ||
+                    (text.trim().length === 0 &&
+                      selectedVoice.languageGroup === "zh");
+                  const activePresets = useChineseTags
+                    ? AUDIO_TAG_PRESETS_ZH
+                    : AUDIO_TAG_PRESETS_EN;
+
+                  return (
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="mr-1 text-xs font-medium text-stone-500">
+                          {t.studio.audioTagsLabel}
+                        </span>
+                        {activePresets.map((preset) => (
+                          <button
+                            key={preset.tag}
+                            type="button"
+                            onClick={() => handleInsertAudioTag(preset.tag)}
+                            className="rounded-md border border-amber-200/90 bg-amber-50/70 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-900 transition-colors hover:bg-amber-100 cursor-pointer"
+                          >
+                            {t.studio.audioTags[preset.tag] ?? preset.tag}
+                          </button>
+                        ))}
+                      </div>
+                      <p className="text-[11px] leading-snug text-stone-500">
+                        {isZh
+                          ? "点击插入光标处，BreezeBlue 会将其演绎为对应声音动作（不会念出标签文字）；中文脚本用 [方括号]，英文脚本用 (圆括号)。"
+                          : "Inserted at cursor — BreezeBlue performs these as vocal actions instead of reading the tag text aloud (English uses parentheses, Chinese uses square brackets)."}
+                      </p>
+                    </div>
+                  );
+                })()}
 
                 <div>
                   <label

@@ -30,7 +30,7 @@ const FAQ_ITEMS = {
     },
     {
       q: "What can I do with the 100 free signup trial credits?",
-      a: "Sign up free via email verification code, Google, or GitHub (no credit card required) to claim 100 trial credits for Xiaomi MiMo-V2.5-TTS (including custom Voice Design) and BreezeBlue v2 expressive characters with Audio Tags like [laughs] and [whispers].",
+      a: "Sign up free via email verification code, Google, or GitHub (no credit card required) to claim 100 trial credits for Xiaomi MiMo-V2.5-TTS (including custom Voice Design) and BreezeBlue v2 expressive characters with Audio Tags like (laughs) and (whispers).",
     },
     {
       q: "Do I need to manually choose an input language?",

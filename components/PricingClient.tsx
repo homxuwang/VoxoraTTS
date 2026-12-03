@@ -147,9 +147,13 @@ export function PricingClient() {
               onClick={() => void handleOpenBillingPortal()}
             >
               {openingPortal && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              {isZh
-                ? "管理订阅、支付方式与发票"
-                : "Manage Subscription, Payment Methods & Invoices"}
+              {profile.tier === "pro"
+                ? isZh
+                  ? "管理 / 退订包月与账单"
+                  : "Manage / Cancel Plan & Invoices"
+                : isZh
+                  ? "查看历史账单与发票"
+                  : "Billing & Invoices"}
             </Button>
           </div>
         )}
@@ -296,26 +300,58 @@ export function PricingClient() {
                 </ul>
               </div>
 
-              <Button
-                id={`checkout-${plan.id}`}
-                type="button"
-                size="lg"
-                variant={isProSub ? "pro" : "default"}
-                onClick={() => void handleCheckout(plan.id)}
-                disabled={loadingPlan !== null}
-                className="mt-7 w-full"
-              >
-                {isBusy ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    {t.pricing.ctaRedirecting}
-                  </>
-                ) : !user ? (
-                  t.pricing.ctaSignInPurchase
-                ) : (
-                  copy.ctaBuy
-                )}
-              </Button>
+              {isProSub &&
+              profile?.tier === "pro" &&
+              profile?.stripe_customer_id ? (
+                <div className="mt-7 space-y-2">
+                  <Button
+                    id="manage-pro-subscription"
+                    type="button"
+                    size="lg"
+                    variant="outline"
+                    onClick={() => void handleOpenBillingPortal()}
+                    disabled={openingPortal}
+                    className="w-full border-amber-300 bg-amber-50/70 text-amber-950 hover:bg-amber-100"
+                  >
+                    {openingPortal ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        {t.pricing.ctaRedirecting}
+                      </>
+                    ) : isZh ? (
+                      "管理 / 退订包月"
+                    ) : (
+                      "Manage / Cancel Plan"
+                    )}
+                  </Button>
+                  <p className="text-center text-[11px] leading-snug text-stone-500">
+                    {isZh
+                      ? "可在账单门户随时取消自动续费，当期权益不受影响"
+                      : "Cancel auto-renewal anytime in the billing portal."}
+                  </p>
+                </div>
+              ) : (
+                <Button
+                  id={`checkout-${plan.id}`}
+                  type="button"
+                  size="lg"
+                  variant={isProSub ? "pro" : "default"}
+                  onClick={() => void handleCheckout(plan.id)}
+                  disabled={loadingPlan !== null}
+                  className="mt-7 w-full"
+                >
+                  {isBusy ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {t.pricing.ctaRedirecting}
+                    </>
+                  ) : !user ? (
+                    t.pricing.ctaSignInPurchase
+                  ) : (
+                    copy.ctaBuy
+                  )}
+                </Button>
+              )}
             </div>
           );
         })}

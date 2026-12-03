@@ -20,9 +20,10 @@ const EU_DIACRITIC_REGEX = /[àâçéèêëîïôûùüÿñáíóúäöß¿¡]/g
  * so it only flags clear language mismatches without jittering on short words.
  */
 export function detectTextLanguage(text: string): DetectedLanguage | null {
-  // Strip audio tags like [laughs] and URLs before counting script ratios
+  // Strip inline audio tags like (laughs) or [叹气] and URLs before counting script ratios
   const cleaned = text
     .replace(/\[[^\]]+\]/g, " ")
+    .replace(/\((?:laughs|chuckles|giggles|crying|sobs|whimpers|groans|moans|sighs|gasps|inhales|exhales|breathing heavily|whispers|shouts|screams|singing|humming|stutters|pause|clears throat|coughs|sniffs|yawns|sneezes|hiccups|grunts|scoffs|snorts)\)/gi, " ")
     .replace(/https?:\/\/\S+/gi, " ")
     .trim();
 

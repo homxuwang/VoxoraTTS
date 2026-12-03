@@ -10,6 +10,7 @@ import type {
   SynthesizeResult,
   TTSProvider,
 } from "./types";
+import { stripInlineAudioTags } from "./voices";
 
 export interface OpenSourceTTSNode {
   id: string;
@@ -74,7 +75,7 @@ export class OpenSourceTTSProvider implements TTSProvider {
       );
     }
 
-    const normalizedText = normalizeTTSText(request.text);
+    const normalizedText = normalizeTTSText(stripInlineAudioTags(request.text));
     const estimate = this.estimateCost(normalizedText);
 
     if (estimate.charCount === 0) {

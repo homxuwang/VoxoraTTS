@@ -107,10 +107,20 @@ export function Navbar() {
               </Link>
 
               {profile?.tier === "pro" ? (
-                <Badge variant="pro" className="hidden sm:inline-flex">
-                  <Sparkles className="h-3 w-3" />
-                  {t.nav.proBadge}
-                </Badge>
+                <Link
+                  href="/pricing"
+                  title={
+                    locale === "zh"
+                      ? "管理或退订月度会员"
+                      : "Manage or cancel monthly plan"
+                  }
+                  className="hidden sm:inline-flex transition-opacity hover:opacity-85"
+                >
+                  <Badge variant="pro">
+                    <Sparkles className="h-3 w-3" />
+                    {t.nav.proBadge}
+                  </Badge>
+                </Link>
               ) : (
                 <Badge variant="free" className="hidden sm:inline-flex">
                   {t.nav.freeBadge}

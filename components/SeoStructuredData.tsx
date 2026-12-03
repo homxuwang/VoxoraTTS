@@ -28,7 +28,7 @@ export function SeoStructuredData() {
       "Free Google Cloud Chirp 3: HD & Neural2 voices (up to 500 characters/request)",
       "Free Google Cloud WaveNet / Standard & Open-Source Kokoro TTS (up to 800 characters/request)",
       "Paid Xiaomi MiMo-V2.5-TTS with 9 official voices & Voice Design",
-      "Paid BreezeBlue v2 expressive characters with Audio Tags ([laughs], [whispers], [sighs])",
+      "Paid BreezeBlue v2 expressive characters with Audio Tags ((laughs), (whispers), (sighs), [笑], [叹气])",
       "Automatic text language detection with one-click same-style voice matching",
       "Instant MP3 waveform playback and high-speed cloud download",
     ],
@@ -85,7 +85,7 @@ export function SeoStructuredData() {
         name: "免费注册赠送的 100 积分可以用于哪些收费模型？",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "通过邮箱验证码、Google 或 GitHub 免费注册后，账户会自动获得 100 限定体验积分（无需绑卡），可直接体验小米 MiMo-V2.5-TTS（含 9 个官方音色与自由文字捏声 Voice Design）以及 BreezeBlue v2 情感角色音色（支持 [laughs]、[whispers] 等音频标签）。",
+          text: "通过邮箱验证码、Google 或 GitHub 免费注册后，账户会自动获得 100 限定体验积分（无需绑卡），可直接体验小米 MiMo-V2.5-TTS（含 9 个官方音色与自由文字捏声 Voice Design）以及 BreezeBlue v2 情感角色音色（支持 [笑]、[叹气]、(laughs)、(whispers) 等音频标签）。",
         },
       },
       {

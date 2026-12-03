@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Clock,
   Coins,
+  CreditCard,
   FileAudio,
   Gift,
   Loader2,
@@ -47,6 +48,39 @@ export function HistoryClient({
   const [transactions, setTransactions] =
     useState<CreditTransaction[]>(initialTransactions);
   const [refreshing, setRefreshing] = useState(false);
+  const [openingPortal, setOpeningPortal] = useState(false);
+  const [portalError, setPortalError] = useState<string | null>(null);
+
+  const handleOpenBillingPortal = async () => {
+    setPortalError(null);
+    setOpeningPortal(true);
+    try {
+      const response = await fetch("/api/stripe/portal", {
+        method: "POST",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setPortalError(
+          data.error ||
+            (locale === "zh"
+              ? "暂时无法打开订阅与账单管理页面。"
+              : "Unable to open billing portal.")
+        );
+        return;
+      }
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    } catch {
+      setPortalError(
+        locale === "zh"
+          ? "网络错误，无法打开账单管理页面。"
+          : "Network error while opening billing portal."
+      );
+    } finally {
+      setOpeningPortal(false);
+    }
+  };
 
   const handleRefresh = useCallback(async () => {
     if (!user) return;
@@ -173,6 +207,29 @@ export function HistoryClient({
             <span className="text-stone-500">{t.history.creditsRemaining}</span>
           </div>
 
+          {profile?.stripe_customer_id && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={openingPortal}
+              onClick={() => void handleOpenBillingPortal()}
+            >
+              {openingPortal ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <CreditCard className="h-3.5 w-3.5 text-amber-700" />
+              )}
+              {profile.tier === "pro"
+                ? locale === "zh"
+                  ? "管理 / 退订包月"
+                  : "Manage / Cancel Plan"
+                : locale === "zh"
+                  ? "账单与发票"
+                  : "Billing & Invoices"}
+            </Button>
+          )}
+
           <Button
             type="button"
             variant="outline"
@@ -187,6 +244,15 @@ export function HistoryClient({
           </Button>
         </div>
       </div>
+
+      {portalError && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-800"
+        >
+          {portalError}
+        </div>
+      )}
 
       <Tabs defaultValue="generations">
         <TabsList>

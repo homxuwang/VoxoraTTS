@@ -1185,11 +1185,11 @@ export const VOICE_CATALOG: VoiceOption[] = [
     accent: "American",
     gender: "Female",
     engine: "BreezeBlue v2",
-    description: "Cinema-grade expressive narrator supporting audio tags like [laughs] and [whispers].",
-    descriptionZh: "电影级高表现力女主音色，细腻捕捉呼吸与情绪起伏，支持 [laughs]、[whispers] 等音频标签。",
+    description: "Cinema-grade expressive narrator supporting audio tags like (laughs) and (whispers).",
+    descriptionZh: "电影级高表现力女主音色，细腻捕捉呼吸与情绪起伏，支持 (laughs)、(whispers) 与 [笑]、[叹气] 等音频标签。",
     tags: ["Expressive", "Audio Tags", "Storytelling"],
     tagsZh: ["情感细腻", "音频标签", "故事旁白"],
-    sampleText: "Wait—did you just hear that? [whispers] That wasn't recorded in a studio. It was synthesized live.",
+    sampleText: "Wait—did you just hear that? (whispers) That wasn't recorded in a studio. It was synthesized live.",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1231,7 +1231,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "活力十足的播客女主持音色，自然笑声与聊天感极强，适合双人播客与访谈。",
     tags: ["Podcast", "Energetic", "Conversational"],
     tagsZh: ["播客主持", "活力", "对话感"],
-    sampleText: "[laughs] Honestly, I didn't expect the voice synthesis to feel this natural and snappy—let's dive right in!",
+    sampleText: "(laughs) Honestly, I didn't expect the voice synthesis to feel this natural and snappy—let's dive right in!",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1252,7 +1252,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "富有戏剧张力的低哑男声，擅长悬疑推理、暗黑有声书与游戏 NPC 配音。",
     tags: ["Thriller", "Character", "Dramatic"],
     tagsZh: ["悬疑推理", "游戏角色", "戏剧张力"],
-    sampleText: "[sighs] The streetlights flickered out one by one. Somebody knew we were coming.",
+    sampleText: "(sighs) The streetlights flickered out one by one. Somebody knew we were coming.",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1273,7 +1273,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "贴耳温柔的治愈系女声，气息柔和舒缓，适合冥想助眠、ASMR 与情感电台。",
     tags: ["ASMR", "Soothing", "Sleep"],
     tagsZh: ["治愈", "ASMR", "助眠电台"],
-    sampleText: "[whispers] Close your eyes and let the rain carry away the noise of the day.",
+    sampleText: "(whispers) Close your eyes and let the rain carry away the noise of the day.",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1315,7 +1315,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "节奏明快、极具感染力的博主男声，适合 YouTube 爆款解说、广告口播与发布会配音。",
     tags: ["YouTube", "Commercial", "Punchy"],
     tagsZh: ["科技博主", "广告口播", "快节奏"],
-    sampleText: "[excited] Stop scrolling for two seconds—this might be the cleanest voice upgrade we've tested all year!",
+    sampleText: "(gasps) Stop scrolling for two seconds—this might be the cleanest voice upgrade we've tested all year!",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1336,7 +1336,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "灵动温暖的讲故事女声，富有童趣与画面感，适合儿童绘本、动画角色与亲子音频。",
     tags: ["Kids", "Animation", "Playful"],
     tagsZh: ["童话绘本", "动画配音", "灵动"],
-    sampleText: "[chuckles] And just behind the giant mushroom sat a tiny fox wearing a bright blue scarf!",
+    sampleText: "(chuckles) And just behind the giant mushroom sat a tiny fox wearing a bright blue scarf!",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1357,7 +1357,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "超自然中英双语情感女声，情绪转折真实细腻，适合情感独白、影视解说与双语播客。",
     tags: ["Bilingual", "Emotional", "Mandarin"],
     tagsZh: ["中英双语", "情感独白", "细腻"],
-    sampleText: "夜色渐深，窗外的雨声轻轻敲打着玻璃。[sighs] 这一刻，故事才刚刚开始。",
+    sampleText: "夜色渐深，窗外的雨声轻轻敲打着玻璃。[叹气] 这一刻，故事才刚刚开始。",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1399,7 +1399,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "温婉空灵的古风与言情女声，吐息轻柔有韵味，适合有声小说、广播剧与国风短剧。",
     tags: ["Fiction", "Gufeng", "Lyrical"],
     tagsZh: ["有声小说", "古风国漫", "温婉"],
-    sampleText: "长街灯火未眠，她轻轻合上折扇，[whispers] 低声说道：这一局，才刚刚落子。",
+    sampleText: "长街灯火未眠，她轻轻合上折扇，[轻笑] 低声说道：这一局，才刚刚落子。",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1420,7 +1420,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "低沉冷峻的悬疑男声，代入感极强，适合悬疑探案、恐怖故事与硬核科幻有声剧。",
     tags: ["Suspense", "Drama", "Deep"],
     tagsZh: ["悬疑探案", "广播剧", "低沉"],
-    sampleText: "[pause] 档案室的灯已经灭了三个小时，可门缝底下，却依然透出一道微光。",
+    sampleText: "[叹气] 档案室的灯已经灭了三个小时，可门缝底下，却依然透出一道微光。",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1441,7 +1441,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "元气满满、带自然笑意的少女感音色，适合 B 站、小红书、抖音种草与轻松探店 Vlog。",
     tags: ["Vlog", "Youthful", "Upbeat"],
     tagsZh: ["短视频", "元气少女", "种草探店"],
-    sampleText: "[laughs] 姐妹们真的别眨眼！今天这个配音效果简直像请了专业声优现场录制一样！",
+    sampleText: "[笑] 姐妹们真的别眨眼！今天这个配音效果简直像请了专业声优现场录制一样！",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1462,7 +1462,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "温和健谈的播客主理人男声，口语停顿自然，适合商业洞察、AI 科普与深度长视频。",
     tags: ["Podcast", "Business", "Conversational"],
     tagsZh: ["深度播客", "商业科普", "自然口语"],
-    sampleText: "大家好，欢迎回到今天的节目。[chuckles] 聊完底层架构，我们来看看怎么真正把产品跑起来。",
+    sampleText: "大家好，欢迎回到今天的节目。[轻笑] 聊完核心思路，我们来看看怎么真正把产品跑起来。",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1483,7 +1483,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "富有二次元表现力的日语角色女声，适合动画配音、视觉小说与虚拟主播内容。",
     tags: ["Japanese", "Anime", "Expressive"],
     tagsZh: ["日语", "二次元", "角色配音"],
-    sampleText: "[excited] 見て見て！夜空いっぱいに星が輝いてるよ！本当にきれい…！",
+    sampleText: "[笑い] 見て見て！夜空いっぱいに星が輝いてるよ！本当にきれい…！",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1504,7 +1504,7 @@ export const VOICE_CATALOG: VoiceOption[] = [
     descriptionZh: "温柔富有电影感的韩语男声，适合韩剧解说、品牌短片与韩语情感有声读物。",
     tags: ["Korean", "Cinematic", "Warm"],
     tagsZh: ["韩语", "影视剧", "温柔"],
-    sampleText: "[sighs] 오랜 시간이 흘렀지만, 그날의 약속만은 아직도 선명하게 기억나.",
+    sampleText: "[한숨] 오랜 시간이 흘렀지만, 그날의 약속만은 아직도 선명하게 기억나.",
     supportsInstructions: true,
     supportsAudioTags: true,
   },
@@ -1714,14 +1714,46 @@ export const VOICE_CATALOG: VoiceOption[] = [
   },
 ];
 
-export const AUDIO_TAG_PRESETS = [
-  { tag: "[laughs]", label: "Laughs" },
-  { tag: "[whispers]", label: "Whispers" },
-  { tag: "[sighs]", label: "Sighs" },
-  { tag: "[chuckles]", label: "Chuckles" },
-  { tag: "[excited]", label: "Excited" },
-  { tag: "[pause]", label: "Pause" },
+/**
+ * Official BreezeBlue v2 Audio Tags (exact control tokens performed as vocal actions,
+ * never read aloud by Breeze TTS 2 Multilingual):
+ * - English uses parentheses: (laughs), (chuckles), (sighs), (gasps), (whispers), (pause)
+ * - Simplified Chinese uses square brackets: [笑], [轻笑], [叹气], [惊呼], [清嗓子], [咳嗽]
+ */
+export const AUDIO_TAG_PRESETS_EN = [
+  { tag: "(laughs)", label: "Laughs" },
+  { tag: "(chuckles)", label: "Chuckles" },
+  { tag: "(sighs)", label: "Sighs" },
+  { tag: "(gasps)", label: "Gasps" },
+  { tag: "(whispers)", label: "Whispers" },
+  { tag: "(pause)", label: "Pause" },
 ] as const;
+
+export const AUDIO_TAG_PRESETS_ZH = [
+  { tag: "[笑]", label: "笑声" },
+  { tag: "[轻笑]", label: "轻笑" },
+  { tag: "[叹气]", label: "叹气" },
+  { tag: "[惊呼]", label: "惊呼" },
+  { tag: "[清嗓子]", label: "清嗓子" },
+  { tag: "[咳嗽]", label: "咳嗽" },
+] as const;
+
+export const AUDIO_TAG_PRESETS = AUDIO_TAG_PRESETS_EN;
+
+const INLINE_AUDIO_TAG_REGEX =
+  /(?:\((?:laughs|chuckles|giggles|crying|sobs|whimpers|groans|moans|sighs|gasps|inhales|exhales|breathing heavily|whispers|shouts|screams|singing|humming|stutters|pause|clears throat|coughs|sniffs|smacks lips|clicks tongue|yawns|sneezes|hiccups|burps|gulps|gags|grunts|scoffs|snorts)\)|\[(?:laughs|chuckles|giggles|sighs|gasps|whispers|excited|pause|笑|轻笑|咯咯笑|叹气|惊呼|吸气|呼气|喘息|清嗓子|咳嗽|哭|抽泣|哽咽|低语|停顿|笑い|ため息|ささやき|間|웃음|한숨|속삭임)\])/gi;
+
+/**
+ * Removes BreezeBlue inline audio control tags before sending text to providers
+ * that do not support them (e.g. Google Cloud TTS or Open-Source TTS), preventing
+ * tag tokens from ever being spoken aloud if a user switches voices mid-edit.
+ */
+export function stripInlineAudioTags(text: string): string {
+  return text
+    .replace(INLINE_AUDIO_TAG_REGEX, " ")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
 
 export function getVoiceById(voiceId: string): VoiceOption | undefined {
   return VOICE_CATALOG.find((v) => v.id === voiceId);

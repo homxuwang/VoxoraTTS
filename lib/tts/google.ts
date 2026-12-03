@@ -11,7 +11,7 @@ import type {
   SynthesizeResult,
   TTSProvider,
 } from "./types";
-import { getVoiceById } from "./voices";
+import { getVoiceById, stripInlineAudioTags } from "./voices";
 
 export type GoogleTTSAccount =
   | {
@@ -314,7 +314,7 @@ export class GoogleCloudTTSProvider implements TTSProvider {
       );
     }
 
-    const normalizedText = normalizeTTSText(request.text);
+    const normalizedText = normalizeTTSText(stripInlineAudioTags(request.text));
     const estimate = this.estimateCost(normalizedText);
 
     if (estimate.charCount === 0) {

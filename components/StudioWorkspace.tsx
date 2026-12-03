@@ -569,6 +569,17 @@ export function StudioWorkspace() {
     [previewingVoiceId, previewLoadingVoiceId, stopPreview, isStaticPreview, isZh]
   );
 
+  // Bind voice selection and preview playback together so clicking either the card
+  // or the play button always selects that voice as the active generation voice.
+  const handleSelectAndPreviewVoice = useCallback(
+    (voice: VoiceOption) => {
+      setSelectedVoice(voice);
+      setErrorMessage(null);
+      void handlePreviewVoice(voice);
+    },
+    [handlePreviewVoice]
+  );
+
   const createDemoWavUrl = (durationSeconds = 2.6): string => {
     const sampleRate = 22050;
     const numSamples = Math.floor(sampleRate * durationSeconds);
@@ -609,6 +620,7 @@ export function StudioWorkspace() {
 
   const handleGenerate = async () => {
     setErrorMessage(null);
+    stopPreview();
 
     if (costEstimate.charCount === 0) {
       setErrorMessage(t.studio.errors.emptyText);
@@ -1695,8 +1707,8 @@ export function StudioWorkspace() {
                   selectedVoiceId={selectedVoice.id}
                   previewingVoiceId={previewingVoiceId}
                   previewLoadingVoiceId={previewLoadingVoiceId}
-                  onSelect={(voice) => setSelectedVoice(voice)}
-                  onPreview={(voice) => void handlePreviewVoice(voice)}
+                  onSelect={handleSelectAndPreviewVoice}
+                  onPreview={handleSelectAndPreviewVoice}
                   emptyLabel={t.studio.noVoicesMatch}
                   playLabel={t.studio.playPreview}
                   stopLabel={t.studio.stopPreview}
@@ -1710,8 +1722,8 @@ export function StudioWorkspace() {
                   selectedVoiceId={selectedVoice.id}
                   previewingVoiceId={previewingVoiceId}
                   previewLoadingVoiceId={previewLoadingVoiceId}
-                  onSelect={(voice) => setSelectedVoice(voice)}
-                  onPreview={(voice) => void handlePreviewVoice(voice)}
+                  onSelect={handleSelectAndPreviewVoice}
+                  onPreview={handleSelectAndPreviewVoice}
                   emptyLabel={t.studio.noVoicesMatch}
                   playLabel={t.studio.playPreview}
                   stopLabel={t.studio.stopPreview}
@@ -1725,8 +1737,8 @@ export function StudioWorkspace() {
                   selectedVoiceId={selectedVoice.id}
                   previewingVoiceId={previewingVoiceId}
                   previewLoadingVoiceId={previewLoadingVoiceId}
-                  onSelect={(voice) => setSelectedVoice(voice)}
-                  onPreview={(voice) => void handlePreviewVoice(voice)}
+                  onSelect={handleSelectAndPreviewVoice}
+                  onPreview={handleSelectAndPreviewVoice}
                   emptyLabel={t.studio.noVoicesMatch}
                   playLabel={t.studio.playPreview}
                   stopLabel={t.studio.stopPreview}
@@ -1832,12 +1844,17 @@ function VoiceList({
                   {displayName}
                 </span>
                 {isSelected && (
-                  <Check
+                  <span
                     className={cn(
-                      "h-3.5 w-3.5",
-                      isPro ? "text-amber-700" : "text-teal-800"
+                      "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+                      isPro
+                        ? "bg-amber-100 text-amber-900"
+                        : "bg-teal-100 text-teal-900"
                     )}
-                  />
+                  >
+                    <Check className="h-2.5 w-2.5" />
+                    {isZh ? "已选中" : "Selected"}
+                  </span>
                 )}
                 {/* Subtle acoustic timbre signature (animates live while previewing) */}
                 <span

@@ -114,7 +114,30 @@ export function StudioWorkspace() {
   const previewBlobCacheRef = useRef<Map<string, string>>(new Map());
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Hydrate live voices from backend when deployed on Cloudflare Workers
+  const [freeQuota, setFreeQuota] = useState<{
+    month?: string;
+    resetsAt?: string;
+    allFreeExhausted: boolean;
+    groups: {
+      chirp3_hd: { exhausted: boolean; percentUsed: number };
+      neural2: { exhausted: boolean; percentUsed: number };
+      wavenet_standard: { exhausted: boolean; percentUsed: number };
+    };
+  } | null>(null);
+
+  const refreshFreeQuota = useCallback(() => {
+    if (isStaticPreview) return;
+    fetch("/api/quota/free")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.groups) {
+          setFreeQuota(data);
+        }
+      })
+      .catch(() => {});
+  }, [isStaticPreview]);
+
+  // Hydrate live voices & monthly free quota status from backend
   useEffect(() => {
     if (isStaticPreview) return;
     let active = true;
@@ -136,10 +159,13 @@ export function StudioWorkspace() {
         }
       })
       .catch(() => {});
+
+    refreshFreeQuota();
+
     return () => {
       active = false;
     };
-  }, [isStaticPreview]);
+  }, [isStaticPreview, refreshFreeQuota]);
 
   // Clean up audio, pending preview requests, and object URLs on unmount
   useEffect(() => {
@@ -675,6 +701,9 @@ export function StudioWorkspace() {
 
       if (!response.ok) {
         setErrorMessage(data.error || t.studio.errors.generateFailed);
+        if (data.code === "FREE_QUOTA_EXHAUSTED") {
+          refreshFreeQuota();
+        }
         if (typeof data.remainingBalance === "number") {
           updateCreditsBalance(data.remainingBalance);
         }
@@ -1193,6 +1222,95 @@ export function StudioWorkspace() {
               </div>
             )}
 
+            {/* Monthly Free Quota Exhausted Banner (linked directly to Google TTS API usage) */}
+            {provider === "google" &&
+              freeQuota &&
+              (() => {
+                const selectedGroup = selectedVoice.id.includes("-Chirp3-HD-")
+                  ? "chirp3_hd"
+                  : selectedVoice.id.includes("-Neural2-")
+                    ? "neural2"
+                    : "wavenet_standard";
+                const isGroupExhausted = freeQuota.groups[selectedGroup]?.exhausted;
+                if (!freeQuota.allFreeExhausted && !isGroupExhausted) {
+                  return null;
+                }
+                const fallbackFreeVoice = !freeQuota.allFreeExhausted
+                  ? allVoices.find((v) => {
+                      if (v.provider !== "google") return false;
+                      const g = v.id.includes("-Chirp3-HD-")
+                        ? "chirp3_hd"
+                        : v.id.includes("-Neural2-")
+                          ? "neural2"
+                          : "wavenet_standard";
+                      return !freeQuota.groups[g]?.exhausted;
+                    })
+                  : null;
+                const paidSampleVoice = allVoices.find(
+                  (v) => v.provider === "mimo" || v.provider === "breeze"
+                );
+
+                return (
+                  <div
+                    role="status"
+                    className="mt-4 flex flex-col gap-2.5 rounded-xl border border-amber-300/90 bg-amber-50/85 px-4 py-3 text-xs text-amber-950 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex items-start gap-2">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                      <div>
+                        <p className="font-semibold">
+                          {freeQuota.allFreeExhausted
+                            ? isZh
+                              ? "当月免费语音额度已用完（下月 1 日自动重置）"
+                              : "Monthly free voice quota has been reached (resets on the 1st of next month)"
+                            : isZh
+                              ? "当前免费通道本月额度已用完"
+                              : "This free voice channel has reached its monthly limit"}
+                        </p>
+                        <p className="mt-0.5 text-amber-900/90">
+                          {freeQuota.allFreeExhausted
+                            ? isZh
+                              ? "可切换使用小米 MiMo-V2.5 或 BreezeBlue v2 收费音色（注册即赠 100 体验积分），已缓存的相同文案仍可免费秒出。"
+                              : "Switch to Xiaomi MiMo-V2.5 or BreezeBlue v2 (100 free trial credits on signup). Previously cached text remains instant."
+                            : isZh
+                              ? "你可以一键切换至仍有剩余额度的其他免费音色，或体验收费情感模型。"
+                              : "Switch to another available free voice channel or try our paid expressive models."}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {fallbackFreeVoice && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => applyMatchedVoice(fallbackFreeVoice)}
+                        >
+                          {isZh ? "切到可用免费音色" : "Switch free voice"}
+                        </Button>
+                      )}
+                      {paidSampleVoice && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="pro"
+                          onClick={() => {
+                            setActiveTab(
+                              paidSampleVoice.provider === "mimo"
+                                ? "mimo"
+                                : "breeze"
+                            );
+                            applyMatchedVoice(paidSampleVoice);
+                          }}
+                        >
+                          {isZh ? "体验收费模型" : "Try Paid Voices"}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+
             {/* Primary Generate Action */}
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="text-xs text-stone-500">
@@ -1248,6 +1366,21 @@ export function StudioWorkspace() {
                     <Sparkles className="h-4 w-4" />
                     {t.studio.generatePro(costEstimate.credits)}
                   </>
+                ) : provider === "google" &&
+                  freeQuota &&
+                  (freeQuota.allFreeExhausted ||
+                    freeQuota.groups[
+                      selectedVoice.id.includes("-Chirp3-HD-")
+                        ? "chirp3_hd"
+                        : selectedVoice.id.includes("-Neural2-")
+                          ? "neural2"
+                          : "wavenet_standard"
+                    ]?.exhausted) ? (
+                  isZh ? (
+                    "当月免费额度已用完"
+                  ) : (
+                    "Monthly Free Quota Reached"
+                  )
                 ) : (
                   t.studio.generateFree
                 )}

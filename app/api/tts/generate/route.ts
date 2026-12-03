@@ -37,6 +37,12 @@ import {
   resolveOpenSourceFallbackVoice,
   type SynthesizeExtraParams,
 } from "@/lib/tts";
+import {
+  checkGoogleFreeQuotaForVoice,
+  getGoogleFreeQuotaSnapshot,
+  mapVoiceIdToQuotaGroup,
+  maybeNotifyGoogleQuotaThresholds,
+} from "@/lib/tts/google-quota";
 
 export const maxDuration = 60;
 
@@ -392,6 +398,36 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // 7.5 Enforce Google monthly free-tier safety cap BEFORE calling Google Cloud API
+    //     (Cache hits above already returned with 0 upstream usage!)
+    if (providerName === "google") {
+      const quotaCheck = await checkGoogleFreeQuotaForVoice(
+        voiceId,
+        estimate.charCount
+      );
+      if (!quotaCheck.allowed) {
+        await markTTSJobFailed(
+          jobId,
+          `Monthly free quota exhausted (${quotaCheck.groupStatus.group})`
+        ).catch(() => {});
+
+        const hasAlternative = quotaCheck.availableAlternativeGroups.length > 0;
+        return NextResponse.json(
+          {
+            error: hasAlternative
+              ? `当月「${quotaCheck.groupStatus.labelZh}」免费额度已用完，请切换其他免费音色通道或使用收费模型（注册即赠 100 体验积分）。`
+              : "当月免费语音额度已全部用完（下月 1 日自动重置）。您可以使用注册赠送的 100 试用积分或升级收费模型继续生成。",
+            code: "FREE_QUOTA_EXHAUSTED",
+            allFreeExhausted: quotaCheck.snapshot.allFreeExhausted,
+            exhaustedGroup: quotaCheck.groupStatus.group,
+            availableAlternativeGroups: quotaCheck.availableAlternativeGroups,
+            resetsAt: quotaCheck.snapshot.resetsAt,
+          },
+          { status: 429 }
+        );
+      }
+    }
+
     // 8. Synthesize audio -> Upload to Cloudflare R2 -> Cache URL in Cloudflare KV / Redis
     try {
       let result;
@@ -433,6 +469,14 @@ export async function POST(request: NextRequest) {
         });
         effectiveProvider = "opensource";
         fallbackUsed = true;
+      }
+
+      if (effectiveProvider === "google") {
+        const updatedQuota = await getGoogleFreeQuotaSnapshot();
+        maybeNotifyGoogleQuotaThresholds(
+          updatedQuota,
+          mapVoiceIdToQuotaGroup(voiceId)
+        );
       }
 
       const upload = await uploadAudioToR2({

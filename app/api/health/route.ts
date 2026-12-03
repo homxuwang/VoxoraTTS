@@ -12,6 +12,7 @@ import {
   loadMiMoAccountPool,
   loadOpenSourceNodePool,
 } from "@/lib/tts";
+import { getGoogleFreeQuotaSnapshot } from "@/lib/tts/google-quota";
 
 /**
  * Secret-free deployment diagnostics endpoint.
@@ -37,7 +38,10 @@ export async function GET() {
   );
 
   const monthKey = getCurrentMonthKey();
-  const monthlyUsage = await getMonthlyAccountUsageSummary(monthKey);
+  const [monthlyUsage, googleFreeQuota] = await Promise.all([
+    getMonthlyAccountUsageSummary(monthKey),
+    getGoogleFreeQuotaSnapshot(),
+  ]);
 
   const checks = {
     runtime: bindings ? "cloudflare-workers" : "node",
@@ -61,6 +65,13 @@ export async function GET() {
       xiaomiMiMoAccounts: mimoAccounts.length,
       breezeBlueTts: breezeAccounts.length > 0,
       breezeBlueAccounts: breezeAccounts.length,
+    },
+    googleFreeQuota: {
+      month: googleFreeQuota.month,
+      enforced: googleFreeQuota.enforced,
+      allFreeExhausted: googleFreeQuota.allFreeExhausted,
+      resetsAt: googleFreeQuota.resetsAt,
+      groups: googleFreeQuota.groups,
     },
     loadBalancer: {
       month: monthKey,

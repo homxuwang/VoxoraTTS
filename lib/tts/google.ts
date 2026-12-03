@@ -191,7 +191,7 @@ export function loadGoogleAccountPool(): GoogleTTSAccount[] {
   return accounts;
 }
 
-function getGoogleSkuBucket(voiceId: string): string {
+export function getGoogleSkuBucket(voiceId: string): string {
   if (voiceId.includes("-Chirp3-HD-")) return "chirp3_hd";
   if (voiceId.includes("-Neural2-")) return "neural2";
   if (voiceId.includes("-Wavenet-")) return "wavenet";

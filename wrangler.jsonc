@@ -32,9 +32,43 @@
     }
   ],
   "vars": {
+    "NEXT_PUBLIC_APP_ENV": "production",
     "NEXT_PUBLIC_APP_URL": "https://voxora-tts.your-subdomain.workers.dev",
     "R2_PUBLIC_URL": "https://audio.yourdomain.com",
     "BREEZE_MAX_CONCURRENCY": "5",
     "MIMO_TTS_MODEL": "mimo-v2.5-tts"
+  },
+  "env": {
+    "staging": {
+      "name": "voxora-tts-staging",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "voxora-tts-db-staging",
+          "database_id": "REPLACE_WITH_YOUR_STAGING_D1_DATABASE_ID",
+          "migrations_dir": "cloudflare/d1/migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "AUDIO_BUCKET",
+          "bucket_name": "voxora-tts-audio-staging"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "TTS_CACHE",
+          "id": "REPLACE_WITH_YOUR_STAGING_KV_NAMESPACE_ID"
+        }
+      ],
+      "vars": {
+        "NEXT_PUBLIC_APP_ENV": "staging",
+        "NEXT_PUBLIC_APP_URL": "https://voxora-tts-staging.your-subdomain.workers.dev",
+        "NEXT_PUBLIC_PROD_URL": "https://voxoratts.com",
+        "R2_PUBLIC_URL": "https://audio-staging.yourdomain.com",
+        "BREEZE_MAX_CONCURRENCY": "5",
+        "MIMO_TTS_MODEL": "mimo-v2.5-tts"
+      }
+    }
   }
 }

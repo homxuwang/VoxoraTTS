@@ -1,20 +1,20 @@
 #!/usr/bin/env node
 /**
- * Automatically ensures all required Cloudflare resources exist for VoxoraTTS
- * using only `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`:
+ * Automatically ensures all required Cloudflare resources exist for the target
+ * VoxoraTTS environment (`production` or `staging`) using only
+ * `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`:
  *
- * 1. D1 database (`voxora-tts-db` by default) -> resolves CF_D1_DATABASE_ID
- * 2. KV namespace (`TTS_CACHE` by default)    -> resolves CF_KV_NAMESPACE_ID
- * 3. R2 bucket (`voxora-tts-audio` by default)-> creates if missing, enables r2.dev
- *    (when R2_PUBLIC_URL is not set), and applies browser CORS rules
- * 4. Workers subdomain                        -> resolves NEXT_PUBLIC_APP_URL
- *    (when NEXT_PUBLIC_APP_URL is not set)
+ * 1. D1 database (`voxora-tts-db` / `voxora-tts-db-staging`)       -> CF_D1_DATABASE_ID
+ * 2. KV namespace (`TTS_CACHE` / `TTS_CACHE_STAGING`)              -> CF_KV_NAMESPACE_ID
+ * 3. R2 bucket (`voxora-tts-audio` / `voxora-tts-audio-staging`)   -> r2.dev + browser CORS
+ * 4. Workers subdomain                                             -> NEXT_PUBLIC_APP_URL
  *
- * Outputs resolved values into `$GITHUB_ENV` when running in GitHub Actions so
- * subsequent steps (`cf-prepare-wrangler.mjs`, `cf:deploy`) pick them up while
- * keeping committed `wrangler.jsonc` 100% clean in public repositories.
+ * Outputs resolved values into `$GITHUB_ENV` and `$GITHUB_OUTPUT` when running in
+ * GitHub Actions so subsequent steps (`cf-prepare-wrangler.mjs`, `cf:deploy`) pick
+ * them up while keeping committed `wrangler.jsonc` 100% clean in public repositories.
  */
 import fs from "node:fs";
+import { resolveCloudflareTarget } from "./cf-env.mjs";
 
 const API_BASE = "https://api.cloudflare.com/client/v4";
 
@@ -31,11 +31,8 @@ if (!apiToken || !accountId) {
   process.exit(1);
 }
 
-const workerName = process.env.CF_WORKER_NAME?.trim() || "voxora-tts";
-const d1Name = process.env.CF_D1_DATABASE_NAME?.trim() || "voxora-tts-db";
-const kvTitle = process.env.CF_KV_NAMESPACE_TITLE?.trim() || "TTS_CACHE";
-const r2BucketName =
-  process.env.CF_R2_BUCKET_NAME?.trim() || "voxora-tts-audio";
+const target = resolveCloudflareTarget();
+const { env: deployEnv, workerName, d1Name, kvTitle, r2BucketName } = target;
 
 async function cfRequest(method, endpoint, body, { allowNotFound = false } = {}) {
   const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -55,13 +52,16 @@ async function cfRequest(method, endpoint, body, { allowNotFound = false } = {})
   try {
     json = await res.json();
   } catch {
-    throw new Error(`Cloudflare API ${method} ${endpoint} returned HTTP ${res.status} (non-JSON).`);
+    throw new Error(
+      `Cloudflare API ${method} ${endpoint} returned HTTP ${res.status} (non-JSON).`
+    );
   }
 
   if (!res.ok || json.success === false) {
-    const errText = Array.isArray(json.errors) && json.errors.length > 0
-      ? json.errors.map((e) => `${e.code}: ${e.message}`).join("; ")
-      : `HTTP ${res.status}`;
+    const errText =
+      Array.isArray(json.errors) && json.errors.length > 0
+        ? json.errors.map((e) => `${e.code}: ${e.message}`).join("; ")
+        : `HTTP ${res.status}`;
     throw new Error(`Cloudflare API ${method} ${endpoint} failed: ${errText}`);
   }
 
@@ -159,7 +159,11 @@ async function ensureR2BucketAndPublicUrl() {
   }
 
   const providedPublicUrl = process.env.R2_PUBLIC_URL?.trim();
-  if (providedPublicUrl && !providedPublicUrl.includes("audio.yourdomain.com")) {
+  if (
+    providedPublicUrl &&
+    !providedPublicUrl.includes("audio.yourdomain.com") &&
+    !providedPublicUrl.includes("audio-staging.yourdomain.com")
+  ) {
     const normalized = providedPublicUrl.replace(/\/+$/, "");
     console.log(`✅ Using provided R2_PUBLIC_URL: ${normalized}`);
     return normalized;
@@ -194,8 +198,22 @@ async function ensureR2BucketAndPublicUrl() {
 
 async function ensureAppUrl() {
   const provided = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const prodUrl = (process.env.NEXT_PUBLIC_PROD_URL?.trim() || "https://voxoratts.com")
+    .replace(/\/+$/, "")
+    .toLowerCase();
+
   if (provided && !provided.includes("your-subdomain.workers.dev")) {
     const normalized = provided.replace(/\/+$/, "");
+    if (
+      target.isStaging &&
+      normalized.toLowerCase() === prodUrl &&
+      process.env.CF_ALLOW_SHARED_PROD_RESOURCES !== "true"
+    ) {
+      throw new Error(
+        `NEXT_PUBLIC_APP_URL resolved to production origin "${normalized}" during a STAGING deploy. ` +
+          `Move production variables into the GitHub "production" Environment, or set a distinct NEXT_PUBLIC_APP_URL in the "staging" Environment.`
+      );
+    }
     console.log(`✅ Using provided NEXT_PUBLIC_APP_URL: ${normalized}`);
     return normalized;
   }
@@ -258,19 +276,25 @@ async function ensureR2Cors(appUrl) {
   }
 }
 
-function exportToGithubEnv(entries) {
-  const envFile = process.env.GITHUB_ENV;
-  if (!envFile) return;
+function appendGithubFile(filePath, entries) {
+  if (!filePath) return;
   const lines = Object.entries(entries)
     .filter(([, value]) => typeof value === "string" && value.length > 0)
     .map(([key, value]) => `${key}=${value}`);
   if (lines.length > 0) {
-    fs.appendFileSync(envFile, `${lines.join("\n")}\n`, "utf8");
+    fs.appendFileSync(filePath, `${lines.join("\n")}\n`, "utf8");
   }
 }
 
 async function main() {
-  console.log("🚀 Bootstrapping Cloudflare resources for VoxoraTTS...\n");
+  console.log(
+    `🚀 Bootstrapping Cloudflare resources for VoxoraTTS [${deployEnv.toUpperCase()}]...\n`
+  );
+  console.log(`   - target env: ${deployEnv}`);
+  console.log(`   - worker:     ${workerName}`);
+  console.log(`   - D1 DB:      ${d1Name}`);
+  console.log(`   - R2 bucket:  ${r2BucketName}`);
+  console.log(`   - KV title:   ${kvTitle}\n`);
 
   const d1Id = await ensureD1Database();
   const kvId = await ensureKvNamespace();
@@ -282,14 +306,28 @@ async function main() {
   const appUrl = await ensureAppUrl();
   await ensureR2Cors(appUrl);
 
-  exportToGithubEnv({
+  appendGithubFile(process.env.GITHUB_ENV, {
+    DEPLOY_ENV: deployEnv,
+    NEXT_PUBLIC_APP_ENV: deployEnv,
+    CF_WORKER_NAME: workerName,
+    CF_D1_DATABASE_NAME: d1Name,
+    CF_R2_BUCKET_NAME: r2BucketName,
+    CF_KV_NAMESPACE_TITLE: kvTitle,
     CF_D1_DATABASE_ID: d1Id,
     CF_KV_NAMESPACE_ID: kvId,
     R2_PUBLIC_URL: r2PublicUrl,
     NEXT_PUBLIC_APP_URL: appUrl,
   });
 
-  console.log("\n✅ Cloudflare resource bootstrap complete!");
+  appendGithubFile(process.env.GITHUB_OUTPUT, {
+    app_url: appUrl,
+    r2_public_url: r2PublicUrl,
+    worker_name: workerName,
+    d1_database_name: d1Name,
+    r2_bucket_name: r2BucketName,
+  });
+
+  console.log(`\n✅ Cloudflare resource bootstrap complete for [${deployEnv}]!`);
 }
 
 main().catch((err) => {

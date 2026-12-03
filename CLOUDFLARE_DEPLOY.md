@@ -42,8 +42,46 @@
 > 可选 **Variables**（自定义域名时才需要填，不填则自动使用 `workers.dev` 与 `r2.dev`）：
 > `NEXT_PUBLIC_APP_URL`、`R2_PUBLIC_URL`、`NEXT_PUBLIC_TURNSTILE_SITE_KEY`、`CF_WORKER_NAME`、`CF_D1_DATABASE_NAME`、`CF_R2_BUCKET_NAME`、`CF_ENABLE_EMAIL_BINDING`。
 
-### 3. 一键触发全自动配置与发布
-进入 GitHub 仓库 → **Actions → Deploy to Cloudflare Workers → Run workflow**，约 1–2 分钟即可完成全部资源创建、建表、R2 生命周期/CORS 配置与线上发布，完成后在运行 Summary 中即可看到线上地址与 `/api/health` 诊断链接。
+### 3. 生产环境（Production）与测试环境（Staging）隔离配置
+
+本项目现已内置完整的 **测试环境（`staging`）** 与 **生产环境（`production`）** 双环境隔离体系，所有 Cloudflare 资源、数据与 SEO 收录均完全隔离：
+
+| 配置维度 | 测试环境（`staging`） | 生产环境（`production`） |
+| --- | --- | --- |
+| 默认 Worker 名称 | `voxora-tts-staging` | `voxora-tts` |
+| 默认 D1 数据库 | `voxora-tts-db-staging` | `voxora-tts-db` |
+| 默认 R2 存储桶 | `voxora-tts-audio-staging` | `voxora-tts-audio` |
+| 默认 KV 缓存 | `TTS_CACHE_STAGING` | `TTS_CACHE` |
+| 环境变量标识 | `NEXT_PUBLIC_APP_ENV=staging` | `NEXT_PUBLIC_APP_ENV=production` |
+| 搜索引擎收录 | 自动 `Disallow: /` + `noindex, nofollow` | 正常收录（含 GEO/SEO） |
+| 页面标识 & 广告 | 顶部显示精简 `STAGING` 提示条，自动禁用 AdSense | 无测试横幅，按需启用 AdSense |
+| Stripe 支付建议 | 仅配置 `sk_test_*` 测试密钥与测试 Price ID | 配置 `sk_live_*` 正式密钥与正式 Price ID |
+
+#### 在 GitHub 中配置两个 Environment（推荐）
+1. 进入 GitHub 仓库 → **Settings → Environments**，分别新建 **`staging`** 和 **`production`** 两个环境（可为 `production` 开启 **Required reviewers** 审批保护）。
+2. **共用密钥**（如 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`GOOGLE_TTS_API_KEYS`、`MIMO_API_KEYS`、`BREEZE_API_KEYS`）留在仓库级 **Repository Secrets**，两个环境自动继承，无需重复填写。
+3. **环境专属配置**分别填入对应 Environment 的 Secrets / Variables（参考 [`.env.staging.example`](./.env.staging.example) 与 [`.env.production.example`](./.env.production.example)）：
+   - `staging`：`NEXT_PUBLIC_APP_URL`（不填则自动用 `voxora-tts-staging.<subdomain>.workers.dev`）、`R2_PUBLIC_URL`、Stripe 测试密钥（`sk_test_*`）、测试 OAuth 回调与 Turnstile 测试 Key。
+   - `production`：`NEXT_PUBLIC_APP_URL`（如 `https://voxoratts.com`）、`R2_PUBLIC_URL`（如 `https://audio.voxoratts.com`）、Stripe 正式密钥（`sk_live_*`）、生产 OAuth 与 Turnstile Key。
+   > 安全保护：如果在仓库级设置了生产 `NEXT_PUBLIC_APP_URL` 或 `CF_WORKER_NAME`，执行 `staging` 发布时脚本会自动拦截冲突，避免测试环境误覆盖生产资源。
+
+### 4. 一键触发全自动配置与发布
+进入 GitHub 仓库 → **Actions → Deploy to Cloudflare Workers → Run workflow**：
+- 选择 **`environment`**：默认 **`staging`**（先发测试环境验证，确认无误后再选 **`production`** 发布生产）。
+- 约 1–2 分钟即可完成对应环境的资源创建、D1 建表迁移、R2 生命周期/CORS 配置、OpenNext 发布与密钥同步；完成后在 Summary 与 GitHub Deployments 面板即可查看对应环境的线上地址与 `/api/health` 诊断结果。
+
+### 本地双环境常用命令
+```bash
+# 本地以测试环境模式启动（顶部显示 STAGING 提示条，/api/health 返回 environment: "staging"）
+npm run dev:staging
+
+# 本地以生产环境模式启动
+npm run dev:prod
+
+# 本地校验 / 迁移 / 发布测试环境与生产环境
+npm run cf:check:staging && npm run d1:migrate:remote:staging && npm run cf:deploy:staging
+npm run cf:check:prod    && npm run d1:migrate:remote:prod    && npm run cf:deploy:prod
+```
 
 ---
 

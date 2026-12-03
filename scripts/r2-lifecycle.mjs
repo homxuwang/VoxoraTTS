@@ -8,22 +8,32 @@
  *
  * Usage:
  *   npm run r2:lifecycle
+ *   npm run r2:lifecycle:staging
+ *   node scripts/r2-lifecycle.mjs --env staging
  *   node scripts/r2-lifecycle.mjs my-custom-bucket
  */
 import { spawnSync } from "node:child_process";
+import { resolveCloudflareTarget } from "./cf-env.mjs";
 
+const positionalBucket = process.argv
+  .slice(2)
+  .find((arg, idx, arr) => !arg.startsWith("--") && arr[idx - 1] !== "--env");
+
+const target = resolveCloudflareTarget();
 const bucket =
-  process.argv[2] ||
+  positionalBucket ||
   process.env.CF_R2_BUCKET_NAME ||
   process.env.R2_BUCKET_NAME ||
-  "voxora-tts-audio";
+  target.r2BucketName;
 
 const rules = [
   { id: "expire-free-1d", prefix: "tts/free/", days: "1" },
   { id: "expire-pro-30d", prefix: "tts/pro/", days: "30" },
 ];
 
-console.log(`Ensuring R2 retention lifecycle rules on bucket "${bucket}"...\n`);
+console.log(
+  `Ensuring R2 retention lifecycle rules on bucket "${bucket}" [${target.env}]...\n`
+);
 
 for (const rule of rules) {
   console.log(
@@ -63,4 +73,4 @@ for (const rule of rules) {
   process.exit(res.status ?? 1);
 }
 
-console.log("\n✅ R2 lifecycle rules ready (Free: 1 day, Paid: 30 days).");
+console.log(`\n✅ R2 lifecycle rules ready on "${bucket}" (Free: 1 day, Paid: 30 days).`);

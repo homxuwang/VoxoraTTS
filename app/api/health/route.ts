@@ -6,6 +6,7 @@ import {
   isD1Configured,
 } from "@/lib/db/d1";
 import { detectEmailProvider } from "@/lib/email";
+import { getAppEnvironment, shouldAllowIndexing } from "@/lib/env";
 import {
   loadBreezeAccountPool,
   loadGoogleAccountPool,
@@ -17,9 +18,10 @@ import { getGoogleFreeQuotaSnapshot } from "@/lib/tts/google-quota";
 /**
  * Secret-free deployment diagnostics endpoint.
  * Open GET /api/health after deploying to Cloudflare Workers to verify
- * D1 / R2 / KV bindings, configured multi-account pools, and live monthly balance.
+ * environment isolation, D1 / R2 / KV bindings, configured multi-account pools, and live monthly balance.
  */
 export async function GET() {
+  const environment = getAppEnvironment();
   const bindings = await getCloudflareBindings();
   const d1Ready = await isD1Configured();
   const emailOtpProvider = await detectEmailProvider();
@@ -44,6 +46,9 @@ export async function GET() {
   ]);
 
   const checks = {
+    environment,
+    appUrl: process.env.NEXT_PUBLIC_APP_URL ?? null,
+    searchIndexingAllowed: shouldAllowIndexing(),
     runtime: bindings ? "cloudflare-workers" : "node",
     bindings: {
       d1: Boolean(bindings?.DB),

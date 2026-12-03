@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Syncs any non-empty runtime Secrets from CI environment (GitHub Actions Secrets)
- * into Cloudflare Workers via `wrangler secret bulk` over stdin.
+ * into the target Cloudflare Worker (`production` or `staging`) via `wrangler secret bulk`.
  *
  * - Never writes secrets to disk or prints secret values.
  * - Empty/unset variables are skipped so any secrets already configured directly
@@ -9,6 +9,9 @@
  */
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { resolveCloudflareTarget } from "./cf-env.mjs";
 
 const ALLOWED_SECRET_KEYS = [
   // Core Auth & Security
@@ -73,21 +76,33 @@ const ALLOWED_SECRET_KEYS = [
   "UPSTASH_REDIS_REST_TOKEN",
 ];
 
+const target = resolveCloudflareTarget();
+
 async function workerHasSecret(secretName) {
   const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
-  const workerName = process.env.CF_WORKER_NAME?.trim() || "voxora-tts";
   if (!token || !accountId) return false;
 
   try {
     const res = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${encodeURIComponent(workerName)}/secrets`,
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${encodeURIComponent(target.workerName)}/secrets`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
     if (!res.ok) return false;
     const json = await res.json();
     const list = Array.isArray(json.result) ? json.result : [];
     return list.some((item) => item?.name === secretName);
+  } catch {
+    return false;
+  }
+}
+
+function shouldPassWranglerEnvFlag() {
+  if (!target.isStaging) return false;
+  try {
+    const wranglerPath = path.resolve(process.cwd(), "wrangler.jsonc");
+    const parsed = JSON.parse(fs.readFileSync(wranglerPath, "utf8"));
+    return Boolean(parsed?.env?.staging);
   } catch {
     return false;
   }
@@ -107,12 +122,12 @@ async function main() {
     const alreadyExists = await workerHasSecret("AUTH_SESSION_SECRET");
     if (alreadyExists) {
       console.log(
-        "ℹ️  AUTH_SESSION_SECRET already exists on Cloudflare Worker; keeping existing value."
+        `ℹ️  AUTH_SESSION_SECRET already exists on worker "${target.workerName}"; keeping existing value.`
       );
     } else {
       payload.AUTH_SESSION_SECRET = crypto.randomBytes(32).toString("hex");
       console.log(
-        "🔐 Auto-generated a secure 64-char AUTH_SESSION_SECRET for first-time deployment."
+        `🔐 Auto-generated a secure 64-char AUTH_SESSION_SECRET for "${target.workerName}".`
       );
     }
   }
@@ -120,24 +135,29 @@ async function main() {
   const keys = Object.keys(payload);
   if (keys.length === 0) {
     console.log(
-      "ℹ️  No runtime secrets to update; preserving existing Cloudflare Dashboard secrets."
+      `ℹ️  No runtime secrets to update for "${target.workerName}"; preserving existing Cloudflare Dashboard secrets.`
     );
     process.exit(0);
   }
 
   console.log(
-    `Syncing ${keys.length} runtime secret(s) to Cloudflare Workers via wrangler secret bulk:`
+    `Syncing ${keys.length} runtime secret(s) to worker "${target.workerName}" [${target.env}] via wrangler secret bulk:`
   );
   for (const k of keys) {
     console.log(`   - ${k}`);
   }
 
-  execFileSync("npx", ["wrangler", "secret", "bulk"], {
+  const wranglerArgs = ["wrangler", "secret", "bulk"];
+  if (shouldPassWranglerEnvFlag()) {
+    wranglerArgs.push("--env", "staging");
+  }
+
+  execFileSync("npx", wranglerArgs, {
     input: JSON.stringify(payload),
     stdio: ["pipe", "inherit", "inherit"],
   });
 
-  console.log("✅ Runtime secrets synced.");
+  console.log(`✅ Runtime secrets synced to "${target.workerName}".`);
 }
 
 main().catch((err) => {

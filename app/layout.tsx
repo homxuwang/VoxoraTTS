@@ -3,9 +3,19 @@ import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import { AuthProvider } from "@/components/AuthProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
-import { PreviewBanner, SiteFooter } from "@/components/LayoutChrome";
+import {
+  EnvironmentBanner,
+  PreviewBanner,
+  SiteFooter,
+} from "@/components/LayoutChrome";
 import { Navbar } from "@/components/Navbar";
 import { getSessionProfile } from "@/lib/auth/session";
+import {
+  getAppEnvironment,
+  getProductionSiteUrl,
+  isStagingEnv,
+  shouldAllowIndexing,
+} from "@/lib/env";
 import type { Profile } from "@/types/database";
 import { getSiteUrl, SITE_KEYWORDS, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
@@ -23,13 +33,16 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const siteUrl = getSiteUrl();
+const allowIndexing = shouldAllowIndexing();
+const isStagingBuild = isStagingEnv();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default:
-      "VoxoraTTS — 免费 & 收费在线 AI 语音合成工作室 | Free & Paid AI Text-to-Speech",
-    template: "%s | VoxoraTTS",
+    default: isStagingBuild
+      ? "[Staging] VoxoraTTS — 测试环境 | AI Text-to-Speech Studio"
+      : "VoxoraTTS — 免费 & 收费在线 AI 语音合成工作室 | Free & Paid AI Text-to-Speech",
+    template: isStagingBuild ? "[Staging] %s | VoxoraTTS" : "%s | VoxoraTTS",
   },
   description:
     "VoxoraTTS 提供免费 Google Cloud Chirp 3 HD / Neural2 / WaveNet / 开源 TTS 与收费小米 MiMo-V2.5-TTS（文字捏声）、BreezeBlue v2（情感音频标签），支持 85+ 多语种音色与 MP3 下载，注册即赠 100 试用积分。",
@@ -65,17 +78,26 @@ export const metadata: Metadata = {
       "85+ multilingual voices across Google Chirp 3 HD, WaveNet, Open-Source TTS, Xiaomi MiMo-V2.5-TTS & BreezeBlue v2. Claim 100 free trial credits on signup.",
     images: ["/og-cover.svg"],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-snippet": -1,
-      "max-image-preview": "large",
-      "max-video-preview": -1,
-    },
-  },
+  robots: allowIndexing
+    ? {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          "max-snippet": -1,
+          "max-image-preview": "large",
+          "max-video-preview": -1,
+        },
+      }
+    : {
+        index: false,
+        follow: false,
+        googleBot: {
+          index: false,
+          follow: false,
+        },
+      },
 };
 
 export default async function RootLayout({
@@ -84,6 +106,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const isStaticPreview = process.env.GITHUB_PAGES === "true";
+  const appEnv = getAppEnvironment();
+  const prodUrl = getProductionSiteUrl();
 
   let initialProfile: Profile | null = null;
   if (!isStaticPreview) {
@@ -93,15 +117,17 @@ export default async function RootLayout({
   const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
   const shouldLoadAdsense =
     !isStaticPreview &&
+    appEnv === "production" &&
     Boolean(adsenseClientId) &&
     initialProfile?.tier !== "pro";
 
   return (
     <html
       lang="zh-CN"
+      data-app-env={appEnv}
       className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-[#fafaf8] text-[#141413] antialiased">
+      <body className="min-h-screen flex flex-col bg-[#f6f7f5] text-[#0e1413] antialiased selection:bg-teal-700/15 selection:text-teal-950">
         {shouldLoadAdsense && (
           <Script
             async
@@ -113,6 +139,7 @@ export default async function RootLayout({
 
         <LanguageProvider>
           <AuthProvider initialProfile={initialProfile}>
+            <EnvironmentBanner env={appEnv} productionUrl={prodUrl} />
             <PreviewBanner show={isStaticPreview} />
             <Navbar />
             <main className="flex-1">{children}</main>

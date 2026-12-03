@@ -1,9 +1,18 @@
 name: Deploy to Cloudflare Workers
 
 # Manual trigger only (safe for public repositories: forks & external PRs cannot run or access secrets).
+# Supports isolated `staging` (测试环境) and `production` (生产环境) via GitHub Environments.
 on:
   workflow_dispatch:
     inputs:
+      environment:
+        description: "Target deployment environment (staging = 测试环境, production = 生产环境)"
+        type: choice
+        required: true
+        default: "staging"
+        options:
+          - staging
+          - production
       apply_r2_lifecycle:
         description: "Ensure R2 1-day (Free) / 30-day (Paid) auto-expiry rules"
         type: boolean
@@ -16,9 +25,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: cloudflare-deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ steps.bootstrap.outputs.app_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,13 +49,18 @@ jobs:
         run: npm ci
 
       - name: Auto-bootstrap Cloudflare resources (D1, KV, R2, r2.dev, CORS, workers.dev)
+        id: bootstrap
         run: node scripts/cf-bootstrap.mjs
         env:
+          DEPLOY_ENV: ${{ inputs.environment }}
+          NEXT_PUBLIC_APP_ENV: ${{ inputs.environment }}
+          NEXT_PUBLIC_PROD_URL: ${{ vars.NEXT_PUBLIC_PROD_URL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_WORKER_NAME: ${{ vars.CF_WORKER_NAME }}
           CF_D1_DATABASE_NAME: ${{ vars.CF_D1_DATABASE_NAME }}
           CF_D1_DATABASE_ID: ${{ secrets.CF_D1_DATABASE_ID || vars.CF_D1_DATABASE_ID }}
+          CF_KV_NAMESPACE_TITLE: ${{ vars.CF_KV_NAMESPACE_TITLE }}
           CF_KV_NAMESPACE_ID: ${{ secrets.CF_KV_NAMESPACE_ID || vars.CF_KV_NAMESPACE_ID }}
           CF_R2_BUCKET_NAME: ${{ vars.CF_R2_BUCKET_NAME }}
           NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL || secrets.NEXT_PUBLIC_APP_URL }}
@@ -48,22 +69,20 @@ jobs:
       - name: Prepare ephemeral wrangler.jsonc (keeps public repo clean)
         run: node scripts/cf-prepare-wrangler.mjs
         env:
-          CF_WORKER_NAME: ${{ vars.CF_WORKER_NAME }}
-          CF_D1_DATABASE_NAME: ${{ vars.CF_D1_DATABASE_NAME }}
-          CF_R2_BUCKET_NAME: ${{ vars.CF_R2_BUCKET_NAME }}
+          DEPLOY_ENV: ${{ inputs.environment }}
+          NEXT_PUBLIC_PROD_URL: ${{ vars.NEXT_PUBLIC_PROD_URL }}
           CF_ENABLE_EMAIL_BINDING: ${{ vars.CF_ENABLE_EMAIL_BINDING }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY || secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
-          NEXT_PUBLIC_ADSENSE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID || secrets.NEXT_PUBLIC_ADSENSE_CLIENT_ID }}
+          NEXT_PUBLIC_ADSENSE_CLIENT_ID: ${{ inputs.environment == 'production' && (vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID || secrets.NEXT_PUBLIC_ADSENSE_CLIENT_ID) || '' }}
 
       - name: Validate wrangler.jsonc configuration
         run: npm run cf:check
 
       - name: Apply remote Cloudflare D1 migrations
-        run: npx wrangler d1 migrations apply "${CF_D1_DATABASE_NAME:-voxora-tts-db}" --remote
+        run: npx wrangler d1 migrations apply "${CF_D1_DATABASE_NAME}" --remote
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CF_D1_DATABASE_NAME: ${{ vars.CF_D1_DATABASE_NAME }}
 
       - name: Ensure R2 retention lifecycle rules (1d Free / 30d Paid)
         if: ${{ inputs.apply_r2_lifecycle }}
@@ -71,23 +90,24 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CF_R2_BUCKET_NAME: ${{ vars.CF_R2_BUCKET_NAME }}
 
       - name: Build and deploy to Cloudflare Workers
         run: npm run cf:deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NEXT_PUBLIC_APP_ENV: ${{ inputs.environment }}
+          NEXT_PUBLIC_PROD_URL: ${{ vars.NEXT_PUBLIC_PROD_URL }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY || secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
-          NEXT_PUBLIC_ADSENSE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID || secrets.NEXT_PUBLIC_ADSENSE_CLIENT_ID }}
+          NEXT_PUBLIC_ADSENSE_CLIENT_ID: ${{ inputs.environment == 'production' && (vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID || secrets.NEXT_PUBLIC_ADSENSE_CLIENT_ID) || '' }}
 
       - name: Sync non-empty runtime Secrets to Cloudflare Workers
         if: ${{ inputs.sync_secrets }}
         run: node scripts/cf-sync-secrets.mjs
         env:
+          DEPLOY_ENV: ${{ inputs.environment }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CF_WORKER_NAME: ${{ vars.CF_WORKER_NAME }}
           AUTH_SESSION_SECRET: ${{ secrets.AUTH_SESSION_SECRET }}
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
           GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
@@ -135,8 +155,16 @@ jobs:
       - name: Publish deployment summary
         run: |
           {
-            echo "## 🚀 VoxoraTTS Deployed to Cloudflare Workers"
+            if [ "${{ inputs.environment }}" = "staging" ]; then
+              echo "## 🧪 VoxoraTTS Deployed to STAGING (测试环境)"
+            else
+              echo "## 🚀 VoxoraTTS Deployed to PRODUCTION (生产环境)"
+            fi
             echo ""
+            echo "- **Environment**: \`${{ inputs.environment }}\`"
+            echo "- **Worker**: \`${CF_WORKER_NAME}\`"
+            echo "- **D1 Database**: \`${CF_D1_DATABASE_NAME}\`"
+            echo "- **R2 Bucket**: \`${CF_R2_BUCKET_NAME}\`"
             echo "- **Live Site**: ${NEXT_PUBLIC_APP_URL}"
             echo "- **Health Check**: ${NEXT_PUBLIC_APP_URL}/api/health"
             echo "- **R2 Audio URL**: ${R2_PUBLIC_URL}"

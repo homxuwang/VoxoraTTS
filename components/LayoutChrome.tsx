@@ -2,18 +2,62 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Mail } from "lucide-react";
+import { ArrowUpRight, Check, Copy, FlaskConical, Mail } from "lucide-react";
+import type { AppEnvironment } from "@/lib/env";
 import { useLanguage } from "./LanguageProvider";
 import { VoxoraLogoMark } from "./VoxoraLogo";
 
 const SUPPORT_EMAIL = "support@voxoratts.com";
+
+export function EnvironmentBanner({
+  env,
+  productionUrl,
+}: {
+  env: AppEnvironment;
+  productionUrl?: string;
+}) {
+  const { locale } = useLanguage();
+  if (env !== "staging") return null;
+
+  const isZh = locale === "zh";
+
+  return (
+    <div
+      role="status"
+      className="border-b border-amber-500/25 bg-[#16130e] px-4 py-1.5 text-center text-[11px] text-amber-100/90"
+    >
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
+        <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-400/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+          <FlaskConical className="h-3 w-3" />
+          STAGING
+        </span>
+        <span>
+          {isZh
+            ? "当前为测试环境（独立数据库、存储与缓存，不影响生产数据，已禁止搜索引擎收录）"
+            : "Staging / Test Environment (isolated database, storage & cache; search indexing disabled)"}
+        </span>
+        {productionUrl && (
+          <a
+            href={productionUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-0.5 font-medium text-amber-300 underline decoration-amber-400/50 underline-offset-2 transition-colors hover:text-amber-200"
+          >
+            {isZh ? "前往生产环境" : "Production"}
+            <ArrowUpRight className="h-3 w-3" />
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function PreviewBanner({ show }: { show: boolean }) {
   const { t } = useLanguage();
   if (!show) return null;
 
   return (
-    <div className="border-b border-amber-200/90 bg-amber-50/90 px-4 py-2 text-center text-xs text-amber-950">
+    <div className="border-b border-amber-200/80 bg-amber-50/90 px-4 py-2 text-center text-xs text-amber-950 backdrop-blur-sm">
       <strong>{t.previewBanner.badge}</strong> — {t.previewBanner.desc}{" "}
       <a
         href="https://voxoratts.com"
@@ -44,43 +88,65 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="mt-16 border-t border-stone-200/80 bg-white/60">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-        <p className="flex items-center gap-2">
-          <VoxoraLogoMark size={20} className="rounded-[5px]" />
+    <footer className="mt-20 border-t border-[#e3e6e2] bg-white/75 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-7 text-xs text-[#636f6c] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <p className="flex items-center gap-2.5">
+          <VoxoraLogoMark size={22} className="rounded-[6px] shadow-2xs" />
           <span>
-            © {new Date().getFullYear()} VoxoraTTS {t.footer.by}{" "}
+            © {new Date().getFullYear()}{" "}
+            <strong className="font-semibold text-[#0e1413]">VoxoraTTS</strong>{" "}
+            {t.footer.by}{" "}
             <a
               href="https://github.com/homxuwang"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-stone-700 hover:text-stone-950"
+              className="font-medium text-[#2c3634] transition-colors hover:text-[#0e1413]"
             >
               homxuwang
             </a>{" "}
             · {t.footer.license}
           </span>
         </p>
+
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Link href="/" className="hover:text-stone-900">
+          <Link
+            href="/"
+            className="transition-colors hover:text-[#0e1413]"
+          >
             {t.footer.studio}
           </Link>
-          <Link href="/blog" className="hover:text-stone-900">
+          <Link
+            href="/blog"
+            className="transition-colors hover:text-[#0e1413]"
+          >
             {t.footer.blog}
           </Link>
-          <Link href="/pricing" className="hover:text-stone-900">
+          <Link
+            href="/pricing"
+            className="transition-colors hover:text-[#0e1413]"
+          >
             {t.footer.pricing}
           </Link>
-          <Link href="/history" className="hover:text-stone-900">
+          <Link
+            href="/history"
+            className="transition-colors hover:text-[#0e1413]"
+          >
             {t.footer.history}
           </Link>
-          <Link href="/privacy" className="hover:text-stone-900">
+          <Link
+            href="/privacy"
+            className="transition-colors hover:text-[#0e1413]"
+          >
             {t.footer.privacy}
           </Link>
-          <Link href="/terms" className="hover:text-stone-900">
+          <Link
+            href="/terms"
+            className="transition-colors hover:text-[#0e1413]"
+          >
             {t.footer.terms}
           </Link>
-          <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-stone-700 shadow-2xs">
+
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#dfe4df] bg-[#f8f9f8] px-2.5 py-1 text-[#2b3533] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
             <a
               href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
                 isZh ? "VoxoraTTS 意见反馈与支持" : "VoxoraTTS Feedback & Support"
@@ -90,7 +156,7 @@ export function SiteFooter() {
                   ? "发送邮件到官方反馈邮箱"
                   : "Send feedback to official support email"
               }
-              className="inline-flex items-center gap-1.5 font-medium text-stone-700 transition-colors hover:text-teal-800"
+              className="inline-flex items-center gap-1.5 font-medium text-[#2b3533] transition-colors hover:text-teal-800"
             >
               <Mail className="h-3.5 w-3.5 text-teal-700" />
               <span>{isZh ? "反馈：" : "Support: "}</span>
@@ -101,7 +167,7 @@ export function SiteFooter() {
               onClick={() => void handleCopyEmail()}
               title={isZh ? "复制邮箱地址" : "Copy email address"}
               aria-label={isZh ? "复制官方反馈邮箱" : "Copy support email"}
-              className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded text-stone-400 transition-colors hover:text-stone-800 cursor-pointer"
+              className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded text-[#818c89] transition-colors hover:text-[#0e1413] cursor-pointer"
             >
               {copiedEmail ? (
                 <Check className="h-3 w-3 text-emerald-600" />
@@ -110,11 +176,12 @@ export function SiteFooter() {
               )}
             </button>
           </span>
+
           <a
             href="https://github.com/homxuwang/VoxoraTTS"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-stone-900"
+            className="font-medium transition-colors hover:text-[#0e1413]"
           >
             GitHub
           </a>

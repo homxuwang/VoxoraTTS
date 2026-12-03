@@ -217,3 +217,13 @@ npm run cf:deploy
 在 **Cloudflare Dashboard → Security → WAF → Rate limiting rules** 添加规则：
 - 匹配路径：`URI Path equals /api/tts/generate` 或 `/api/auth/register`
 - 策略：单 IP 每 10 秒超过 5 次直接拦截（Block / Managed Challenge），在请求到达 Workers 之前就挡掉恶意爬虫。
+
+---
+
+## 第七步：每日自动更新 TTS 博客（SEO / GEO 增长引擎）
+
+仓库已内置 [`.github/workflows/daily-blog.yml`](./.github/workflows/daily-blog.yml)，每天**北京时间 09:00（UTC 01:00）**自动执行：
+1. 优先从 [`content/blog/queue/`](./content/blog/queue/) 取出 1 篇预写的中英双语深度 TTS 模型文章发布到 `/blog`。
+2. 预写队列发完后，若你在 GitHub Secrets 配置了 **`GEMINI_API_KEY`**（推荐，Google AI Studio 提供免费额度）或 **`OPENAI_API_KEY`**，脚本会自动按 [`content/blog/topics.json`](./content/blog/topics.json) 每日生成 1 篇结构化双语 TTS 文章（含对比表、FAQ 与 JSON-LD）。
+3. 自动更新 `sitemap.xml` 与 `public/llms.txt`，并自动触发 `Deploy to Cloudflare Workers` 同步上线到线上域名。
+

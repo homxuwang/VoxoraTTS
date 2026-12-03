@@ -11,7 +11,7 @@ export function PreviewBanner({ show }: { show: boolean }) {
     <div className="border-b border-amber-200/90 bg-amber-50/90 px-4 py-2 text-center text-xs text-amber-950">
       <strong>{t.previewBanner.badge}</strong> — {t.previewBanner.desc}{" "}
       <a
-        href="https://github.com/homxuwang/VoxoraTTS#deploying-to-cloudflare-workers"
+        href="https://voxoratts.com"
         target="_blank"
         rel="noopener noreferrer"
         className="font-semibold underline underline-offset-2"
@@ -44,6 +44,9 @@ export function SiteFooter() {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/" className="hover:text-stone-900">
             {t.footer.studio}
+          </Link>
+          <Link href="/blog" className="hover:text-stone-900">
+            {t.footer.blog}
           </Link>
           <Link href="/pricing" className="hover:text-stone-900">
             {t.footer.pricing}

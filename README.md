@@ -7,7 +7,9 @@
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1%20%2B%20R2-F38020.svg)](https://developers.cloudflare.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)](https://www.typescriptlang.org/)
 
-- **在线 UI 预览 / Live Static Preview**: https://homxuwang.github.io/VoxoraTTS/
+- **正式在线站点 / Live Production App**: https://voxoratts.com
+- **每日 TTS 技术博客 / Daily TTS Blog**: https://voxoratts.com/blog
+- **静态 UI 预览 / GitHub Pages Static Preview**: https://homxuwang.github.io/VoxoraTTS/
 - **Cloudflare 一键上线手册 / Production Deployment Guide**: [CLOUDFLARE_DEPLOY.md](./CLOUDFLARE_DEPLOY.md)
 
 ## 项目简介 / Overview

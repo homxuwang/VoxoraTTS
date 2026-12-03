@@ -1,0 +1,74 @@
+name: Daily TTS Blog Auto-Publisher
+
+on:
+  # Runs daily at 01:00 UTC (09:00 Beijing Time)
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force publish another post even if today already has one"
+        type: boolean
+        default: false
+      trigger_deploy:
+        description: "Automatically deploy to Cloudflare Workers after publishing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish daily TTS blog article
+        id: blog
+        run: node scripts/publish-daily-post.mjs
+        env:
+          FORCE_PUBLISH: ${{ inputs.force || 'false' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_BLOG_MODEL: ${{ vars.GEMINI_BLOG_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+          OPENAI_BLOG_MODEL: ${{ vars.OPENAI_BLOG_MODEL }}
+
+      - name: Verify lint before committing
+        if: ${{ steps.blog.outputs.published == 'true' }}
+        run: npm run lint
+
+      - name: Commit and push newly published article
+        if: ${{ steps.blog.outputs.published == 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/blog lib/blog/generated-posts.ts public/llms.txt
+          git commit -m "blog: publish daily TTS article (${{ steps.blog.outputs.slug }})"
+          git push origin HEAD:main
+
+      - name: Trigger Cloudflare Workers deployment
+        if: ${{ steps.blog.outputs.published == 'true' && inputs.trigger_deploy != false }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            gh workflow run cloudflare.yml --ref main
+          else
+            echo "ℹ️  CLOUDFLARE_API_TOKEN not configured in this repository; skipping Cloudflare deploy."
+          fi

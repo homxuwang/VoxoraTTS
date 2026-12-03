@@ -1,0 +1,133 @@
+{
+  "slug": "breeze-blue-v2-audio-tags-expressive-tts-guide",
+  "publishedAt": "2026-12-01",
+  "category": "models",
+  "tags": ["BreezeBlue v2", "Audio Tags", "情感标签", "角色配音", "有声书"],
+  "readingMinutes": 5,
+  "author": "VoxoraTTS Editorial",
+  "featuredModel": "BreezeBlue v2",
+  "zh": {
+    "title": "BreezeBlue v2 语音合成指南：用 Audio Tags 打造电影级笑声、低语与角色配音",
+    "excerpt": "传统 TTS 只能平铺直叙念字，而 BreezeBlue v2 支持行内情感标签（[laughs]、[whispers]、[sighs]）与自然语言导演指令。本文详解如何写出更有戏的 AI 配音脚本。",
+    "seoTitle": "BreezeBlue v2 TTS 实战指南：Audio Tags 情感标签与有声书配音技巧",
+    "seoDescription": "详解 BreezeBlue v2 语音合成模型的行内 Audio Tags（[laughs]/[whispers]/[sighs]）写法、风格指令搭配以及有声剧与播客实战技巧。",
+    "keywords": [
+      "BreezeBlue v2",
+      "Audio Tags TTS",
+      "情感语音合成",
+      "AI 有声书配音",
+      "角色配音工具"
+    ],
+    "sections": [
+      {
+        "id": "what-is-audio-tags",
+        "heading": "一、什么是 Audio Tags？为什么它改变了 AI 配音？",
+        "paragraphs": [
+          "过去给短视频、有声小说或游戏对话配音时，AI 最大的破绽不是吐字不清，而是缺少「非语言情绪细节」——该笑的时候没有笑声，该压低声音制造悬念时却依然字正腔圆。",
+          "BreezeBlue v2 原生支持行内 Audio Tags（音频情感标签），创作者可以像写电影剧本一样，在台词中直接插入 `[laughs]`、`[whispers]`、`[sighs]`、`[chuckles]`、`[excited]`、`[pause]` 等标记，让声音在同一段落里自然完成情绪转折。"
+        ],
+        "table": {
+          "headers": ["音频标签", "演出效果", "典型脚本示例"],
+          "rows": [
+            ["[laughs] / [chuckles]", "自然大笑 / 轻笑调侃", "[chuckles] 你不会真以为这就结束了吧？"],
+            ["[whispers]", "贴耳低语、神秘悬念感", "[whispers] 别出声，门外好像有脚步声……"],
+            ["[sighs]", "轻叹、疲惫或释怀情绪", "[sighs] 折腾了整整三天，总算上线了。"],
+            ["[excited]", "语调上扬、充满感染力", "[excited] 今天的更新绝对超出你的想象！"],
+            ["[pause]", "戏剧性停顿、留白蓄力", "真正的答案 [pause] 其实一直藏在代码里。"]
+          ]
+        }
+      },
+      {
+        "id": "script-tips",
+        "heading": "二、写出高级感配音脚本的 4 条黄金法则",
+        "paragraphs": [
+          "在 VoxoraTTS 工作室切换到 BreezeBlue v2 后，编辑器上方提供了一键插入标签栏，配合「风格与语气指令」框可同时控制全局基调与局部情绪爆发："
+        ],
+        "bullets": [
+          "全局指令定基调，行内标签做点缀：先在指令框写清整体风格（如「悬疑播客主播，克制而有张力」），再在关键转折句前放 1–2 个标签。",
+          "克制使用频率：每 80–150 字放 1 个情感标签听感最自然；堆砌太多标签会让节奏显得夸张。",
+          "善用标点控制停顿：破折号、省略号与换行会和 `[pause]` 叠加产生更细腻的呼吸停顿。",
+          "相同文案善用缓存：VoxoraTTS 会将生成结果缓存在 Cloudflare KV + R2 中，重复试听或微调前端播放器倍速不额外扣费。"
+        ],
+        "callout": {
+          "title": "并发保护与幂等退款机制",
+          "body": "VoxoraTTS 接入 BreezeBlue v2 时内置了 UUID 幂等键、429/503 指数退避重试以及 Cloudflare D1 原子扣费事务——万一上游波动失败，积分会 100% 自动原路退回。"
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "BreezeBlue v2 的积分是如何计算的？",
+        "answer": "采用清晰的加权计费规则：中日韩字符每个计 2 单位，英文、数字与标点每个计 1 单位，最终积分 = ceil(总单位 / 10)。命中缓存消耗 0 积分。"
+      },
+      {
+        "question": "生成后的音频可以保存多久？",
+        "answer": "免费用户与未付费体验账号在 R2 中保留 1 天（24 小时）；付费积分包或月度会员用户自动延长至 30 天（1 个月），并支持随时下载本地 MP3。"
+      }
+    ],
+    "ctaTitle": "在 VoxoraTTS 一键试玩 Audio Tags 情感配音",
+    "ctaDescription": "直接点击编辑器上方的 [laughs]、[whispers]、[sighs] 快捷标签，体验电影级角色演出。"
+  },
+  "en": {
+    "title": "BreezeBlue v2 Guide: Directing Laughter, Whispers & Acting With Audio Tags",
+    "excerpt": "Move beyond flat narration. Learn how BreezeBlue v2 combines inline Audio Tags like [laughs], [whispers], and [sighs] with style instructions for expressive storytelling and audiobooks.",
+    "seoTitle": "BreezeBlue v2 TTS Guide: Mastering Expressive Audio Tags & Voice Acting",
+    "seoDescription": "Complete guide to BreezeBlue v2 expressive TTS: inline Audio Tags ([laughs], [whispers], [sighs], [pause]), style direction best practices, and audiobook workflows.",
+    "keywords": [
+      "BreezeBlue v2 TTS",
+      "Audio Tags text to speech",
+      "expressive AI voice acting",
+      "AI audiobook narration",
+      "emotional TTS"
+    ],
+    "sections": [
+      {
+        "id": "what-is-audio-tags",
+        "heading": "1. Why Inline Audio Tags Transform AI Voiceovers",
+        "paragraphs": [
+          "The giveaway of traditional text-to-speech is rarely pronunciation—it is the absence of human micro-reactions. A punchline lands flat without a chuckle, and a thriller twist loses tension without a hushed whisper.",
+          "BreezeBlue v2 natively understands inline Audio Tags such as `[laughs]`, `[chuckles]`, `[whispers]`, `[sighs]`, `[excited]`, and `[pause]`, allowing creators to direct performance beat by beat right inside the script."
+        ],
+        "table": {
+          "headers": ["Audio Tag", "Performance Effect", "Script Example"],
+          "rows": [
+            ["[laughs] / [chuckles]", "Genuine laughter / warm chuckle", "[chuckles] You didn't really think we were done, did you?"],
+            ["[whispers]", "Close-mic hushed suspense", "[whispers] Don't move—someone is right outside the door."],
+            ["[sighs]", "Relief, fatigue, or reflection", "[sighs] Three days of debugging, and it finally shipped."],
+            ["[excited]", "High energy & bright pitch lift", "[excited] Wait until you hear what just dropped today!"],
+            ["[pause]", "Dramatic beat before a reveal", "The real secret [pause] was hiding in plain sight."]
+          ]
+        }
+      },
+      {
+        "id": "script-tips",
+        "heading": "2. Four Scriptwriting Tips for Natural Acting",
+        "paragraphs": [
+          "Inside VoxoraTTS Studio, selecting BreezeBlue v2 unlocks one-click Audio Tag chips above the editor alongside the global style instruction field:"
+        ],
+        "bullets": [
+          "Set the global mood first, then punctuate with tags: define the narrator persona in the instruction box and reserve inline tags for emotional pivots.",
+          "Less is more: placing 1 tag every 100–200 characters feels natural and cinematic rather than theatrical.",
+          "Pair punctuation with `[pause]`: em-dashes and paragraph breaks reinforce natural breath cadence.",
+          "Take advantage of caching: VoxoraTTS caches identical synthesis requests in Cloudflare KV + R2 for 0-credit replays."
+        ],
+        "callout": {
+          "title": "Built-In Reliability & Atomic Refunds",
+          "body": "VoxoraTTS wraps every BreezeBlue v2 call with UUID idempotency keys, exponential backoff on 429/503, and atomic Cloudflare D1 credit transactions—failed jobs refund automatically."
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How are BreezeBlue v2 credits calculated?",
+        "answer": "CJK characters count as 2 units, Latin letters/numbers/punctuation count as 1 unit, and credits = ceil(totalUnits / 10). Cache hits cost 0 credits."
+      },
+      {
+        "question": "How long are generated MP3 files kept in history?",
+        "answer": "Free accounts retain R2 audio files for 1 day (24 hours); paid credit-pack and monthly Pro users retain files for 30 days (1 month), with instant MP3 downloads."
+      }
+    ],
+    "ctaTitle": "Try Expressive Audio Tags Live in VoxoraTTS",
+    "ctaDescription": "Click [laughs], [whispers], or [sighs] directly in the VoxoraTTS editor and hear BreezeBlue v2 bring your script to life."
+  }
+}

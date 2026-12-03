@@ -10,6 +10,7 @@ export interface Dictionary {
   };
   nav: {
     studio: string;
+    blog: string;
     pricing: string;
     history: string;
     credits: string;
@@ -25,6 +26,7 @@ export interface Dictionary {
     by: string;
     license: string;
     studio: string;
+    blog: string;
     pricing: string;
     history: string;
     privacy: string;
@@ -188,11 +190,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
   zh: {
     previewBanner: {
       badge: "GitHub Pages 静态预览模式",
-      desc: "当前为前端交互演示模式。完整后端合成（Google Cloud TTS、BreezeBlue API、Cloudflare D1、Stripe 与 R2）请在",
-      vercelLink: "Cloudflare Workers 部署体验",
+      desc: "当前为前端交互演示模式。完整在线语音合成、登录与 MP3 导出请直接访问正式站",
+      vercelLink: "voxoratts.com",
     },
     nav: {
       studio: "语音工作室",
+      blog: "TTS 博客",
       pricing: "套餐与定价",
       history: "历史记录",
       credits: "积分",
@@ -208,6 +211,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       by: "作者",
       license: "Apache-2.0 开源协议",
       studio: "语音工作室",
+      blog: "TTS 博客",
       pricing: "套餐与定价",
       history: "历史记录",
       privacy: "隐私政策",
@@ -468,11 +472,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
   en: {
     previewBanner: {
       badge: "GitHub Pages Static UI Preview",
-      desc: "Interactive demo mode active. Full backend synthesis (Google Cloud TTS, BreezeBlue API, Cloudflare D1, Stripe & R2) runs when deployed on",
-      vercelLink: "Cloudflare Workers",
+      desc: "Interactive demo mode active. For full live AI voice synthesis, sign-in, and MP3 downloads, open the live site at",
+      vercelLink: "voxoratts.com",
     },
     nav: {
       studio: "Studio",
+      blog: "Blog",
       pricing: "Pricing",
       history: "History",
       credits: "credits",
@@ -488,6 +493,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       by: "by",
       license: "Apache-2.0 License",
       studio: "Studio",
+      blog: "Blog",
       pricing: "Pricing",
       history: "History",
       privacy: "Privacy",

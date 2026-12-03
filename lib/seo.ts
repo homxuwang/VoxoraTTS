@@ -9,7 +9,7 @@ export function getSiteUrl(): string {
   if (configured && /^https?:\/\//i.test(configured)) {
     return configured.replace(/\/+$/, "");
   }
-  return "https://voxoratts.dev";
+  return "https://voxoratts.com";
 }
 
 export const SITE_NAME = "VoxoraTTS";

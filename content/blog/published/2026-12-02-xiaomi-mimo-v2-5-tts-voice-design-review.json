@@ -1,0 +1,148 @@
+{
+  "slug": "xiaomi-mimo-v2-5-tts-voice-design-review",
+  "publishedAt": "2026-12-02",
+  "category": "models",
+  "tags": ["Xiaomi MiMo-V2.5-TTS", "Voice Design", "文字捏声", "中文情感配音"],
+  "readingMinutes": 5,
+  "author": "VoxoraTTS Editorial",
+  "featuredModel": "Xiaomi MiMo-V2.5-TTS",
+  "zh": {
+    "title": "小米 MiMo-V2.5-TTS 深度评测：中英情感表现力与「文字捏声」实战指南",
+    "excerpt": "小米 MiMo-V2.5-TTS 凭借细腻的中文口语韵律、9 大官方角色音色以及自然语言 Voice Design（文字捏声）迅速出圈。本文拆解它的核心亮点、提示词写法与最佳实践。",
+    "seoTitle": "小米 MiMo-V2.5-TTS 深度评测：官方音色、Voice Design 文字捏声与配音技巧",
+    "seoDescription": "全面评测 Xiaomi MiMo-V2.5-TTS 语音合成模型：9 款中英官方音色特色、mimo-v2.5-tts-voicedesign 提示词写法、适用场景与实测建议。",
+    "keywords": [
+      "小米 MiMo-V2.5-TTS",
+      "MiMo TTS 评测",
+      "Voice Design 文字捏声",
+      "中文 AI 配音",
+      "情感语音合成"
+    ],
+    "sections": [
+      {
+        "id": "why-mimo",
+        "heading": "一、为什么小米 MiMo-V2.5-TTS 在中文场景特别出彩？",
+        "paragraphs": [
+          "大多数海外语音模型在英文场景表现惊艳，但一旦切到中文或中英夹杂文案，就容易出现「翻译腔」、轻重音生硬、儿化音不自然等问题。小米推出的 MiMo-V2.5-TTS 在中文口语语料与韵律建模上做了深度优化，停顿、气口、语气助词的处理非常贴近真人聊天。",
+          "更值得一提的是，MiMo-V2.5-TTS 采用 OpenAI 兼容的 Chat Completions 音频输出接口，天然具备语境理解能力：同样的句子，模型会根据上下文判断应该轻松调侃还是沉稳陈述。"
+        ]
+      },
+      {
+        "id": "official-voices",
+        "heading": "二、9 大官方音色定位与选声建议",
+        "paragraphs": [
+          "VoxoraTTS 已完整接入 MiMo-V2.5-TTS 全部 9 个官方预设音色，覆盖中文甜美、知性、清爽、磁性及地道英文男女声："
+        ],
+        "table": {
+          "headers": ["音色名称", "语种倾向", "风格特征", "推荐用途"],
+          "rows": [
+            ["冰糖 / 茉莉", "中文为主", "清甜灵动 / 温柔知性", "小红书种草、生活 Vlog、情感电台"],
+            ["苏打 / 白桦", "中文为主", "清爽活力 / 沉稳磁性", "科技测评、纪录片旁白、知识科普"],
+            ["mimo_default", "中英通用", "自然均衡标准声线", "客服播报、产品介绍、多用途配音"],
+            ["Mia / Chloe", "英文为主", "自然美式女声 / 亲和叙事", "跨境电商视频、英文播客、YouTube 解说"],
+            ["Milo / Dean", "英文为主", "阳光青年 / 厚重成熟男声", "品牌宣传片、游戏角色、深度讲解"]
+          ]
+        }
+      },
+      {
+        "id": "voice-design",
+        "heading": "三、Voice Design（文字捏声）：用一句话定制专属声音",
+        "paragraphs": [
+          "除了固定音色，MiMo 提供的 `mimo-v2.5-tts-voicedesign` 能力让你无需上传参考音频，只需用自然语言描述「年龄 + 性别 + 音色质感 + 情绪节奏」，就能实时捏出高度贴合剧本的新声音。",
+          "在 VoxoraTTS 工作室的「风格与语气指令」框中输入描述，系统会自动路由至 Voice Design 模式并生成 MP3。"
+        ],
+        "bullets": [
+          "好用的描述结构：【性别与年龄】+【音色质感】+【情绪与语速】+【场景】。",
+          "中文提示词示例：「30 岁左右的温暖男声，略带磁性低音，语速舒缓从容，像深夜电台主播在讲故事」。",
+          "英文提示词示例：「Warm, witty female narrator in her late 20s, conversational podcast tone, crisp articulation, slightly upbeat」。",
+          "避免一次塞入互相矛盾的情绪（例如同时写「极度兴奋」和「低沉催眠」），保持 1–2 个主导情绪效果最稳定。"
+        ],
+        "callout": {
+          "title": "新人 0 成本实测技巧",
+          "body": "在 VoxoraTTS 免费注册账号即送 100 积分（约合 500 中文字符或 1,000 英文字符），无需绑卡即可直接试听全部 9 款 MiMo 官方音色与文字捏声效果。"
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "MiMo-V2.5-TTS 支持中英混合文案吗？",
+        "answer": "支持，而且中英混读衔接非常自然，例如在中文科技解说中夹杂 API、Cloudflare、AI Agent 等英文术语时几乎不会出现突兀的口音断层。"
+      },
+      {
+        "question": "单次最多可以合成多少字？",
+        "answer": "在 VoxoraTTS 收费模式（含新人赠送的 100 试用积分）下，单次最高支持 5,000 字符长文本合成，且相同文本命中缓存不重复扣费。"
+      }
+    ],
+    "ctaTitle": "用 100 免费试用积分体验 MiMo-V2.5-TTS",
+    "ctaDescription": "注册 VoxoraTTS 账号立即解锁小米 MiMo 9 大音色与文字捏声，一键生成高表现力中文配音。"
+  },
+  "en": {
+    "title": "Xiaomi MiMo-V2.5-TTS Review: Expressive Chinese/English Voices & Voice Design Guide",
+    "excerpt": "Xiaomi MiMo-V2.5-TTS stands out for remarkably natural Mandarin prosody, seamless bilingual code-switching, 9 official voices, and zero-shot Voice Design from text prompts.",
+    "seoTitle": "Xiaomi MiMo-V2.5-TTS Review: Official Voices & Voice Design Prompting Guide",
+    "seoDescription": "Hands-on review of Xiaomi MiMo-V2.5-TTS: all 9 official Chinese & English voices, Voice Design prompting tips, ideal use cases, and how to test it free on VoxoraTTS.",
+    "keywords": [
+      "Xiaomi MiMo-V2.5-TTS",
+      "MiMo TTS review",
+      "Voice Design TTS",
+      "Chinese English AI voice",
+      "expressive text to speech"
+    ],
+    "sections": [
+      {
+        "id": "why-mimo",
+        "heading": "1. Why MiMo-V2.5-TTS Excels at Bilingual & Chinese Narration",
+        "paragraphs": [
+          "While many Western TTS engines sound great in pure English, they often stumble on Mandarin tones or Chinese-English code-switching. Xiaomi's MiMo-V2.5-TTS bridges that gap with natural breathing pauses, conversational intonation, and fluent bilingual transitions.",
+          "Because MiMo runs through a chat-aware audio endpoint, it also picks up semantic context—adjusting pacing and emphasis based on whether your script reads like a casual vlog, a product demo, or an intimate story."
+        ]
+      },
+      {
+        "id": "official-voices",
+        "heading": "2. All 9 Official MiMo Voices at a Glance",
+        "paragraphs": [
+          "VoxoraTTS integrates the full lineup of 9 official MiMo-V2.5-TTS voices covering both Chinese and English personas:"
+        ],
+        "table": {
+          "headers": ["Voice", "Primary Language", "Vocal Character", "Best Use Cases"],
+          "rows": [
+            ["Bingtang / Moli (冰糖 / 茉莉)", "Chinese", "Bright & sweet / warm & articulate", "Lifestyle vlogs, short-form storytelling, audio blogs"],
+            ["Soda / Baihua (苏打 / 白桦)", "Chinese", "Crisp & energetic / calm & resonant", "Tech reviews, documentary narration, explainers"],
+            ["mimo_default", "Bilingual", "Balanced neutral studio voice", "Product demos, announcements, general narration"],
+            ["Mia / Chloe", "English", "Natural US female / warm conversational", "YouTube videos, podcasts, SaaS tutorials"],
+            ["Milo / Dean", "English", "Upbeat youthful / deep authoritative male", "Commercials, character reads, deep-dive essays"]
+          ]
+        }
+      },
+      {
+        "id": "voice-design",
+        "heading": "3. Mastering Voice Design Without Reference Audio",
+        "paragraphs": [
+          "With `mimo-v2.5-tts-voicedesign`, you do not need to record or upload a voice sample. Simply describe the speaker's age, vocal texture, pacing, and emotional vibe in plain text inside the VoxoraTTS instruction box."
+        ],
+        "bullets": [
+          "Follow a clean formula: [Age & Gender] + [Vocal Texture] + [Pacing & Emotion] + [Context].",
+          "Example (EN): \"Warm, witty female host in her late 20s, conversational podcast cadence, crisp diction, slightly upbeat.\"",
+          "Example (ZH): \"Calm 30-year-old male storyteller with a gentle low register, relaxed late-night radio pacing.\"",
+          "Stick to 1–2 dominant moods per prompt so delivery remains consistent across long paragraphs."
+        ],
+        "callout": {
+          "title": "Try It Free With 100 Signup Credits",
+          "body": "Every new VoxoraTTS account receives 100 free trial credits (no credit card required)—enough to test ~1,000 English characters or ~500 Chinese characters on MiMo-V2.5-TTS."
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does MiMo-V2.5-TTS handle mixed Chinese and English text smoothly?",
+        "answer": "Yes. Code-switching between Chinese prose and English tech terms or brand names sounds smooth and natural without jarring accent shifts."
+      },
+      {
+        "question": "What is the maximum character length per generation?",
+        "answer": "Up to 5,000 characters per request on VoxoraTTS, with automatic cache deduplication so identical re-runs cost 0 credits."
+      }
+    ],
+    "ctaTitle": "Test MiMo-V2.5-TTS Free With 100 Trial Credits",
+    "ctaDescription": "Register on VoxoraTTS in seconds to try all 9 official voices and natural-language Voice Design."
+  }
+}

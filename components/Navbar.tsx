@@ -16,6 +16,7 @@ export function Navbar() {
 
   const navLinks = [
     { href: "/", label: t.nav.studio },
+    { href: "/blog", label: t.nav.blog },
     { href: "/pricing", label: t.nav.pricing },
     { href: "/history", label: t.nav.history },
   ];

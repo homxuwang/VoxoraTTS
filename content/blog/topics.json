@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "amazon-polly-vs-google-cloud-tts-2026",
+    "category": "comparisons",
+    "topic": "Amazon Polly (Generative & Long-Form) vs Google Cloud TTS (Chirp 3: HD & WaveNet): pricing, realism, and developer ergonomics",
+    "tags": ["Amazon Polly", "Google Cloud TTS", "Cloud TTS", "Pricing"]
+  },
+  {
+    "slug": "f5-tts-and-e2-tts-zero-shot-cloning-overview",
+    "category": "models",
+    "topic": "F5-TTS and E2-TTS explained: flow-matching zero-shot speech synthesis, strengths, latency, and ethical voice cloning guardrails",
+    "tags": ["F5-TTS", "Flow Matching", "Open-Source TTS", "Voice Cloning"]
+  },
+  {
+    "slug": "orpheus-tts-llm-based-emotional-speech",
+    "category": "models",
+    "topic": "Orpheus TTS and LLM-native speech models: how Llama-based TTS achieves natural laughter, sighs, and conversational realism",
+    "tags": ["Orpheus TTS", "LLM TTS", "Expressive Speech", "Open-Source"]
+  },
+  {
+    "slug": "cartesia-sonic-vs-deepgram-aura-low-latency-tts",
+    "category": "comparisons",
+    "topic": "Ultra-low-latency TTS for voice agents: Cartesia Sonic vs Deepgram Aura vs Google Chirp 3: HD streaming",
+    "tags": ["Cartesia Sonic", "Deepgram Aura", "Low Latency TTS", "Voice Agents"]
+  },
+  {
+    "slug": "minimax-speech-02-vs-mimo-v2-5-tts-chinese",
+    "category": "comparisons",
+    "topic": "MiniMax Speech-02 vs Xiaomi MiMo-V2.5-TTS: comparing top Chinese & multilingual expressive TTS models for creators",
+    "tags": ["MiniMax Speech", "MiMo-V2.5-TTS", "Chinese TTS", "Voice Design"]
+  },
+  {
+    "slug": "xtts-v2-vs-kokoro-82m-self-hosted-tts",
+    "category": "comparisons",
+    "topic": "Self-hosted open-source TTS showdown: Coqui XTTS-v2 vs Kokoro-82M vs Piper on CPU and consumer GPUs",
+    "tags": ["XTTS-v2", "Kokoro-82M", "Piper TTS", "Self-Hosted"]
+  },
+  {
+    "slug": "piper-tts-offline-raspberry-pi-edge-guide",
+    "category": "models",
+    "topic": "Piper TTS deep dive: ultra-fast local ONNX speech synthesis for offline apps, Raspberry Pi, and privacy-first workflows",
+    "tags": ["Piper TTS", "ONNX", "Offline TTS", "Edge AI"]
+  },
+  {
+    "slug": "ssml-mastery-pauses-pronunciation-numbers",
+    "category": "guides",
+    "topic": "Practical SSML & punctuation guide: controlling pauses, acronyms, dates, currency, and polyphonic Chinese characters in TTS",
+    "tags": ["SSML", "Pronunciation", "Chinese Polyphones", "TTS Guide"]
+  },
+  {
+    "slug": "podcast-production-with-ai-tts-multi-speaker",
+    "category": "guides",
+    "topic": "How to produce natural two-host AI podcasts using contrasting personas, pacing variation, and subtle Audio Tags",
+    "tags": ["AI Podcast", "Multi-Speaker", "Audio Tags", "Creator Workflow"]
+  },
+  {
+    "slug": "audiobook-narration-long-form-tts-best-practices",
+    "category": "guides",
+    "topic": "Long-form AI audiobook narration guide: chunking chapters, preserving consistent tone, and managing R2 audio storage",
+    "tags": ["Audiobook", "Long-Form TTS", "Storytelling", "Audio Production"]
+  },
+  {
+    "slug": "cloudflare-workers-r2-kv-tts-caching-architecture",
+    "category": "engineering",
+    "topic": "Engineering zero-egress TTS at the edge: how Cloudflare Workers, D1, KV, and R2 lifecycle rules slash audio SaaS costs",
+    "tags": ["Cloudflare Workers", "Cloudflare R2", "D1", "Architecture"]
+  },
+  {
+    "slug": "multi-account-tts-load-balancing-failover",
+    "category": "engineering",
+    "topic": "Designing a D1-backed multi-account TTS load balancer with per-SKU monthly quota balancing and 5-minute failover",
+    "tags": ["Load Balancing", "Cloudflare D1", "Reliability", "TTS Engineering"]
+  },
+  {
+    "slug": "japanese-korean-ai-tts-voices-guide",
+    "category": "guides",
+    "topic": "Best AI TTS voices for Japanese and Korean content: pitch accent, politeness levels, and Chirp 3: HD persona picks",
+    "tags": ["Japanese TTS", "Korean TTS", "Multilingual", "Chirp 3: HD"]
+  },
+  {
+    "slug": "e-learning-course-narration-ai-voice-tips",
+    "category": "guides",
+    "topic": "AI voiceovers for online courses and documentation: picking clear voices, ideal speaking speeds, and updating scripts cleanly",
+    "tags": ["E-Learning", "Course Creation", "Neural2", "Tutorial Audio"]
+  },
+  {
+    "slug": "indextts-and-spark-tts-next-gen-open-source",
+    "category": "models",
+    "topic": "IndexTTS & Spark-TTS overview: exploring next-generation controllable open-source speech models from Bilibili and academia",
+    "tags": ["IndexTTS", "Spark-TTS", "Open-Source TTS", "Chinese TTS"]
+  },
+  {
+    "slug": "sesame-csm-conversational-speech-models-explained",
+    "category": "models",
+    "topic": "Conversational Speech Models (CSM) explained: why context-aware dialogue synthesis feels dramatically more human than sentence-by-sentence TTS",
+    "tags": ["CSM", "Conversational AI", "Speech Models", "Voice AI"]
+  },
+  {
+    "slug": "mp3-vs-wav-vs-opus-for-web-tts-delivery",
+    "category": "engineering",
+    "topic": "MP3 vs WAV vs Opus for web TTS delivery: file size, browser compatibility, waveform scrubbing, and R2 CDN trade-offs",
+    "tags": ["Audio Formats", "MP3", "Opus", "Web Audio"]
+  },
+  {
+    "slug": "accessibility-screen-readers-and-article-to-audio",
+    "category": "guides",
+    "topic": "Turning blog posts into accessible listenable audio: how article-to-audio boosts dwell time, accessibility, and SEO",
+    "tags": ["Accessibility", "Article to Audio", "SEO", "Web Publishing"]
+  },
+  {
+    "slug": "voice-design-prompt-engineering-cookbook",
+    "category": "guides",
+    "topic": "Voice Design prompt engineering cookbook: 15 reusable persona templates for news, documentaries, ads, games, and bedtime stories",
+    "tags": ["Voice Design", "Prompt Engineering", "MiMo-V2.5-TTS", "Templates"]
+  },
+  {
+    "slug": "anti-abuse-turnstile-and-rate-limiting-for-free-tts",
+    "category": "engineering",
+    "topic": "Protecting free AI TTS endpoints from bots: combining Cloudflare Turnstile, KV sliding windows, and WAF rate limits",
+    "tags": ["Cloudflare Turnstile", "Anti-Abuse", "Rate Limiting", "Security"]
+  }
+]

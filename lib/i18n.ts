@@ -239,7 +239,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       placeholderPro:
         "输入或粘贴中文、英文或中英混合文案，支持风格指令与情感表达...",
       placeholderFree:
-        "输入或粘贴中英文文案（基础版 500 字 / 海量版 800 字），通过 Cloudflare 验证即可免费合成...",
+        "输入或粘贴中英文文案（基础版 500 字 / 海量版 800 字），通过人机验证即可免费合成...",
       charsLabel: "字符",
       unitsFormula: (cjk, other, units) =>
         `（${cjk} CJK×2 + ${other}×1 = ${units} 计费单位）`,
@@ -254,7 +254,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       insufficientHint: (needed, balance) =>
         `本次需要 ${needed} 积分（当前余额 ${balance} 积分）。`,
       addCredits: "前往充值",
-      outputHint: "输出格式：MP3 · Cloudflare R2 全球 CDN 加速",
+      outputHint: "输出格式：MP3 · 高品质 24 kHz 即时下载",
       synthesizing: "语音合成中...",
       signInToGenerate: "免费注册 / 登录（赠 100 积分）",
       generatePro: (credits) => `立即合成（${credits} 积分）`,
@@ -276,7 +276,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         emptyText: "请输入要转换的文本内容。",
         overLimit: (maxChars, tierLabel) =>
           `文本超出 ${tierLabel} 单次上限（最多 ${maxChars} 字符）。`,
-        turnstileRequired: "请先完成下方的 Cloudflare Turnstile 人机验证。",
+        turnstileRequired: "请先完成下方的人机安全验证。",
         generateFailed: "语音合成失败，请稍后重试。",
         networkError: "请求语音服务时发生网络错误。",
       },
@@ -291,7 +291,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     player: {
       generatedAudio: "已生成音频",
-      cacheHitBadge: "CDN 缓存命中 · 0 积分",
+      cacheHitBadge: "极速缓存命中 · 0 积分",
       freeLabel: "免费",
       creditsLabel: (n) => `${n} 积分`,
       downloadMp3: "下载 MP3",
@@ -305,7 +305,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       placeholderHintSuffix: " 即可向免费访客展示正式广告。",
     },
     turnstile: {
-      devHintPrefix: "免费模式与注册均受 Cloudflare Turnstile 防刷保护（生产环境配置 ",
+      devHintPrefix: "免费模式与注册均受人机安全校验保护（生产环境配置 ",
       devHintSuffix: " 生效）。",
     },
     pricing: {
@@ -317,21 +317,21 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         "；用量增长后随时按需购买永不过期的积分包，或订阅无广告收费会员。",
       checkoutSuccessTitle: "支付成功！",
       checkoutSuccessDesc: (balance) =>
-        `Stripe Webhook 正在将积分自动入账。当前可用余额：${balance} 积分。`,
+        `支付已确认，积分正在自动入账。当前可用余额：${balance} 积分。`,
       checkoutCanceled: "您已取消本次结账，未产生任何扣费。",
       freePlan: {
         name: "免费套餐",
         badge: "新人专享",
-        tagline: "免费使用 Google Cloud 语音模型，注册再领限定 BreezeBlue v2 试用积分。",
+        tagline: "免费使用 Google Cloud 语音模型，注册再领限定收费体验积分。",
         priceDisplay: "$0",
         cycle: "永久免费",
         creditsChip: "赠送 100 限定积分",
         features: [
-          "免费模型：Google Cloud Neural2 / Standard（500 字符/次）",
-          "注册即领 100 限定积分，免费试用收费模型 BreezeBlue v2",
-          "接入 Cloudflare Turnstile 人机校验 + 频控防刷",
-          "1 天（24 小时）Cloudflare R2 结果保存与 MP3 下载",
-          "无需信用卡，含合规 AdSense 广告支持",
+          "免费模型：Google Cloud Chirp 3 HD / Neural2 / WaveNet",
+          "注册即领 100 限定积分，免费试用 MiMo-V2.5 与 BreezeBlue v2",
+          "智能人机安全校验 + 公平频控保护",
+          "1 天（24 小时）云端结果保存与 MP3 下载",
+          "无需信用卡，含合规广告支持",
         ],
         ctaGuest: "免费注册领 100 积分",
         ctaCurrent: "当前套餐 · 前往工作室",
@@ -347,7 +347,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
             "500 收费模型（MiMo-V2.5 / BreezeBlue v2）积分",
             "约 5,000 英文字符或 2,500 中文字符",
             "支持音频标签与 Voice Design 指令提示",
-            "30 天（1 个月）R2 音频历史记录留存",
+            "30 天（1 个月）云端音频历史记录留存",
             "积分永久有效、永不过期",
           ],
           ctaBuy: "购买 500 积分",
@@ -363,7 +363,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
             "全站 100% 无广告纯净体验",
             "完整 MiMo-V2.5 & BreezeBlue v2 情感指令与音频标签",
             "单次最高支持 5,000 字符合成",
-            "30 天（1 个月）R2 云端保存与完整历史回放",
+            "30 天（1 个月）云端保存与完整历史回放",
           ],
           ctaBuy: "订阅月度会员",
         },
@@ -377,14 +377,14 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
             "2,000 收费模型（MiMo-V2.5 / BreezeBlue v2）积分",
             "约 20,000 英文字符或 10,000 中文字符",
             "单次最高支持 5,000 字符长文本合成",
-            "30 天（1 个月）R2 音频保存 · 缓存命中 0 积分",
+            "30 天（1 个月）云端音频保存 · 缓存命中 0 积分",
             "积分永久有效、永不过期",
           ],
           ctaBuy: "购买 2,000 积分",
         },
       },
       ctaSignInPurchase: "注册 / 登录并购买",
-      ctaRedirecting: "正在跳转 Stripe...",
+      ctaRedirecting: "正在跳转结账页面...",
       billingTitle: "收费模型（MiMo-V2.5 / BreezeBlue v2）积分计算规则",
       billingCards: {
         cjkTitle: "中日韩字符 = 2 单位",
@@ -393,7 +393,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         latinDesc: "拉丁字母、数字、空格、标点及 Emoji 每个计 1 个计费单位。",
         formulaTitle: "积分 = ceil(总单位 / 10)",
         formulaDesc:
-          "命中缓存免扣积分；若合成失败，系统通过数据库事务自动全额退还。",
+          "命中缓存免扣积分；若合成失败，系统自动全额退还本次积分。",
       },
       compareTitle: "免费版 vs. 收费版能力对比",
       compareHeaders: {
@@ -419,18 +419,18 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         },
         {
           feature: "广告展示",
-          free: "含合规 Google AdSense 广告位",
+          free: "含合规广告展示位",
           pro: "收费订阅享 100% 无广告纯净工作台",
         },
         {
-          feature: "R2 云端音频留存时长",
+          feature: "云端音频留存时长",
           free: "仅保留 1 天（24 小时后自动清理）",
           pro: "保留 30 天（1 个月）随时回放与下载",
         },
         {
-          feature: "Cloudflare 防刷与限流",
-          free: "Turnstile 人机验证 + 匿名 10次/天（注册后 30次/天）",
-          pro: "免 Turnstile · 并发优先队列",
+          feature: "安全校验与配额",
+          free: "人机验证 + 匿名 10次/天（注册后 30次/天）",
+          pro: "免人机验证 · 优先并发队列",
         },
       ],
     },
@@ -438,10 +438,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       loading: "正在加载你的音频历史记录...",
       signInTitle: "登录即可查看云端音频历史",
       signInDesc:
-        "使用 Google 登录后即送 100 限定 Pro 积分，并可随时回放或重新下载 Cloudflare R2 中的历史合成音频与积分流水。",
-      signInBtn: "Google 登录并领取 100 积分",
+        "注册或登录后即送 100 限定收费体验积分，并可随时回放或重新下载云端历史合成音频与积分流水。",
+      signInBtn: "登录并领取 100 积分",
       title: "合成历史与积分账本",
-      subtitle: "随时回放或下载存储在 Cloudflare R2 中的音频，并查看每一笔原子积分变动。",
+      subtitle: "随时回放或下载云端保存的历史音频，并查看每一笔积分变动明细。",
       creditsRemaining: "剩余积分",
       refresh: "刷新",
       tabGenerations: "音频记录",
@@ -521,7 +521,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       placeholderPro:
         "Write or paste your script in English, Chinese, or mixed languages...",
       placeholderFree:
-        "Write or paste text (Free Basic: 500 chars / Free Massive: 800 chars · Cloudflare verified)...",
+        "Write or paste text (Free Basic: 500 chars / Free Massive: 800 chars · verified free synthesis)...",
       charsLabel: "chars",
       unitsFormula: (cjk, other, units) =>
         `(${cjk} CJK×2 + ${other}×1 = ${units} units)`,
@@ -536,7 +536,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       insufficientHint: (needed, balance) =>
         `Need ${needed} credits (you have ${balance}).`,
       addCredits: "Add credits",
-      outputHint: "Output format: MP3 · Delivered via Cloudflare R2 CDN",
+      outputHint: "Output format: MP3 · 24 kHz instant download",
       synthesizing: "Synthesizing...",
       signInToGenerate: "Register / Sign In (100 Free Credits)",
       generatePro: (credits) => `Generate (${credits} cr)`,
@@ -559,7 +559,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         overLimit: (maxChars, tierLabel) =>
           `Text exceeds the ${maxChars}-character limit for ${tierLabel}.`,
         turnstileRequired:
-          "Please complete the Cloudflare Turnstile verification check first.",
+          "Please complete the human verification check first.",
         generateFailed: "Failed to generate audio.",
         networkError: "Network error while contacting the synthesis server.",
       },
@@ -574,7 +574,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     player: {
       generatedAudio: "Generated Audio",
-      cacheHitBadge: "CDN Cache · 0 credits",
+      cacheHitBadge: "Instant Cache · 0 credits",
       freeLabel: "Free",
       creditsLabel: (n) => `${n} credits`,
       downloadMp3: "MP3",
@@ -588,7 +588,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       placeholderHintSuffix: " to serve live ads for free traffic.",
     },
     turnstile: {
-      devHintPrefix: "Free mode & signup are protected by Cloudflare Turnstile (set ",
+      devHintPrefix: "Free mode & signup are protected by human verification (set ",
       devHintSuffix: " in production).",
     },
     pricing: {
@@ -599,21 +599,21 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         " on signup—then scale with non-expiring credit packs or an ad-free monthly subscription.",
       checkoutSuccessTitle: "Payment confirmed!",
       checkoutSuccessDesc: (balance) =>
-        `Your credits are being added via Stripe webhook. Current balance: ${balance} credits.`,
+        `Your credits are being added automatically. Current balance: ${balance} credits.`,
       checkoutCanceled: "Checkout was canceled. No charges were made.",
       freePlan: {
         name: "Free Plan",
         badge: "Free Trial",
         tagline:
-          "Free Google Cloud speech models plus 100 limited credits to try BreezeBlue v2.",
+          "Free Google Cloud speech models plus 100 limited credits to try paid expressive voices.",
         priceDisplay: "$0",
         cycle: "forever",
         creditsChip: "100 limited trial credits",
         features: [
-          "Free model: Google Cloud Neural2 / Standard (500 chars/req)",
-          "100 free trial credits on signup for BreezeBlue v2 voices",
-          "Protected by Cloudflare Turnstile + anti-abuse rate limits",
-          "1-day (24h) Cloudflare R2 audio storage & MP3 download",
+          "Free models: Google Cloud Chirp 3 HD / Neural2 / WaveNet",
+          "100 free trial credits on signup for MiMo-V2.5 & BreezeBlue v2",
+          "Smart human verification + fair-use rate limits",
+          "1-day (24h) cloud audio storage & MP3 download",
           "No credit card required · Ad-supported workspace",
         ],
         ctaGuest: "Register & Claim 100 Credits",
@@ -630,7 +630,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
             "500 paid voice credits (MiMo-V2.5 / BreezeBlue v2)",
             "~5,000 Latin chars or ~2,500 CJK chars",
             "Audio Tags & Voice Design prompting",
-            "30-day (1 month) R2 audio history retention",
+            "30-day (1 month) cloud audio history retention",
             "Credits never expire",
           ],
           ctaBuy: "Buy 500 Credits",
@@ -646,7 +646,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
             "100% Ad-free workspace experience",
             "Full MiMo-V2.5 & BreezeBlue v2 Voice Design & Audio Tags",
             "Up to 5,000 characters per request",
-            "30-day (1 month) R2 cloud storage & full history",
+            "30-day (1 month) cloud storage & full history",
           ],
           ctaBuy: "Subscribe Monthly",
         },
@@ -661,14 +661,14 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
             "2,000 paid voice credits (MiMo-V2.5 / BreezeBlue v2)",
             "~20,000 Latin chars or ~10,000 CJK chars",
             "Up to 5,000 characters per synthesis",
-            "30-day (1 month) R2 audio retention · 0-credit cache hits",
+            "30-day (1 month) cloud audio retention · 0-credit cache hits",
             "Credits never expire",
           ],
           ctaBuy: "Buy 2,000 Credits",
         },
       },
       ctaSignInPurchase: "Register / Sign In & Buy",
-      ctaRedirecting: "Redirecting to Stripe...",
+      ctaRedirecting: "Redirecting to checkout...",
       billingTitle: "How Paid Models (MiMo-V2.5 / BreezeBlue v2) Credits Work",
       billingCards: {
         cjkTitle: "CJK Characters = 2 units",
@@ -679,7 +679,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           "English letters, digits, spaces, punctuation, and emoji count as 1 billable unit each.",
         formulaTitle: "credits = ceil(units / 10)",
         formulaDesc:
-          "Zero credits charged on CDN cache hits, and automatic atomic refunds if a synthesis job ever fails.",
+          "Zero credits charged on cache hits, and automatic full refunds if a synthesis job ever fails.",
       },
       compareTitle: "Free vs. Paid Comparison",
       compareHeaders: {
@@ -705,18 +705,18 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         },
         {
           feature: "Advertising Experience",
-          free: "Ad-supported (Google AdSense)",
+          free: "Ad-supported workspace",
           pro: "100% Ad-Free Studio (with Monthly subscription)",
         },
         {
-          feature: "Cloudflare R2 Audio Retention",
+          feature: "Cloud Audio Retention",
           free: "1 day only (auto-deleted after 24h)",
           pro: "30 days (1 month) cloud replay & download",
         },
         {
-          feature: "Cloudflare Anti-Abuse & Limits",
-          free: "Turnstile verification + 10/day anon (30/day registered)",
-          pro: "No Turnstile · Priority concurrency queue",
+          feature: "Anti-Abuse & Limits",
+          free: "Human verification + 10/day anon (30/day registered)",
+          pro: "No verification prompt · Priority queue",
         },
       ],
     },
@@ -724,11 +724,11 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       loading: "Loading your audio archive...",
       signInTitle: "Sign in to view your Audio History",
       signInDesc:
-        "Sign in with Google to claim 100 free Pro trial credits, replay past Cloudflare R2 generations, and track every credit transaction.",
+        "Register or sign in to claim 100 free trial credits, replay past cloud generations, and track every credit transaction.",
       signInBtn: "Sign in & Claim 100 Free Credits",
       title: "Generation History & Ledger",
       subtitle:
-        "Replay or download your past Cloudflare R2 generations and inspect atomic credit activity.",
+        "Replay or download your past cloud generations and inspect your credit activity.",
       creditsRemaining: "credits remaining",
       refresh: "Refresh",
       tabGenerations: "Audio Generations",

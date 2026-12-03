@@ -31,7 +31,7 @@ export const PRICING_PLANS: Record<PlanId, PricingPlan> = {
       "500 BreezeBlue Expressive credits",
       "~5,000 Latin chars or ~2,500 CJK chars",
       "Audio Tags & Voice Design prompting",
-      "30-day R2 audio history retention",
+      "30-day cloud audio history retention",
       "Credits never expire",
     ],
   },
@@ -70,7 +70,7 @@ export const PRICING_PLANS: Record<PlanId, PricingPlan> = {
       "100% Ad-free workspace experience",
       "Full BreezeBlue Voice Design & Audio Tags",
       "Up to 5,000 characters per request",
-      "30-day cached CDN audio & full history",
+      "30-day cloud audio storage & full history",
     ],
   },
 };

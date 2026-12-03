@@ -149,11 +149,11 @@ export function HistoryClient({
             <span className="text-stone-600">
               {isPaidUser
                 ? locale === "zh"
-                  ? "R2 音频保留：30 天（1 个月）"
-                  : "R2 Retention: 30 days (1 month)"
+                  ? "云端音频保留：30 天（1 个月）"
+                  : "Cloud Retention: 30 days (1 month)"
                 : locale === "zh"
-                  ? "R2 音频保留：1 天"
-                  : "R2 Retention: 1 day"}
+                  ? "云端音频保留：1 天"
+                  : "Cloud Retention: 1 day"}
             </span>
             {!isPaidUser && (
               <Link
@@ -278,7 +278,7 @@ export function HistoryClient({
                         <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] text-stone-600">
                           {expiration.isExpired
                             ? locale === "zh"
-                              ? "R2 已过期清理"
+                              ? "已过期清理"
                               : "Expired"
                             : locale === "zh"
                               ? `保留至 ${formatDate(new Date(expiration.expiresAtMs).toISOString(), locale)}`
@@ -304,8 +304,8 @@ export function HistoryClient({
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-stone-200 bg-stone-50/70 px-3.5 py-2.5 text-xs text-stone-500">
                         <span>
                           {locale === "zh"
-                            ? `该音频已超过 ${expiration.retentionDays} 天 R2 保存期并自动清理。`
-                            : `Audio file exceeded its ${expiration.retentionDays}-day R2 retention window and was removed.`}
+                            ? `该音频已超过 ${expiration.retentionDays} 天云端保存期并自动清理。`
+                            : `Audio file exceeded its ${expiration.retentionDays}-day cloud retention window and was removed.`}
                         </span>
                         {!isPaidUser && (
                           <Link

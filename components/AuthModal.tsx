@@ -85,8 +85,8 @@ export function AuthModal({
       setOtpCode("123456");
       setCodeSentNotice(
         isZh
-          ? "静态演示模式已自动填入演示验证码 123456；正式环境将由 Cloudflare / Resend 发信。"
-          : "Static preview auto-filled demo code 123456; production sends real emails via Cloudflare / Resend."
+          ? "静态演示模式已自动填入演示验证码 123456；正式环境将向您的邮箱发送真实验证码。"
+          : "Static preview auto-filled demo code 123456; production sends a real verification code to your email."
       );
       return;
     }
@@ -94,8 +94,8 @@ export function AuthModal({
     if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !turnstileToken) {
       setError(
         isZh
-          ? "请先完成下方的 Cloudflare Turnstile 人机验证，再发送验证码。"
-          : "Please complete the Cloudflare Turnstile check before sending a code."
+          ? "请先完成下方的人机安全验证，再发送验证码。"
+          : "Please complete the human verification check before sending a code."
       );
       return;
     }
@@ -170,8 +170,8 @@ export function AuthModal({
     ) {
       setError(
         isZh
-          ? "请先完成下方的 Cloudflare Turnstile 人机验证。"
-          : "Please complete the Cloudflare Turnstile verification first."
+          ? "请先完成下方的人机安全验证。"
+          : "Please complete the human verification check first."
       );
       return;
     }
@@ -290,8 +290,8 @@ export function AuthModal({
           {isStaticPreview && (
             <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
               {isZh
-                ? "当前为 GitHub Pages 静态演示：提交后将模拟登录并展示 100 体验积分界面；正式注册数据写入 Cloudflare D1。"
-                : "GitHub Pages static preview: submitting simulates a 100-credit demo account; production writes to Cloudflare D1."}
+                ? "当前为静态演示模式：提交后将模拟登录并展示 100 体验积分界面。"
+                : "Static preview mode: submitting simulates a 100-credit demo account."}
             </div>
           )}
 
@@ -526,8 +526,8 @@ export function AuthModal({
           <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-stone-400">
             <ShieldCheck className="h-3.5 w-3.5 text-teal-700 shrink-0" />
             {isZh
-              ? "由 Cloudflare Turnstile 提供反机器注册与防刷保护"
-              : "Protected against bots & abuse by Cloudflare Turnstile"}
+              ? "已启用智能人机校验与防刷保护"
+              : "Protected against automated bots & abuse"}
           </p>
 
           <p className="mt-2 text-center text-[11px] text-stone-400">

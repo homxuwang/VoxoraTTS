@@ -10,7 +10,7 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   title: "TTS 模型评测与 AI 配音博客 | Daily TTS Models & Voice Blog",
   description:
-    "每日更新一篇 AI 语音合成（TTS）深度文章：对比 Google Chirp 3: HD、Neural2、WaveNet、小米 MiMo-V2.5-TTS、BreezeBlue v2、Kokoro-82M 与 CosyVoice，分享配音技巧与边缘架构经验。",
+    "每日更新一篇 AI 语音合成（TTS）深度文章：对比 Google Chirp 3: HD、Neural2、WaveNet、小米 MiMo-V2.5-TTS、BreezeBlue v2、Kokoro-82M 与 CosyVoice，分享配音技巧与音色实战经验。",
   alternates: {
     canonical: `${siteUrl}/blog`,
   },
@@ -33,7 +33,7 @@ export default function BlogIndexPage() {
     name: "VoxoraTTS Blog",
     url: `${siteUrl}/blog`,
     description:
-      "Daily AI Text-to-Speech model reviews, comparisons, creator workflows, and Cloudflare edge engineering.",
+      "Daily AI Text-to-Speech model reviews, comparisons, and creator voiceover workflows.",
     blogPost: posts.slice(0, 20).map((post) => ({
       "@type": "BlogPosting",
       headline: post.zh.title,

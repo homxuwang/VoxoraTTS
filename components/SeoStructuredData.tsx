@@ -30,7 +30,7 @@ export function SeoStructuredData() {
       "Paid Xiaomi MiMo-V2.5-TTS with 9 official voices & Voice Design",
       "Paid BreezeBlue v2 expressive characters with Audio Tags ([laughs], [whispers], [sighs])",
       "Automatic text language detection with one-click same-style voice matching",
-      "Instant MP3 waveform playback and download via Cloudflare R2 CDN",
+      "Instant MP3 waveform playback and high-speed cloud download",
     ],
     offers: [
       {
@@ -101,7 +101,7 @@ export function SeoStructuredData() {
         name: "生成的 MP3 音频会在云端保留多久？",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "所有生成的 MP3 音频均托管于 Cloudflare R2 全球 CDN。免费及匿名用户的音频保留 1 天（24 小时）后自动清理；付费用户（月度会员或已购积分包）的音频保留 30 天（1 个月），可在历史记录页随时回放与下载。",
+          text: "免费及匿名用户的音频在云端保留 1 天（24 小时）后自动清理；付费用户（月度会员或已购积分包）的音频保留 30 天（1 个月），可在历史记录页随时回放与下载。",
         },
       },
       {

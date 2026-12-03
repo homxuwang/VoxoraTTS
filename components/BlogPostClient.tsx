@@ -18,7 +18,7 @@ const CATEGORY_LABELS: Record<BlogCategory, { zh: string; en: string }> = {
   models: { zh: "TTS 模型解析", en: "TTS Models" },
   comparisons: { zh: "模型横评对比", en: "Comparisons" },
   guides: { zh: "配音实战指南", en: "Creator Guides" },
-  engineering: { zh: "边缘架构工程", en: "Engineering" },
+  engineering: { zh: "语音工程实践", en: "Engineering" },
 };
 
 export function BlogPostClient({

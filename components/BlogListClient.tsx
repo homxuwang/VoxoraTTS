@@ -23,7 +23,7 @@ const CATEGORY_LABELS: Record<
   models: { zh: "TTS 模型解析", en: "TTS Models" },
   comparisons: { zh: "模型横评对比", en: "Comparisons" },
   guides: { zh: "配音实战指南", en: "Creator Guides" },
-  engineering: { zh: "边缘架构工程", en: "Engineering" },
+  engineering: { zh: "语音工程实践", en: "Engineering" },
 };
 
 export function BlogListClient({ posts }: { posts: BlogPost[] }) {
@@ -66,12 +66,12 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-stone-950 sm:text-4xl">
           {locale === "zh"
-            ? "VoxoraTTS 技术博客"
+            ? "VoxoraTTS 语音博客"
             : "VoxoraTTS Blog & Model Library"}
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-stone-600">
           {locale === "zh"
-            ? "每天更新一篇高质量 AI 文字转语音（TTS）深度文章：拆解 Chirp 3: HD、小米 MiMo-V2.5-TTS、BreezeBlue v2、Kokoro-82M、CosyVoice 等主流模型，分享高完播配音工作流与 Cloudflare 边缘架构经验。"
+            ? "每天更新一篇高质量 AI 文字转语音（TTS）深度文章：拆解 Chirp 3: HD、小米 MiMo-V2.5-TTS、BreezeBlue v2、Kokoro-82M、CosyVoice 等主流模型，分享高完播配音工作流与音色选择技巧。"
             : "Fresh daily deep dives into AI Text-to-Speech models—comparing Chirp 3: HD, Xiaomi MiMo-V2.5-TTS, BreezeBlue v2, Kokoro-82M, CosyVoice, and practical creator workflows."}
         </p>
 

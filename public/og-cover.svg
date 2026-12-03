@@ -56,7 +56,7 @@
   <rect x="798" y="294" width="310" height="132" rx="18" fill="#F5F5F4" stroke="#E5E4DF" stroke-width="1.5"/>
   <text x="824" y="336" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#1C1917">110+ Multilingual Voices</text>
   <text x="824" y="370" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#44403C">中文 · EN · 日本語 · 한국어</text>
-  <text x="824" y="398" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#44403C">R2 Cached Previews · MP3</text>
+  <text x="824" y="398" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="#44403C">Instant Voice Previews · MP3</text>
 
-  <text x="92" y="528" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" fill="#78716C">voxoratts.com · 24 kHz Neural Audio · Cloudflare Workers + D1 + R2</text>
+  <text x="92" y="528" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" fill="#78716C">voxoratts.com · 24 kHz Neural Audio · Online AI Voice Studio</text>
 </svg>

@@ -5,7 +5,7 @@ import { PricingClient } from "@/components/PricingClient";
 export const metadata: Metadata = {
   title: "套餐与定价 · Pricing",
   description:
-    "对比 VoxoraTTS 免费版（Google Chirp 3 HD / WaveNet / 开源 TTS + 注册赠 100 积分，R2 保存 1 天）与收费版（小米 MiMo-V2.5-TTS / BreezeBlue v2，积分包与月度会员，R2 保留 30 天）。",
+    "对比 VoxoraTTS 免费版（Google Chirp 3 HD / WaveNet / 开源 TTS + 注册赠 100 积分，云端保存 1 天）与收费版（小米 MiMo-V2.5-TTS / BreezeBlue v2，积分包与月度会员，云端保留 30 天）。",
   alternates: {
     canonical: "/pricing",
   },

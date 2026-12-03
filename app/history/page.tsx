@@ -7,7 +7,7 @@ import type { CreditTransaction, TTSJob } from "@/types/database";
 export const metadata: Metadata = {
   title: "历史记录 · History",
   description:
-    "Replay and download your past VoxoraTTS audio generations stored on Cloudflare R2.",
+    "Replay and download your past VoxoraTTS audio generations stored in the cloud.",
   robots: {
     index: false,
     follow: false,

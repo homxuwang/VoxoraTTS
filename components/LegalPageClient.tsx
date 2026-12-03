@@ -34,7 +34,7 @@ const PRIVACY_CONTENT: Record<
           "账号信息：当您通过邮箱注册或 Google OAuth 2.0 登录时，我们会收集您的电子邮箱、昵称、头像 URL 及加密后的密码哈希（使用 PBKDF2-SHA256 加盐存储，不保存明文密码）。",
           "合成任务数据：您提交用于语音合成的文本内容、所选音色、语速/风格参数、字符数统计及生成的 MP3 音频文件。",
           "支付与账单记录：当您购买积分包或订阅月度会员时，支付流程完全由 Stripe 处理。我们仅保存 Stripe 客户 ID、订阅状态与积分流水，不接触或存储您的完整银行卡号或安全码。",
-          "安全与防刷日志：为防止自动化滥用，我们在请求层面使用 Cloudflare Turnstile 人机校验及 IP 频率限制，仅在必要周期内记录脱敏的频控计数。",
+          "安全与防刷日志：为防止自动化滥用，我们在请求层面使用人机安全校验及 IP 频率限制，仅在必要周期内记录脱敏的频控计数。",
         ],
       },
       {
@@ -48,24 +48,24 @@ const PRIVACY_CONTENT: Record<
         ],
       },
       {
-        heading: "3. 第三方语音模型与基础设施服务商",
+        heading: "3. 第三方语音模型与云端服务商",
         paragraphs: [
           "为完成语音合成与云端托管，您的相关请求数据会按最小必要原则传输至以下合规服务商：",
         ],
         bullets: [
-          "Cloudflare（Workers / D1 / R2 / KV / Turnstile）：用于全球边缘计算、数据库存储、音频文件分发与人机安全验证；",
+          "云端托管与安全服务商：用于服务托管、数据存储、音频文件分发与人机安全验证；",
           "语音合成模型提供方（按您选择的音色调用）：Google Cloud Text-to-Speech、Xiaomi MiMo-TTS、BreezeBlue API 或平台配置的开源 TTS 节点；",
           "Stripe：用于安全处理在线付款与订阅管理；",
-          "Google OAuth 2.0：仅在您主动选择 Google 登录时用于身份认证。",
+          "Google / GitHub OAuth：仅在您主动选择第三方账号登录时用于身份认证。",
         ],
       },
       {
-        heading: "4. 数据保留期限（R2 音频自动清理）",
+        heading: "4. 数据保留期限（云端音频自动清理）",
         paragraphs: [
-          "我们遵循“最小化留存”原则，生成的音频文件存储在 Cloudflare R2 并按用户等级自动过期清理：",
+          "我们遵循“最小化留存”原则，生成的音频文件在云端按用户等级自动过期清理：",
         ],
         bullets: [
-          "免费 / 匿名用户：生成的 MP3 音频与边缘缓存仅保存 1 天（24 小时），到期后由 Cloudflare R2 自动永久删除；",
+          "免费 / 匿名用户：生成的 MP3 音频与缓存仅保存 1 天（24 小时），到期后由系统自动永久删除；",
           "付费用户（月度会员或已购积分包用户）：生成的 MP3 音频保留 30 天（1 个月），到期后自动清理，请及时下载重要音频；",
           "账号与积分流水记录将在您的账号存续期间保留，以便对账与售后核查。",
         ],
@@ -102,10 +102,10 @@ const PRIVACY_CONTENT: Record<
           "We collect only the minimum information necessary to operate, secure, and improve VoxoraTTS:",
         ],
         bullets: [
-          "Account Information: When you register with email or sign in via Google OAuth 2.0, we store your email address, display name, avatar URL, and salted PBKDF2-SHA256 password hash (we never store plaintext passwords).",
+          "Account Information: When you register with email or sign in via Google/GitHub OAuth, we store your email address, display name, avatar URL, and salted password hash (we never store plaintext passwords).",
           "Synthesis Data: Text prompts submitted for speech generation, selected voice IDs, speed/style parameters, character counts, and resulting MP3 audio files.",
           "Billing & Credits: Payments are processed exclusively by Stripe. We store only Stripe customer/subscription identifiers and your credit ledger—never full payment card details.",
-          "Security & Anti-Abuse Signals: Cloudflare Turnstile verification tokens and temporary IP/user rate-limit counters used strictly to prevent automated abuse.",
+          "Security & Anti-Abuse Signals: Automated bot-verification tokens and temporary IP/user rate-limit counters used strictly to prevent abuse.",
         ],
       },
       {
@@ -119,24 +119,24 @@ const PRIVACY_CONTENT: Record<
         ],
       },
       {
-        heading: "3. Third-Party Infrastructure & AI Voice Providers",
+        heading: "3. Third-Party Cloud & AI Voice Providers",
         paragraphs: [
           "Depending on the voice you select, your text input and technical request data are processed by trusted third-party processors:",
         ],
         bullets: [
-          "Cloudflare (Workers, D1, R2, KV, Turnstile) for edge compute, database, audio storage, caching, and bot protection;",
+          "Cloud hosting & security providers for compute, database storage, audio file delivery, and bot protection;",
           "Upstream TTS providers corresponding to your selected voice: Google Cloud Text-to-Speech, Xiaomi MiMo-TTS, BreezeBlue API, or configured open-source TTS servers;",
           "Stripe for payment checkout and subscription management;",
-          "Google OAuth 2.0 when you choose to sign in with Google.",
+          "Google / GitHub OAuth when you choose to sign in with a third-party account.",
         ],
       },
       {
         heading: "4. Audio Retention & Automatic Deletion",
         paragraphs: [
-          "Synthesized audio files stored in Cloudflare R2 are automatically expired and permanently deleted according to your account tier:",
+          "Synthesized audio files stored in the cloud are automatically expired and permanently deleted according to your account tier:",
         ],
         bullets: [
-          "Free & Anonymous Users: Generated MP3 files and edge cache entries are retained for 1 day (24 hours) and then automatically deleted;",
+          "Free & Anonymous Users: Generated MP3 files and cached entries are retained for 1 day (24 hours) and then automatically deleted;",
           "Paid Users (Monthly Subscribers & Credit Pack Buyers): Generated MP3 files are retained for 30 days (1 month) before automatic deletion. Please download files you wish to keep long-term;",
           "Account and credit transaction records are kept while your account remains active for billing accuracy and auditability.",
         ],
@@ -144,7 +144,7 @@ const PRIVACY_CONTENT: Record<
       {
         heading: "5. Cookies & Local Storage",
         paragraphs: [
-          "We use strictly necessary HttpOnly HMAC-signed session cookies for authentication and browser localStorage to remember your UI language preference (English / Chinese).",
+          "We use strictly necessary HttpOnly signed session cookies for authentication and browser localStorage to remember your UI language preference (English / Chinese).",
         ],
       },
       {
@@ -182,7 +182,7 @@ const TERMS_CONTENT: Record<
       {
         heading: "2. 账号注册与使用规范",
         paragraphs: [
-          "您应妥善保管自己的账号与密码，对账号下的所有操作负责。为保障免费资源的公平使用，严禁通过自动化脚本、批量注册小号、绕过 Cloudflare Turnstile 验证或恶意并发请求等方式刷取免费额度或赠送积分；如发现滥用行为，我们有权在不事先通知的情况下限制频率、清空异常积分或封禁账号。",
+          "您应妥善保管自己的账号与密码，对账号下的所有操作负责。为保障免费资源的公平使用，严禁通过自动化脚本、批量注册小号、绕过人机安全验证或恶意并发请求等方式刷取免费额度或赠送积分；如发现滥用行为，我们有权在不事先通知的情况下限制频率、清空异常积分或封禁账号。",
         ],
       },
       {
@@ -206,7 +206,7 @@ const TERMS_CONTENT: Record<
       {
         heading: "5. 音频留存与下载责任",
         paragraphs: [
-          "免费用户生成的音频在 Cloudflare R2 中仅保留 1 天（24 小时），付费用户保留 30 天（1 个月），到期后由系统自动永久清除。请务必在有效期内自行下载并备份所需 MP3 文件，因超期清理导致的文件丢失平台不承担恢复责任。",
+          "免费用户生成的音频在云端仅保留 1 天（24 小时），付费用户保留 30 天（1 个月），到期后由系统自动永久清除。请务必在有效期内自行下载并备份所需 MP3 文件，因超期清理导致的文件丢失平台不承担恢复责任。",
         ],
       },
       {
@@ -239,7 +239,7 @@ const TERMS_CONTENT: Record<
       {
         heading: "2. Accounts & Fair Use",
         paragraphs: [
-          "You are responsible for maintaining the security of your account credentials. Automated scraping, bulk account creation to farm free trial credits, bypassing Cloudflare Turnstile or rate limits, and abusive traffic patterns are strictly prohibited and may result in immediate throttling or account suspension.",
+          "You are responsible for maintaining the security of your account credentials. Automated scraping, bulk account creation to farm free trial credits, bypassing bot-verification or rate limits, and abusive traffic patterns are strictly prohibited and may result in immediate throttling or account suspension.",
         ],
       },
       {
@@ -262,7 +262,7 @@ const TERMS_CONTENT: Record<
       {
         heading: "5. Storage Retention & Backups",
         paragraphs: [
-          "Audio files generated by Free/Anonymous users are stored in Cloudflare R2 for 1 day (24 hours) only, while Paid users retain audio for 30 days (1 month). Files are permanently purged upon expiration—please download and back up any audio you need to keep.",
+          "Audio files generated by Free/Anonymous users are stored in the cloud for 1 day (24 hours) only, while Paid users retain audio for 30 days (1 month). Files are permanently purged upon expiration—please download and back up any audio you need to keep.",
         ],
       },
       {

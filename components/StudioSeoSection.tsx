@@ -19,8 +19,8 @@ const FAQ_ITEMS = {
       a: "不需要繁琐的语言下拉框。免费模型内置实时语种识别，输入中/英/日/韩/欧文时会自动推荐并支持一键切换同风格音色（例如 Chirp 3 HD 跨语种同名声线）；收费模型 MiMo-V2.5 与 BreezeBlue v2 原生支持中英混读。",
     },
     {
-      q: "生成的 MP3 文件在 Cloudflare R2 云端保存多久？",
-      a: "免费及匿名用户的音频在 Cloudflare R2 保存 1 天（24 小时）后自动清理；付费用户（月度会员或已购积分包）的音频保存 30 天（1 个月），可在历史记录页随时回放与下载。",
+      q: "生成的 MP3 文件在云端保存多久？",
+      a: "免费及匿名用户的音频在云端保存 1 天（24 小时）后自动清理；付费用户（月度会员或已购积分包）的音频保存 30 天（1 个月），可在历史记录页随时回放与下载。",
     },
   ],
   en: [
@@ -38,7 +38,7 @@ const FAQ_ITEMS = {
     },
     {
       q: "How long are generated MP3 files kept in cloud storage?",
-      a: "Audio files are delivered via Cloudflare R2 CDN. Free and anonymous generations are retained for 1 day (24 hours) before automatic deletion, while Paid users retain cloud history and downloads for 30 days (1 month).",
+      a: "Free and anonymous generations are kept in cloud storage for 1 day (24 hours) before automatic cleanup, while Paid users retain cloud history and downloads for 30 days (1 month).",
     },
   ],
 };
@@ -62,8 +62,8 @@ export function StudioSeoSection() {
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-stone-600">
             {isZh
-              ? "VoxoraTTS 将免费高清合成、长文本海量兜底与专业级情感语音整合于同一工作台，依托 Cloudflare 全球边缘网络（Workers + D1 + R2 + KV）实现低延迟合成与高速 MP3 分发。"
-              : "VoxoraTTS unifies lifelike free voices, high-volume long-text reading, and expressive studio characters on Cloudflare's global edge network (Workers, D1, R2, and KV) with instant MP3 delivery."}
+              ? "VoxoraTTS 将免费高清合成、长文本海量朗读与专业级情感语音整合于同一工作台，提供低延迟语音合成与即点即下的 MP3 配音体验。"
+              : "VoxoraTTS unifies lifelike free voices, high-volume long-text reading, and expressive studio characters in one clean workspace with fast synthesis and instant MP3 downloads."}
           </p>
         </div>
 
@@ -108,12 +108,12 @@ export function StudioSeoSection() {
             <h3 className="mt-3 text-sm font-semibold text-stone-950">
               {isZh
                 ? "透明计费、失败自动退款与云端留存"
-                : "Transparent Credits, Auto-Refunds & R2 Retention"}
+                : "Transparent Credits, Auto-Refunds & Cloud Storage"}
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
               {isZh
-                ? "相同文案命中边缘缓存 0 积分秒出；付费任务若上游失败通过 D1 事务自动全额退还。免费音频保留 1 天，付费用户保留 30 天随时回放与下载。"
-                : "Repeat cache hits cost 0 credits, and failed paid jobs trigger atomic D1 credit refunds. Free audio stays in R2 for 1 day; Paid accounts keep cloud history for 30 days."}
+                ? "相同文案命中缓存 0 积分秒出；付费任务若上游失败将自动全额退还积分。免费音频保留 1 天，付费用户保留 30 天随时回放与下载。"
+                : "Repeat cache hits cost 0 credits, and failed paid jobs trigger automatic full credit refunds. Free audio is retained for 1 day; Paid accounts keep cloud history for 30 days."}
             </p>
           </article>
         </div>

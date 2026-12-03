@@ -27,5 +27,5 @@ export const SITE_KEYWORDS = [
   "MP3 语音生成",
   "中文语音合成",
   "English Text to Speech",
-  "Cloudflare Workers TTS",
+  "AI 语音合成工作室",
 ];

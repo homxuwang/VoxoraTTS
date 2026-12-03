@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { notifyApiError } from "@/lib/alerts";
 import { getSessionProfile } from "@/lib/auth/session";
 import { getStripe, getStripePriceId, PRICING_PLANS, type PlanId } from "@/lib/stripe";
 
@@ -15,7 +16,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Please sign in with Google before purchasing credits or upgrading to Pro.",
+            "Please sign in before purchasing credits or subscribing to a paid plan.",
         },
         { status: 401 }
       );
@@ -54,6 +55,10 @@ export async function POST(request: NextRequest) {
       client_reference_id: profile.id,
       customer: stripeCustomerId,
       customer_email: stripeCustomerId ? undefined : profile.email ?? undefined,
+      // Always create a Stripe Customer on one-time credit packs so buyers receive
+      // 30-day cloud retention and Billing Portal access to receipts & invoices.
+      customer_creation:
+        !stripeCustomerId && plan.mode === "payment" ? "always" : undefined,
       line_items: [
         {
           price: priceId,
@@ -82,6 +87,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ url: session.url, sessionId: session.id });
   } catch (error) {
     console.error("[stripe/checkout] Failed to create session:", error);
+    notifyApiError({
+      source: "/api/stripe/checkout",
+      provider: "stripe",
+      severity: "error",
+      statusCode: 500,
+      error,
+    });
     const message =
       error instanceof Error ? error.message : "Failed to initialize checkout.";
     return NextResponse.json({ error: message }, { status: 500 });

@@ -44,7 +44,7 @@ export function SeoStructuredData() {
       {
         "@type": "Offer",
         name: "Starter Pack (500 Credits)",
-        price: "5",
+        price: "9",
         priceCurrency: "USD",
         availability: "https://schema.org/InStock",
         url: `${siteUrl}/pricing`,
@@ -52,7 +52,7 @@ export function SeoStructuredData() {
       {
         "@type": "Offer",
         name: "Paid Monthly (1,500 Credits / Month)",
-        price: "12",
+        price: "19",
         priceCurrency: "USD",
         availability: "https://schema.org/InStock",
         url: `${siteUrl}/pricing`,
@@ -60,7 +60,7 @@ export function SeoStructuredData() {
       {
         "@type": "Offer",
         name: "Creator Pack (2,000 Credits)",
-        price: "16",
+        price: "29",
         priceCurrency: "USD",
         availability: "https://schema.org/InStock",
         url: `${siteUrl}/pricing`,

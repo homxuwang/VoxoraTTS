@@ -10,13 +10,14 @@ export function getStripe(): Stripe {
     return cachedStripe;
   }
 
-  const secretKey = process.env.STRIPE_SECRET_KEY;
+  const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
   if (!secretKey) {
     throw new Error("STRIPE_SECRET_KEY is not configured.");
   }
 
   cachedStripe = new Stripe(secretKey, {
     typescript: true,
+    httpClient: Stripe.createFetchHttpClient(),
   });
 
   return cachedStripe;
@@ -24,7 +25,7 @@ export function getStripe(): Stripe {
 
 export function getStripePriceId(planId: PlanId): string {
   const plan = PRICING_PLANS[planId];
-  const priceId = process.env[plan.priceEnvVar];
+  const priceId = process.env[plan.priceEnvVar]?.trim();
   if (!priceId) {
     throw new Error(
       `Stripe price ID environment variable ${plan.priceEnvVar} is not configured.`

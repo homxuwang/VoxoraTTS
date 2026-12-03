@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
+import { notifyApiError } from "@/lib/alerts";
 import {
   downgradeSubscriptionByCustomerId,
   getUserByStripeCustomerId,
@@ -8,8 +9,47 @@ import {
 } from "@/lib/db/d1";
 import { getStripe, PRICING_PLANS } from "@/lib/stripe";
 
+async function fulfillCheckoutSession(
+  session: Stripe.Checkout.Session
+): Promise<void> {
+  if (session.payment_status !== "paid" && session.mode === "payment") {
+    return;
+  }
+
+  const userId =
+    session.metadata?.userId || session.client_reference_id || null;
+  const credits = Number(session.metadata?.credits ?? "0");
+  const upgradeToPro = session.metadata?.upgradeToPro === "true";
+
+  if (!userId || !Number.isFinite(credits) || credits <= 0) {
+    console.warn(
+      "[stripe/webhook] Missing metadata on checkout session:",
+      session.id
+    );
+    return;
+  }
+
+  const stripeCustomerId =
+    typeof session.customer === "string"
+      ? session.customer
+      : session.customer?.id ?? null;
+  const stripeSubscriptionId =
+    typeof session.subscription === "string"
+      ? session.subscription
+      : session.subscription?.id ?? null;
+
+  await grantPurchasedCredits({
+    userId,
+    amount: Math.floor(credits),
+    referenceId: `stripe_session_${session.id}`,
+    upgradeToPro,
+    stripeCustomerId,
+    stripeSubscriptionId,
+  });
+}
+
 export async function POST(request: NextRequest) {
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
   if (!webhookSecret) {
     console.error("[stripe/webhook] STRIPE_WEBHOOK_SECRET is missing.");
     return NextResponse.json(
@@ -43,7 +83,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (!(await isD1Configured())) {
-    console.error("[stripe/webhook] Cloudflare D1 is not configured.");
+    console.error("[stripe/webhook] Database is not configured.");
     return NextResponse.json(
       { error: "Database service unavailable." },
       { status: 500 }
@@ -52,42 +92,10 @@ export async function POST(request: NextRequest) {
 
   try {
     switch (event.type) {
-      case "checkout.session.completed": {
+      case "checkout.session.completed":
+      case "checkout.session.async_payment_succeeded": {
         const session = event.data.object as Stripe.Checkout.Session;
-        if (session.payment_status !== "paid" && session.mode === "payment") {
-          break;
-        }
-
-        const userId =
-          session.metadata?.userId || session.client_reference_id || null;
-        const credits = Number(session.metadata?.credits ?? "0");
-        const upgradeToPro = session.metadata?.upgradeToPro === "true";
-
-        if (!userId || !Number.isFinite(credits) || credits <= 0) {
-          console.warn(
-            "[stripe/webhook] Missing metadata on checkout.session.completed:",
-            session.id
-          );
-          break;
-        }
-
-        const stripeCustomerId =
-          typeof session.customer === "string"
-            ? session.customer
-            : session.customer?.id ?? null;
-        const stripeSubscriptionId =
-          typeof session.subscription === "string"
-            ? session.subscription
-            : session.subscription?.id ?? null;
-
-        await grantPurchasedCredits({
-          userId,
-          amount: Math.floor(credits),
-          referenceId: `stripe_session_${session.id}`,
-          upgradeToPro,
-          stripeCustomerId,
-          stripeSubscriptionId,
-        });
+        await fulfillCheckoutSession(session);
         break;
       }
 
@@ -108,7 +116,7 @@ export async function POST(request: NextRequest) {
         const profile = await getUserByStripeCustomerId(stripeCustomerId);
         if (!profile) {
           console.warn(
-            "[stripe/webhook] No D1 user found for renewal customer:",
+            "[stripe/webhook] No user found for renewal customer:",
             stripeCustomerId
           );
           break;
@@ -122,6 +130,48 @@ export async function POST(request: NextRequest) {
           stripeCustomerId,
           stripeSubscriptionId: profile.stripe_subscription_id,
         });
+        break;
+      }
+
+      case "invoice.payment_failed": {
+        const invoice = event.data.object as Stripe.Invoice;
+        const stripeCustomerId =
+          typeof invoice.customer === "string"
+            ? invoice.customer
+            : invoice.customer?.id ?? "unknown";
+        console.warn(
+          "[stripe/webhook] Subscription invoice payment failed:",
+          invoice.id,
+          stripeCustomerId
+        );
+        notifyApiError({
+          source: "/api/stripe/webhook",
+          provider: "stripe",
+          severity: "warning",
+          error: `Stripe subscription payment failed (invoice ${invoice.id})`,
+          metadata: {
+            eventType: event.type,
+            customerId: stripeCustomerId,
+          },
+        });
+        break;
+      }
+
+      case "customer.subscription.updated": {
+        const subscription = event.data.object as Stripe.Subscription;
+        const stripeCustomerId =
+          typeof subscription.customer === "string"
+            ? subscription.customer
+            : subscription.customer?.id ?? null;
+
+        if (
+          stripeCustomerId &&
+          (subscription.status === "canceled" ||
+            subscription.status === "unpaid" ||
+            subscription.status === "incomplete_expired")
+        ) {
+          await downgradeSubscriptionByCustomerId(stripeCustomerId);
+        }
         break;
       }
 
@@ -145,6 +195,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: true });
   } catch (error) {
     console.error("[stripe/webhook] Handler error:", error);
+    notifyApiError({
+      source: "/api/stripe/webhook",
+      provider: "stripe",
+      severity: "critical",
+      statusCode: 500,
+      error,
+      metadata: {
+        eventType: event.type,
+        eventId: event.id,
+      },
+    });
     return NextResponse.json(
       { error: "Webhook processing failed." },
       { status: 500 }

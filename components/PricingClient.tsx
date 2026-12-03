@@ -24,9 +24,11 @@ export function PricingClient() {
   const searchParams = useSearchParams();
   const checkoutStatus = searchParams.get("checkout");
   const { user, profile, openAuthModal, refreshProfile } = useAuth();
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
+  const isZh = locale === "zh";
 
   const [loadingPlan, setLoadingPlan] = useState<PlanId | null>(null);
+  const [openingPortal, setOpeningPortal] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -34,6 +36,37 @@ export function PricingClient() {
       void refreshProfile();
     }
   }, [checkoutStatus, refreshProfile]);
+
+  const handleOpenBillingPortal = async () => {
+    setErrorMessage(null);
+    setOpeningPortal(true);
+    try {
+      const response = await fetch("/api/stripe/portal", {
+        method: "POST",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setErrorMessage(
+          data.error ||
+            (isZh
+              ? "暂时无法打开订阅与账单管理页面。"
+              : "Unable to open billing portal.")
+        );
+        return;
+      }
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    } catch {
+      setErrorMessage(
+        isZh
+          ? "网络错误，无法打开账单管理页面。"
+          : "Network error while opening billing portal."
+      );
+    } finally {
+      setOpeningPortal(false);
+    }
+  };
 
   const handleCheckout = async (planId: PlanId) => {
     setErrorMessage(null);
@@ -103,6 +136,23 @@ export function PricingClient() {
           </strong>
           {t.pricing.subtitleSuffix}
         </p>
+
+        {profile?.stripe_customer_id && (
+          <div className="mt-5 flex justify-center">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={openingPortal}
+              onClick={() => void handleOpenBillingPortal()}
+            >
+              {openingPortal && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {isZh
+                ? "管理订阅、支付方式与发票"
+                : "Manage Subscription, Payment Methods & Invoices"}
+            </Button>
+          </div>
+        )}
       </div>
 
       {errorMessage && (

@@ -79,6 +79,28 @@ export const metadata: Metadata = {
       "85+ multilingual voices across Google Chirp 3 HD, WaveNet, Open-Source TTS, Xiaomi MiMo-V2.5-TTS & BreezeBlue v2. Claim 100 free trial credits on signup.",
     images: ["/og-cover.png"],
   },
+  icons: {
+    icon: [
+      { url: `${siteUrl}/icon-192.png`, sizes: "192x192", type: "image/png" },
+      { url: `${siteUrl}/favicon-48x48.png`, sizes: "48x48", type: "image/png" },
+      { url: `${siteUrl}/favicon-32x32.png`, sizes: "32x32", type: "image/png" },
+      { url: `${siteUrl}/logo.png`, sizes: "512x512", type: "image/png" },
+      { url: `${siteUrl}/favicon.ico`, sizes: "any" },
+      { url: `${siteUrl}/logo.svg`, type: "image/svg+xml" },
+    ],
+    shortcut: [{ url: `${siteUrl}/favicon.ico` }],
+    apple: [
+      {
+        url: `${siteUrl}/apple-touch-icon.png`,
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
+  manifest: `${siteUrl}/site.webmanifest`,
+  other: {
+    "msapplication-TileImage": `${siteUrl}/icon-192.png`,
+  },
   robots: allowIndexing
     ? {
         index: true,
@@ -128,6 +150,9 @@ export default async function RootLayout({
       data-app-env={appEnv}
       className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <meta property="og:logo" content={`${siteUrl}/logo.png`} />
+      </head>
       <body className="min-h-screen flex flex-col bg-[#f6f7f5] text-[#0e1413] antialiased selection:bg-teal-700/15 selection:text-teal-950">
         {shouldLoadAdsense && (
           <Script

@@ -21,6 +21,15 @@ export const metadata: Metadata = {
     title: "VoxoraTTS Blog — AI Text-to-Speech Models & Guides",
     description:
       "In-depth comparisons of Google Chirp 3: HD, Xiaomi MiMo-V2.5-TTS, BreezeBlue v2, Kokoro-82M, and AI voiceover workflows.",
+    images: [
+      {
+        url: "/og-cover.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "VoxoraTTS Blog — AI Text-to-Speech Models & Guides",
+      },
+    ],
   },
 };
 
@@ -32,6 +41,18 @@ export default function BlogIndexPage() {
     "@type": "Blog",
     name: "VoxoraTTS Blog",
     url: `${siteUrl}/blog`,
+    image: `${siteUrl}/og-cover.png`,
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: siteUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/logo.png`,
+        width: 512,
+        height: 512,
+      },
+    },
     description:
       "AI Text-to-Speech model reviews, comparisons, and creator voiceover workflows.",
     blogPost: posts.slice(0, 20).map((post) => ({

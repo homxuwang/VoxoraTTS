@@ -7,12 +7,29 @@ import { getSiteUrl, SITE_NAME } from "@/lib/seo";
 export function SeoStructuredData() {
   const siteUrl = getSiteUrl();
 
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: siteUrl,
+    logo: {
+      "@type": "ImageObject",
+      url: `${siteUrl}/logo.png`,
+      width: 512,
+      height: 512,
+    },
+    image: `${siteUrl}/logo.png`,
+    sameAs: ["https://github.com/homxuwang/VoxoraTTS"],
+  };
+
   const softwareAppSchema = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: SITE_NAME,
     alternateName: ["VoxoraTTS AI 配音", "VoxoraTTS Text-to-Speech"],
     url: siteUrl,
+    logo: `${siteUrl}/logo.png`,
+    image: `${siteUrl}/og-cover.png`,
     applicationCategory: "MultimediaApplication",
     operatingSystem: "Web",
     inLanguage: ["zh-CN", "en-US", "ja-JP", "ko-KR", "fr-FR", "de-DE", "es-ES"],
@@ -117,6 +134,12 @@ export function SeoStructuredData() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(organizationSchema),
+        }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareAppSchema) }}

@@ -9,6 +9,7 @@ import {
   SiteFooter,
 } from "@/components/LayoutChrome";
 import { Navbar } from "@/components/Navbar";
+import { isAdminProfile } from "@/lib/auth/admin";
 import { getSessionProfile } from "@/lib/auth/session";
 import {
   getAppEnvironment,
@@ -110,8 +111,10 @@ export default async function RootLayout({
   const prodUrl = getProductionSiteUrl();
 
   let initialProfile: Profile | null = null;
+  let initialIsAdmin = false;
   if (!isStaticPreview) {
     initialProfile = await getSessionProfile();
+    initialIsAdmin = isAdminProfile(initialProfile);
   }
 
   const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
@@ -138,7 +141,10 @@ export default async function RootLayout({
         )}
 
         <LanguageProvider>
-          <AuthProvider initialProfile={initialProfile}>
+          <AuthProvider
+            initialProfile={initialProfile}
+            initialIsAdmin={initialIsAdmin}
+          >
             <EnvironmentBanner env={appEnv} productionUrl={prodUrl} />
             <PreviewBanner show={isStaticPreview} />
             <Navbar />

@@ -84,7 +84,7 @@ export async function isD1Configured(): Promise<boolean> {
   );
 }
 
-async function executeQuery<T = Record<string, unknown>>(
+export async function executeD1Query<T = Record<string, unknown>>(
   sql: string,
   params: unknown[] = []
 ): Promise<QueryResult<T>> {
@@ -99,6 +99,8 @@ async function executeQuery<T = Record<string, unknown>>(
   }
   return queryD1Rest<T>(sql, params);
 }
+
+const executeQuery = executeD1Query;
 
 function mapUserRow(row: Record<string, unknown>): Profile {
   return {
@@ -623,6 +625,10 @@ export async function grantPurchasedCredits(params: {
   upgradeToPro?: boolean;
   stripeCustomerId?: string | null;
   stripeSubscriptionId?: string | null;
+  planId?: string | null;
+  amountCents?: number | null;
+  currency?: string | null;
+  billingMode?: "payment" | "subscription" | "renewal" | null;
 }): Promise<number> {
   const {
     userId,
@@ -631,6 +637,10 @@ export async function grantPurchasedCredits(params: {
     upgradeToPro = false,
     stripeCustomerId = null,
     stripeSubscriptionId = null,
+    planId = null,
+    amountCents = null,
+    currency = null,
+    billingMode = null,
   } = params;
 
   if (!Number.isInteger(amount) || amount <= 0) {
@@ -649,6 +659,12 @@ export async function grantPurchasedCredits(params: {
         upgrade_to_pro: upgradeToPro,
         stripe_customer_id: stripeCustomerId,
         stripe_subscription_id: stripeSubscriptionId,
+        ...(planId ? { plan_id: planId } : {}),
+        ...(typeof amountCents === "number" && Number.isFinite(amountCents)
+          ? { amount_cents: Math.round(amountCents) }
+          : {}),
+        ...(currency ? { currency: currency.toLowerCase() } : {}),
+        ...(billingMode ? { billing_mode: billingMode } : {}),
       }),
     ]
   );

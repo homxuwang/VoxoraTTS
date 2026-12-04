@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Coins, History, LogOut, Sparkles } from "lucide-react";
+import { Coins, History, LogOut, Shield, Sparkles } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import { useLanguage } from "./LanguageProvider";
 import { VoxoraLogoMark } from "./VoxoraLogo";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user, profile, loading, openAuthModal, signOut } = useAuth();
+  const { user, profile, isAdmin, loading, openAuthModal, signOut } = useAuth();
   const { locale, t, toggleLocale } = useLanguage();
 
   const navLinks = [
@@ -20,6 +20,15 @@ export function Navbar() {
     { href: "/blog", label: t.nav.blog },
     { href: "/pricing", label: t.nav.pricing },
     { href: "/history", label: t.nav.history },
+    ...(isAdmin
+      ? [
+          {
+            href: "/admin",
+            label: locale === "zh" ? "管理后台" : "Admin",
+            isAdminLink: true,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -58,12 +67,15 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "relative rounded-lg px-3 py-1 text-[13px] font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    "relative inline-flex items-center gap-1 rounded-lg px-3 py-1 text-[13px] font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
                     active
                       ? "bg-[#0e1b1a] text-white shadow-[0_1px_4px_rgba(14,27,26,0.22)]"
                       : "text-[#515d5a] hover:bg-[#eef1ee] hover:text-[#0e1413]"
                   )}
                 >
+                  {"isAdminLink" in link && link.isAdminLink && (
+                    <Shield className="h-3.5 w-3.5 text-teal-600" />
+                  )}
                   {link.label}
                 </Link>
               );

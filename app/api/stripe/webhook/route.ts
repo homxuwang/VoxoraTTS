@@ -45,6 +45,11 @@ async function fulfillCheckoutSession(
     upgradeToPro,
     stripeCustomerId,
     stripeSubscriptionId,
+    planId: session.metadata?.planId ?? null,
+    amountCents:
+      typeof session.amount_total === "number" ? session.amount_total : null,
+    currency: session.currency ?? null,
+    billingMode: session.mode === "subscription" ? "subscription" : "payment",
   });
 }
 
@@ -129,6 +134,11 @@ export async function POST(request: NextRequest) {
           upgradeToPro: true,
           stripeCustomerId,
           stripeSubscriptionId: profile.stripe_subscription_id,
+          planId: PRICING_PLANS.pro_monthly.id,
+          amountCents:
+            typeof invoice.amount_paid === "number" ? invoice.amount_paid : null,
+          currency: invoice.currency ?? null,
+          billingMode: "renewal",
         });
         break;
       }

@@ -19,6 +19,7 @@ export interface AuthUser {
 interface AuthContextValue {
   user: AuthUser | null;
   profile: Profile | null;
+  isAdmin: boolean;
   loading: boolean;
   openAuthModal: (mode?: "login" | "register", nextPath?: string) => void;
   signInWithGoogle: (nextPath?: string) => Promise<void>;
@@ -33,13 +34,16 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({
   children,
   initialProfile = null,
+  initialIsAdmin = false,
 }: {
   children: React.ReactNode;
   initialProfile?: Profile | null;
+  initialIsAdmin?: boolean;
 }) {
   const isStaticPreview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true";
 
   const [profile, setProfile] = useState<Profile | null>(initialProfile);
+  const [isAdmin, setIsAdmin] = useState<boolean>(initialIsAdmin);
   const [loading, setLoading] = useState<boolean>(
     !initialProfile && !isStaticPreview
   );
@@ -62,15 +66,20 @@ export function AuthProvider({
       const res = await fetch("/api/auth/me", { cache: "no-store" });
       if (!res.ok) {
         setProfile(null);
+        setIsAdmin(false);
         return;
       }
       const data = (await res.json()) as {
         authenticated?: boolean;
         profile?: Profile | null;
+        isAdmin?: boolean;
       };
-      setProfile(data.authenticated && data.profile ? data.profile : null);
+      const authed = Boolean(data.authenticated && data.profile);
+      setProfile(authed ? data.profile ?? null : null);
+      setIsAdmin(authed ? Boolean(data.isAdmin) : false);
     } catch {
       setProfile(null);
+      setIsAdmin(false);
     } finally {
       setLoading(false);
     }
@@ -134,6 +143,7 @@ export function AuthProvider({
       await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     }
     setProfile(null);
+    setIsAdmin(false);
   }, [isStaticPreview]);
 
   const updateCreditsBalance = useCallback((newBalance: number) => {
@@ -146,6 +156,7 @@ export function AuthProvider({
     () => ({
       user,
       profile,
+      isAdmin,
       loading,
       openAuthModal,
       signInWithGoogle,
@@ -157,6 +168,7 @@ export function AuthProvider({
     [
       user,
       profile,
+      isAdmin,
       loading,
       openAuthModal,
       signInWithGoogle,
@@ -175,7 +187,10 @@ export function AuthProvider({
         mode={modalMode}
         onModeChange={setModalMode}
         onOpenChange={setModalOpen}
-        onSuccess={(nextProfile) => setProfile(nextProfile)}
+        onSuccess={(nextProfile) => {
+          setProfile(nextProfile);
+          void refreshProfile();
+        }}
         onGoogleLogin={() => signInWithGoogle(pendingNextPath)}
         onGitHubLogin={() => signInWithGitHub(pendingNextPath)}
       />

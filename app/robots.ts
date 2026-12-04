@@ -42,7 +42,7 @@ export default function robots(): MetadataRoute.Robots {
           "Applebot",
         ],
         allow: ["/", "/pricing", "/privacy", "/terms", "/llms.txt"],
-        disallow: ["/api/", "/history"],
+        disallow: ["/api/", "/history", "/admin"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

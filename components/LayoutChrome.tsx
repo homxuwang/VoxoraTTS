@@ -187,6 +187,44 @@ export function SiteFooter() {
           </a>
         </div>
       </div>
+
+      {/* Directory Backlinks & Featured Badges */}
+      <div className="border-t border-[#ecefe9]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-[11px] text-[#7a8683] sm:px-6 lg:px-8">
+          <span className="font-medium tracking-wide">
+            {isZh ? "收录与推荐" : "Featured on"}
+          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="https://twelve.tools"
+              target="_blank"
+              rel="noopener"
+              title="Featured on Twelve Tools"
+              className="inline-flex items-center transition-opacity hover:opacity-85"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://twelve.tools/badge0-light.svg"
+                alt="Featured on Twelve Tools"
+                width={133}
+                height={36}
+                loading="lazy"
+                className="h-9 w-auto"
+              />
+            </a>
+            <a
+              href="https://peerpush.com/"
+              target="_blank"
+              rel="noopener"
+              title="Listed on PeerPush"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e2e6e1] bg-[#fafbfa] px-3 text-[11.5px] font-medium text-[#2c3634] shadow-2xs transition-colors hover:border-[#cfd6cf] hover:bg-white hover:text-[#0e1413]"
+            >
+              <span>PeerPush</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#7a8683]" />
+            </a>
+          </div>
+        </div>
+      </div>
     </footer>
   );
 }

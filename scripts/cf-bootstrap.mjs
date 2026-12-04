@@ -335,6 +335,18 @@ async function main() {
   const appUrl = await ensureAppUrl();
   await ensureR2Cors(appUrl);
 
+  let resolvedTurnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+  if (
+    target.isStaging &&
+    /\.workers\.dev$/i.test(new URL(appUrl).hostname) &&
+    process.env.CF_STAGING_USE_PROD_TURNSTILE !== "true"
+  ) {
+    resolvedTurnstileSiteKey = "1x00000000000000000000AA";
+    console.log(
+      "🧪 Staging runs on *.workers.dev; using Cloudflare always-pass Turnstile test site key."
+    );
+  }
+
   appendGithubFile(process.env.GITHUB_ENV, {
     DEPLOY_ENV: deployEnv,
     NEXT_PUBLIC_APP_ENV: deployEnv,
@@ -346,6 +358,9 @@ async function main() {
     CF_KV_NAMESPACE_ID: kvId,
     R2_PUBLIC_URL: r2PublicUrl,
     NEXT_PUBLIC_APP_URL: appUrl,
+    ...(resolvedTurnstileSiteKey
+      ? { NEXT_PUBLIC_TURNSTILE_SITE_KEY: resolvedTurnstileSiteKey }
+      : {}),
   });
 
   appendGithubFile(process.env.GITHUB_OUTPUT, {

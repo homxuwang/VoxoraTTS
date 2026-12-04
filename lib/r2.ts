@@ -232,3 +232,96 @@ export async function saveVoicePreviewToR2(
     })
   );
 }
+
+const SAFE_AUDIO_KEY_PATTERN =
+  /^tts\/(?:free|pro)\/[a-z0-9_-]+\/[a-zA-Z0-9._-]+\.(?:mp3|wav)$/i;
+
+/**
+ * Validates and extracts a synthesized audio R2 object key (`tts/free/...` or `tts/pro/...`)
+ * from either a raw key or a public R2 URL matching `R2_PUBLIC_URL`.
+ * Prevents SSRF and path traversal.
+ */
+export function extractAudioR2KeyFromUrl(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed || trimmed.includes("..")) return null;
+
+  // Allow direct key input
+  if (SAFE_AUDIO_KEY_PATTERN.test(trimmed)) {
+    return trimmed;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return null;
+  }
+
+  const publicBase = process.env.R2_PUBLIC_URL?.trim();
+  if (publicBase) {
+    try {
+      const expectedOrigin = new URL(publicBase).origin;
+      const isR2Dev = parsed.hostname.endsWith(".r2.dev");
+      if (parsed.origin !== expectedOrigin && !isR2Dev) {
+        return null;
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  const key = parsed.pathname.replace(/^\/+/, "");
+  if (!SAFE_AUDIO_KEY_PATTERN.test(key)) {
+    return null;
+  }
+  return key;
+}
+
+/**
+ * Reads a synthesized audio file (`tts/free/...` or `tts/pro/...`) from Cloudflare R2.
+ * Uses native zero-egress `AUDIO_BUCKET` binding on Workers, with S3 fallback for local dev.
+ */
+export async function getAudioFromR2(
+  key: string
+): Promise<{ body: ArrayBuffer; contentType: string } | null> {
+  if (!SAFE_AUDIO_KEY_PATTERN.test(key) || key.includes("..")) {
+    return null;
+  }
+
+  const bindings = await getCloudflareBindings();
+  if (bindings?.AUDIO_BUCKET) {
+    const obj = await bindings.AUDIO_BUCKET.get(key);
+    if (!obj) return null;
+    return {
+      body: await obj.arrayBuffer(),
+      contentType: obj.httpMetadata?.contentType || "audio/mpeg",
+    };
+  }
+
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket || !process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY) {
+    return null;
+  }
+
+  try {
+    const client = getR2S3Client();
+    const res = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: key })
+    );
+    const bytes = await res.Body?.transformToByteArray();
+    if (!bytes) return null;
+    return {
+      body: bytes.buffer.slice(
+        bytes.byteOffset,
+        bytes.byteOffset + bytes.byteLength
+      ) as ArrayBuffer,
+      contentType: res.ContentType || "audio/mpeg",
+    };
+  } catch {
+    return null;
+  }
+}

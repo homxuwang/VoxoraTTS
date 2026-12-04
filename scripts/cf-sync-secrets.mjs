@@ -117,6 +117,19 @@ async function main() {
     }
   }
 
+  // In staging, if Cloudflare's official always-pass test Turnstile site key is configured,
+  // pair it with the matching official test secret so staging never fails hostname checks.
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
+  if (
+    target.isStaging &&
+    turnstileSiteKey === "1x00000000000000000000AA"
+  ) {
+    payload.TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA";
+    console.log(
+      "🧪 Staging Turnstile test site key detected; pairing with Cloudflare always-pass test secret."
+    );
+  }
+
   // Ensure AUTH_SESSION_SECRET exists on first deploy without rotating an already-set secret.
   if (!payload.AUTH_SESSION_SECRET) {
     const alreadyExists = await workerHasSecret("AUTH_SESSION_SECRET");

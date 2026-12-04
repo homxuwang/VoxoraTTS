@@ -159,14 +159,37 @@ async function ensureR2BucketAndPublicUrl() {
   }
 
   const providedPublicUrl = process.env.R2_PUBLIC_URL?.trim();
-  if (
-    providedPublicUrl &&
-    !providedPublicUrl.includes("audio.yourdomain.com") &&
-    !providedPublicUrl.includes("audio-staging.yourdomain.com")
-  ) {
+  const prodUrl = (process.env.NEXT_PUBLIC_PROD_URL?.trim() || "https://voxoratts.com")
+    .replace(/\/+$/, "")
+    .toLowerCase();
+  let prodHost = "voxoratts.com";
+  try {
+    prodHost = new URL(prodUrl).hostname;
+  } catch {
+    // keep default
+  }
+
+  const isAutoOrPlaceholderR2 =
+    !providedPublicUrl ||
+    providedPublicUrl.toLowerCase() === "auto" ||
+    providedPublicUrl.includes("audio.yourdomain.com") ||
+    providedPublicUrl.includes("audio-staging.yourdomain.com");
+
+  const isInheritedProdR2InStaging =
+    target.isStaging &&
+    Boolean(providedPublicUrl) &&
+    providedPublicUrl.toLowerCase().includes(`audio.${prodHost}`);
+
+  if (!isAutoOrPlaceholderR2 && !isInheritedProdR2InStaging) {
     const normalized = providedPublicUrl.replace(/\/+$/, "");
     console.log(`✅ Using provided R2_PUBLIC_URL: ${normalized}`);
     return normalized;
+  }
+
+  if (isInheritedProdR2InStaging) {
+    console.log(
+      `ℹ️  Staging inherited production R2_PUBLIC_URL ("${providedPublicUrl}"); auto-resolving isolated r2.dev domain for "${r2BucketName}"...`
+    );
   }
 
   console.log(`🌐 Ensuring r2.dev Public Development URL on "${r2BucketName}"...`);
@@ -202,20 +225,26 @@ async function ensureAppUrl() {
     .replace(/\/+$/, "")
     .toLowerCase();
 
-  if (provided && !provided.includes("your-subdomain.workers.dev")) {
+  const isAutoOrPlaceholderApp =
+    !provided ||
+    provided.toLowerCase() === "auto" ||
+    provided.includes("your-subdomain.workers.dev");
+
+  const isInheritedProdUrlInStaging =
+    target.isStaging &&
+    Boolean(provided) &&
+    provided.replace(/\/+$/, "").toLowerCase() === prodUrl;
+
+  if (!isAutoOrPlaceholderApp && !isInheritedProdUrlInStaging) {
     const normalized = provided.replace(/\/+$/, "");
-    if (
-      target.isStaging &&
-      normalized.toLowerCase() === prodUrl &&
-      process.env.CF_ALLOW_SHARED_PROD_RESOURCES !== "true"
-    ) {
-      throw new Error(
-        `NEXT_PUBLIC_APP_URL resolved to production origin "${normalized}" during a STAGING deploy. ` +
-          `Move production variables into the GitHub "production" Environment, or set a distinct NEXT_PUBLIC_APP_URL in the "staging" Environment.`
-      );
-    }
     console.log(`✅ Using provided NEXT_PUBLIC_APP_URL: ${normalized}`);
     return normalized;
+  }
+
+  if (isInheritedProdUrlInStaging) {
+    console.log(
+      `ℹ️  Staging inherited production NEXT_PUBLIC_APP_URL ("${provided}"); auto-detecting isolated workers.dev URL for "${workerName}"...`
+    );
   }
 
   console.log(`🔎 Auto-detecting Cloudflare workers.dev subdomain...`);

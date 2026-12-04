@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Check,
   Download,
+  Loader2,
   Pause,
   Play,
   Volume2,
@@ -69,6 +71,8 @@ export function AudioPlayer({
   const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
   const [hoverRatio, setHoverRatio] = useState<number | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadedRecently, setDownloadedRecently] = useState(false);
 
   const bars = useMemo(() => buildWaveformBars(src), [src]);
 
@@ -77,7 +81,75 @@ export function AudioPlayer({
     setCurrentTime(0);
     setDuration(0);
     setHoverRatio(null);
+    setIsDownloading(false);
+    setDownloadedRecently(false);
   }, [src]);
+
+  const triggerBlobDownload = (href: string, filename: string) => {
+    const link = document.createElement("a");
+    link.href = href;
+    link.download = filename;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleDownload = async () => {
+    if (isDownloading) return;
+
+    const safeFileName = /\.mp3$/i.test(downloadFileName)
+      ? downloadFileName
+      : `${downloadFileName}.mp3`;
+
+    // Local blob/data URLs (e.g. static demo mode) download immediately with zero network request
+    if (src.startsWith("blob:") || src.startsWith("data:")) {
+      triggerBlobDownload(src, safeFileName);
+      setDownloadedRecently(true);
+      setTimeout(() => setDownloadedRecently(false), 1800);
+      return;
+    }
+
+    const isStaticPreview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true";
+    const downloadEndpoint = isStaticPreview
+      ? src
+      : `/api/tts/download?url=${encodeURIComponent(src)}&filename=${encodeURIComponent(safeFileName)}`;
+
+    setIsDownloading(true);
+    try {
+      const response = await fetch(downloadEndpoint);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      triggerBlobDownload(objectUrl, safeFileName);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 10_000);
+      setDownloadedRecently(true);
+      setTimeout(() => setDownloadedRecently(false), 1800);
+    } catch {
+      // Fallback: try direct CORS fetch of src before giving up, or trigger same-origin attachment URL
+      try {
+        const directRes = await fetch(src);
+        if (directRes.ok) {
+          const blob = await directRes.blob();
+          const objectUrl = URL.createObjectURL(blob);
+          triggerBlobDownload(objectUrl, safeFileName);
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 10_000);
+          setDownloadedRecently(true);
+          setTimeout(() => setDownloadedRecently(false), 1800);
+          return;
+        }
+      } catch {
+        // Fall back to direct attachment navigation (no new tab)
+      }
+      if (!isStaticPreview) {
+        triggerBlobDownload(downloadEndpoint, safeFileName);
+      }
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   const togglePlay = async () => {
     const audio = audioRef.current;
@@ -425,22 +497,27 @@ export function AudioPlayer({
             )}
           </button>
 
-          <a
-            href={src}
-            download={downloadFileName}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => void handleDownload()}
+            disabled={isDownloading}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-all",
+              "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-all disabled:opacity-60 cursor-pointer",
               isDarkDeck
                 ? "bg-white text-[#0b1313] shadow-xs hover:bg-teal-50"
                 : "border border-[#d5dad5] bg-white text-[#1a2220] shadow-2xs hover:bg-[#f0f2ef]"
             )}
             title={t.player.downloadMp3}
           >
-            <Download className="h-3.5 w-3.5" />
+            {isDownloading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : downloadedRecently ? (
+              <Check className="h-3.5 w-3.5 text-emerald-600" />
+            ) : (
+              <Download className="h-3.5 w-3.5" />
+            )}
             <span className="hidden sm:inline">{t.player.downloadMp3}</span>
-          </a>
+          </button>
         </div>
       </div>
     </div>

@@ -204,12 +204,12 @@ export function SiteFooter() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="https://twelve.tools/badge0-light.svg"
+                src="https://twelve.tools/badge1-light.svg"
                 alt="Featured on Twelve Tools"
-                width={133}
-                height={36}
+                width={148}
+                height={40}
                 loading="lazy"
-                className="h-9 w-auto"
+                className="h-10 w-auto"
               />
             </a>
             <a
@@ -217,7 +217,7 @@ export function SiteFooter() {
               target="_blank"
               rel="noopener"
               title="Listed on PeerPush"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e2e6e1] bg-[#fafbfa] px-3 text-[11.5px] font-medium text-[#2c3634] shadow-2xs transition-colors hover:border-[#cfd6cf] hover:bg-white hover:text-[#0e1413]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#e2e6e1] bg-[#fafbfa] px-3 text-[11.5px] font-medium text-[#2c3634] shadow-2xs transition-colors hover:border-[#cfd6cf] hover:bg-white hover:text-[#0e1413]"
             >
               <span>PeerPush</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-[#7a8683]" />

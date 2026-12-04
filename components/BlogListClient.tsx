@@ -60,8 +60,8 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
           <BookOpen className="h-3.5 w-3.5" />
           <span>
             {locale === "zh"
-              ? "每日更新 · AI 语音合成模型评测与实战专栏"
-              : "Daily TTS Journal · Model Reviews & Voice Workflows"}
+              ? "AI 语音合成模型评测与实战专栏"
+              : "TTS Journal · Model Reviews & Voice Workflows"}
           </span>
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-[#0e1413] sm:text-4xl">
@@ -71,8 +71,8 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#55615e]">
           {locale === "zh"
-            ? "每天更新一篇高质量 AI 文字转语音（TTS）深度文章：拆解 Chirp 3: HD、小米 MiMo-V2.5-TTS、BreezeBlue v2、Kokoro-82M、CosyVoice 等主流模型，分享高完播配音工作流与音色选择技巧。"
-            : "Fresh daily deep dives into AI Text-to-Speech models—comparing Chirp 3: HD, Xiaomi MiMo-V2.5-TTS, BreezeBlue v2, Kokoro-82M, CosyVoice, and practical creator workflows."}
+            ? "深度解析主流 AI 文字转语音（TTS）模型：拆解 Chirp 3: HD、小米 MiMo-V2.5-TTS、BreezeBlue v2、Kokoro-82M、CosyVoice 等核心能力，分享高完播配音工作流与音色选择技巧。"
+            : "In-depth guides to AI Text-to-Speech models—comparing Chirp 3: HD, Xiaomi MiMo-V2.5-TTS, BreezeBlue v2, Kokoro-82M, CosyVoice, and practical creator workflows."}
         </p>
 
         {/* Filter & Search Bar */}

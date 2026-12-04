@@ -23,7 +23,7 @@
 ## Key Pages
 - Voice Studio (Home): `/`
 - Plans & Pricing: `/pricing`
-- Daily TTS Blog: `/blog`
+- TTS Blog: `/blog`
 - Privacy Policy: `/privacy`
 - Terms of Service: `/terms`
 - Open-Source Repository (Apache-2.0, Copyright 2026 homxuwang): https://github.com/homxuwang/VoxoraTTS

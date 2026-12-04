@@ -85,7 +85,7 @@ export const BLOG_POSTS: BlogPost[] = ${JSON.stringify(posts, null, 2)};
     if (!updatedBase.includes("/blog")) {
       updatedBase = updatedBase.replace(
         "- Plans & Pricing: `/pricing`",
-        "- Plans & Pricing: `/pricing`\n- Daily TTS Blog: `/blog`"
+        "- Plans & Pricing: `/pricing`\n- TTS Blog: `/blog`"
       );
     }
 

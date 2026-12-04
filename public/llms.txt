@@ -29,6 +29,7 @@
 - Open-Source Repository (Apache-2.0, Copyright 2026 homxuwang): https://github.com/homxuwang/VoxoraTTS
 
 ## Latest TTS Blog Articles
+- [Kokoro-82M Open-Source TTS Deep Dive: How 82M Parameters Rival Giant Models](https://voxoratts.com/blog/kokoro-82m-open-source-tts-deep-dive) (2026-12-04) — Kokoro-82M 开源 TTS 深度解析：为什么 8200 万参数能打赢十倍体量大模型？
 - [Google Cloud TTS Models Explained: Chirp 3: HD vs. Neural2 vs. WaveNet](https://voxoratts.com/blog/google-cloud-tts-chirp3-hd-vs-neural2-vs-wavenet) (2026-12-03) — Google Cloud TTS 模型全解析：Chirp 3: HD、Neural2 与 WaveNet 深度对比
 - [Xiaomi MiMo-V2.5-TTS Review: Expressive Chinese/English Voices & Voice Design Guide](https://voxoratts.com/blog/xiaomi-mimo-v2-5-tts-voice-design-review) (2026-12-02) — 小米 MiMo-V2.5-TTS 深度评测：中英情感表现力与「文字捏声」实战指南
 - [BreezeBlue v2 Guide: Directing Laughter, Whispers & Acting With Audio Tags](https://voxoratts.com/blog/breeze-blue-v2-audio-tags-expressive-tts-guide) (2026-12-01) — BreezeBlue v2 语音合成指南：用 Audio Tags 打造电影级笑声、低语与角色配音

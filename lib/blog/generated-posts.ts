@@ -3,6 +3,184 @@ import type { BlogPost } from "./types";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    "slug": "kokoro-82m-open-source-tts-deep-dive",
+    "publishedAt": "2026-12-04",
+    "category": "models",
+    "tags": [
+      "Kokoro-82M",
+      "开源 TTS",
+      "Open-Source TTS",
+      "Apache-2.0",
+      "本地部署"
+    ],
+    "readingMinutes": 6,
+    "author": "VoxoraTTS Editorial",
+    "featuredModel": "Kokoro-82M Open-Source TTS",
+    "zh": {
+      "title": "Kokoro-82M 开源 TTS 深度解析：为什么 8200 万参数能打赢十倍体量大模型？",
+      "excerpt": "仅有 82M 参数、采用 Apache-2.0 宽松开源协议的 Kokoro-82M 席卷 TTS 评测榜。本文拆解它的架构优势、CPU/GPU 推理速度、音色表现，以及如何在 VoxoraTTS 中作为免费海量兜底接入。",
+      "seoTitle": "Kokoro-82M 开源 TTS 深度评测：架构、速度、音质与免费自建部署指南",
+      "seoDescription": "全面解析 Kokoro-82M 开源语音合成模型：82M 轻量参数优势、Apache-2.0 商用许可、OpenAI 兼容接口部署及与云端 TTS 对比。",
+      "keywords": [
+        "Kokoro-82M",
+        "开源 TTS",
+        "Kokoro TTS 评测",
+        "免费自建文字转语音",
+        "Apache 2.0 TTS"
+      ],
+      "sections": [
+        {
+          "id": "why-kokoro",
+          "heading": "一、82M 参数为何能成为开源 TTS 现象级黑马？",
+          "paragraphs": [
+            "在动辄数亿甚至十亿参数的自回归语音大模型浪潮中，Kokoro-82M 反其道而行之：基于 StyleTTS 2 衍生架构精简至仅 8200 万参数，并且以完全可商用的 Apache-2.0 协议开源。",
+            "得益于极小参数量与非自回归推理，Kokoro-82M 在普通消费级显卡甚至纯 CPU 上就能实现远超实时（RTF < 0.1）的合成速度，同时在英文、日语与中文清晰朗读场景下交出了媲美商业云端模型的主观听感。"
+          ],
+          "table": {
+            "headers": [
+              "对比维度",
+              "Kokoro-82M（自建）",
+              "Google WaveNet",
+              "大型自回归 TTS（如 CosyVoice/Fish）"
+            ],
+            "rows": [
+              [
+                "参数量与显存",
+                "82M（< 1 GB 显存，CPU 可跑）",
+                "云端托管，0 运维",
+                "0.5B–2B（通常需 4–8 GB+ 显存）"
+              ],
+              [
+                "推理延迟",
+                "极低（百毫秒级首包）",
+                "低（全球边缘节点）",
+                "中等（受 GPU 排队影响）"
+              ],
+              [
+                "商用授权",
+                "Apache-2.0 免费商用",
+                "按月免费 400 万字符",
+                "视模型权重协议而定"
+              ],
+              [
+                "多语种覆盖",
+                "美/英式英语、中、日、法、西等",
+                "75+ 语言全覆盖",
+                "中英日韩表现突出"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "production-use",
+          "heading": "二、如何把 Kokoro-82M 接入 OpenAI 兼容接口与 VoxoraTTS？",
+          "paragraphs": [
+            "社区成熟的 `Kokoro-FastAPI` 项目已经把 Kokoro-82M 封装成了标准的 OpenAI `/v1/audio/speech` 接口，只需一条 Docker 命令即可在轻量 VPS 或 GPU 节点上拉起。",
+            "在 VoxoraTTS 架构中，我们专门内置了 `OpenSourceTTSProvider`：当你配置了 `OPENSOURCE_TTS_BASE_URLS` 后，免费海量版不仅支持直接调用 8 款 Kokoro 音色，还能在 Google Cloud TTS 达到限额或波动时实现无缝自动降级兜底。"
+          ],
+          "bullets": [
+            "推荐英文女声：`af_heart`、`af_bella`、`af_nova`、`bf_emma`（清晰自然，适合播客和教程）。",
+            "推荐英文男声：`am_adam`、`am_michael`、`bm_george`（稳重磁性，适合科普与旁白）。",
+            "中文场景建议搭配高质量文本前端（G2P）或直接结合 Google Chirp 3: HD / 小米 MiMo-V2.5-TTS 互补使用。"
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Kokoro-82M 可以免费用于商业项目吗？",
+          "answer": "可以。Kokoro-82M 采用 Apache-2.0 开源协议，允许商用、修改与分发，非常适合 SaaS 产品作为低成本语音引擎。"
+        },
+        {
+          "question": "Kokoro-82M 与 Google Chirp 3: HD 该怎么选？",
+          "answer": "如果不想维护服务器，优先直接用 Google Chirp 3: HD（每月 100 万免费字符）；如果业务并发量大、追求单次极低边际成本，自建 Kokoro-82M 节点是最具性价比的组合。"
+        }
+      ],
+      "ctaTitle": "在 VoxoraTTS 对比免费海量版与高清音色",
+      "ctaDescription": "打开 VoxoraTTS 工作室，免部署直接体验多引擎免费文字转语音与即时 MP3 下载。"
+    },
+    "en": {
+      "title": "Kokoro-82M Open-Source TTS Deep Dive: How 82M Parameters Rival Giant Models",
+      "excerpt": "With just 82 million parameters and an Apache-2.0 license, Kokoro-82M disrupted open-source text-to-speech. Explore its speed, vocal quality, and OpenAI-compatible self-hosting workflow.",
+      "seoTitle": "Kokoro-82M Open-Source TTS Review: Speed, Quality & Self-Hosting Guide",
+      "seoDescription": "Deep dive into Kokoro-82M open-source TTS: architecture, Apache-2.0 commercial licensing, CPU/GPU latency, and integration with OpenAI /v1/audio/speech endpoints.",
+      "keywords": [
+        "Kokoro-82M",
+        "open source TTS",
+        "Kokoro TTS review",
+        "Apache 2.0 text to speech",
+        "self-hosted TTS"
+      ],
+      "sections": [
+        {
+          "id": "why-kokoro",
+          "heading": "1. Why an 82M-Parameter Model Took Over Open-Source TTS",
+          "paragraphs": [
+            "While many recent speech models scale to billions of autoregressive parameters, Kokoro-82M proved that a lean, non-autoregressive architecture derived from StyleTTS 2 can deliver remarkably clean, natural speech at a fraction of the compute cost—released under a permissive Apache-2.0 license.",
+            "Because inference requires less than 1 GB of VRAM (and runs faster than real time even on modern CPUs), Kokoro-82M has become the go-to open-source fallback for indie SaaS apps and high-volume reading tools."
+          ],
+          "table": {
+            "headers": [
+              "Dimension",
+              "Kokoro-82M (Self-Hosted)",
+              "Google WaveNet",
+              "Large Autoregressive TTS"
+            ],
+            "rows": [
+              [
+                "Compute Footprint",
+                "82M (<1 GB VRAM, CPU friendly)",
+                "Fully managed cloud",
+                "0.5B–2B (4–8 GB+ VRAM)"
+              ],
+              [
+                "Latency",
+                "Ultra-low (~100ms TTFA)",
+                "Low global latency",
+                "Moderate under GPU load"
+              ],
+              [
+                "Commercial License",
+                "Apache-2.0 (free)",
+                "4M free chars/month",
+                "Varies by checkpoint"
+              ],
+              [
+                "Language Coverage",
+                "US/UK EN, ZH, JA, FR, ES+",
+                "75+ languages",
+                "Strong in EN/ZH/JA/KO"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "production-use",
+          "heading": "2. Deploying Kokoro-82M via OpenAI `/v1/audio/speech`",
+          "paragraphs": [
+            "Using community containers like `Kokoro-FastAPI`, you can expose Kokoro-82M behind an OpenAI-compatible `/v1/audio/speech` API in minutes. VoxoraTTS supports multi-node round-robin load balancing via `OPENSOURCE_TTS_BASE_URLS` and automatically falls back to your open-source nodes if cloud quotas are saturated."
+          ],
+          "bullets": [
+            "Top female voices: `af_heart`, `af_bella`, `af_nova`, `bf_emma`.",
+            "Top male voices: `am_adam`, `am_michael`, `bm_george`.",
+            "Pair with Google Chirp 3: HD or Xiaomi MiMo-V2.5-TTS when you need nuanced Mandarin prosody or zero-shot Voice Design."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Is Kokoro-82M free for commercial SaaS usage?",
+          "answer": "Yes. Its Apache-2.0 license allows commercial deployment, modification, and redistribution without per-character royalties."
+        },
+        {
+          "question": "Should I self-host Kokoro or use Google Cloud TTS?",
+          "answer": "Start with Google Cloud TTS's 10M free monthly characters for zero ops overhead, then add self-hosted Kokoro-82M nodes once your free traffic scales beyond cloud quotas."
+        }
+      ],
+      "ctaTitle": "Try Free Multi-Engine Speech Synthesis on VoxoraTTS",
+      "ctaDescription": "Launch VoxoraTTS Studio to synthesize and download crisp MP3 audio with zero setup."
+    }
+  },
+  {
     "slug": "google-cloud-tts-chirp3-hd-vs-neural2-vs-wavenet",
     "publishedAt": "2026-12-03",
     "category": "models",

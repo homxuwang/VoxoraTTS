@@ -2,7 +2,13 @@
   "slug": "kokoro-82m-open-source-tts-deep-dive",
   "publishedAt": "2026-12-04",
   "category": "models",
-  "tags": ["Kokoro-82M", "开源 TTS", "Open-Source TTS", "Apache-2.0", "本地部署"],
+  "tags": [
+    "Kokoro-82M",
+    "开源 TTS",
+    "Open-Source TTS",
+    "Apache-2.0",
+    "本地部署"
+  ],
   "readingMinutes": 6,
   "author": "VoxoraTTS Editorial",
   "featuredModel": "Kokoro-82M Open-Source TTS",
@@ -11,7 +17,13 @@
     "excerpt": "仅有 82M 参数、采用 Apache-2.0 宽松开源协议的 Kokoro-82M 席卷 TTS 评测榜。本文拆解它的架构优势、CPU/GPU 推理速度、音色表现，以及如何在 VoxoraTTS 中作为免费海量兜底接入。",
     "seoTitle": "Kokoro-82M 开源 TTS 深度评测：架构、速度、音质与免费自建部署指南",
     "seoDescription": "全面解析 Kokoro-82M 开源语音合成模型：82M 轻量参数优势、Apache-2.0 商用许可、OpenAI 兼容接口部署及与云端 TTS 对比。",
-    "keywords": ["Kokoro-82M", "开源 TTS", "Kokoro TTS 评测", "免费自建文字转语音", "Apache 2.0 TTS"],
+    "keywords": [
+      "Kokoro-82M",
+      "开源 TTS",
+      "Kokoro TTS 评测",
+      "免费自建文字转语音",
+      "Apache 2.0 TTS"
+    ],
     "sections": [
       {
         "id": "why-kokoro",
@@ -21,12 +33,37 @@
           "得益于极小参数量与非自回归推理，Kokoro-82M 在普通消费级显卡甚至纯 CPU 上就能实现远超实时（RTF < 0.1）的合成速度，同时在英文、日语与中文清晰朗读场景下交出了媲美商业云端模型的主观听感。"
         ],
         "table": {
-          "headers": ["对比维度", "Kokoro-82M（自建）", "Google WaveNet", "大型自回归 TTS（如 CosyVoice/Fish）"],
+          "headers": [
+            "对比维度",
+            "Kokoro-82M（自建）",
+            "Google WaveNet",
+            "大型自回归 TTS（如 CosyVoice/Fish）"
+          ],
           "rows": [
-            ["参数量与显存", "82M（< 1 GB 显存，CPU 可跑）", "云端托管，0 运维", "0.5B–2B（通常需 4–8 GB+ 显存）"],
-            ["推理延迟", "极低（百毫秒级首包）", "低（全球边缘节点）", "中等（受 GPU 排队影响）"],
-            ["商用授权", "Apache-2.0 免费商用", "按月免费 400 万字符", "视模型权重协议而定"],
-            ["多语种覆盖", "美/英式英语、中、日、法、西等", "75+ 语言全覆盖", "中英日韩表现突出"]
+            [
+              "参数量与显存",
+              "82M（< 1 GB 显存，CPU 可跑）",
+              "云端托管，0 运维",
+              "0.5B–2B（通常需 4–8 GB+ 显存）"
+            ],
+            [
+              "推理延迟",
+              "极低（百毫秒级首包）",
+              "低（全球边缘节点）",
+              "中等（受 GPU 排队影响）"
+            ],
+            [
+              "商用授权",
+              "Apache-2.0 免费商用",
+              "按月免费 400 万字符",
+              "视模型权重协议而定"
+            ],
+            [
+              "多语种覆盖",
+              "美/英式英语、中、日、法、西等",
+              "75+ 语言全覆盖",
+              "中英日韩表现突出"
+            ]
           ]
         }
       },
@@ -62,7 +99,13 @@
     "excerpt": "With just 82 million parameters and an Apache-2.0 license, Kokoro-82M disrupted open-source text-to-speech. Explore its speed, vocal quality, and OpenAI-compatible self-hosting workflow.",
     "seoTitle": "Kokoro-82M Open-Source TTS Review: Speed, Quality & Self-Hosting Guide",
     "seoDescription": "Deep dive into Kokoro-82M open-source TTS: architecture, Apache-2.0 commercial licensing, CPU/GPU latency, and integration with OpenAI /v1/audio/speech endpoints.",
-    "keywords": ["Kokoro-82M", "open source TTS", "Kokoro TTS review", "Apache 2.0 text to speech", "self-hosted TTS"],
+    "keywords": [
+      "Kokoro-82M",
+      "open source TTS",
+      "Kokoro TTS review",
+      "Apache 2.0 text to speech",
+      "self-hosted TTS"
+    ],
     "sections": [
       {
         "id": "why-kokoro",
@@ -72,12 +115,37 @@
           "Because inference requires less than 1 GB of VRAM (and runs faster than real time even on modern CPUs), Kokoro-82M has become the go-to open-source fallback for indie SaaS apps and high-volume reading tools."
         ],
         "table": {
-          "headers": ["Dimension", "Kokoro-82M (Self-Hosted)", "Google WaveNet", "Large Autoregressive TTS"],
+          "headers": [
+            "Dimension",
+            "Kokoro-82M (Self-Hosted)",
+            "Google WaveNet",
+            "Large Autoregressive TTS"
+          ],
           "rows": [
-            ["Compute Footprint", "82M (<1 GB VRAM, CPU friendly)", "Fully managed cloud", "0.5B–2B (4–8 GB+ VRAM)"],
-            ["Latency", "Ultra-low (~100ms TTFA)", "Low global latency", "Moderate under GPU load"],
-            ["Commercial License", "Apache-2.0 (free)", "4M free chars/month", "Varies by checkpoint"],
-            ["Language Coverage", "US/UK EN, ZH, JA, FR, ES+", "75+ languages", "Strong in EN/ZH/JA/KO"]
+            [
+              "Compute Footprint",
+              "82M (<1 GB VRAM, CPU friendly)",
+              "Fully managed cloud",
+              "0.5B–2B (4–8 GB+ VRAM)"
+            ],
+            [
+              "Latency",
+              "Ultra-low (~100ms TTFA)",
+              "Low global latency",
+              "Moderate under GPU load"
+            ],
+            [
+              "Commercial License",
+              "Apache-2.0 (free)",
+              "4M free chars/month",
+              "Varies by checkpoint"
+            ],
+            [
+              "Language Coverage",
+              "US/UK EN, ZH, JA, FR, ES+",
+              "75+ languages",
+              "Strong in EN/ZH/JA/KO"
+            ]
           ]
         }
       },

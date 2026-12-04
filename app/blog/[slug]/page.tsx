@@ -46,11 +46,21 @@ export async function generateMetadata({
       publishedTime: `${post.publishedAt}T00:00:00.000Z`,
       modifiedTime: `${post.updatedAt ?? post.publishedAt}T00:00:00.000Z`,
       tags: post.tags,
+      images: [
+        {
+          url: "/og-cover.png",
+          width: 1200,
+          height: 630,
+          type: "image/png",
+          alt: post.zh.title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: post.zh.seoTitle,
       description: post.zh.seoDescription,
+      images: ["/og-cover.png"],
     },
   };
 }

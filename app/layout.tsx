@@ -64,9 +64,10 @@ export const metadata: Metadata = {
       "85+ 多语种 AI 配音：免费 Chirp 3 HD / WaveNet / 开源 TTS（0 积分），收费小米 MiMo-V2.5 文字捏声与 BreezeBlue v2 情感音频标签，注册赠 100 试用积分。",
     images: [
       {
-        url: "/og-cover.svg",
+        url: "/og-cover.png",
         width: 1200,
         height: 630,
+        type: "image/png",
         alt: "VoxoraTTS — Free & Paid AI Text-to-Speech Studio",
       },
     ],
@@ -76,7 +77,7 @@ export const metadata: Metadata = {
     title: "VoxoraTTS — Free & Paid AI Text-to-Speech Studio",
     description:
       "85+ multilingual voices across Google Chirp 3 HD, WaveNet, Open-Source TTS, Xiaomi MiMo-V2.5-TTS & BreezeBlue v2. Claim 100 free trial credits on signup.",
-    images: ["/og-cover.svg"],
+    images: ["/og-cover.png"],
   },
   robots: allowIndexing
     ? {

@@ -3,6 +3,194 @@ import type { BlogPost } from "./types";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    "slug": "cosyvoice-vs-fish-speech-vs-chattts-comparison",
+    "publishedAt": "2026-12-05",
+    "category": "comparisons",
+    "tags": [
+      "CosyVoice",
+      "Fish Speech",
+      "ChatTTS",
+      "开源中文 TTS",
+      "模型横评"
+    ],
+    "readingMinutes": 6,
+    "author": "VoxoraTTS Editorial",
+    "featuredModel": "CosyVoice / Fish Speech / ChatTTS",
+    "zh": {
+      "title": "开源中文 TTS 三强横评：CosyVoice、Fish Speech 与 ChatTTS 怎么选？",
+      "excerpt": "想找最自然的中文开源语音模型？本文从零样本声音克隆、笑声停顿控制、中英混读稳定性、显存需求与商用许可 5 个维度，全面横评 CosyVoice、Fish Speech 与 ChatTTS。",
+      "seoTitle": "CosyVoice vs Fish Speech vs ChatTTS：2026 开源中文 TTS 全面横评",
+      "seoDescription": "对比三大热门开源中文语音合成模型 CosyVoice、Fish Speech 与 ChatTTS 的音质、克隆能力、部署门槛与商用协议，附清晰选型表。",
+      "keywords": [
+        "CosyVoice",
+        "Fish Speech",
+        "ChatTTS",
+        "开源中文 TTS 对比",
+        "AI 语音克隆模型"
+      ],
+      "sections": [
+        {
+          "id": "head-to-head",
+          "heading": "一、三大中文开源 TTS 核心指标对比",
+          "paragraphs": [
+            "中文开源语音合成在近两年迎来了爆发式进步，其中阿里通义实验室的 CosyVoice 系列、社区明星 Fish Speech（OpenAudio）以及主打对话口语感的 ChatTTS 最受关注。它们虽然都支持中文，但擅长方向截然不同。"
+          ],
+          "table": {
+            "headers": [
+              "对比项",
+              "CosyVoice 2 / 3",
+              "Fish Speech",
+              "ChatTTS"
+            ],
+            "rows": [
+              [
+                "核心强项",
+                "流式低延迟、指令控制、方言与跨语种克隆",
+                "极高质量音色克隆、多语种泛化极强",
+                "自然对话口语、内置笑声与停顿标记"
+              ],
+              [
+                "中英混读",
+                "优秀",
+                "非常优秀",
+                "良好（偶尔口音漂移）"
+              ],
+              [
+                "稳定性（长文本）",
+                "高（极少吞字漏字）",
+                "中高（需注意标点切分）",
+                "中等（随机种子影响大）"
+              ],
+              [
+                "硬件门槛",
+                "推荐 8 GB+ GPU 显存",
+                "推荐 6–8 GB+ GPU 显存",
+                "4–8 GB GPU 显存"
+              ],
+              [
+                "商用许可注意点",
+                "Apache-2.0（非常友好）",
+                "需核对对应版本权重协议（部分 CC-BY-NC）",
+                "仅限非商用/学术（CC BY-NC 4.0）"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "how-to-choose",
+          "heading": "二、按业务场景直接对号入座",
+          "paragraphs": [
+            "如果你要为商业产品、播客或 SaaS 挑选语音模型，一定先看「商用协议」和「长文稳定性」，再看 Demo 的惊艳程度。"
+          ],
+          "bullets": [
+            "做商业化实时对话或中文/方言播报：优先选 CosyVoice（Apache-2.0 协议且支持双向流式输出）。",
+            "做个人短视频、多语种高质量角色克隆：Fish Speech 音色保真度极高，但商业上线前务必确认具体权重版本授权。",
+            "做播客/口语实验：ChatTTS 笑声和停顿很有意思，但协议限制非商用，且同句多次生成稳定性不如云端商业模型。",
+            "不想自己买 GPU 运维：直接用 VoxoraTTS 里的云端免运维模型——免费用 Google Chirp 3: HD，高表现力情感演出用小米 MiMo-V2.5-TTS 与 BreezeBlue v2。"
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "这三个开源模型都能在纯 CPU 服务器上流畅跑吗？",
+          "answer": "不太建议。它们都属于较大规模的神经语音模型，纯 CPU 推理速度通常慢于实时（RTF > 1），生产环境一般需要带 GPU 的机器；纯 CPU 轻量部署更推荐 Kokoro-82M。"
+        },
+        {
+          "question": "不想租 GPU 服务器怎么体验同级别中文情感配音？",
+          "answer": "可以在 VoxoraTTS 直接使用云端托管的小米 MiMo-V2.5-TTS 与 BreezeBlue v2，无需配置环境，新用户注册即送 100 免费试用积分。"
+        }
+      ],
+      "ctaTitle": "免部署 GPU，直接在线试听高表现力中文配音",
+      "ctaDescription": "打开 VoxoraTTS 工作室，对比 Google Chirp 3: HD、小米 MiMo-V2.5-TTS 与 BreezeBlue v2。"
+    },
+    "en": {
+      "title": "CosyVoice vs. Fish Speech vs. ChatTTS: Choosing the Best Open-Source Chinese TTS",
+      "excerpt": "Comparing the top three open-source Chinese & multilingual TTS models across voice cloning, conversational laughter, long-form stability, GPU VRAM requirements, and commercial licensing.",
+      "seoTitle": "CosyVoice vs Fish Speech vs ChatTTS: Open-Source TTS Comparison (2026)",
+      "seoDescription": "Side-by-side comparison of CosyVoice, Fish Speech, and ChatTTS covering voice quality, stability, VRAM requirements, and commercial licensing.",
+      "keywords": [
+        "CosyVoice vs Fish Speech",
+        "ChatTTS comparison",
+        "open source Chinese TTS",
+        "AI voice cloning comparison"
+      ],
+      "sections": [
+        {
+          "id": "head-to-head",
+          "heading": "1. Head-to-Head Comparison Matrix",
+          "paragraphs": [
+            "Open-source Chinese and bilingual TTS has matured rapidly, led by Alibaba's CosyVoice series, Fish Speech, and ChatTTS. Each excels in a distinct niche—and carries very different licensing terms."
+          ],
+          "table": {
+            "headers": [
+              "Dimension",
+              "CosyVoice 2 / 3",
+              "Fish Speech",
+              "ChatTTS"
+            ],
+            "rows": [
+              [
+                "Standout Strength",
+                "Streaming latency, dialects, instruction control",
+                "Top-tier voice cloning & multilingual fidelity",
+                "Casual dialogue, laughter & fillers"
+              ],
+              [
+                "ZH/EN Code-Switching",
+                "Strong",
+                "Excellent",
+                "Good (occasional accent drift)"
+              ],
+              [
+                "Long-Form Stability",
+                "High",
+                "Medium-High (chunk cleanly)",
+                "Moderate (seed-sensitive)"
+              ],
+              [
+                "GPU Requirement",
+                "8 GB+ VRAM recommended",
+                "6–8 GB+ VRAM recommended",
+                "4–8 GB VRAM"
+              ],
+              [
+                "Commercial License",
+                "Apache-2.0 (commercial friendly)",
+                "Check checkpoint license carefully",
+                "CC BY-NC 4.0 (non-commercial)"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "how-to-choose",
+          "heading": "2. Practical Selection Guide",
+          "paragraphs": [
+            "Before deploying an open-source TTS model into production, verify commercial licensing and long-paragraph stability first—not just 5-second demo clips."
+          ],
+          "bullets": [
+            "Production commercial Chinese apps & streaming: CosyVoice (Apache-2.0).",
+            "Creative multilingual cloning experiments: Fish Speech (verify license for your release).",
+            "Non-commercial conversational research: ChatTTS.",
+            "Zero-GPU serverless production: use VoxoraTTS's managed Google Chirp 3: HD, MiMo-V2.5-TTS, and BreezeBlue v2."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can CosyVoice or Fish Speech run smoothly on CPU-only servers?",
+          "answer": "Not comfortably for real-time production—both benefit heavily from a dedicated GPU. For CPU-friendly open-source TTS, Kokoro-82M is much faster."
+        },
+        {
+          "question": "What if I want expressive Chinese/English audio without renting GPUs?",
+          "answer": "Try Xiaomi MiMo-V2.5-TTS and BreezeBlue v2 directly in VoxoraTTS with 100 free signup credits and instant Cloudflare R2 MP3 downloads."
+        }
+      ],
+      "ctaTitle": "Skip GPU Setup — Try Managed Expressive TTS",
+      "ctaDescription": "Audition Google Chirp 3: HD, Xiaomi MiMo-V2.5-TTS, and BreezeBlue v2 live in VoxoraTTS Studio."
+    }
+  },
+  {
     "slug": "kokoro-82m-open-source-tts-deep-dive",
     "publishedAt": "2026-12-04",
     "category": "models",

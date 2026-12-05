@@ -2,7 +2,13 @@
   "slug": "cosyvoice-vs-fish-speech-vs-chattts-comparison",
   "publishedAt": "2026-12-05",
   "category": "comparisons",
-  "tags": ["CosyVoice", "Fish Speech", "ChatTTS", "开源中文 TTS", "模型横评"],
+  "tags": [
+    "CosyVoice",
+    "Fish Speech",
+    "ChatTTS",
+    "开源中文 TTS",
+    "模型横评"
+  ],
   "readingMinutes": 6,
   "author": "VoxoraTTS Editorial",
   "featuredModel": "CosyVoice / Fish Speech / ChatTTS",
@@ -11,7 +17,13 @@
     "excerpt": "想找最自然的中文开源语音模型？本文从零样本声音克隆、笑声停顿控制、中英混读稳定性、显存需求与商用许可 5 个维度，全面横评 CosyVoice、Fish Speech 与 ChatTTS。",
     "seoTitle": "CosyVoice vs Fish Speech vs ChatTTS：2026 开源中文 TTS 全面横评",
     "seoDescription": "对比三大热门开源中文语音合成模型 CosyVoice、Fish Speech 与 ChatTTS 的音质、克隆能力、部署门槛与商用协议，附清晰选型表。",
-    "keywords": ["CosyVoice", "Fish Speech", "ChatTTS", "开源中文 TTS 对比", "AI 语音克隆模型"],
+    "keywords": [
+      "CosyVoice",
+      "Fish Speech",
+      "ChatTTS",
+      "开源中文 TTS 对比",
+      "AI 语音克隆模型"
+    ],
     "sections": [
       {
         "id": "head-to-head",
@@ -20,13 +32,43 @@
           "中文开源语音合成在近两年迎来了爆发式进步，其中阿里通义实验室的 CosyVoice 系列、社区明星 Fish Speech（OpenAudio）以及主打对话口语感的 ChatTTS 最受关注。它们虽然都支持中文，但擅长方向截然不同。"
         ],
         "table": {
-          "headers": ["对比项", "CosyVoice 2 / 3", "Fish Speech", "ChatTTS"],
+          "headers": [
+            "对比项",
+            "CosyVoice 2 / 3",
+            "Fish Speech",
+            "ChatTTS"
+          ],
           "rows": [
-            ["核心强项", "流式低延迟、指令控制、方言与跨语种克隆", "极高质量音色克隆、多语种泛化极强", "自然对话口语、内置笑声与停顿标记"],
-            ["中英混读", "优秀", "非常优秀", "良好（偶尔口音漂移）"],
-            ["稳定性（长文本）", "高（极少吞字漏字）", "中高（需注意标点切分）", "中等（随机种子影响大）"],
-            ["硬件门槛", "推荐 8 GB+ GPU 显存", "推荐 6–8 GB+ GPU 显存", "4–8 GB GPU 显存"],
-            ["商用许可注意点", "Apache-2.0（非常友好）", "需核对对应版本权重协议（部分 CC-BY-NC）", "仅限非商用/学术（CC BY-NC 4.0）"]
+            [
+              "核心强项",
+              "流式低延迟、指令控制、方言与跨语种克隆",
+              "极高质量音色克隆、多语种泛化极强",
+              "自然对话口语、内置笑声与停顿标记"
+            ],
+            [
+              "中英混读",
+              "优秀",
+              "非常优秀",
+              "良好（偶尔口音漂移）"
+            ],
+            [
+              "稳定性（长文本）",
+              "高（极少吞字漏字）",
+              "中高（需注意标点切分）",
+              "中等（随机种子影响大）"
+            ],
+            [
+              "硬件门槛",
+              "推荐 8 GB+ GPU 显存",
+              "推荐 6–8 GB+ GPU 显存",
+              "4–8 GB GPU 显存"
+            ],
+            [
+              "商用许可注意点",
+              "Apache-2.0（非常友好）",
+              "需核对对应版本权重协议（部分 CC-BY-NC）",
+              "仅限非商用/学术（CC BY-NC 4.0）"
+            ]
           ]
         }
       },
@@ -62,7 +104,12 @@
     "excerpt": "Comparing the top three open-source Chinese & multilingual TTS models across voice cloning, conversational laughter, long-form stability, GPU VRAM requirements, and commercial licensing.",
     "seoTitle": "CosyVoice vs Fish Speech vs ChatTTS: Open-Source TTS Comparison (2026)",
     "seoDescription": "Side-by-side comparison of CosyVoice, Fish Speech, and ChatTTS covering voice quality, stability, VRAM requirements, and commercial licensing.",
-    "keywords": ["CosyVoice vs Fish Speech", "ChatTTS comparison", "open source Chinese TTS", "AI voice cloning comparison"],
+    "keywords": [
+      "CosyVoice vs Fish Speech",
+      "ChatTTS comparison",
+      "open source Chinese TTS",
+      "AI voice cloning comparison"
+    ],
     "sections": [
       {
         "id": "head-to-head",
@@ -71,13 +118,43 @@
           "Open-source Chinese and bilingual TTS has matured rapidly, led by Alibaba's CosyVoice series, Fish Speech, and ChatTTS. Each excels in a distinct niche—and carries very different licensing terms."
         ],
         "table": {
-          "headers": ["Dimension", "CosyVoice 2 / 3", "Fish Speech", "ChatTTS"],
+          "headers": [
+            "Dimension",
+            "CosyVoice 2 / 3",
+            "Fish Speech",
+            "ChatTTS"
+          ],
           "rows": [
-            ["Standout Strength", "Streaming latency, dialects, instruction control", "Top-tier voice cloning & multilingual fidelity", "Casual dialogue, laughter & fillers"],
-            ["ZH/EN Code-Switching", "Strong", "Excellent", "Good (occasional accent drift)"],
-            ["Long-Form Stability", "High", "Medium-High (chunk cleanly)", "Moderate (seed-sensitive)"],
-            ["GPU Requirement", "8 GB+ VRAM recommended", "6–8 GB+ VRAM recommended", "4–8 GB VRAM"],
-            ["Commercial License", "Apache-2.0 (commercial friendly)", "Check checkpoint license carefully", "CC BY-NC 4.0 (non-commercial)"]
+            [
+              "Standout Strength",
+              "Streaming latency, dialects, instruction control",
+              "Top-tier voice cloning & multilingual fidelity",
+              "Casual dialogue, laughter & fillers"
+            ],
+            [
+              "ZH/EN Code-Switching",
+              "Strong",
+              "Excellent",
+              "Good (occasional accent drift)"
+            ],
+            [
+              "Long-Form Stability",
+              "High",
+              "Medium-High (chunk cleanly)",
+              "Moderate (seed-sensitive)"
+            ],
+            [
+              "GPU Requirement",
+              "8 GB+ VRAM recommended",
+              "6–8 GB+ VRAM recommended",
+              "4–8 GB VRAM"
+            ],
+            [
+              "Commercial License",
+              "Apache-2.0 (commercial friendly)",
+              "Check checkpoint license carefully",
+              "CC BY-NC 4.0 (non-commercial)"
+            ]
           ]
         }
       },

@@ -29,6 +29,7 @@
 - Open-Source Repository (Apache-2.0, Copyright 2026 homxuwang): https://github.com/homxuwang/VoxoraTTS
 
 ## Latest TTS Blog Articles
+- [ElevenLabs vs. Google Chirp 3: HD vs. Xiaomi MiMo-V2.5-TTS: Quality & Cost Compared](https://voxoratts.com/blog/elevenlabs-vs-google-chirp3-vs-mimo-tts) (2026-12-06) — ElevenLabs vs Google Chirp 3: HD vs 小米 MiMo-V2.5-TTS：音质、价格与中文表现全面对比
 - [CosyVoice vs. Fish Speech vs. ChatTTS: Choosing the Best Open-Source Chinese TTS](https://voxoratts.com/blog/cosyvoice-vs-fish-speech-vs-chattts-comparison) (2026-12-05) — 开源中文 TTS 三强横评：CosyVoice、Fish Speech 与 ChatTTS 怎么选？
 - [Kokoro-82M Open-Source TTS Deep Dive: How 82M Parameters Rival Giant Models](https://voxoratts.com/blog/kokoro-82m-open-source-tts-deep-dive) (2026-12-04) — Kokoro-82M 开源 TTS 深度解析：为什么 8200 万参数能打赢十倍体量大模型？
 - [Google Cloud TTS Models Explained: Chirp 3: HD vs. Neural2 vs. WaveNet](https://voxoratts.com/blog/google-cloud-tts-chirp3-hd-vs-neural2-vs-wavenet) (2026-12-03) — Google Cloud TTS 模型全解析：Chirp 3: HD、Neural2 与 WaveNet 深度对比

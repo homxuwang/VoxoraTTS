@@ -1,9 +1,9 @@
 name: Daily TTS Blog Auto-Publisher
 
 on:
-  # Runs daily at 01:00 UTC (09:00 Beijing Time)
+  # Runs daily at 01:17 UTC (09:17 Beijing Time — off-minute avoids GitHub Actions :00 queue spikes)
   schedule:
-    - cron: "0 1 * * *"
+    - cron: "17 1 * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -14,6 +14,13 @@ on:
         description: "Automatically deploy to Cloudflare Workers after publishing"
         type: boolean
         default: true
+      deploy_environment:
+        description: "Target Cloudflare Workers environment when auto-deploying"
+        type: choice
+        default: "production"
+        options:
+          - production
+          - staging
 
 permissions:
   contents: write
@@ -62,13 +69,15 @@ jobs:
           git push origin HEAD:main
 
       - name: Trigger Cloudflare Workers deployment
-        if: ${{ steps.blog.outputs.published == 'true' && inputs.trigger_deploy != false }}
+        if: ${{ steps.blog.outputs.published == 'true' && (github.event_name != 'workflow_dispatch' || inputs.trigger_deploy) }}
         env:
           GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DEPLOY_ENV: ${{ inputs.deploy_environment || 'production' }}
         run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
-            gh workflow run cloudflare.yml --ref main
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] || [ "${{ github.repository }}" = "homxuwang/VoxoraTTS" ]; then
+            echo "🚀 Dispatching cloudflare.yml for environment=${DEPLOY_ENV}..."
+            gh workflow run cloudflare.yml --ref main -f environment="${DEPLOY_ENV}"
           else
             echo "ℹ️  CLOUDFLARE_API_TOKEN not configured in this repository; skipping Cloudflare deploy."
           fi

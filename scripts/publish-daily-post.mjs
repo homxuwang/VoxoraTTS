@@ -70,7 +70,7 @@ function publishFromQueue(today, existingSlugs) {
 }
 
 function buildAiPrompt(topicObj, today) {
-  return `You are the senior technical editor of VoxoraTTS (https://voxoratts.com), a bilingual (Chinese & English) AI Text-to-Speech SaaS running on Cloudflare Workers + D1 + R2, supporting Google Cloud TTS (Chirp 3: HD, Neural2, WaveNet, Standard), Open-Source Kokoro TTS, Xiaomi MiMo-V2.5-TTS (Voice Design), and BreezeBlue v2 (Expressive Audio Tags).
+  return `You are the senior technical editor of VoxoraTTS (https://voxoratts.com), a bilingual (Chinese & English) AI Text-to-Speech workspace supporting Google Cloud TTS (Chirp 3: HD, Neural2, WaveNet, Standard), Open-Source Kokoro TTS, Xiaomi MiMo-V2.5-TTS (Voice Design), and BreezeBlue v2 (Expressive Audio Tags).
 
 Write ONE deeply informative, original, practical, SEO/GEO-optimized bilingual (Simplified Chinese \`zh\` + English \`en\`) blog article on the following TTS topic:
 - Target slug: ${topicObj.slug}
@@ -82,7 +82,7 @@ Write ONE deeply informative, original, practical, SEO/GEO-optimized bilingual (
 Strict rules:
 1. Return ONLY valid JSON matching the exact schema below (no markdown fences, no commentary).
 2. Avoid marketing fluff; include real technical details, concrete numbers/tables, and balanced trade-offs.
-3. Never use the phrase "双引擎" or "Dual-Engine".
+3. Never use the phrase "双引擎" or "Dual-Engine", and never expose internal hosting infrastructure details (such as Cloudflare Workers/D1/R2/KV).
 4. Each language (\`zh\` and \`en\`) must have 2–3 substantive sections, at least one comparison/reference table in one section, helpful bullet points, 1 callout box, and 2 concise FAQs.
 5. Keep natural reading time 5–7 minutes.
 

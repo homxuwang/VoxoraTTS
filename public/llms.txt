@@ -1,18 +1,18 @@
 # VoxoraTTS
 
-> VoxoraTTS is a Free & Paid AI Text-to-Speech (TTS) studio providing 110+ multilingual voices across Google Cloud Chirp 3: HD, Neural2, WaveNet, Standard, Open-Source Kokoro TTS, Xiaomi MiMo-V2.5-TTS (with Voice Design), and BreezeBlue v2 (with Expressive Audio Tags), with instant MP3 download and bilingual (Chinese & English) UI.
+> VoxoraTTS is a Free & Paid AI Text-to-Speech (TTS) studio providing 85+ multilingual voices across Google Cloud Chirp 3: HD, Neural2, WaveNet, Standard, Open-Source Kokoro-82M TTS, Xiaomi MiMo-V2.5-TTS (with Voice Design), and BreezeBlue v2 (with Expressive Audio Tags), with instant MP3 download and bilingual (Chinese & English) UI.
 
 ## Core Capabilities
-- **Free Basic Tier (0 credits, up to 500 chars/request)**: Google Cloud Chirp 3: HD and Neural2 lifelike voices across Chinese (Mandarin), English (US/UK/AU), Japanese, Korean, French, German, and Spanish.
-- **Free Massive Tier (0 credits, up to 800 chars/request)**: Google Cloud WaveNet & Standard voices plus Open-Source TTS for high-volume and long-text reading.
+- **Free Basic Tier (0 credits, up to 500 chars/request)**: Google Cloud Chirp 3: HD (12 voices across Mandarin, US English, Japanese, Korean) and Google Neural2 (25 voices across Chinese, US/UK/AU English, Japanese, Korean, French, German, Spanish).
+- **Free Massive Tier (0 credits, up to 800 chars/request)**: Google Cloud WaveNet & Standard voices (including Taiwanese Mandarin `cmn-TW` and Cantonese `yue-HK`) plus Open-Source Kokoro-82M TTS (8 voices across Mandarin Chinese and US English) for long-text reading.
 - **Paid Expressive Models (up to 5,000 chars/request)**:
-  - **Xiaomi MiMo-V2.5-TTS**: 9 official Chinese/English voices (`mimo_default`, `冰糖`, `茉莉`, `苏打`, `白桦`, `Mia`, `Chloe`, `Milo`, `Dean`) plus natural-language **Voice Design** (`mimo-v2.5-tts-voicedesign`).
-  - **BreezeBlue v2**: Expressive studio characters supporting natural-language style instructions and inline **Audio Tags** (`[laughs]`, `[whispers]`, `[sighs]`, `[chuckles]`, `[excited]`, `[pause]`).
+  - **Xiaomi MiMo-V2.5-TTS**: 9 official Chinese/English voices (`mimo_default`, `冰糖`, `茉莉`, `苏打`, `白桦`, `Mia`, `Chloe`, `Milo`, `Dean`) plus natural-language **Voice Design** (`mimo_voicedesign` / `mimo-v2.5-tts-voicedesign`).
+  - **BreezeBlue v2**: 16 expressive multilingual characters (English, Chinese, Japanese, Korean) supporting style instructions and inline **Audio Tags** — English parentheses `(laughs)`, `(chuckles)`, `(sighs)`, `(gasps)`, `(whispers)`, `(pause)` and Simplified Chinese brackets `[笑]`, `[轻笑]`, `[叹气]`, `[惊呼]`, `[清嗓子]`, `[咳嗽]`.
 - **Automatic Language Detection**: Automatically detects Chinese, English, Japanese, Korean, and European text input and offers one-click switching to a style-matched voice (including cross-language Chirp 3: HD persona matching).
 - **Account Options**: Protected by automated anti-abuse verification; supports Email + 6-digit OTP registration, Google OAuth, and GitHub OAuth.
 
 ## Pricing & Retention Summary
-- **Free Plan ($0 / forever)**: Unlimited access to Free Basic (500 chars) & Free Massive (800 chars) within daily anti-abuse limits + **100 free limited trial credits** on signup to try MiMo-V2.5-TTS and BreezeBlue v2.
+- **Free Plan ($0 / forever)**: Unlimited access to Free Basic (500 chars) & Free Massive (800 chars) within daily anti-abuse limits (10/day anonymous, 30/day signed in) + **100 free limited trial credits** on signup (no credit card required) to try MiMo-V2.5-TTS and BreezeBlue v2.
 - **Paid Credit Packs (one-time, never expire)**:
   - Starter Pack: 500 credits ($9)
   - Creator Pack: 2,000 credits ($29)
@@ -20,18 +20,31 @@
 - **Weighted Billing (Paid Models)**: CJK characters = 2 units, Latin/symbols = 1 unit, `credits = ceil(units / 10)`. Cache hits cost 0 credits; failed jobs are automatically refunded.
 - **Cloud Audio Retention**: Free/anonymous users retain generated MP3 files for **1 day (24 hours)**; Paid users retain generated MP3 files for **30 days (1 month)**.
 
-## Key Pages
-- Voice Studio (Home): `/`
-- Plans & Pricing: `/pricing`
-- TTS Blog: `/blog`
-- Privacy Policy: `/privacy`
-- Terms of Service: `/terms`
+## Key Pages (English & Chinese)
+- Voice Studio (Home): https://voxoratts.com/en (EN) | https://voxoratts.com/ (ZH)
+- Plans & Pricing: https://voxoratts.com/en/pricing (EN) | https://voxoratts.com/pricing (ZH)
+- Voice Directory (85+ Voices): https://voxoratts.com/en/voices (EN) | https://voxoratts.com/voices (ZH)
+- TTS Models Hub: https://voxoratts.com/en/models (EN) | https://voxoratts.com/models (ZH)
+- TTS Blog: https://voxoratts.com/en/blog (EN) | https://voxoratts.com/blog (ZH)
+- RSS Feed: https://voxoratts.com/feed.xml
+- Extended Machine Reference: https://voxoratts.com/llms-full.txt
+- Privacy Policy: https://voxoratts.com/en/privacy (EN) | https://voxoratts.com/privacy (ZH)
+- Terms of Service: https://voxoratts.com/en/terms (EN) | https://voxoratts.com/terms (ZH)
 - Open-Source Repository (Apache-2.0, Copyright 2026 homxuwang): https://github.com/homxuwang/VoxoraTTS
 
+## Dedicated Model, Language & Comparison Pages
+- Google Cloud Chirp 3: HD Free Online: https://voxoratts.com/en/models/google-chirp-3-hd | https://voxoratts.com/models/google-chirp-3-hd
+- Xiaomi MiMo-V2.5-TTS & Voice Design: https://voxoratts.com/en/models/xiaomi-mimo-v2-5-tts | https://voxoratts.com/models/xiaomi-mimo-v2-5-tts
+- BreezeBlue v2 Audio Tags Studio: https://voxoratts.com/en/models/breeze-blue-v2 | https://voxoratts.com/models/breeze-blue-v2
+- Kokoro-82M Open-Source Free TTS: https://voxoratts.com/en/models/kokoro-tts | https://voxoratts.com/models/kokoro-tts
+- Best Free ElevenLabs Alternative: https://voxoratts.com/en/alternatives/elevenlabs-free-alternative | https://voxoratts.com/alternatives/elevenlabs-free-alternative
+- Best Reliable Edge-TTS Alternative: https://voxoratts.com/en/alternatives/edge-tts-alternative | https://voxoratts.com/alternatives/edge-tts-alternative
+- Voices by Language: https://voxoratts.com/en/voices/chinese-tts, https://voxoratts.com/en/voices/cantonese-tts, https://voxoratts.com/en/voices/taiwanese-mandarin-tts, https://voxoratts.com/en/voices/english-tts, https://voxoratts.com/en/voices/japanese-tts, https://voxoratts.com/en/voices/korean-tts, https://voxoratts.com/en/voices/european-tts
+
 ## Latest TTS Blog Articles
-- [ElevenLabs vs. Google Chirp 3: HD vs. Xiaomi MiMo-V2.5-TTS: Quality & Cost Compared](https://voxoratts.com/blog/elevenlabs-vs-google-chirp3-vs-mimo-tts) (2026-12-06) — ElevenLabs vs Google Chirp 3: HD vs 小米 MiMo-V2.5-TTS：音质、价格与中文表现全面对比
-- [CosyVoice vs. Fish Speech vs. ChatTTS: Choosing the Best Open-Source Chinese TTS](https://voxoratts.com/blog/cosyvoice-vs-fish-speech-vs-chattts-comparison) (2026-12-05) — 开源中文 TTS 三强横评：CosyVoice、Fish Speech 与 ChatTTS 怎么选？
-- [Kokoro-82M Open-Source TTS Deep Dive: How 82M Parameters Rival Giant Models](https://voxoratts.com/blog/kokoro-82m-open-source-tts-deep-dive) (2026-12-04) — Kokoro-82M 开源 TTS 深度解析：为什么 8200 万参数能打赢十倍体量大模型？
-- [Google Cloud TTS Models Explained: Chirp 3: HD vs. Neural2 vs. WaveNet](https://voxoratts.com/blog/google-cloud-tts-chirp3-hd-vs-neural2-vs-wavenet) (2026-12-03) — Google Cloud TTS 模型全解析：Chirp 3: HD、Neural2 与 WaveNet 深度对比
-- [Xiaomi MiMo-V2.5-TTS Review: Expressive Chinese/English Voices & Voice Design Guide](https://voxoratts.com/blog/xiaomi-mimo-v2-5-tts-voice-design-review) (2026-12-02) — 小米 MiMo-V2.5-TTS 深度评测：中英情感表现力与「文字捏声」实战指南
-- [BreezeBlue v2 Guide: Directing Laughter, Whispers & Acting With Audio Tags](https://voxoratts.com/blog/breeze-blue-v2-audio-tags-expressive-tts-guide) (2026-12-01) — BreezeBlue v2 语音合成指南：用 Audio Tags 打造电影级笑声、低语与角色配音
+- [ElevenLabs vs. Google Chirp 3: HD vs. Xiaomi MiMo-V2.5-TTS: Quality & Cost Compared](https://voxoratts.com/en/blog/elevenlabs-vs-google-chirp3-vs-mimo-tts) ([中文版](https://voxoratts.com/blog/elevenlabs-vs-google-chirp3-vs-mimo-tts)) (2026-12-06) — ElevenLabs vs Google Chirp 3: HD vs 小米 MiMo-V2.5-TTS：音质、价格与中文表现全面对比
+- [CosyVoice vs. Fish Speech vs. ChatTTS: Choosing the Best Open-Source Chinese TTS](https://voxoratts.com/en/blog/cosyvoice-vs-fish-speech-vs-chattts-comparison) ([中文版](https://voxoratts.com/blog/cosyvoice-vs-fish-speech-vs-chattts-comparison)) (2026-12-05) — 开源中文 TTS 三强横评：CosyVoice、Fish Speech 与 ChatTTS 怎么选？
+- [Kokoro-82M Open-Source TTS Deep Dive: How 82M Parameters Rival Giant Models](https://voxoratts.com/en/blog/kokoro-82m-open-source-tts-deep-dive) ([中文版](https://voxoratts.com/blog/kokoro-82m-open-source-tts-deep-dive)) (2026-12-04) — Kokoro-82M 开源 TTS 深度解析：为什么 8200 万参数能打赢十倍体量大模型？
+- [Google Cloud TTS Models Explained: Chirp 3: HD vs. Neural2 vs. WaveNet](https://voxoratts.com/en/blog/google-cloud-tts-chirp3-hd-vs-neural2-vs-wavenet) ([中文版](https://voxoratts.com/blog/google-cloud-tts-chirp3-hd-vs-neural2-vs-wavenet)) (2026-12-03) — Google Cloud TTS 模型全解析：Chirp 3: HD、Neural2 与 WaveNet 深度对比
+- [Xiaomi MiMo-V2.5-TTS Review: Expressive Chinese/English Voices & Voice Design Guide](https://voxoratts.com/en/blog/xiaomi-mimo-v2-5-tts-voice-design-review) ([中文版](https://voxoratts.com/blog/xiaomi-mimo-v2-5-tts-voice-design-review)) (2026-12-02) — 小米 MiMo-V2.5-TTS 深度评测：中英情感表现力与「文字捏声」实战指南
+- [BreezeBlue v2 Guide: Directing Laughter, Whispers & Acting With Audio Tags](https://voxoratts.com/en/blog/breeze-blue-v2-audio-tags-expressive-tts-guide) ([中文版](https://voxoratts.com/blog/breeze-blue-v2-audio-tags-expressive-tts-guide)) (2026-12-01) — BreezeBlue v2 语音合成指南：用 Audio Tags 打造电影级笑声、低语与角色配音

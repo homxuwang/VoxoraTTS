@@ -141,6 +141,47 @@ export function StudioWorkspace() {
       .catch(() => {});
   }, [isStaticPreview]);
 
+  // Apply deep-link query params (?voice=<id>&tab=<free|mimo|breeze>) from SEO landing pages
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const voiceParam = params.get("voice")?.trim();
+    const tabParam = params.get("tab")?.trim();
+
+    if (voiceParam) {
+      const matched = VOICE_CATALOG.find((v) => v.id === voiceParam);
+      if (matched) {
+        setSelectedVoice(matched);
+        setText(matched.sampleText);
+        if (matched.provider === "mimo") {
+          setActiveTab("mimo");
+        } else if (matched.provider === "breeze") {
+          setActiveTab("breeze");
+        } else {
+          setActiveTab("free");
+          const ch = getVoiceFreeChannel(matched);
+          if (ch) setFreeChannel(ch);
+        }
+        return;
+      }
+    }
+
+    if (tabParam === "mimo" || tabParam === "breeze" || tabParam === "free") {
+      setActiveTab(tabParam);
+      const fallback = VOICE_CATALOG.find((v) =>
+        tabParam === "mimo"
+          ? v.provider === "mimo"
+          : tabParam === "breeze"
+          ? v.provider === "breeze"
+          : v.provider === "google" && getVoiceFreeChannel(v) === "basic"
+      );
+      if (fallback) {
+        setSelectedVoice(fallback);
+        setText(fallback.sampleText);
+      }
+    }
+  }, []);
+
   // Hydrate live voices & monthly free quota status from backend
   useEffect(() => {
     if (isStaticPreview) return;

@@ -53,6 +53,14 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   alternates: {
     canonical: "/",
+    languages: {
+      "zh-CN": `${siteUrl}/`,
+      "en-US": `${siteUrl}/en`,
+      "x-default": `${siteUrl}/en`,
+    },
+    types: {
+      "application/rss+xml": `${siteUrl}/feed.xml`,
+    },
   },
   openGraph: {
     type: "website",

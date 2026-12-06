@@ -33,6 +33,7 @@
     "previews:prewarm": "node scripts/prewarm-previews.mjs",
     "blog:build": "node scripts/build-blog-index.mjs",
     "blog:publish": "node scripts/publish-daily-post.mjs",
+    "seo:indexnow": "node scripts/notify-indexnow.mjs",
     "start": "next start",
     "lint": "eslint"
   },

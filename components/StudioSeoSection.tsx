@@ -44,7 +44,7 @@ const FAQ_ITEMS = {
 };
 
 export function StudioSeoSection() {
-  const { locale } = useLanguage();
+  const { locale, hrefFor } = useLanguage();
   const isZh = locale === "zh";
   const faqs = FAQ_ITEMS[locale];
 
@@ -106,13 +106,29 @@ export function StudioSeoSection() {
                 : "VoxoraTTS unifies lifelike free voices, high-volume long-text reading, and expressive studio characters in one clean workspace with fast synthesis and instant MP3 downloads."}
             </p>
           </div>
-          <Link
-            href="/pricing"
-            className="group inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#0e1413] transition-colors hover:text-teal-800"
-          >
-            {isZh ? "查看完整套餐与计费对比" : "View full pricing & comparison"}
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              href={hrefFor("/voices")}
+              className="group inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-teal-800 transition-colors hover:text-[#0e1413]"
+            >
+              {isZh ? "浏览 85+ 音色库" : "Browse 85+ Voices"}
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Link>
+            <Link
+              href={hrefFor("/models")}
+              className="group inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-teal-800 transition-colors hover:text-[#0e1413]"
+            >
+              {isZh ? "探索全部 TTS 模型" : "Explore TTS Models"}
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Link>
+            <Link
+              href={hrefFor("/pricing")}
+              className="group inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#0e1413] transition-colors hover:text-teal-800"
+            >
+              {isZh ? "查看完整套餐与计费对比" : "View full pricing & comparison"}
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Link>
+          </div>
         </div>
 
         {/* Architectural Capability Cards */}

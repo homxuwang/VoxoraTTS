@@ -8,21 +8,34 @@ import { useLanguage } from "./LanguageProvider";
 import { VoxoraLogoMark } from "./VoxoraLogo";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
+import { stripLocalePrefix } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
+  const basePathname = stripLocalePrefix(pathname);
   const { user, profile, isAdmin, loading, openAuthModal, signOut } = useAuth();
-  const { locale, t, toggleLocale } = useLanguage();
+  const { locale, t, toggleLocale, hrefFor } = useLanguage();
 
   const navLinks = [
-    { href: "/", label: t.nav.studio },
-    { href: "/blog", label: t.nav.blog },
-    { href: "/pricing", label: t.nav.pricing },
-    { href: "/history", label: t.nav.history },
+    { baseHref: "/", href: hrefFor("/"), label: t.nav.studio },
+    {
+      baseHref: "/voices",
+      href: hrefFor("/voices"),
+      label: locale === "zh" ? "音色库" : "Voices",
+    },
+    {
+      baseHref: "/models",
+      href: hrefFor("/models"),
+      label: locale === "zh" ? "模型" : "Models",
+    },
+    { baseHref: "/blog", href: hrefFor("/blog"), label: t.nav.blog },
+    { baseHref: "/pricing", href: hrefFor("/pricing"), label: t.nav.pricing },
+    { baseHref: "/history", href: "/history", label: t.nav.history },
     ...(isAdmin
       ? [
           {
+            baseHref: "/admin",
             href: "/admin",
             label: locale === "zh" ? "管理后台" : "Admin",
             isAdminLink: true,
@@ -35,9 +48,9 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-[#e3e6e2]/90 bg-[#f6f7f5]/82 backdrop-blur-xl supports-[backdrop-filter]:bg-[#f6f7f5]/72">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand & Primary Navigation */}
-        <div className="flex items-center gap-7">
+        <div className="flex items-center gap-6">
           <Link
-            href="/"
+            href={hrefFor("/")}
             className="group flex items-center gap-2.5 text-[#0e1413] transition-opacity"
           >
             <VoxoraLogoMark
@@ -56,18 +69,19 @@ export function Navbar() {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden sm:flex items-center gap-0.5 rounded-xl border border-[#e3e6e2]/90 bg-white/75 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+            className="hidden md:flex items-center gap-0.5 rounded-xl border border-[#e3e6e2]/90 bg-white/75 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
           >
             {navLinks.map((link) => {
               const active =
-                pathname === link.href ||
-                (link.href !== "/" && pathname?.startsWith(link.href));
+                basePathname === link.baseHref ||
+                (link.baseHref !== "/" &&
+                  basePathname.startsWith(`${link.baseHref}/`));
               return (
                 <Link
-                  key={link.href}
+                  key={link.baseHref}
                   href={link.href}
                   className={cn(
-                    "relative inline-flex items-center gap-1 rounded-lg px-3 py-1 text-[13px] font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    "relative inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[13px] font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
                     active
                       ? "bg-[#0e1b1a] text-white shadow-[0_1px_4px_rgba(14,27,26,0.22)]"
                       : "text-[#515d5a] hover:bg-[#eef1ee] hover:text-[#0e1413]"
@@ -121,21 +135,21 @@ export function Navbar() {
           ) : user ? (
             <>
               <Link
-                href="/pricing"
+                href={hrefFor("/pricing")}
                 className="flex h-8 items-center gap-1.5 rounded-lg border border-[#dfe3de] bg-white px-2.5 text-xs font-medium text-[#1b2422] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(14,20,19,0.03)] transition-all hover:border-[#c6cdc7] hover:bg-[#f9faf9]"
               >
                 <Coins className="h-3.5 w-3.5 text-amber-600" />
                 <span className="font-mono font-semibold tabular-nums">
                   {profile?.credits_balance ?? 0}
                 </span>
-                <span className="hidden md:inline text-[#6a7673]">
+                <span className="hidden lg:inline text-[#6a7673]">
                   {t.nav.credits}
                 </span>
               </Link>
 
               {profile?.tier === "pro" ? (
                 <Link
-                  href="/pricing"
+                  href={hrefFor("/pricing")}
                   title={
                     locale === "zh"
                       ? "管理或退订月度会员"
@@ -156,13 +170,13 @@ export function Navbar() {
 
               <Link
                 href="/history"
-                className="sm:hidden flex h-8 w-8 items-center justify-center rounded-lg border border-[#dfe3de] bg-white text-[#34403d]"
+                className="md:hidden flex h-8 w-8 items-center justify-center rounded-lg border border-[#dfe3de] bg-white text-[#34403d]"
                 aria-label={t.nav.history}
               >
                 <History className="h-4 w-4" />
               </Link>
 
-              <div className="hidden md:flex items-center gap-2 pl-1 text-xs text-[#5d6865]">
+              <div className="hidden lg:flex items-center gap-2 pl-1 text-xs text-[#5d6865]">
                 <span className="max-w-[140px] truncate font-medium text-[#1b2422]">
                   {profile?.full_name || user.email}
                 </span>
@@ -205,18 +219,19 @@ export function Navbar() {
       {/* Mobile Navigation Strip */}
       <nav
         aria-label="Mobile navigation"
-        className="flex sm:hidden items-center justify-around border-t border-[#e3e6e2]/80 bg-white/85 px-2 py-1.5 backdrop-blur-md"
+        className="flex md:hidden items-center justify-around overflow-x-auto border-t border-[#e3e6e2]/80 bg-white/85 px-2 py-1.5 backdrop-blur-md"
       >
         {navLinks.map((link) => {
           const active =
-            pathname === link.href ||
-            (link.href !== "/" && pathname?.startsWith(link.href));
+            basePathname === link.baseHref ||
+            (link.baseHref !== "/" &&
+              basePathname.startsWith(`${link.baseHref}/`));
           return (
             <Link
-              key={link.href}
+              key={link.baseHref}
               href={link.href}
               className={cn(
-                "rounded-lg px-3 py-1 text-xs font-medium transition-colors",
+                "shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
                 active
                   ? "bg-[#0e1b1a] text-white"
                   : "text-[#515d5a] hover:text-[#0e1413]"

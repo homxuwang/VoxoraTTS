@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { LegalPageClient } from "@/components/LegalPageClient";
+import { buildLocaleAlternates } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Terms of Service · 用户协议",
+  title: "用户协议 · Terms of Service",
   description:
-    "VoxoraTTS Terms of Service — acceptable use, credits, retention policy, and open-source notice.",
-  alternates: {
-    canonical: "/terms",
-  },
+    "VoxoraTTS 用户服务协议 — 合理使用规范、积分与退款说明、云端音频保留策略及开源声明。",
+  alternates: buildLocaleAlternates("/terms", "zh"),
 };
 
 export default function TermsPage() {

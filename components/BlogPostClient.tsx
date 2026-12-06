@@ -28,7 +28,7 @@ export function BlogPostClient({
   post: BlogPost;
   related: BlogPost[];
 }) {
-  const { locale } = useLanguage();
+  const { locale, hrefFor } = useLanguage();
   const loc = locale === "zh" ? post.zh : post.en;
 
   return (
@@ -38,11 +38,11 @@ export function BlogPostClient({
         aria-label="Breadcrumb"
         className="mb-6 flex flex-wrap items-center gap-2 text-xs text-stone-500"
       >
-        <Link href="/" className="hover:text-stone-900">
+        <Link href={hrefFor("/")} className="hover:text-stone-900">
           {locale === "zh" ? "首页" : "Home"}
         </Link>
         <span>/</span>
-        <Link href="/blog" className="hover:text-stone-900">
+        <Link href={hrefFor("/blog")} className="hover:text-stone-900">
           {locale === "zh" ? "博客" : "Blog"}
         </Link>
         <span>/</span>
@@ -246,7 +246,7 @@ export function BlogPostClient({
             </p>
           </div>
           <Link
-            href="/"
+            href={hrefFor("/")}
             className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-400 px-5 py-3 text-sm font-semibold text-[#071514] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_24px_-8px_rgba(45,212,191,0.5)] transition-all hover:bg-teal-300"
           >
             <span>{locale === "zh" ? "前往免费试听" : "Try Live in Studio"}</span>
@@ -263,7 +263,7 @@ export function BlogPostClient({
               {locale === "zh" ? "延伸阅读" : "Related Articles"}
             </h2>
             <Link
-              href="/blog"
+              href={hrefFor("/blog")}
               className="inline-flex items-center gap-1 text-xs font-medium text-teal-800 hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -276,7 +276,7 @@ export function BlogPostClient({
               return (
                 <Link
                   key={item.slug}
-                  href={`/blog/${item.slug}`}
+                  href={hrefFor(`/blog/${item.slug}`)}
                   className="studio-card-interactive block rounded-2xl p-5"
                 >
                   <p className="font-mono text-[11px] text-[#75817e]">{item.publishedAt}</p>

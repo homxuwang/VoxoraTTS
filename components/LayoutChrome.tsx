@@ -73,7 +73,7 @@ export function PreviewBanner({ show }: { show: boolean }) {
 }
 
 export function SiteFooter() {
-  const { locale, t } = useLanguage();
+  const { locale, t, hrefFor } = useLanguage();
   const isZh = locale === "zh";
   const [copiedEmail, setCopiedEmail] = useState(false);
 
@@ -89,6 +89,143 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-20 border-t border-[#e3e6e2] bg-white/75 backdrop-blur-sm">
+      {/* Structured Internal SEO & GEO Navigation Matrix */}
+      <div className="border-b border-[#ecefe9]">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-9 text-xs text-[#5d6966] sm:grid-cols-4 sm:px-6 lg:px-8">
+          <div>
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#0e1413]">
+              {isZh ? "TTS 语音模型" : "TTS Models"}
+            </p>
+            <ul className="mt-3 space-y-2">
+              <li>
+                <Link href={hrefFor("/models")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "全部模型对比总览" : "All TTS Models"}
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/models/google-chirp-3-hd")} className="transition-colors hover:text-teal-800">
+                  Google Chirp 3: HD
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/models/xiaomi-mimo-v2-5-tts")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "小米 MiMo-V2.5-TTS" : "Xiaomi MiMo-V2.5-TTS"}
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/models/breeze-blue-v2")} className="transition-colors hover:text-teal-800">
+                  BreezeBlue v2 (Audio Tags)
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/models/kokoro-tts")} className="transition-colors hover:text-teal-800">
+                  Kokoro-82M Open Source
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#0e1413]">
+              {isZh ? "热门语种配音" : "Voices by Language"}
+            </p>
+            <ul className="mt-3 space-y-2">
+              <li>
+                <Link href={hrefFor("/voices")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "85+ 全部音色目录" : "All 85+ Voices"}
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/voices/chinese-tts")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "中文普通话配音" : "Chinese (Mandarin) TTS"}
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/voices/cantonese-tts")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "粤语（广东话）配音" : "Cantonese (yue-HK) TTS"}
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/voices/english-tts")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "英语（美/英/澳）配音" : "English (US/UK/AU) TTS"}
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/voices/japanese-tts")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "日语 AI 配音" : "Japanese (ja-JP) TTS"}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#0e1413]">
+              {isZh ? "替代方案与对比" : "Comparisons & Guides"}
+            </p>
+            <ul className="mt-3 space-y-2">
+              <li>
+                <Link href={hrefFor("/alternatives/elevenlabs-free-alternative")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "ElevenLabs 免费替代对比" : "Free ElevenLabs Alternative"}
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/alternatives/edge-tts-alternative")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "Edge-TTS 稳定替代方案" : "Reliable Edge-TTS Alternative"}
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/voices/taiwanese-mandarin-tts")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "台湾国语（繁中）配音" : "Taiwanese Mandarin TTS"}
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/voices/korean-tts")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "韩语 AI 配音" : "Korean (ko-KR) TTS"}
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/voices/european-tts")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "法 / 德 / 西欧语配音" : "French, German & Spanish TTS"}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#0e1413]">
+              {isZh ? "产品与资源" : "Product & Resources"}
+            </p>
+            <ul className="mt-3 space-y-2">
+              <li>
+                <Link href={hrefFor("/blog")} className="transition-colors hover:text-teal-800">
+                  {t.footer.blog}
+                </Link>
+              </li>
+              <li>
+                <Link href={hrefFor("/pricing")} className="transition-colors hover:text-teal-800">
+                  {t.footer.pricing}
+                </Link>
+              </li>
+              <li>
+                <a href="/feed.xml" className="transition-colors hover:text-teal-800">
+                  RSS Feed (/feed.xml)
+                </a>
+              </li>
+              <li>
+                <a href="/llms.txt" className="transition-colors hover:text-teal-800">
+                  AI Reference (/llms.txt)
+                </a>
+              </li>
+              <li>
+                <Link href={isZh ? "/en" : "/"} className="transition-colors hover:text-teal-800">
+                  {isZh ? "English Version (/en)" : "中文版 (/)"}
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-7 text-xs text-[#636f6c] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <p className="flex items-center gap-2.5">
           <VoxoraLogoMark size={22} className="rounded-[6px] shadow-2xs" />
@@ -110,19 +247,19 @@ export function SiteFooter() {
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link
-            href="/"
+            href={hrefFor("/")}
             className="transition-colors hover:text-[#0e1413]"
           >
             {t.footer.studio}
           </Link>
           <Link
-            href="/blog"
+            href={hrefFor("/blog")}
             className="transition-colors hover:text-[#0e1413]"
           >
             {t.footer.blog}
           </Link>
           <Link
-            href="/pricing"
+            href={hrefFor("/pricing")}
             className="transition-colors hover:text-[#0e1413]"
           >
             {t.footer.pricing}
@@ -134,13 +271,13 @@ export function SiteFooter() {
             {t.footer.history}
           </Link>
           <Link
-            href="/privacy"
+            href={hrefFor("/privacy")}
             className="transition-colors hover:text-[#0e1413]"
           >
             {t.footer.privacy}
           </Link>
           <Link
-            href="/terms"
+            href={hrefFor("/terms")}
             className="transition-colors hover:text-[#0e1413]"
           >
             {t.footer.terms}

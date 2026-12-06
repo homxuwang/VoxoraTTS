@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { buildBlogIndex, validatePost } from "./build-blog-index.mjs";
+import { submitIndexNow } from "./notify-indexnow.mjs";
 
 const ROOT = process.cwd();
 const PUBLISHED_DIR = path.join(ROOT, "content/blog/published");
@@ -259,6 +260,15 @@ async function main() {
     setGithubOutput("published", "true");
     setGithubOutput("slug", post.slug);
     setGithubOutput("title", post.zh.title);
+    await submitIndexNow([
+      `/blog/${post.slug}`,
+      `/en/blog/${post.slug}`,
+      "/blog",
+      "/en/blog",
+      "/feed.xml",
+    ]).catch((err) => {
+      console.warn(`⚠️  IndexNow notification skipped: ${err.message}`);
+    });
   } else {
     setGithubOutput("published", "false");
   }

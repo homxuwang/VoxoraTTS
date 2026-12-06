@@ -27,7 +27,7 @@ const CATEGORY_LABELS: Record<
 };
 
 export function BlogListClient({ posts }: { posts: BlogPost[] }) {
-  const { locale } = useLanguage();
+  const { locale, hrefFor } = useLanguage();
   const [category, setCategory] = useState<"all" | BlogCategory>("all");
   const [query, setQuery] = useState("");
 
@@ -117,7 +117,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
       {/* Featured Latest Post */}
       {featured && (
         <article className="studio-card-interactive mb-10 overflow-hidden rounded-2xl">
-          <Link href={`/blog/${featured.slug}`} className="group block p-6 sm:p-8">
+          <Link href={hrefFor(`/blog/${featured.slug}`)} className="group block p-6 sm:p-8">
             <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-[#697572]">
               <span className="inline-flex items-center gap-1 rounded-full bg-[#0e1b1a] px-2.5 py-0.5 font-medium text-teal-300">
                 <Sparkles className="h-3 w-3" />
@@ -192,7 +192,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
                     </span>
                   </div>
 
-                  <Link href={`/blog/${post.slug}`} className="group block">
+                  <Link href={hrefFor(`/blog/${post.slug}`)} className="group block">
                     <h2 className="text-lg font-bold leading-snug tracking-[-0.015em] text-[#0e1413] transition-colors group-hover:text-teal-800">
                       {loc.title}
                     </h2>
@@ -214,7 +214,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
                     ))}
                   </div>
                   <Link
-                    href={`/blog/${post.slug}`}
+                    href={hrefFor(`/blog/${post.slug}`)}
                     className="group inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#0e1413] transition-colors hover:text-teal-800"
                   >
                     {locale === "zh" ? "阅读" : "Read"}
@@ -253,7 +253,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
             </p>
           </div>
           <Link
-            href="/"
+            href={hrefFor("/")}
             className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-400 px-5 py-3 text-sm font-semibold text-[#071514] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_24px_-8px_rgba(45,212,191,0.5)] transition-all hover:bg-teal-300"
           >
             <span>{locale === "zh" ? "打开语音工作室" : "Open Voice Studio"}</span>

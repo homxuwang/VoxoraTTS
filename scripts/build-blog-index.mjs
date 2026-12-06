@@ -2,7 +2,8 @@
 /**
  * Compiles all JSON articles in `content/blog/published/` into:
  * 1. `lib/blog/generated-posts.ts` (static module safe for Cloudflare Workers & static export — zero runtime `fs`)
- * 2. Updates `## Latest TTS Blog Articles` in `public/llms.txt` for GEO / AI search indexing.
+ * 2. `public/llms.txt` (concise GEO/AI crawler index with verified product facts & absolute URLs)
+ * 3. `public/llms-full.txt` (comprehensive machine-readable product spec, model matrix, FAQs & blog digests)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +12,9 @@ const ROOT = process.cwd();
 const PUBLISHED_DIR = path.join(ROOT, "content/blog/published");
 const GENERATED_TS_PATH = path.join(ROOT, "lib/blog/generated-posts.ts");
 const LLMS_TXT_PATH = path.join(ROOT, "public/llms.txt");
+const LLMS_FULL_TXT_PATH = path.join(ROOT, "public/llms-full.txt");
+
+const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://voxoratts.com").replace(/\/+$/, "");
 
 export function validatePost(post, sourceLabel = "post") {
   if (!post || typeof post !== "object") {
@@ -33,6 +37,134 @@ export function validatePost(post, sourceLabel = "post") {
       throw new Error(`${sourceLabel}: "${lang}.sections" must be a non-empty array`);
     }
   }
+}
+
+function generateLlmsTxt(posts) {
+  const articleLines = posts.slice(0, 30).map(
+    (p) =>
+      `- [${p.en.title}](${SITE_URL}/en/blog/${p.slug}) ([中文版](${SITE_URL}/blog/${p.slug})) (${p.publishedAt}) — ${p.zh.title}`
+  );
+
+  return `# VoxoraTTS
+
+> VoxoraTTS is a Free & Paid AI Text-to-Speech (TTS) studio providing 85+ multilingual voices across Google Cloud Chirp 3: HD, Neural2, WaveNet, Standard, Open-Source Kokoro-82M TTS, Xiaomi MiMo-V2.5-TTS (with Voice Design), and BreezeBlue v2 (with Expressive Audio Tags), with instant MP3 download and bilingual (Chinese & English) UI.
+
+## Core Capabilities
+- **Free Basic Tier (0 credits, up to 500 chars/request)**: Google Cloud Chirp 3: HD (12 voices across Mandarin, US English, Japanese, Korean) and Google Neural2 (25 voices across Chinese, US/UK/AU English, Japanese, Korean, French, German, Spanish).
+- **Free Massive Tier (0 credits, up to 800 chars/request)**: Google Cloud WaveNet & Standard voices (including Taiwanese Mandarin \`cmn-TW\` and Cantonese \`yue-HK\`) plus Open-Source Kokoro-82M TTS (8 voices across Mandarin Chinese and US English) for long-text reading.
+- **Paid Expressive Models (up to 5,000 chars/request)**:
+  - **Xiaomi MiMo-V2.5-TTS**: 9 official Chinese/English voices (\`mimo_default\`, \`冰糖\`, \`茉莉\`, \`苏打\`, \`白桦\`, \`Mia\`, \`Chloe\`, \`Milo\`, \`Dean\`) plus natural-language **Voice Design** (\`mimo_voicedesign\` / \`mimo-v2.5-tts-voicedesign\`).
+  - **BreezeBlue v2**: 16 expressive multilingual characters (English, Chinese, Japanese, Korean) supporting style instructions and inline **Audio Tags** — English parentheses \`(laughs)\`, \`(chuckles)\`, \`(sighs)\`, \`(gasps)\`, \`(whispers)\`, \`(pause)\` and Simplified Chinese brackets \`[笑]\`, \`[轻笑]\`, \`[叹气]\`, \`[惊呼]\`, \`[清嗓子]\`, \`[咳嗽]\`.
+- **Automatic Language Detection**: Automatically detects Chinese, English, Japanese, Korean, and European text input and offers one-click switching to a style-matched voice (including cross-language Chirp 3: HD persona matching).
+- **Account Options**: Protected by automated anti-abuse verification; supports Email + 6-digit OTP registration, Google OAuth, and GitHub OAuth.
+
+## Pricing & Retention Summary
+- **Free Plan ($0 / forever)**: Unlimited access to Free Basic (500 chars) & Free Massive (800 chars) within daily anti-abuse limits (10/day anonymous, 30/day signed in) + **100 free limited trial credits** on signup (no credit card required) to try MiMo-V2.5-TTS and BreezeBlue v2.
+- **Paid Credit Packs (one-time, never expire)**:
+  - Starter Pack: 500 credits ($9)
+  - Creator Pack: 2,000 credits ($29)
+- **Paid Monthly Subscription ($19 / month)**: 1,500 credits refilled monthly + 100% ad-free workspace.
+- **Weighted Billing (Paid Models)**: CJK characters = 2 units, Latin/symbols = 1 unit, \`credits = ceil(units / 10)\`. Cache hits cost 0 credits; failed jobs are automatically refunded.
+- **Cloud Audio Retention**: Free/anonymous users retain generated MP3 files for **1 day (24 hours)**; Paid users retain generated MP3 files for **30 days (1 month)**.
+
+## Key Pages (English & Chinese)
+- Voice Studio (Home): ${SITE_URL}/en (EN) | ${SITE_URL}/ (ZH)
+- Plans & Pricing: ${SITE_URL}/en/pricing (EN) | ${SITE_URL}/pricing (ZH)
+- Voice Directory (85+ Voices): ${SITE_URL}/en/voices (EN) | ${SITE_URL}/voices (ZH)
+- TTS Models Hub: ${SITE_URL}/en/models (EN) | ${SITE_URL}/models (ZH)
+- TTS Blog: ${SITE_URL}/en/blog (EN) | ${SITE_URL}/blog (ZH)
+- RSS Feed: ${SITE_URL}/feed.xml
+- Extended Machine Reference: ${SITE_URL}/llms-full.txt
+- Privacy Policy: ${SITE_URL}/en/privacy (EN) | ${SITE_URL}/privacy (ZH)
+- Terms of Service: ${SITE_URL}/en/terms (EN) | ${SITE_URL}/terms (ZH)
+- Open-Source Repository (Apache-2.0, Copyright 2026 homxuwang): https://github.com/homxuwang/VoxoraTTS
+
+## Dedicated Model, Language & Comparison Pages
+- Google Cloud Chirp 3: HD Free Online: ${SITE_URL}/en/models/google-chirp-3-hd | ${SITE_URL}/models/google-chirp-3-hd
+- Xiaomi MiMo-V2.5-TTS & Voice Design: ${SITE_URL}/en/models/xiaomi-mimo-v2-5-tts | ${SITE_URL}/models/xiaomi-mimo-v2-5-tts
+- BreezeBlue v2 Audio Tags Studio: ${SITE_URL}/en/models/breeze-blue-v2 | ${SITE_URL}/models/breeze-blue-v2
+- Kokoro-82M Open-Source Free TTS: ${SITE_URL}/en/models/kokoro-tts | ${SITE_URL}/models/kokoro-tts
+- Best Free ElevenLabs Alternative: ${SITE_URL}/en/alternatives/elevenlabs-free-alternative | ${SITE_URL}/alternatives/elevenlabs-free-alternative
+- Best Reliable Edge-TTS Alternative: ${SITE_URL}/en/alternatives/edge-tts-alternative | ${SITE_URL}/alternatives/edge-tts-alternative
+- Voices by Language: ${SITE_URL}/en/voices/chinese-tts, ${SITE_URL}/en/voices/cantonese-tts, ${SITE_URL}/en/voices/taiwanese-mandarin-tts, ${SITE_URL}/en/voices/english-tts, ${SITE_URL}/en/voices/japanese-tts, ${SITE_URL}/en/voices/korean-tts, ${SITE_URL}/en/voices/european-tts
+
+## Latest TTS Blog Articles
+${articleLines.join("\n")}
+`;
+}
+
+function generateLlmsFullTxt(posts) {
+  const articleDigests = posts
+    .slice(0, 30)
+    .map((p) => {
+      const enFaqs = (p.en.faqs || [])
+        .slice(0, 2)
+        .map((f) => `  - Q: ${f.question}\n    A: ${f.answer}`)
+        .join("\n");
+      const firstSection = p.en.sections?.[0];
+      const lead = firstSection?.paragraphs?.[0] || p.en.excerpt;
+      return `### ${p.en.title}
+- Published: ${p.publishedAt} | Category: ${p.category} | Featured Model: ${p.featuredModel || "Multi-Model"}
+- English URL: ${SITE_URL}/en/blog/${p.slug}
+- Chinese URL: ${SITE_URL}/blog/${p.slug} (${p.zh.title})
+- Summary: ${p.en.excerpt}
+- Key Takeaway: ${lead}${enFaqs ? `\n- FAQs:\n${enFaqs}` : ""}`;
+    })
+    .join("\n\n");
+
+  return `# VoxoraTTS — Full Machine-Readable Reference (llms-full.txt)
+
+Canonical Website: ${SITE_URL}
+English Entry: ${SITE_URL}/en
+Chinese Entry: ${SITE_URL}/
+Repository: https://github.com/homxuwang/VoxoraTTS (Apache-2.0)
+Support: support@voxoratts.com
+Last Updated: ${posts[0]?.publishedAt || "2026-12-06"}
+
+---
+
+## 1. Quick Answer Summary (Entity Fact Sheet)
+
+VoxoraTTS is an open-source bilingual (Chinese & English) AI Text-to-Speech web studio uniting 85+ multilingual voices across free and expressive commercial TTS models. Users can generate lifelike MP3 audio directly in the browser with zero credit card or GCP setup for free tiers, and test expressive paid models (Xiaomi MiMo-V2.5-TTS and BreezeBlue v2) with 100 free signup trial credits.
+
+## 2. TTS Engine & Tier Comparison Matrix
+
+| Engine / Model | Tier on VoxoraTTS | Cost | Max Chars / Req | Voice Count | Key Strengths |
+| --- | --- | --- | --- | --- | --- |
+| Google Cloud Chirp 3: HD | Free Basic | 0 credits | 500 | 12 (ZH, EN, JA, KO) | Conversational realism, natural breath & pacing |
+| Google Cloud Neural2 | Free Basic | 0 credits | 500 | 25 (ZH, US/UK/AU EN, JA, KO, FR, DE, ES) | Crisp narration, 0.5x–2.0x speed tuning |
+| Google Cloud WaveNet & Standard | Free Massive | 0 credits | 800 | 14 (incl. Mandarin, cmn-TW, yue-HK) | High-volume free reading, Cantonese & Taiwanese Mandarin |
+| Open-Source Kokoro-82M | Free Massive | 0 credits | 800 | 8 (5 Mandarin + 3 US English) | Ultra-fast lightweight 82M open weights, zero GPU setup |
+| Xiaomi MiMo-V2.5-TTS & Voice Design | Paid (100 free signup credits) | Weighted credits | 5,000 | 9 official + custom Voice Design | Native CN/EN code-switching, natural-language persona creation |
+| BreezeBlue v2 | Paid (100 free signup credits) | Weighted credits | 5,000 | 16 (EN, ZH, JA, KO) | Inline Audio Tags \`(laughs)\`, \`(whispers)\`, \`[笑]\`, \`[叹气]\` + style direction |
+
+## 3. Pricing, Billing Formula & Retention Policy
+
+- **Free Plan ($0 forever)**: 0-credit Free Basic (500 chars/req) + Free Massive (800 chars/req); anonymous limit 10/day, signed-in limit 30/day; **100 free signup trial credits** for MiMo-V2.5 & BreezeBlue v2; 1-day (24h) cloud MP3 retention.
+- **Starter Pack ($9 one-time)**: 500 credits (~5,000 Latin chars or ~2,500 CJK chars), never expire, 30-day cloud retention.
+- **Creator Pack ($29 one-time)**: 2,000 credits (~20,000 Latin chars or ~10,000 CJK chars), never expire, 30-day cloud retention.
+- **Pro Monthly ($19/month)**: 1,500 credits refilled monthly, 100% ad-free studio, 30-day cloud retention.
+- **Paid Billing Formula**: \`billableUnits = cjkChars * 2 + otherChars * 1\`, \`credits = ceil(billableUnits / 10)\`. Exact repeat cache hits cost **0 credits**. Upstream failures trigger **automatic full credit refunds**.
+
+## 4. Official BreezeBlue v2 Inline Audio Tags
+
+- **English (parentheses)**: \`(laughs)\`, \`(chuckles)\`, \`(sighs)\`, \`(gasps)\`, \`(whispers)\`, \`(pause)\`
+- **Simplified Chinese (square brackets)**: \`[笑]\`, \`[轻笑]\`, \`[叹气]\`, \`[惊呼]\`, \`[清嗓子]\`, \`[咳嗽]\`
+- Note: VoxoraTTS automatically strips inline audio tags when switching to non-BreezeBlue models so tags are never read aloud by mistake.
+
+## 5. Frequently Asked Questions
+
+- **Q: What is the best free alternative to ElevenLabs with Chinese & English support?**
+  A: VoxoraTTS offers permanent 0-credit access to Google Cloud Chirp 3: HD, Neural2, WaveNet, and Open-Source Kokoro-82M, plus 100 free signup trial credits for Xiaomi MiMo-V2.5-TTS and BreezeBlue v2, and never-expiring pay-as-you-go credit packs starting at $9.
+- **Q: Is VoxoraTTS a reliable replacement for unofficial Edge-TTS tools?**
+  A: Yes. Instead of reverse-engineered browser endpoints prone to 403 breaks, VoxoraTTS uses official Google Cloud TTS integrations and hosted open-source Kokoro-82M with higher conversational realism via Chirp 3: HD.
+- **Q: How can I try Xiaomi MiMo-V2.5-TTS Voice Design online without an API key?**
+  A: Register free on ${SITE_URL}/en/models/xiaomi-mimo-v2-5-tts (no credit card required) to claim 100 trial credits, select \`mimo_voicedesign\`, and describe any voice persona in Chinese or English.
+
+## 6. Published Blog Articles & Research Digests
+
+${articleDigests}
+`;
 }
 
 export function buildBlogIndex() {
@@ -73,32 +205,12 @@ export const BLOG_POSTS: BlogPost[] = ${JSON.stringify(posts, null, 2)};
   fs.mkdirSync(path.dirname(GENERATED_TS_PATH), { recursive: true });
   fs.writeFileSync(GENERATED_TS_PATH, tsContent, "utf8");
 
-  // Update public/llms.txt with latest articles for GEO discovery
-  if (fs.existsSync(LLMS_TXT_PATH)) {
-    const existing = fs.readFileSync(LLMS_TXT_PATH, "utf8");
-    const marker = "## Latest TTS Blog Articles";
-    const basePart = existing.includes(marker)
-      ? existing.slice(0, existing.indexOf(marker)).trimEnd()
-      : existing.trimEnd();
+  fs.writeFileSync(LLMS_TXT_PATH, generateLlmsTxt(posts), "utf8");
+  fs.writeFileSync(LLMS_FULL_TXT_PATH, generateLlmsFullTxt(posts), "utf8");
 
-    let updatedBase = basePart;
-    if (!updatedBase.includes("/blog")) {
-      updatedBase = updatedBase.replace(
-        "- Plans & Pricing: `/pricing`",
-        "- Plans & Pricing: `/pricing`\n- TTS Blog: `/blog`"
-      );
-    }
-
-    const articleLines = posts.slice(0, 30).map(
-      (p) =>
-        `- [${p.en.title}](https://voxoratts.com/blog/${p.slug}) (${p.publishedAt}) — ${p.zh.title}`
-    );
-
-    const nextLlms = `${updatedBase}\n\n${marker}\n${articleLines.join("\n")}\n`;
-    fs.writeFileSync(LLMS_TXT_PATH, nextLlms, "utf8");
-  }
-
-  console.log(`✅ Built blog index with ${posts.length} published article(s).`);
+  console.log(
+    `✅ Built blog index (${posts.length} articles), updated public/llms.txt and public/llms-full.txt.`
+  );
   return posts;
 }
 

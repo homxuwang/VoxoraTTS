@@ -5,7 +5,7 @@ English Entry: https://voxoratts.com/en
 Chinese Entry: https://voxoratts.com/
 Repository: https://github.com/homxuwang/VoxoraTTS (Apache-2.0)
 Support: support@voxoratts.com
-Last Updated: 2026-12-06
+Last Updated: 2026-12-07
 
 ---
 
@@ -48,6 +48,18 @@ VoxoraTTS is an open-source bilingual (Chinese & English) AI Text-to-Speech web 
   A: Register free on https://voxoratts.com/en/models/xiaomi-mimo-v2-5-tts (no credit card required) to claim 100 trial credits, select `mimo_voicedesign`, and describe any voice persona in Chinese or English.
 
 ## 6. Published Blog Articles & Research Digests
+
+### Instruction-Steerable TTS Compared: OpenAI gpt-4o-mini-tts vs. BreezeBlue v2
+- Published: 2026-12-07 | Category: comparisons | Featured Model: BreezeBlue v2
+- English URL: https://voxoratts.com/en/blog/instruction-steerable-tts-openai-vs-breeze-blue
+- Chinese URL: https://voxoratts.com/blog/instruction-steerable-tts-openai-vs-breeze-blue (指令可控 TTS 怎么选？OpenAI gpt-4o-mini-tts 与 BreezeBlue v2 深度对比)
+- Summary: Modern TTS replaces brittle SSML markup with plain-English direction. Compare OpenAI gpt-4o-mini-tts and BreezeBlue v2 on tone control, inline Audio Tags, and podcast workflows.
+- Key Takeaway: For years, adjusting emotion in TTS meant wrestling with XML `<prosody>` tags that still sounded robotic. New instruction-steerable models like OpenAI's `gpt-4o-mini-tts`, BreezeBlue v2, and MiMo Voice Design let you direct the voice actor in plain sentences.
+- FAQs:
+  - Q: Can overly long style instructions hurt TTS quality?
+    A: Yes. Keep instructions to 1–3 focused sentences covering persona, mood, and pacing so the model stays consistent.
+  - Q: Can I draft scripts for free before using paid expressive models?
+    A: Yes—draft and time your script using VoxoraTTS's free Google Chirp 3: HD tier, then switch to BreezeBlue v2 or MiMo-V2.5-TTS for the final master.
 
 ### ElevenLabs vs. Google Chirp 3: HD vs. Xiaomi MiMo-V2.5-TTS: Quality & Cost Compared
 - Published: 2026-12-06 | Category: comparisons | Featured Model: Chirp 3: HD & MiMo-V2.5-TTS

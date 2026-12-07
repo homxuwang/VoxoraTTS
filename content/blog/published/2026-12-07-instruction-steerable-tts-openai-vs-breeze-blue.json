@@ -2,7 +2,13 @@
   "slug": "instruction-steerable-tts-openai-vs-breeze-blue",
   "publishedAt": "2026-12-07",
   "category": "comparisons",
-  "tags": ["OpenAI TTS", "gpt-4o-mini-tts", "BreezeBlue v2", "指令控制语音", "播客配音"],
+  "tags": [
+    "OpenAI TTS",
+    "gpt-4o-mini-tts",
+    "BreezeBlue v2",
+    "指令控制语音",
+    "播客配音"
+  ],
   "readingMinutes": 5,
   "author": "VoxoraTTS Editorial",
   "featuredModel": "BreezeBlue v2",
@@ -11,7 +17,13 @@
     "excerpt": "新一代 TTS 不再靠复杂的 SSML 标签调参数，而是直接用自然语言当「配音导演」。本文对比 OpenAI gpt-4o-mini-tts 与 BreezeBlue v2 在风格指令、行内标签与播客实测中的差异。",
     "seoTitle": "OpenAI gpt-4o-mini-tts vs BreezeBlue v2：指令可控 AI 语音合成对比",
     "seoDescription": "对比 OpenAI gpt-4o-mini-tts 与 BreezeBlue v2 在自然语言风格控制、Audio Tags 情感爆发、延迟与中文朗读表现上的核心差异。",
-    "keywords": ["OpenAI gpt-4o-mini-tts", "BreezeBlue v2", "指令控制 TTS", "自然语言配音", "AI 播客语音"],
+    "keywords": [
+      "OpenAI gpt-4o-mini-tts",
+      "BreezeBlue v2",
+      "指令控制 TTS",
+      "自然语言配音",
+      "AI 播客语音"
+    ],
     "sections": [
       {
         "id": "steerable-era",
@@ -21,12 +33,32 @@
           "以 OpenAI `gpt-4o-mini-tts`、BreezeBlue v2 和小米 MiMo Voice Design 为代表的新一代模型，让你只需像跟真人配音演员沟通一样写一句风格指令，就能控制整体语境与情绪。"
         ],
         "table": {
-          "headers": ["能力维度", "OpenAI gpt-4o-mini-tts", "BreezeBlue v2"],
+          "headers": [
+            "能力维度",
+            "OpenAI gpt-4o-mini-tts",
+            "BreezeBlue v2"
+          ],
           "rows": [
-            ["全局风格指令", "支持（instructions 参数）", "支持（自然语言指令框）"],
-            ["句中局部情感标记", "依赖文本语义与全局指令", "原生支持行内 Audio Tags（[laughs]/[whispers]/[sighs]）"],
-            ["角色演出层次", "播客/客服自然度极高", "强于戏剧化角色、故事与短视频反转"],
-            ["缓存去重与多端回放", "需自行搭建缓存与存储", "VoxoraTTS 内置 KV + R2 缓存，重复试听 0 扣费"]
+            [
+              "全局风格指令",
+              "支持（instructions 参数）",
+              "支持（自然语言指令框）"
+            ],
+            [
+              "句中局部情感标记",
+              "依赖文本语义与全局指令",
+              "原生支持行内 Audio Tags（[laughs]/[whispers]/[sighs]）"
+            ],
+            [
+              "角色演出层次",
+              "播客/客服自然度极高",
+              "强于戏剧化角色、故事与短视频反转"
+            ],
+            [
+              "缓存去重与多端回放",
+              "需自行搭建缓存与存储",
+              "VoxoraTTS 内置 KV + R2 缓存，重复试听 0 扣费"
+            ]
           ]
         }
       },
@@ -61,7 +93,13 @@
     "excerpt": "Modern TTS replaces brittle SSML markup with plain-English direction. Compare OpenAI gpt-4o-mini-tts and BreezeBlue v2 on tone control, inline Audio Tags, and podcast workflows.",
     "seoTitle": "OpenAI gpt-4o-mini-tts vs BreezeBlue v2: Steerable AI TTS Comparison",
     "seoDescription": "Compare OpenAI gpt-4o-mini-tts and BreezeBlue v2 for steerable speech synthesis, inline Audio Tags, prompt writing, and podcast narration.",
-    "keywords": ["gpt-4o-mini-tts", "BreezeBlue v2", "steerable TTS", "AI podcast voice", "natural language TTS instructions"],
+    "keywords": [
+      "gpt-4o-mini-tts",
+      "BreezeBlue v2",
+      "steerable TTS",
+      "AI podcast voice",
+      "natural language TTS instructions"
+    ],
     "sections": [
       {
         "id": "steerable-era",
@@ -70,12 +108,32 @@
           "For years, adjusting emotion in TTS meant wrestling with XML `<prosody>` tags that still sounded robotic. New instruction-steerable models like OpenAI's `gpt-4o-mini-tts`, BreezeBlue v2, and MiMo Voice Design let you direct the voice actor in plain sentences."
         ],
         "table": {
-          "headers": ["Capability", "OpenAI gpt-4o-mini-tts", "BreezeBlue v2"],
+          "headers": [
+            "Capability",
+            "OpenAI gpt-4o-mini-tts",
+            "BreezeBlue v2"
+          ],
           "rows": [
-            ["Global Style Prompt", "Yes (`instructions` field)", "Yes (natural-language instruction field)"],
-            ["Inline Micro-Reactions", "Inferred from text & prompt", "Native inline Audio Tags (`[laughs]`, `[whispers]`, `[sighs]`)"],
-            ["Best Fit", "Conversational agents & explainers", "Storytelling, character acting, audiobooks, Shorts"],
-            ["Caching & CDN", "DIY infrastructure", "Built-in Cloudflare KV + R2 cache on VoxoraTTS"]
+            [
+              "Global Style Prompt",
+              "Yes (`instructions` field)",
+              "Yes (natural-language instruction field)"
+            ],
+            [
+              "Inline Micro-Reactions",
+              "Inferred from text & prompt",
+              "Native inline Audio Tags (`[laughs]`, `[whispers]`, `[sighs]`)"
+            ],
+            [
+              "Best Fit",
+              "Conversational agents & explainers",
+              "Storytelling, character acting, audiobooks, Shorts"
+            ],
+            [
+              "Caching & CDN",
+              "DIY infrastructure",
+              "Built-in Cloudflare KV + R2 cache on VoxoraTTS"
+            ]
           ]
         }
       },

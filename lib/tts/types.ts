@@ -1,13 +1,14 @@
 import type { TTSProviderName, UserTier } from "@/types/database";
 
-export type VoiceLanguageGroup = "zh" | "en" | "ja" | "ko" | "eu";
+export type VoiceLanguageGroup = "zh" | "en" | "ja" | "ko" | "eu" | "global";
 
 /**
  * Free-tier sub-channels:
  * - "basic": Google Cloud Chirp 3: HD / Neural2 (1M free chars/mo each, natural HD quality, 500 chars/req)
  * - "massive": Google Cloud WaveNet / Standard (4M free chars/mo each) + Open-Source TTS (800 chars/req, high-volume fallback)
+ * - "local": Browser-local Kokoro-82M WASM/ONNX (runs 100% on-device, 0 server cost, up to 3,000 chars/req)
  */
-export type FreeTierChannel = "basic" | "massive";
+export type FreeTierChannel = "basic" | "massive" | "local";
 
 export interface VoiceOption {
   id: string;
@@ -16,6 +17,8 @@ export interface VoiceOption {
   provider: TTSProviderName;
   tier: UserTier;
   freeChannel?: FreeTierChannel;
+  /** Runs 100% client-side in a browser Web Worker (e.g. Kokoro-82M ONNX) */
+  browserLocal?: boolean;
   languageCode: string;
   languageGroup: VoiceLanguageGroup;
   languageLabel: string;

@@ -11,6 +11,7 @@ import {
   getVoicesForLanguagePage,
   getVoicesForModelPage,
 } from "@/lib/seo-pages";
+import { synthesizeWithBrowserKokoro } from "@/lib/tts/browser-kokoro";
 import type { VoiceOption } from "@/lib/tts/types";
 import { getVoiceFreeChannel } from "@/lib/tts/voices";
 import { cn } from "@/lib/utils";
@@ -127,16 +128,26 @@ export function VoiceDirectoryGrid({
       setLoadingId(voice.id);
       let url = blobCacheRef.current.get(voice.id);
       if (!url) {
-        const res = await fetch(
-          `/api/voices/preview?voiceId=${encodeURIComponent(voice.id)}`
-        );
-        if (!res.ok) {
-          setLoadingId(null);
-          return;
+        if (voice.browserLocal) {
+          const result = await synthesizeWithBrowserKokoro({
+            text: voice.sampleText,
+            voiceId: voice.id,
+            speed: 1.0,
+          });
+          url = result.blobUrl;
+          blobCacheRef.current.set(voice.id, url);
+        } else {
+          const res = await fetch(
+            `/api/voices/preview?voiceId=${encodeURIComponent(voice.id)}`
+          );
+          if (!res.ok) {
+            setLoadingId(null);
+            return;
+          }
+          const blob = await res.blob();
+          url = URL.createObjectURL(blob);
+          blobCacheRef.current.set(voice.id, url);
         }
-        const blob = await res.blob();
-        url = URL.createObjectURL(blob);
-        blobCacheRef.current.set(voice.id, url);
       }
 
       const audio = new Audio(url);
@@ -237,23 +248,29 @@ export function VoiceDirectoryGrid({
                     className={cn(
                       "rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-medium",
                       voice.tier === "free"
-                        ? freeChannel === "basic"
-                          ? "border border-teal-200 bg-teal-50 text-teal-900"
-                          : "border border-emerald-200 bg-emerald-50 text-emerald-900"
+                        ? freeChannel === "local"
+                          ? "border border-sky-200 bg-sky-50 text-sky-900"
+                          : freeChannel === "basic"
+                            ? "border border-teal-200 bg-teal-50 text-teal-900"
+                            : "border border-emerald-200 bg-emerald-50 text-emerald-900"
                         : "border border-amber-200 bg-amber-50 text-amber-900"
                     )}
                   >
                     {voice.tier === "free"
-                      ? freeChannel === "basic"
+                      ? freeChannel === "local"
                         ? isZh
-                          ? "免费高清 · 0积分"
-                          : "Free HD · 0 Credits"
-                        : isZh
-                        ? "免费海量 · 0积分"
-                        : "Free Massive · 0 Credits"
+                          ? "浏览器本地 · 0积分"
+                          : "Browser Local · 0 Credits"
+                        : freeChannel === "basic"
+                          ? isZh
+                            ? "免费高清 · 0积分"
+                            : "Free HD · 0 Credits"
+                          : isZh
+                            ? "免费海量 · 0积分"
+                            : "Free Massive · 0 Credits"
                       : isZh
-                      ? "收费情感 · 100免费试听"
-                      : "Expressive · 100 Trial Credits"}
+                        ? "收费情感 · 100免费试听"
+                        : "Expressive · 100 Trial Credits"}
                   </span>
                   <span className="font-mono text-[10.5px] text-[#7a8683]">
                     {voice.languageCode}

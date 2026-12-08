@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Check,
   Coins,
+  Cpu,
   Eraser,
   Gift,
   Languages,
@@ -24,6 +25,12 @@ import {
   getMaxCharsForVoice,
   isFreeProvider,
 } from "@/lib/tts/billing";
+import {
+  getKokoroStatus,
+  subscribeKokoroStatus,
+  synthesizeWithBrowserKokoro,
+  type KokoroEngineStatus,
+} from "@/lib/tts/browser-kokoro";
 import {
   detectTextLanguage,
   findStyleMatchedVoice,
@@ -256,6 +263,14 @@ export function StudioWorkspace() {
     };
   }, []);
 
+  const [kokoroStatus, setKokoroStatus] = useState<KokoroEngineStatus>(() =>
+    getKokoroStatus()
+  );
+
+  useEffect(() => {
+    return subscribeKokoroStatus(setKokoroStatus);
+  }, []);
+
   const freeBasicVoices = useMemo(
     () =>
       allVoices.filter(
@@ -271,7 +286,12 @@ export function StudioWorkspace() {
       ),
     [allVoices]
   );
-  const freeVoicesCount = freeBasicVoices.length + freeMassiveVoices.length;
+  const freeLocalVoices = useMemo(
+    () => allVoices.filter((v) => Boolean(v.browserLocal)),
+    [allVoices]
+  );
+  const freeVoicesCount =
+    freeBasicVoices.length + freeMassiveVoices.length + freeLocalVoices.length;
 
   const mimoVoices = useMemo(
     () => allVoices.filter((v) => v.provider === "mimo"),
@@ -284,6 +304,7 @@ export function StudioWorkspace() {
 
   const provider: TTSProviderName = selectedVoice.provider;
   const isPaidProvider = !isFreeProvider(provider);
+  const isBrowserLocal = Boolean(selectedVoice.browserLocal);
   const selectedFreeChannel = getVoiceFreeChannel(selectedVoice);
 
   const maxChars = getMaxCharsForVoice(
@@ -346,7 +367,9 @@ export function StudioWorkspace() {
       activeTab === "free"
         ? freeChannel === "basic"
           ? freeBasicVoices
-          : freeMassiveVoices
+          : freeChannel === "local"
+            ? freeLocalVoices
+            : freeMassiveVoices
         : activeTab === "mimo"
           ? mimoVoices
           : proVoices;
@@ -383,6 +406,7 @@ export function StudioWorkspace() {
     freeChannel,
     freeBasicVoices,
     freeMassiveVoices,
+    freeLocalVoices,
     mimoVoices,
     proVoices,
     languageFilter,
@@ -402,7 +426,9 @@ export function StudioWorkspace() {
       resolvedTab === "free"
         ? freeChannel === "basic"
           ? freeBasicVoices
-          : freeMassiveVoices
+          : freeChannel === "local"
+            ? freeLocalVoices
+            : freeMassiveVoices
         : resolvedTab === "mimo"
           ? mimoVoices
           : proVoices;
@@ -415,7 +441,11 @@ export function StudioWorkspace() {
   const handleFreeChannelChange = (nextChannel: FreeTierChannel) => {
     setFreeChannel(nextChannel);
     const nextList =
-      nextChannel === "basic" ? freeBasicVoices : freeMassiveVoices;
+      nextChannel === "basic"
+        ? freeBasicVoices
+        : nextChannel === "local"
+          ? freeLocalVoices
+          : freeMassiveVoices;
     if (nextList.length > 0 && !nextList.some((v) => v.id === selectedVoice.id)) {
       setSelectedVoice(nextList[0]);
     }
@@ -573,6 +603,41 @@ export function StudioWorkspace() {
         return;
       }
 
+      // Browser-local Kokoro-82M voices: synthesize sample locally in Web Worker (zero API calls)
+      if (voice.browserLocal) {
+        try {
+          const cachedBlobUrl = previewBlobCacheRef.current.get(voice.id);
+          if (cachedBlobUrl) {
+            await playAudioUrl(cachedBlobUrl);
+            return;
+          }
+          setPreviewLoadingVoiceId(voice.id);
+          const result = await synthesizeWithBrowserKokoro({
+            text: voice.sampleText,
+            voiceId: voice.id,
+            speed: 1.0,
+          });
+          if (previewRequestIdRef.current !== requestId) {
+            URL.revokeObjectURL(result.blobUrl);
+            return;
+          }
+          previewBlobCacheRef.current.set(voice.id, result.blobUrl);
+          await playAudioUrl(result.blobUrl);
+        } catch (err) {
+          if (previewRequestIdRef.current === requestId) {
+            setPreviewLoadingVoiceId(null);
+            setPreviewingVoiceId(null);
+            const msg = err instanceof Error ? err.message : "";
+            setPreviewError(
+              isZh
+                ? `本地 Kokoro 试听失败：${msg || "请确认浏览器支持 WASM 且网络可下载首次模型权重。"}`
+                : `Browser-local Kokoro preview failed: ${msg || "Please retry."}`
+            );
+          }
+        }
+        return;
+      }
+
       // Production Cloudflare Workers mode: ALWAYS serve through our permanent R2-cached
       // /api/voices/preview endpoint (zero repeated upstream model/CDN calls across all visitors)
       try {
@@ -700,16 +765,56 @@ export function StudioWorkspace() {
         t.studio.errors.overLimit(
           maxChars.toLocaleString(),
           !isPaidProvider
-            ? selectedFreeChannel === "massive"
+            ? selectedFreeChannel === "local"
               ? isZh
-                ? "免费海量版"
-                : "Free Massive"
-              : isZh
-                ? "免费基础版"
-                : "Free Basic"
+                ? "本地免费版 (Kokoro)"
+                : "Browser Local (Kokoro)"
+              : selectedFreeChannel === "massive"
+                ? isZh
+                  ? "免费海量版"
+                  : "Free Massive"
+                : isZh
+                  ? "免费基础版"
+                  : "Free Basic"
             : t.studio.enginePro
         )
       );
+      return;
+    }
+
+    // Browser-local Kokoro-82M synthesis (100% client-side, 0 server cost, no Turnstile needed)
+    if (isBrowserLocal) {
+      setIsGenerating(true);
+      try {
+        const result = await synthesizeWithBrowserKokoro({
+          text,
+          voiceId: selectedVoice.id,
+          speed: speakingRate,
+        });
+        const displayName =
+          isZh && selectedVoice.nameZh ? selectedVoice.nameZh : selectedVoice.name;
+        setGeneratedTrack({
+          jobId: `local-${Date.now().toString(36)}`,
+          audioUrl: result.blobUrl,
+          provider,
+          voiceId: selectedVoice.id,
+          voiceName: displayName,
+          charCount: costEstimate.charCount,
+          billableUnits: costEstimate.billableUnits,
+          creditsCharged: 0,
+          cacheHit: false,
+        });
+      } catch (err) {
+        setErrorMessage(
+          err instanceof Error
+            ? err.message
+            : isZh
+              ? "浏览器本地 Kokoro 合成失败，请检查网络连接（首次需下载约 92MB 模型权重）或切换至云端免费通道。"
+              : "Browser-local Kokoro synthesis failed. Please check your network for the first-time 92 MB model download or switch to a cloud free voice."
+        );
+      } finally {
+        setIsGenerating(false);
+      }
       return;
     }
 
@@ -829,7 +934,8 @@ export function StudioWorkspace() {
         { key: "en", label: "英文" },
         { key: "ja", label: "日语" },
         { key: "ko", label: "韩语" },
-        { key: "eu", label: "法/德/西" },
+        { key: "eu", label: "欧语" },
+        { key: "global", label: "阿/印/东南亚" },
       ]
     : [
         { key: "all", label: "All" },
@@ -837,7 +943,8 @@ export function StudioWorkspace() {
         { key: "en", label: "English" },
         { key: "ja", label: "Japanese" },
         { key: "ko", label: "Korean" },
-        { key: "eu", label: "EU" },
+        { key: "eu", label: "European" },
+        { key: "global", label: "Global+" },
       ];
 
   const genderFilterOptions: Array<{ key: GenderFilter; label: string }> = isZh
@@ -1328,14 +1435,51 @@ export function StudioWorkspace() {
               </div>
             </div>
 
-            {/* Cloudflare Turnstile (Required for all Free Tier requests) */}
-            {!isPaidProvider && (
+            {/* Cloudflare Turnstile (Required for cloud Free Tier requests; skipped for browser-local Kokoro) */}
+            {!isPaidProvider && !isBrowserLocal && (
               <div className="mt-4">
                 <TurnstileWidget
                   onVerify={(token) => setTurnstileToken(token)}
                   onExpire={() => setTurnstileToken("")}
                   resetKey={turnstileResetKey}
                 />
+              </div>
+            )}
+
+            {/* Browser-Local Kokoro-82M Engine Status & Download Progress */}
+            {isBrowserLocal && (
+              <div className="mt-4 rounded-xl border border-sky-200/90 bg-sky-50/75 px-3.5 py-2.5 text-xs text-sky-950">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-medium">
+                    <Cpu className="h-3.5 w-3.5 shrink-0 text-sky-700" />
+                    <span>
+                      {kokoroStatus.phase === "loading"
+                        ? isZh
+                          ? "正在下载浏览器本地模型 Kokoro-82M（约 92 MB，仅首次需要）..."
+                          : "Downloading browser-local Kokoro-82M model (~92 MB, one-time cache)..."
+                        : kokoroStatus.phase === "ready"
+                          ? isZh
+                            ? "Kokoro-82M 本地引擎已就绪 · 100% 浏览器离线推理，0 积分无限用"
+                            : "Kokoro-82M local engine ready · 100% on-device, 0 credits, private"
+                          : isZh
+                            ? "浏览器本地运行 Kokoro-82M（英文）· 首次合成将下载约 92 MB 权重并自动缓存"
+                            : "Runs Kokoro-82M (English) locally in your browser · First run caches ~92 MB weights"}
+                    </span>
+                  </div>
+                  {kokoroStatus.phase === "loading" && (
+                    <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-sky-800">
+                      {kokoroStatus.progress}%
+                    </span>
+                  )}
+                </div>
+                {kokoroStatus.phase === "loading" && (
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-sky-200/80">
+                    <div
+                      className="h-full rounded-full bg-sky-600 transition-all duration-300"
+                      style={{ width: `${Math.max(4, kokoroStatus.progress)}%` }}
+                    />
+                  </div>
+                )}
               </div>
             )}
 
@@ -1712,14 +1856,14 @@ export function StudioWorkspace() {
                   </TabsTrigger>
                 </TabsList>
 
-                {/* Free Sub-Channel Switcher: Free Basic vs Free Massive */}
+                {/* Free Sub-Channel Switcher: Free Basic vs Free Massive vs Browser Local */}
                 {activeTab === "free" && (
-                  <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#dfe5e2] bg-[#f1f5f3] p-1">
+                  <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[#dfe5e2] bg-[#f1f5f3] p-1">
                     <button
                       type="button"
                       onClick={() => handleFreeChannelChange("basic")}
                       className={cn(
-                        "flex flex-col items-start rounded-lg px-2.5 py-2 text-left transition-all duration-200 cursor-pointer",
+                        "flex flex-col items-start rounded-lg px-2 py-2 text-left transition-all duration-200 cursor-pointer",
                         freeChannel === "basic"
                           ? "bg-white text-[#0e1413] shadow-[0_1px_4px_rgba(14,20,19,0.08)]"
                           : "text-[#586461] hover:bg-white/60 hover:text-[#0e1413]"
@@ -1731,10 +1875,8 @@ export function StudioWorkspace() {
                           {freeBasicVoices.length}
                         </span>
                       </span>
-                      <span className="mt-0.5 font-mono text-[10px] leading-tight text-[#74807d]">
-                        {isZh
-                          ? "Chirp 3 HD / Neural2 · 500字"
-                          : "Chirp 3 HD / Neural2 · 500c"}
+                      <span className="mt-0.5 font-mono text-[9.5px] leading-tight text-[#74807d]">
+                        {isZh ? "Chirp 3 / 500字" : "Chirp 3 · 500c"}
                       </span>
                     </button>
 
@@ -1742,7 +1884,7 @@ export function StudioWorkspace() {
                       type="button"
                       onClick={() => handleFreeChannelChange("massive")}
                       className={cn(
-                        "flex flex-col items-start rounded-lg px-2.5 py-2 text-left transition-all duration-200 cursor-pointer",
+                        "flex flex-col items-start rounded-lg px-2 py-2 text-left transition-all duration-200 cursor-pointer",
                         freeChannel === "massive"
                           ? "bg-white text-[#0e1413] shadow-[0_1px_4px_rgba(14,20,19,0.08)]"
                           : "text-[#586461] hover:bg-white/60 hover:text-[#0e1413]"
@@ -1754,10 +1896,29 @@ export function StudioWorkspace() {
                           {freeMassiveVoices.length}
                         </span>
                       </span>
-                      <span className="mt-0.5 font-mono text-[10px] leading-tight text-[#74807d]">
-                        {isZh
-                          ? "WaveNet / 开源TTS · 800字"
-                          : "WaveNet / Open-Src · 800c"}
+                      <span className="mt-0.5 font-mono text-[9.5px] leading-tight text-[#74807d]">
+                        {isZh ? "WaveNet / 800字" : "WaveNet · 800c"}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleFreeChannelChange("local")}
+                      className={cn(
+                        "flex flex-col items-start rounded-lg px-2 py-2 text-left transition-all duration-200 cursor-pointer",
+                        freeChannel === "local"
+                          ? "bg-white text-[#0e1413] shadow-[0_1px_4px_rgba(14,20,19,0.08)]"
+                          : "text-[#586461] hover:bg-white/60 hover:text-[#0e1413]"
+                      )}
+                    >
+                      <span className="flex w-full items-center justify-between text-[11px] font-semibold">
+                        <span>{isZh ? "本地免费版" : "Local Free"}</span>
+                        <span className="font-mono text-[10px] tabular-nums text-sky-700">
+                          {freeLocalVoices.length}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 font-mono text-[9.5px] leading-tight text-[#74807d]">
+                        {isZh ? "Kokoro · 3000字" : "Kokoro · 3000c"}
                       </span>
                     </button>
                   </div>

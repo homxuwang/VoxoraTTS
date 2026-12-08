@@ -1,6 +1,25 @@
 export type Locale = "zh" | "en";
+export type UILocale = "zh" | "en" | "ja" | "ko" | "es" | "fr" | "de";
 
 export const LOCALE_STORAGE_KEY = "voxora_locale";
+export const UI_LOCALE_STORAGE_KEY = "voxora_ui_locale";
+
+export interface UILocaleOption {
+  code: UILocale;
+  shortLabel: string;
+  nativeLabel: string;
+  htmlLang: string;
+}
+
+export const UI_LOCALE_OPTIONS: readonly UILocaleOption[] = [
+  { code: "zh", shortLabel: "中文", nativeLabel: "简体中文", htmlLang: "zh-CN" },
+  { code: "en", shortLabel: "EN", nativeLabel: "English", htmlLang: "en" },
+  { code: "ja", shortLabel: "日本語", nativeLabel: "日本語", htmlLang: "ja" },
+  { code: "ko", shortLabel: "한국어", nativeLabel: "한국어", htmlLang: "ko" },
+  { code: "es", shortLabel: "ES", nativeLabel: "Español", htmlLang: "es" },
+  { code: "fr", shortLabel: "FR", nativeLabel: "Français", htmlLang: "fr" },
+  { code: "de", shortLabel: "DE", nativeLabel: "Deutsch", htmlLang: "de" },
+] as const;
 
 export interface Dictionary {
   previewBanner: {
@@ -10,6 +29,8 @@ export interface Dictionary {
   };
   nav: {
     studio: string;
+    voices: string;
+    models: string;
     blog: string;
     pricing: string;
     history: string;
@@ -195,6 +216,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     nav: {
       studio: "语音工作室",
+      voices: "音色库",
+      models: "模型",
       blog: "TTS 博客",
       pricing: "套餐与定价",
       history: "历史记录",
@@ -205,7 +228,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       signInGoogle: "登录",
       registerBtn: "免费注册",
       signOut: "退出",
-      switchLangTitle: "切换为 English",
+      switchLangTitle: "切换界面语言",
     },
     footer: {
       by: "作者",
@@ -220,9 +243,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     studio: {
       title: "AI 语音合成工作室",
       subtitle:
-        "免费版提供基础高清（Google Chirp 3 HD / Neural2，500 字）与海量兜底（WaveNet / 开源 TTS，800 字）；收费版提供小米 MiMo-V2.5-TTS 与 BreezeBlue v2 情感模型。",
-      freeChip: "免费：Chirp 3 HD / WaveNet / 开源 TTS（500–800 字）",
-      proChip: "收费：MiMo-V2.5-TTS / BreezeBlue v2（5,000 字）",
+        "免费版覆盖 16+ 国际语种高清合成（Chirp 3 HD / WaveNet）及浏览器本地 Kokoro-82M（0 成本 3,000 字）；收费版提供小米 MiMo-V2.5-TTS 与 BreezeBlue v2 多语种情感模型。",
+      freeChip: "免费：16+ 语种 Chirp 3 HD / WaveNet / 本地 Kokoro（最高 3,000 字）",
+      proChip: "收费：MiMo-V2.5-TTS / BreezeBlue v2 多语种情感",
       leadBannerTitle: "免费注册即领 100 限定收费积分",
       leadBannerDesc:
         "支持邮箱注册或 Google 登录，无需绑卡即可体验收费模型 MiMo-V2.5-TTS 与 BreezeBlue v2（约 500 中文或 1,000 英文字符），并提升每日免费额度至 30 次。",
@@ -237,9 +260,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       instructionsPlaceholder:
         "例如：温暖沉稳的纪录片旁白风格，语速适中；或使用 MiMo 文字捏声描述人设...",
       placeholderPro:
-        "输入或粘贴中文、英文或中英混合文案，支持风格指令与情感表达...",
+        "输入或粘贴中、英、日、韩、法、德、西等多语种文案，支持风格指令与情感表达...",
       placeholderFree:
-        "输入或粘贴中英文文案（基础版 500 字 / 海量版 800 字），通过人机验证即可免费合成...",
+        "输入或粘贴多语种文案（基础版 500 字 / 海量版 800 字 / 浏览器本地 Kokoro 3,000 字）...",
       charsLabel: "字符",
       unitsFormula: (cjk, other, units) =>
         `（${cjk} CJK×2 + ${other}×1 = ${units} 计费单位）`,
@@ -483,6 +506,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     nav: {
       studio: "Studio",
+      voices: "Voices",
+      models: "Models",
       blog: "Blog",
       pricing: "Pricing",
       history: "History",
@@ -493,7 +518,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       signInGoogle: "Sign In",
       registerBtn: "Free Register",
       signOut: "Sign out",
-      switchLangTitle: "切换为简体中文",
+      switchLangTitle: "Switch interface language",
     },
     footer: {
       by: "by",
@@ -508,9 +533,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     studio: {
       title: "AI Voice Studio",
       subtitle:
-        "Free tier offers Free Basic (Google Chirp 3 HD / Neural2, 500 chars) and Free Massive (WaveNet / Open-Source TTS, 800 chars). Paid tier offers Xiaomi MiMo-V2.5-TTS & BreezeBlue v2.",
-      freeChip: "Free: Chirp 3 HD / WaveNet / Open-Source (500–800 chars)",
-      proChip: "Paid: MiMo-V2.5-TTS / BreezeBlue v2 (5,000 chars)",
+        "Free tier covers 16+ global languages (Google Chirp 3 HD / WaveNet) plus browser-local Kokoro-82M (3,000 chars, 0 server cost). Paid tier offers Xiaomi MiMo-V2.5-TTS & BreezeBlue v2 Multilingual.",
+      freeChip: "Free: 16+ Languages Chirp 3 HD / WaveNet / Local Kokoro (up to 3,000 chars)",
+      proChip: "Paid: MiMo-V2.5-TTS / BreezeBlue v2 Multilingual",
       leadBannerTitle: "Register Free to Claim 100 Limited Paid Credits",
       leadBannerDesc:
         "Sign up with email or Google—no credit card required—to try MiMo-V2.5-TTS & BreezeBlue v2 (~1,000 Latin or ~500 CJK chars) and raise your free daily quota to 30/day.",
@@ -525,9 +550,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       instructionsPlaceholder:
         "e.g., Bright, energetic tone with natural pauses—or describe a custom persona for MiMo Voice Design...",
       placeholderPro:
-        "Write or paste your script in English, Chinese, or mixed languages...",
+        "Write or paste your script in English, Chinese, Japanese, Korean, Spanish, French, or 50+ languages...",
       placeholderFree:
-        "Write or paste text (Free Basic: 500 chars / Free Massive: 800 chars · verified free synthesis)...",
+        "Write or paste multilingual text (Basic: 500c / Massive: 800c / Browser-Local Kokoro: 3,000c)...",
       charsLabel: "chars",
       unitsFormula: (cjk, other, units) =>
         `(${cjk} CJK×2 + ${other}×1 = ${units} units)`,
@@ -769,3 +794,275 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
   },
 };
+
+type PartialDictionaryOverlay = {
+  nav?: Partial<Dictionary["nav"]>;
+  footer?: Partial<Dictionary["footer"]>;
+  studio?: Partial<Dictionary["studio"]>;
+  player?: Partial<Dictionary["player"]>;
+};
+
+const UI_LOCALE_OVERRIDES: Record<
+  Exclude<UILocale, "zh" | "en">,
+  PartialDictionaryOverlay
+> = {
+  ja: {
+    nav: {
+      studio: "音声スタジオ",
+      voices: "音声ライブラリ",
+      models: "モデル",
+      blog: "ブログ",
+      pricing: "料金プラン",
+      history: "履歴",
+      credits: "クレジット",
+      freeBadge: "無料",
+      proBadge: "有料",
+      signInGoogle: "ログイン",
+      registerBtn: "無料登録",
+      signOut: "ログアウト",
+      switchLangTitle: "表示言語を切り替え",
+    },
+    footer: {
+      studio: "音声スタジオ",
+      blog: "ブログ",
+      pricing: "料金プラン",
+      history: "履歴",
+      privacy: "プライバシー",
+      terms: "利用規約",
+    },
+    studio: {
+      title: "AI 音声合成スタジオ",
+      subtitle:
+        "無料枠で16言語以上の高音質音声（Chirp 3 HD / WaveNet）とブラウザ内 Kokoro-82M（最大3,000文字）に対応。有料枠では MiMo-V2.5-TTS と BreezeBlue v2 を利用できます。",
+      useSample: "サンプルを入力",
+      clear: "クリア",
+      speakingSpeed: "話速",
+      synthesizing: "音声を生成中...",
+      generateFree: "無料で音声を生成",
+      generatePro: (credits) => `音声を生成 (${credits} cr)`,
+      voiceLibrary: "音声ライブラリ",
+      playPreview: "試聴",
+      stopPreview: "停止",
+      emptyPlayerTitle: "生成された音声プレーヤーがここに表示されます",
+    },
+    player: {
+      generatedAudio: "生成済み音声",
+      freeLabel: "無料",
+      downloadMp3: "音声をダウンロード",
+    },
+  },
+  ko: {
+    nav: {
+      studio: "음성 스튜디오",
+      voices: "음성 라이브러리",
+      models: "모델",
+      blog: "블로그",
+      pricing: "요금제",
+      history: "기록",
+      credits: "크레딧",
+      freeBadge: "무료",
+      proBadge: "유료",
+      signInGoogle: "로그인",
+      registerBtn: "무료 가입",
+      signOut: "로그아웃",
+      switchLangTitle: "인터페이스 언어 변경",
+    },
+    footer: {
+      studio: "음성 스튜디오",
+      blog: "블로그",
+      pricing: "요금제",
+      history: "기록",
+      privacy: "개인정보처리방침",
+      terms: "이용약관",
+    },
+    studio: {
+      title: "AI 음성 합성 스튜디오",
+      subtitle:
+        "무료 티어에서 16개 이상 언어(Google Chirp 3 HD / WaveNet)와 브라우저 로컬 Kokoro-82M(최대 3,000자)을 지원하며, 유료 티어에서 MiMo-V2.5-TTS 및 BreezeBlue v2를 제공합니다.",
+      useSample: "샘플 입력",
+      clear: "지우기",
+      speakingSpeed: "말하기 속도",
+      synthesizing: "음성 합성 중...",
+      generateFree: "무료 음성 생성",
+      generatePro: (credits) => `음성 생성 (${credits} cr)`,
+      voiceLibrary: "음성 라이브러리",
+      playPreview: "미리듣기",
+      stopPreview: "정지",
+      emptyPlayerTitle: "생성된 오디오 플레이어가 여기에 표시됩니다",
+    },
+    player: {
+      generatedAudio: "생성된 오디오",
+      freeLabel: "무료",
+      downloadMp3: "오디오 다운로드",
+    },
+  },
+  es: {
+    nav: {
+      studio: "Estudio",
+      voices: "Voces",
+      models: "Modelos",
+      blog: "Blog",
+      pricing: "Precios",
+      history: "Historial",
+      credits: "créditos",
+      freeBadge: "Gratis",
+      proBadge: "Pro",
+      signInGoogle: "Iniciar sesión",
+      registerBtn: "Registro gratis",
+      signOut: "Cerrar sesión",
+      switchLangTitle: "Cambiar idioma de la interfaz",
+    },
+    footer: {
+      studio: "Estudio",
+      blog: "Blog",
+      pricing: "Precios",
+      history: "Historial",
+      privacy: "Privacidad",
+      terms: "Términos",
+    },
+    studio: {
+      title: "Estudio de Voz IA",
+      subtitle:
+        "Plan gratuito con más de 16 idiomas (Google Chirp 3 HD / WaveNet) y Kokoro-82M local en el navegador (hasta 3,000 caracteres). Plan Pro con MiMo-V2.5-TTS y BreezeBlue v2.",
+      useSample: "Usar ejemplo",
+      clear: "Limpiar",
+      speakingSpeed: "Velocidad",
+      synthesizing: "Sintetizando...",
+      generateFree: "Generar audio gratis",
+      generatePro: (credits) => `Generar (${credits} cr)`,
+      voiceLibrary: "Biblioteca de voces",
+      playPreview: "Escuchar",
+      stopPreview: "Detener",
+      emptyPlayerTitle: "Tu reproductor de audio aparecerá aquí",
+    },
+    player: {
+      generatedAudio: "Audio generado",
+      freeLabel: "Gratis",
+      downloadMp3: "Descargar audio",
+    },
+  },
+  fr: {
+    nav: {
+      studio: "Studio",
+      voices: "Voix",
+      models: "Modèles",
+      blog: "Blog",
+      pricing: "Tarifs",
+      history: "Historique",
+      credits: "crédits",
+      freeBadge: "Gratuit",
+      proBadge: "Pro",
+      signInGoogle: "Connexion",
+      registerBtn: "Inscription gratuite",
+      signOut: "Déconnexion",
+      switchLangTitle: "Changer la langue de l'interface",
+    },
+    footer: {
+      studio: "Studio",
+      blog: "Blog",
+      pricing: "Tarifs",
+      history: "Historique",
+      privacy: "Confidentialité",
+      terms: "Conditions",
+    },
+    studio: {
+      title: "Studio Vocal IA",
+      subtitle:
+        "Offre gratuite dans plus de 16 langues (Google Chirp 3 HD / WaveNet) + Kokoro-82M local dans le navigateur (3 000 caractères). Offre Pro avec MiMo-V2.5-TTS et BreezeBlue v2.",
+      useSample: "Exemple",
+      clear: "Effacer",
+      speakingSpeed: "Vitesse",
+      synthesizing: "Synthèse en cours...",
+      generateFree: "Générer gratuitement",
+      generatePro: (credits) => `Générer (${credits} cr)`,
+      voiceLibrary: "Catalogue de voix",
+      playPreview: "Écouter",
+      stopPreview: "Arrêter",
+      emptyPlayerTitle: "Votre lecteur audio apparaîtra ici",
+    },
+    player: {
+      generatedAudio: "Audio généré",
+      freeLabel: "Gratuit",
+      downloadMp3: "Télécharger l'audio",
+    },
+  },
+  de: {
+    nav: {
+      studio: "Studio",
+      voices: "Stimmen",
+      models: "Modelle",
+      blog: "Blog",
+      pricing: "Preise",
+      history: "Verlauf",
+      credits: "Credits",
+      freeBadge: "Kostenlos",
+      proBadge: "Pro",
+      signInGoogle: "Anmelden",
+      registerBtn: "Kostenlos starten",
+      signOut: "Abmelden",
+      switchLangTitle: "Sprache wechseln",
+    },
+    footer: {
+      studio: "Studio",
+      blog: "Blog",
+      pricing: "Preise",
+      history: "Verlauf",
+      privacy: "Datenschutz",
+      terms: "AGB",
+    },
+    studio: {
+      title: "KI-Sprachstudio",
+      subtitle:
+        "Kostenlos in über 16 Sprachen (Google Chirp 3 HD / WaveNet) plus lokales Kokoro-82M im Browser (bis zu 3.000 Zeichen). Pro-Tarif mit MiMo-V2.5-TTS & BreezeBlue v2.",
+      useSample: "Beispiel",
+      clear: "Leeren",
+      speakingSpeed: "Sprechtempo",
+      synthesizing: "Wird generiert...",
+      generateFree: "Kostenlos generieren",
+      generatePro: (credits) => `Generieren (${credits} cr)`,
+      voiceLibrary: "Stimmenbibliothek",
+      playPreview: "Anhören",
+      stopPreview: "Stopp",
+      emptyPlayerTitle: "Ihr generierter Audio-Player erscheint hier",
+    },
+    player: {
+      generatedAudio: "Generiertes Audio",
+      freeLabel: "Kostenlos",
+      downloadMp3: "Audio herunterladen",
+    },
+  },
+};
+
+const VALID_UI_LOCALE_SET = new Set<string>(
+  UI_LOCALE_OPTIONS.map((opt) => opt.code)
+);
+
+export function isValidUILocale(value: unknown): value is UILocale {
+  return typeof value === "string" && VALID_UI_LOCALE_SET.has(value);
+}
+
+export function detectBrowserUILocale(rawLang?: string): UILocale {
+  const lower = (rawLang || "").toLowerCase();
+  if (lower.startsWith("zh")) return "zh";
+  if (lower.startsWith("ja")) return "ja";
+  if (lower.startsWith("ko")) return "ko";
+  if (lower.startsWith("es")) return "es";
+  if (lower.startsWith("fr")) return "fr";
+  if (lower.startsWith("de")) return "de";
+  return "en";
+}
+
+export function getDictionary(uiLocale: UILocale): Dictionary {
+  if (uiLocale === "zh") return DICTIONARIES.zh;
+  if (uiLocale === "en") return DICTIONARIES.en;
+  const base = DICTIONARIES.en;
+  const over = UI_LOCALE_OVERRIDES[uiLocale];
+  return {
+    ...base,
+    nav: { ...base.nav, ...over.nav },
+    footer: { ...base.footer, ...over.footer },
+    studio: { ...base.studio, ...over.studio },
+    player: { ...base.player, ...over.player },
+  };
+}
+

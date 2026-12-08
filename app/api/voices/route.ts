@@ -21,6 +21,23 @@ function inferLanguageGroup(code: string): VoiceLanguageGroup {
   if (lower.startsWith("ja")) return "ja";
   if (lower.startsWith("ko")) return "ko";
   if (lower.startsWith("en")) return "en";
+  if (
+    lower.startsWith("ar") ||
+    lower.startsWith("hi") ||
+    lower.startsWith("id") ||
+    lower.startsWith("vi") ||
+    lower.startsWith("th") ||
+    lower.startsWith("ms") ||
+    lower.startsWith("bn") ||
+    lower.startsWith("ta") ||
+    lower.startsWith("te") ||
+    lower.startsWith("ur") ||
+    lower.startsWith("tl") ||
+    lower.startsWith("he") ||
+    lower.startsWith("fa")
+  ) {
+    return "global";
+  }
   return "eu";
 }
 
@@ -43,6 +60,17 @@ function formatLanguageLabels(code: string): { en: string; zh: string } {
   if (lower.startsWith("fr")) return { en: "French", zh: "法语" };
   if (lower.startsWith("de")) return { en: "German", zh: "德语" };
   if (lower.startsWith("es")) return { en: "Spanish", zh: "西班牙语" };
+  if (lower.startsWith("pt")) return { en: "Portuguese", zh: "葡萄牙语" };
+  if (lower.startsWith("it")) return { en: "Italian", zh: "意大利语" };
+  if (lower.startsWith("ru")) return { en: "Russian", zh: "俄语" };
+  if (lower.startsWith("tr")) return { en: "Turkish", zh: "土耳其语" };
+  if (lower.startsWith("nl")) return { en: "Dutch", zh: "荷兰语" };
+  if (lower.startsWith("pl")) return { en: "Polish", zh: "波兰语" };
+  if (lower.startsWith("ar")) return { en: "Arabic", zh: "阿拉伯语" };
+  if (lower.startsWith("hi")) return { en: "Hindi", zh: "印地语" };
+  if (lower.startsWith("id")) return { en: "Indonesian", zh: "印尼语" };
+  if (lower.startsWith("vi")) return { en: "Vietnamese", zh: "越南语" };
+  if (lower.startsWith("th")) return { en: "Thai", zh: "泰语" };
   return { en: code, zh: code };
 }
 
@@ -135,7 +163,29 @@ async function fetchLiveBreezeVoices(): Promise<VoiceOption[]> {
               ? "こんにちは。表現力豊かな音声合成のサンプルです。"
               : langGroup === "ko"
                 ? "안녕하세요. 자연스럽고 생생한 감정 음성 합성 샘플입니다."
-                : "Hello! This is a live expressive voice from the BreezeBlue v2 catalog.",
+                : langCode.toLowerCase().startsWith("fr")
+                  ? "Bonjour ! Voici un aperçu vocal expressif généré avec BreezeBlue v2."
+                  : langCode.toLowerCase().startsWith("de")
+                    ? "Hallo! Dies ist eine ausdrucksstarke Sprachprobe von BreezeBlue v2."
+                    : langCode.toLowerCase().startsWith("es")
+                      ? "¡Hola! Esta es una muestra de voz expresiva generada con BreezeBlue v2."
+                      : langCode.toLowerCase().startsWith("pt")
+                        ? "Olá! Esta é uma amostra de voz expressiva gerada com BreezeBlue v2."
+                        : langCode.toLowerCase().startsWith("it")
+                          ? "Ciao! Questo è un esempio vocale espressivo generato con BreezeBlue v2."
+                          : langCode.toLowerCase().startsWith("ru")
+                            ? "Здравствуйте! Это выразительный голосовой образец от BreezeBlue v2."
+                            : langCode.toLowerCase().startsWith("ar")
+                              ? "مرحباً! هذه عينة صوتية معبرة وطبيعية من BreezeBlue v2."
+                              : langCode.toLowerCase().startsWith("hi")
+                                ? "नमस्ते! यह BreezeBlue v2 का एक स्वाभाविक और भावपूर्ण वॉइस सैंपल है।"
+                                : langCode.toLowerCase().startsWith("id")
+                                  ? "Halo! Ini adalah contoh suara ekspresif dari BreezeBlue v2."
+                                  : langCode.toLowerCase().startsWith("vi")
+                                    ? "Xin chào! Đây là mẫu giọng nói biểu cảm từ BreezeBlue v2."
+                                    : langCode.toLowerCase().startsWith("tr")
+                                      ? "Merhaba! Bu, BreezeBlue v2 tarafından oluşturulan doğal bir ses örneğidir."
+                                      : "Hello! This is a live expressive voice from the BreezeBlue v2 catalog.",
         previewUrl: v.previewUrl ?? undefined,
         supportsInstructions: true,
         supportsAudioTags: true,
@@ -161,7 +211,7 @@ export async function GET() {
   // 2. When live BreezeBlue voices are available, replace placeholder `voc_breeze_*` entries with
   //    real BreezeBlue catalog voices (whose IDs, genders, languages, and previewUrls match 100%).
   const baseCatalog = VOICE_CATALOG.filter((v) => {
-    if (v.provider === "opensource" && !hasOpenSourceNodes) {
+    if (v.provider === "opensource" && !v.browserLocal && !hasOpenSourceNodes) {
       return false;
     }
     if (v.provider === "breeze" && dynamicBreeze.length > 0) {

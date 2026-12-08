@@ -6,13 +6,19 @@ export interface DetectedLanguage {
   group: VoiceLanguageGroup;
   labelZh: string;
   labelEn: string;
+  /** Optional ISO-639-1 prefix (e.g. "ar", "hi", "ru", "vi") for exact voice matching */
+  localePrefix?: string;
 }
 
 const HAN_REGEX = /\p{Script=Han}/gu;
 const KANA_REGEX = /[\p{Script=Hiragana}\p{Script=Katakana}]/gu;
 const HANGUL_REGEX = /\p{Script=Hangul}/gu;
+const ARABIC_REGEX = /\p{Script=Arabic}/gu;
+const DEVANAGARI_REGEX = /\p{Script=Devanagari}/gu;
+const CYRILLIC_REGEX = /\p{Script=Cyrillic}/gu;
 const LATIN_REGEX = /[A-Za-z]/g;
-const EU_DIACRITIC_REGEX = /[àâçéèêëîïôûùüÿñáíóúäöß¿¡]/gi;
+const VIETNAMESE_REGEX = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/gi;
+const EU_DIACRITIC_REGEX = /[àâçéèêëîïôûùüÿñáíóúäöß¿¡ãõçğış]/gi;
 
 /**
  * Lightweight, zero-dependency Unicode script detector for TTS text.
@@ -32,32 +38,58 @@ export function detectTextLanguage(text: string): DetectedLanguage | null {
   const hangul = cleaned.match(HANGUL_REGEX)?.length ?? 0;
   const kana = cleaned.match(KANA_REGEX)?.length ?? 0;
   const han = cleaned.match(HAN_REGEX)?.length ?? 0;
+  const arabic = cleaned.match(ARABIC_REGEX)?.length ?? 0;
+  const devanagari = cleaned.match(DEVANAGARI_REGEX)?.length ?? 0;
+  const cyrillic = cleaned.match(CYRILLIC_REGEX)?.length ?? 0;
   const latin = cleaned.match(LATIN_REGEX)?.length ?? 0;
+  const vietnamese = cleaned.match(VIETNAMESE_REGEX)?.length ?? 0;
   const euDiacritics = cleaned.match(EU_DIACRITIC_REGEX)?.length ?? 0;
 
-  const totalLetters = hangul + kana + han + latin;
+  const totalLetters =
+    hangul + kana + han + arabic + devanagari + cyrillic + latin;
   if (totalLetters < 4) return null;
 
-  // 1. Korean (Hangul)
+  // 1. Arabic
+  if (arabic >= 3 && arabic / totalLetters >= 0.25) {
+    return { group: "global", labelZh: "阿拉伯语", labelEn: "Arabic", localePrefix: "ar" };
+  }
+
+  // 2. Hindi (Devanagari)
+  if (devanagari >= 3 && devanagari / totalLetters >= 0.25) {
+    return { group: "global", labelZh: "印地语", labelEn: "Hindi", localePrefix: "hi" };
+  }
+
+  // 3. Russian (Cyrillic)
+  if (cyrillic >= 3 && cyrillic / totalLetters >= 0.25) {
+    return { group: "eu", labelZh: "俄语", labelEn: "Russian", localePrefix: "ru" };
+  }
+
+  // 4. Korean (Hangul)
   if (hangul >= 2 && hangul / totalLetters >= 0.2) {
-    return { group: "ko", labelZh: "韩语", labelEn: "Korean" };
+    return { group: "ko", labelZh: "韩语", labelEn: "Korean", localePrefix: "ko" };
   }
 
-  // 2. Japanese (Kana + Kanji)
+  // 5. Japanese (Kana + Kanji)
   if (kana >= 2 && (kana + han) / totalLetters >= 0.25) {
-    return { group: "ja", labelZh: "日语", labelEn: "Japanese" };
+    return { group: "ja", labelZh: "日语", labelEn: "Japanese", localePrefix: "ja" };
   }
 
-  // 3. Chinese (Mandarin / Cantonese / Taiwan — favors Chinese on mixed ZH+EN tech scripts)
+  // 6. Chinese (Mandarin / Cantonese / Taiwan — favors Chinese on mixed ZH+EN tech scripts)
   if (han >= 2 && (han / totalLetters >= 0.18 || han >= 6)) {
     return { group: "zh", labelZh: "中文", labelEn: "Chinese" };
   }
 
-  // 4. Pure Latin script (English / EU) — only suggest English if no European diacritics
-  // and total Latin text is substantial enough to be a phrase/sentence.
+  // 7. Pure Latin script (Vietnamese / EU / English)
   if (latin >= 6 && han === 0 && kana === 0 && hangul === 0) {
+    if (vietnamese >= 3 && /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỵỷỹ]/i.test(cleaned)) {
+      return { group: "global", labelZh: "越南语", labelEn: "Vietnamese", localePrefix: "vi" };
+    }
     if (euDiacritics >= 1) {
-      return { group: "eu", labelZh: "欧洲语种（法/德/西）", labelEn: "European (FR/DE/ES)" };
+      return {
+        group: "eu",
+        labelZh: "欧洲语种（法/德/西/葡/意/土）",
+        labelEn: "European (FR/DE/ES/PT/IT/TR)",
+      };
     }
     return { group: "en", labelZh: "英语", labelEn: "English" };
   }
@@ -71,9 +103,10 @@ export function detectTextLanguage(text: string): DetectedLanguage | null {
  * - Returns null if the current voice already matches the detected language (or both are Latin-script EU/EN).
  * - Prioritizes:
  *   1. Exact same Chirp 3: HD persona name (e.g. `en-US-Chirp3-HD-Aoede` -> `cmn-CN-Chirp3-HD-Aoede`)
- *   2. Same free channel (`basic` vs `massive`) & provider (`google` / `opensource`)
- *   3. Same engine (`Google Chirp 3: HD`, `Google Neural2`, `Google Wavenet`, `Open-Source TTS`)
- *   4. Same gender + overlapping style tags
+ *   2. Exact locale prefix when detected (e.g. `ar`, `hi`, `ru`, `vi`)
+ *   3. Same free channel (`basic` vs `massive` vs `local`) & provider (`google` / `opensource`)
+ *   4. Same engine (`Google Chirp 3: HD`, `Google Neural2`, `Google Wavenet`, `Open-Source TTS`)
+ *   5. Same gender + overlapping style tags
  */
 export function findStyleMatchedVoice(
   currentVoice: VoiceOption,
@@ -85,13 +118,20 @@ export function findStyleMatchedVoice(
     return null;
   }
 
-  // Already matching language group
-  if (currentVoice.languageGroup === detected.group) {
+  // Already matching language group (and locale prefix if specified)
+  if (
+    currentVoice.languageGroup === detected.group &&
+    (!detected.localePrefix ||
+      currentVoice.languageCode.toLowerCase().startsWith(detected.localePrefix))
+  ) {
     return null;
   }
 
-  // Don't nag if user intentionally picked French/German/Spanish and typed plain ASCII words
-  if (currentVoice.languageGroup === "eu" && detected.group === "en") {
+  // Don't nag if user intentionally picked a Latin-script EU/global voice (e.g. French/Indonesian) and typed plain ASCII words
+  if (
+    (currentVoice.languageGroup === "eu" || currentVoice.languageGroup === "global") &&
+    detected.group === "en"
+  ) {
     return null;
   }
 
@@ -115,7 +155,15 @@ export function findStyleMatchedVoice(
   for (const candidate of freeCandidates) {
     let score = 0;
 
-    // 1. Exact Chirp 3 HD persona match (highest priority — same voice identity across languages!)
+    // 0. Exact locale prefix match (e.g., Arabic -> ar-XA, Hindi -> hi-IN, Russian -> ru-RU)
+    if (
+      detected.localePrefix &&
+      candidate.languageCode.toLowerCase().startsWith(detected.localePrefix)
+    ) {
+      score += 50;
+    }
+
+    // 1. Exact Chirp 3 HD persona match (highest style priority — same voice identity across languages!)
     if (currentPersona) {
       const candPersona = candidate.id
         .match(/-Chirp3-HD-([A-Za-z]+)$/)?.[1]

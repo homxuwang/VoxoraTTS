@@ -10,10 +10,15 @@ import React, {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  DICTIONARIES,
+  detectBrowserUILocale,
+  getDictionary,
+  isValidUILocale,
   LOCALE_STORAGE_KEY,
+  UI_LOCALE_OPTIONS,
+  UI_LOCALE_STORAGE_KEY,
   type Dictionary,
   type Locale,
+  type UILocale,
 } from "@/lib/i18n";
 import {
   isEnglishPathname,
@@ -21,10 +26,21 @@ import {
   localizePath,
 } from "@/lib/seo";
 
+const BOT_UA_REGEX =
+  /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|twitterbot|linkedinbot|googleother|yandex|baiduspider|duckduckbot/i;
+
+function getHtmlLang(code: UILocale): string {
+  return (
+    UI_LOCALE_OPTIONS.find((opt) => opt.code === code)?.htmlLang ?? "en"
+  );
+}
+
 interface LanguageContextValue {
   locale: Locale;
+  uiLocale: UILocale;
   t: Dictionary;
   setLocale: (next: Locale) => void;
+  setUILocale: (next: UILocale) => void;
   toggleLocale: () => void;
   hrefFor: (path: string) => string;
 }
@@ -41,60 +57,120 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   // Private routes (/history, /admin) fall back to persisted client preference;
   // public SEO routes bind strictly to URL locale for SSR/crawler parity.
   const [privateLocale, setPrivateLocale] = useState<Locale>("zh");
+  // UI display locale can be one of 7 languages (zh/en/ja/ko/es/fr/de);
+  // initialized strictly from routeLocale so SSR HTML and initial hydration match 100%.
+  const [uiLocaleState, setUiLocaleState] = useState<UILocale>(routeLocale);
 
   const locale: Locale = isPublicLocalized ? routeLocale : privateLocale;
+  const uiLocale: UILocale =
+    locale === "zh"
+      ? "zh"
+      : uiLocaleState === "zh"
+        ? "en"
+        : uiLocaleState;
 
   useEffect(() => {
     try {
+      const savedUI = window.localStorage.getItem(UI_LOCALE_STORAGE_KEY);
+      const savedRoute = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+      const isBot = BOT_UA_REGEX.test(navigator.userAgent || "");
+
       if (isPublicLocalized) {
-        document.documentElement.lang = routeLocale === "zh" ? "zh-CN" : "en";
-        window.localStorage.setItem(LOCALE_STORAGE_KEY, routeLocale);
+        if (routeLocale === "en") {
+          const resolvedUI: UILocale =
+            isValidUILocale(savedUI) && savedUI !== "zh"
+              ? savedUI
+              : detectBrowserUILocale(navigator.language) === "zh"
+                ? "en"
+                : detectBrowserUILocale(navigator.language);
+          setUiLocaleState(resolvedUI);
+          document.documentElement.lang = getHtmlLang(resolvedUI);
+          return;
+        }
+
+        // On Chinese root routes (/): if first-time non-Chinese human visitor has no saved preference,
+        // automatically route to /en with their native UI language.
+        if (!savedUI && !savedRoute && !isBot) {
+          const detected = detectBrowserUILocale(navigator.language);
+          if (detected !== "zh") {
+            window.localStorage.setItem(UI_LOCALE_STORAGE_KEY, detected);
+            window.localStorage.setItem(LOCALE_STORAGE_KEY, "en");
+            setUiLocaleState(detected);
+            document.documentElement.lang = getHtmlLang(detected);
+            const search = window.location.search || "";
+            router.replace(localizePath(`${pathname}${search}`, "en"));
+            return;
+          }
+        }
+
+        setUiLocaleState("zh");
+        document.documentElement.lang = "zh-CN";
         return;
       }
 
-      const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-      if (saved === "zh" || saved === "en") {
-        setPrivateLocale(saved);
-        document.documentElement.lang = saved === "zh" ? "zh-CN" : "en";
+      // Private routes (/history, /admin)
+      if (isValidUILocale(savedUI)) {
+        const nextRoute: Locale = savedUI === "zh" ? "zh" : "en";
+        setPrivateLocale(nextRoute);
+        setUiLocaleState(savedUI);
+        document.documentElement.lang = getHtmlLang(savedUI);
         return;
       }
 
-      const browserLang = navigator.language?.toLowerCase() ?? "";
-      const detected: Locale = browserLang.startsWith("zh") ? "zh" : "en";
-      setPrivateLocale(detected);
-      document.documentElement.lang = detected === "zh" ? "zh-CN" : "en";
+      if (savedRoute === "zh" || savedRoute === "en") {
+        setPrivateLocale(savedRoute);
+        setUiLocaleState(savedRoute);
+        document.documentElement.lang = getHtmlLang(savedRoute);
+        return;
+      }
+
+      const detected = detectBrowserUILocale(navigator.language);
+      setPrivateLocale(detected === "zh" ? "zh" : "en");
+      setUiLocaleState(detected);
+      document.documentElement.lang = getHtmlLang(detected);
     } catch {
       // Ignore storage errors in restricted browser contexts
     }
-  }, [isPublicLocalized, routeLocale]);
+  }, [isPublicLocalized, pathname, routeLocale, router]);
 
-  const setLocale = useCallback(
-    (next: Locale) => {
+  const setUILocale = useCallback(
+    (next: UILocale) => {
+      const targetRouteLocale: Locale = next === "zh" ? "zh" : "en";
       try {
-        window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
-        document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
+        window.localStorage.setItem(UI_LOCALE_STORAGE_KEY, next);
+        window.localStorage.setItem(LOCALE_STORAGE_KEY, targetRouteLocale);
+        document.documentElement.lang = getHtmlLang(next);
       } catch {
         // Ignore storage errors
       }
 
+      setUiLocaleState(next);
+
       if (isPublicLocalized) {
         const search =
           typeof window !== "undefined" ? window.location.search : "";
-        const target = localizePath(`${pathname}${search}`, next);
+        const target = localizePath(`${pathname}${search}`, targetRouteLocale);
         if (target !== `${pathname}${search}`) {
           router.push(target);
         }
         return;
       }
 
-      setPrivateLocale(next);
+      setPrivateLocale(targetRouteLocale);
     },
     [isPublicLocalized, pathname, router]
   );
 
+  const setLocale = useCallback(
+    (next: Locale) => {
+      setUILocale(next);
+    },
+    [setUILocale]
+  );
+
   const toggleLocale = useCallback(() => {
-    setLocale(locale === "zh" ? "en" : "zh");
-  }, [locale, setLocale]);
+    setUILocale(locale === "zh" ? "en" : "zh");
+  }, [locale, setUILocale]);
 
   const hrefFor = useCallback(
     (path: string) => localizePath(path, locale),
@@ -104,12 +180,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<LanguageContextValue>(
     () => ({
       locale,
-      t: DICTIONARIES[locale],
+      uiLocale,
+      t: getDictionary(uiLocale),
       setLocale,
+      setUILocale,
       toggleLocale,
       hrefFor,
     }),
-    [locale, setLocale, toggleLocale, hrefFor]
+    [locale, uiLocale, setLocale, setUILocale, toggleLocale, hrefFor]
   );
 
   return (

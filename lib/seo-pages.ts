@@ -689,7 +689,7 @@ export const MODEL_LANDING_PAGES: ModelPageConfig[] = [
     pricingTier: "free",
     maxChars: 800,
     studioTab: "free",
-    defaultStudioVoiceId: "cmn-CN-Wavenet-A",
+    defaultStudioVoiceId: "af_heart",
     specs: [
       { label: { zh: "使用费用", en: "Cost" }, value: { zh: "0 积分（免费海量版）", en: "0 Credits (Free Massive)" } },
       { label: { zh: "单次字数上限", en: "Max Length" }, value: { zh: "800 字符 / 次", en: "800 chars / request" } },

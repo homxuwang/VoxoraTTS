@@ -12,6 +12,7 @@ const CJK_CHAR_REGEX =
 
 export const FREE_TIER_MAX_CHARS = 500;
 export const FREE_MASSIVE_MAX_CHARS = 800;
+export const BROWSER_LOCAL_MAX_CHARS = 3000;
 export const BREEZE_MAX_CHARS = 1000;
 export const PRO_TIER_MAX_CHARS = 5000;
 
@@ -23,14 +24,18 @@ export function isFreeProvider(provider: TTSProviderName): boolean {
  * Resolves the per-request character ceiling based on provider & free sub-channel:
  * - Free Basic (Chirp 3: HD / Neural2): 500 chars
  * - Free Massive (WaveNet / Standard / Open-Source TTS): 800 chars
+ * - Free Browser Local (Kokoro-82M ONNX): 3,000 chars
  * - Paid BreezeBlue v2 (HTTP TTS): 1,000 chars (official API default ceiling)
  * - Paid MiMo-V2.5-TTS: 5,000 chars
  */
 export function getMaxCharsForVoice(
   provider: TTSProviderName,
   voiceId?: string,
-  freeChannel?: "basic" | "massive"
+  freeChannel?: "basic" | "massive" | "local"
 ): number {
+  if (freeChannel === "local") {
+    return BROWSER_LOCAL_MAX_CHARS;
+  }
   if (provider === "breeze") {
     return BREEZE_MAX_CHARS;
   }

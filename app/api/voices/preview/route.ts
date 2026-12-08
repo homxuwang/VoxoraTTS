@@ -103,7 +103,29 @@ async function resolvePreviewTarget(
           ? "こんにちは。表現力豊かな音声合成のサンプルです。"
           : lower.startsWith("ko")
             ? "안녕하세요. 자연스럽고 생생한 감정 음성 합성 샘플입니다."
-            : "Hello! This is a live expressive voice sample from BreezeBlue v2.";
+            : lower.startsWith("fr")
+              ? "Bonjour ! Voici un aperçu vocal expressif généré avec BreezeBlue v2."
+              : lower.startsWith("de")
+                ? "Hallo! Dies ist eine ausdrucksstarke Sprachprobe von BreezeBlue v2."
+                : lower.startsWith("es")
+                  ? "¡Hola! Esta es una muestra de voz expresiva generada con BreezeBlue v2."
+                  : lower.startsWith("pt")
+                    ? "Olá! Esta é uma amostra de voz expressiva gerada com BreezeBlue v2."
+                    : lower.startsWith("it")
+                      ? "Ciao! Questo è un esempio vocale espressivo generato con BreezeBlue v2."
+                      : lower.startsWith("ru")
+                        ? "Здравствуйте! Это выразительный голосовой образец от BreezeBlue v2."
+                        : lower.startsWith("ar")
+                          ? "مرحباً! هذه عينة صوتية معبرة وطبيعية من BreezeBlue v2."
+                          : lower.startsWith("hi")
+                            ? "नमस्ते! यह BreezeBlue v2 का एक स्वाभाविक और भावपूर्ण वॉइस सैंपल है।"
+                            : lower.startsWith("id")
+                              ? "Halo! Ini adalah contoh suara ekspresif dari BreezeBlue v2."
+                              : lower.startsWith("vi")
+                                ? "Xin chào! Đây là mẫu giọng nói biểu cảm từ BreezeBlue v2."
+                                : lower.startsWith("tr")
+                                  ? "Merhaba! Bu, BreezeBlue v2 tarafından oluşturulan doğal bir ses örneğidir."
+                                  : "Hello! This is a live expressive voice sample from BreezeBlue v2.";
 
       return {
         id: liveVoice.voiceId,

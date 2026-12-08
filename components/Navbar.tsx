@@ -2,12 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Coins, History, LogOut, Shield, Sparkles } from "lucide-react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import {
+  Check,
+  ChevronDown,
+  Coins,
+  Globe,
+  History,
+  LogOut,
+  Shield,
+  Sparkles,
+} from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import { useLanguage } from "./LanguageProvider";
 import { VoxoraLogoMark } from "./VoxoraLogo";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
+import { UI_LOCALE_OPTIONS } from "@/lib/i18n";
 import { stripLocalePrefix } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -15,19 +26,23 @@ export function Navbar() {
   const pathname = usePathname() || "/";
   const basePathname = stripLocalePrefix(pathname);
   const { user, profile, isAdmin, loading, openAuthModal, signOut } = useAuth();
-  const { locale, t, toggleLocale, hrefFor } = useLanguage();
+  const { locale, uiLocale, t, setUILocale, hrefFor } = useLanguage();
+
+  const currentLangOption =
+    UI_LOCALE_OPTIONS.find((opt) => opt.code === uiLocale) ??
+    UI_LOCALE_OPTIONS[0];
 
   const navLinks = [
     { baseHref: "/", href: hrefFor("/"), label: t.nav.studio },
     {
       baseHref: "/voices",
       href: hrefFor("/voices"),
-      label: locale === "zh" ? "音色库" : "Voices",
+      label: t.nav.voices,
     },
     {
       baseHref: "/models",
       href: hrefFor("/models"),
-      label: locale === "zh" ? "模型" : "Models",
+      label: t.nav.models,
     },
     { baseHref: "/blog", href: hrefFor("/blog"), label: t.nav.blog },
     { baseHref: "/pricing", href: hrefFor("/pricing"), label: t.nav.pricing },
@@ -99,36 +114,50 @@ export function Navbar() {
 
         {/* Right Telemetry & Account Controls */}
         <div className="flex items-center gap-2">
-          {/* Precision Segmented Language Switcher (中 / EN) */}
-          <button
-            id="lang-toggle-btn"
-            type="button"
-            onClick={toggleLocale}
-            title={t.nav.switchLangTitle}
-            aria-label={t.nav.switchLangTitle}
-            className="inline-flex h-8 items-center rounded-lg border border-[#dfe3de] bg-[#eef1ee] p-0.5 text-[11px] font-medium shadow-[inset_0_1px_2px_rgba(14,20,19,0.04)] transition-colors hover:border-[#cfd5cf] cursor-pointer"
-          >
-            <span
-              className={cn(
-                "rounded-md px-2 py-0.5 transition-all duration-200",
-                locale === "zh"
-                  ? "bg-white font-semibold text-[#0e1413] shadow-2xs"
-                  : "text-[#6e7a77]"
-              )}
-            >
-              中
-            </span>
-            <span
-              className={cn(
-                "rounded-md px-2 py-0.5 font-mono transition-all duration-200",
-                locale === "en"
-                  ? "bg-white font-semibold text-[#0e1413] shadow-2xs"
-                  : "text-[#6e7a77]"
-              )}
-            >
-              EN
-            </span>
-          </button>
+          {/* 7-Language International Switcher */}
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button
+                id="lang-toggle-btn"
+                type="button"
+                title={t.nav.switchLangTitle}
+                aria-label={t.nav.switchLangTitle}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dfe3de] bg-white px-2.5 text-[11.5px] font-medium text-[#1b2422] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(14,20,19,0.03)] transition-colors hover:border-[#c6cdc7] hover:bg-[#f9faf9] cursor-pointer"
+              >
+                <Globe className="h-3.5 w-3.5 text-teal-700" />
+                <span>{currentLangOption.shortLabel}</span>
+                <ChevronDown className="h-3 w-3 text-[#7a8683]" />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                align="end"
+                sideOffset={6}
+                className="z-50 min-w-[144px] rounded-xl border border-[#dfe3de] bg-white p-1 shadow-[0_12px_32px_-8px_rgba(14,20,19,0.16)]"
+              >
+                {UI_LOCALE_OPTIONS.map((opt) => {
+                  const selected = opt.code === uiLocale;
+                  return (
+                    <DropdownMenu.Item
+                      key={opt.code}
+                      onSelect={() => setUILocale(opt.code)}
+                      className={cn(
+                        "flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs outline-none transition-colors cursor-pointer",
+                        selected
+                          ? "bg-[#edf2ef] font-semibold text-[#0e1413]"
+                          : "text-[#424e4b] hover:bg-[#f4f6f4] hover:text-[#0e1413]"
+                      )}
+                    >
+                      <span>{opt.nativeLabel}</span>
+                      {selected && (
+                        <Check className="h-3.5 w-3.5 text-teal-700" />
+                      )}
+                    </DropdownMenu.Item>
+                  );
+                })}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
 
           {loading ? (
             <div className="h-8 w-28 animate-pulse rounded-lg bg-[#e5e8e4]" />

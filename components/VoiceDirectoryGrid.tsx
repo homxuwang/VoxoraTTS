@@ -1,26 +1,40 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Loader2, Play, Search, Square } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { localizePath } from "@/lib/seo";
+import {
+  getModelLandingPage,
+  getVoiceLanguagePage,
+  getVoicesForLanguagePage,
+  getVoicesForModelPage,
+} from "@/lib/seo-pages";
 import type { VoiceOption } from "@/lib/tts/types";
 import { getVoiceFreeChannel } from "@/lib/tts/voices";
 import { cn } from "@/lib/utils";
+
+export type VoiceDirectoryLiveScope =
+  | { type: "all" }
+  | { type: "language"; slug: string }
+  | { type: "model"; slug: string };
 
 export function VoiceDirectoryGrid({
   voices,
   locale,
   searchable = false,
+  liveScope,
 }: {
   voices: VoiceOption[];
   locale: Locale;
   searchable?: boolean;
+  liveScope?: VoiceDirectoryLiveScope;
 }) {
   const isZh = locale === "zh";
   const isStaticPreview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true";
 
+  const [displayVoices, setDisplayVoices] = useState<VoiceOption[]>(voices);
   const [query, setQuery] = useState("");
   const [tierFilter, setTierFilter] = useState<"all" | "free" | "pro">("all");
   const [playingId, setPlayingId] = useState<string | null>(null);
@@ -28,9 +42,48 @@ export function VoiceDirectoryGrid({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const blobCacheRef = useRef<Map<string, string>>(new Map());
 
+  useEffect(() => {
+    setDisplayVoices(voices);
+  }, [voices]);
+
+  const liveScopeType = liveScope?.type;
+  const liveScopeSlug =
+    liveScope && "slug" in liveScope ? liveScope.slug : undefined;
+
+  useEffect(() => {
+    if (isStaticPreview || !liveScopeType) return;
+    let active = true;
+    fetch("/api/voices")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { voices?: VoiceOption[] } | null) => {
+        if (!active || !Array.isArray(data?.voices) || data.voices.length === 0) {
+          return;
+        }
+        const liveVoices = data.voices;
+        if (liveScopeType === "all") {
+          setDisplayVoices(liveVoices);
+        } else if (liveScopeType === "language" && liveScopeSlug) {
+          const langPage = getVoiceLanguagePage(liveScopeSlug);
+          if (langPage) {
+            setDisplayVoices(getVoicesForLanguagePage(langPage, liveVoices));
+          }
+        } else if (liveScopeType === "model" && liveScopeSlug) {
+          const modelPage = getModelLandingPage(liveScopeSlug);
+          if (modelPage) {
+            setDisplayVoices(getVoicesForModelPage(modelPage, liveVoices));
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [isStaticPreview, liveScopeType, liveScopeSlug]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return voices.filter((voice) => {
+    return displayVoices.filter((voice) => {
       if (tierFilter !== "all" && voice.tier !== tierFilter) return false;
       if (!q) return true;
       const haystack = [
@@ -50,7 +103,7 @@ export function VoiceDirectoryGrid({
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [voices, query, tierFilter]);
+  }, [displayVoices, query, tierFilter]);
 
   const stopPreview = () => {
     if (audioRef.current) {
@@ -109,16 +162,20 @@ export function VoiceDirectoryGrid({
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                { id: "all", zh: `全部 (${voices.length})`, en: `All (${voices.length})` },
+                {
+                  id: "all",
+                  zh: `全部 (${displayVoices.length})`,
+                  en: `All (${displayVoices.length})`,
+                },
                 {
                   id: "free",
-                  zh: `免费 0 积分 (${voices.filter((v) => v.tier === "free").length})`,
-                  en: `Free 0-Credit (${voices.filter((v) => v.tier === "free").length})`,
+                  zh: `免费 0 积分 (${displayVoices.filter((v) => v.tier === "free").length})`,
+                  en: `Free 0-Credit (${displayVoices.filter((v) => v.tier === "free").length})`,
                 },
                 {
                   id: "pro",
-                  zh: `情感收费模型 (${voices.filter((v) => v.tier === "pro").length})`,
-                  en: `Expressive Paid (${voices.filter((v) => v.tier === "pro").length})`,
+                  zh: `情感收费模型 (${displayVoices.filter((v) => v.tier === "pro").length})`,
+                  en: `Expressive Paid (${displayVoices.filter((v) => v.tier === "pro").length})`,
                 },
               ] as const
             ).map((tab) => (

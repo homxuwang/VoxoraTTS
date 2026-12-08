@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 import type { VoiceOption } from "@/lib/tts/types";
-import { VOICE_CATALOG } from "@/lib/tts/voices";
+import { PUBLIC_STATIC_VOICES } from "@/lib/tts/voices";
 
 export interface BilingualText {
   zh: string;
@@ -604,12 +604,12 @@ export const MODEL_LANDING_PAGES: ModelPageConfig[] = [
       en: "BreezeBlue v2 is built for expressive storytelling and character acting. VoxoraTTS includes 16 studio characters (English, Chinese, Japanese, Korean) supporting inline Audio Tags—English parentheses like (laughs), (whispers), (sighs), (pause) and Chinese brackets like [笑], [轻笑], [叹气]—plus natural-language style instructions.",
     },
     pricingTier: "paid",
-    maxChars: 5000,
+    maxChars: 1000,
     studioTab: "breeze",
     defaultStudioVoiceId: "voc_xeh3w54cqvnp",
     specs: [
       { label: { zh: "免费试用", en: "Free Trial" }, value: { zh: "注册即赠 100 积分", en: "100 Free Signup Credits" } },
-      { label: { zh: "单次字数上限", en: "Max Length" }, value: { zh: "5,000 字符 / 次", en: "5,000 chars / request" } },
+      { label: { zh: "单次字数上限", en: "Max Length" }, value: { zh: "1,000 字符 / 次", en: "1,000 chars / request" } },
       { label: { zh: "角色数量", en: "Characters" }, value: { zh: "16 个中/英/日/韩表现力角色", en: "16 Expressive Characters (EN/ZH/JA/KO)" } },
       { label: { zh: "Audio Tags 语法", en: "Audio Tags Syntax" }, value: { zh: "英文 (laughs)/(whispers) · 中文 [笑]/[叹气]", en: "EN: (laughs)/(whispers) · ZH: [笑]/[叹气]" } },
     ],
@@ -689,7 +689,7 @@ export const MODEL_LANDING_PAGES: ModelPageConfig[] = [
     pricingTier: "free",
     maxChars: 800,
     studioTab: "free",
-    defaultStudioVoiceId: "af_heart",
+    defaultStudioVoiceId: "cmn-CN-Wavenet-A",
     specs: [
       { label: { zh: "使用费用", en: "Cost" }, value: { zh: "0 积分（免费海量版）", en: "0 Credits (Free Massive)" } },
       { label: { zh: "单次字数上限", en: "Max Length" }, value: { zh: "800 字符 / 次", en: "800 chars / request" } },
@@ -936,8 +936,8 @@ export const ALTERNATIVE_PAGES: AlternativePageConfig[] = [
     recommendedVoiceIds: [
       "cmn-CN-Chirp3-HD-Aoede",
       "cmn-CN-Chirp3-HD-Puck",
-      "zf_xiaoxiao",
-      "af_heart",
+      "cmn-CN-Wavenet-A",
+      "en-US-Standard-C",
       "en-US-Chirp3-HD-Puck",
     ],
     faqs: [
@@ -967,12 +967,18 @@ export function getAlternativePage(slug: string): AlternativePageConfig | undefi
   return ALTERNATIVE_PAGES.find((p) => p.slug === slug);
 }
 
-export function getVoicesForLanguagePage(page: VoiceLanguagePageConfig): VoiceOption[] {
-  return VOICE_CATALOG.filter(page.matchVoice);
+export function getVoicesForLanguagePage(
+  page: VoiceLanguagePageConfig,
+  sourceVoices: VoiceOption[] = PUBLIC_STATIC_VOICES
+): VoiceOption[] {
+  return sourceVoices.filter(page.matchVoice);
 }
 
-export function getVoicesForModelPage(page: ModelPageConfig): VoiceOption[] {
-  return VOICE_CATALOG.filter(page.matchVoice);
+export function getVoicesForModelPage(
+  page: ModelPageConfig,
+  sourceVoices: VoiceOption[] = PUBLIC_STATIC_VOICES
+): VoiceOption[] {
+  return sourceVoices.filter(page.matchVoice);
 }
 
 export function getLocalizedText(text: BilingualText, locale: Locale): string {

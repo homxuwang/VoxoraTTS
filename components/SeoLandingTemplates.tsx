@@ -21,7 +21,7 @@ import {
   type ModelPageConfig,
   type VoiceLanguagePageConfig,
 } from "@/lib/seo-pages";
-import { VOICE_CATALOG } from "@/lib/tts/voices";
+import { PUBLIC_STATIC_VOICES } from "@/lib/tts/voices";
 import { VoiceDirectoryGrid } from "./VoiceDirectoryGrid";
 
 export function VoicesHubView({ locale }: { locale: Locale }) {
@@ -110,7 +110,12 @@ export function VoicesHubView({ locale }: { locale: Locale }) {
         </div>
       </header>
 
-      <VoiceDirectoryGrid voices={VOICE_CATALOG} locale={locale} searchable />
+      <VoiceDirectoryGrid
+        voices={PUBLIC_STATIC_VOICES}
+        locale={locale}
+        searchable
+        liveScope={{ type: "all" }}
+      />
     </div>
   );
 }
@@ -253,7 +258,11 @@ export function VoiceLanguageLandingView({
               : `Available Voices (${voices.length})`}
           </h2>
         </div>
-        <VoiceDirectoryGrid voices={voices} locale={locale} />
+        <VoiceDirectoryGrid
+          voices={voices}
+          locale={locale}
+          liveScope={{ type: "language", slug: page.slug }}
+        />
       </section>
 
       {/* FAQs */}
@@ -658,7 +667,11 @@ export function ModelLandingView({
             ? `该模型内置音色（共 ${voices.length} 款）`
             : `Included Voices (${voices.length})`}
         </h2>
-        <VoiceDirectoryGrid voices={voices} locale={locale} />
+        <VoiceDirectoryGrid
+          voices={voices}
+          locale={locale}
+          liveScope={{ type: "model", slug: model.slug }}
+        />
       </section>
 
       {/* FAQs */}
@@ -698,7 +711,7 @@ export function AlternativeLandingView({
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}${localizePath(`/alternatives/${alt.slug}`, locale)}`;
   const recommendedVoices = alt.recommendedVoiceIds
-    .map((id) => VOICE_CATALOG.find((v) => v.id === id))
+    .map((id) => PUBLIC_STATIC_VOICES.find((v) => v.id === id))
     .filter((v): v is NonNullable<typeof v> => Boolean(v));
 
   const jsonLd = [

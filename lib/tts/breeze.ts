@@ -7,9 +7,9 @@ import {
   type TextToSpeechRequest,
 } from "@breeze.blue/sdk";
 import {
+  BREEZE_MAX_CHARS,
   estimateBreezeCost,
   normalizeTTSText,
-  PRO_TIER_MAX_CHARS,
 } from "./billing";
 import { loadKeyPoolFromEnv, runWithBalancedAccounts } from "./loadbalancer";
 import type {
@@ -127,7 +127,7 @@ function sleep(ms: number): Promise<void> {
 export class BreezeBlueTTSProvider implements TTSProvider {
   readonly name = "breeze" as const;
   readonly tier = "pro" as const;
-  readonly maxCharacters = PRO_TIER_MAX_CHARS;
+  readonly maxCharacters = BREEZE_MAX_CHARS;
 
   estimateCost(text: string): CostEstimate {
     return estimateBreezeCost(text);
@@ -150,7 +150,7 @@ export class BreezeBlueTTSProvider implements TTSProvider {
 
     if (estimate.charCount > this.maxCharacters) {
       throw new Error(
-        `Pro tier limit exceeded: maximum ${this.maxCharacters} characters per request (received ${estimate.charCount}).`
+        `BreezeBlue limit exceeded: maximum ${this.maxCharacters} characters per request (received ${estimate.charCount}).`
       );
     }
 
@@ -158,16 +158,41 @@ export class BreezeBlueTTSProvider implements TTSProvider {
       throw new Error("An idempotencyKey (UUID) is required for BreezeBlue synthesis.");
     }
 
+    const normalizedLang = normalizeBreezeLanguageCode(request.languageCode);
+    // Per BreezeBlue docs, `breeze-tts-2` only supports explicit `en`/`zh`;
+    // all other 51 languages (ja, ko, fr, de, es, etc.) require `breeze-tts-2-multilingual`.
+    const resolvedModelId =
+      request.extraParams?.modelId?.trim() ||
+      (normalizedLang === "en" || normalizedLang === "zh"
+        ? "breeze-tts-2"
+        : "breeze-tts-2-multilingual");
+
+    const voiceSettings: NonNullable<TextToSpeechRequest["voiceSettings"]> = {};
+    if (typeof request.extraParams?.speakingRate === "number") {
+      voiceSettings.speed = Math.min(
+        2.0,
+        Math.max(0.5, request.extraParams.speakingRate)
+      );
+    }
+    if (typeof request.extraParams?.volume === "number") {
+      voiceSettings.volume = Math.min(
+        2.0,
+        Math.max(0.01, request.extraParams.volume)
+      );
+    }
+    if (typeof request.extraParams?.guidanceScale === "number") {
+      voiceSettings.guidanceScale = Math.min(
+        10.0,
+        Math.max(1.0, request.extraParams.guidanceScale)
+      );
+    }
+
     const payload: TextToSpeechRequest = {
       text: normalizedText,
-      modelId: request.extraParams?.modelId ?? "breeze-tts-2",
-      languageCode: normalizeBreezeLanguageCode(request.languageCode),
+      modelId: resolvedModelId,
+      languageCode: normalizedLang,
       instructions: request.extraParams?.instructions?.trim() || undefined,
-      voiceSettings: {
-        speed: request.extraParams?.speakingRate,
-        volume: request.extraParams?.volume,
-        guidanceScale: request.extraParams?.guidanceScale,
-      },
+      ...(Object.keys(voiceSettings).length > 0 ? { voiceSettings } : {}),
     };
 
     const { result } = await runWithBalancedAccounts({

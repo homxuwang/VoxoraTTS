@@ -8,6 +8,7 @@ import { getClientIp } from "@/lib/ratelimit";
 import { getTTSProvider, getVoiceById } from "@/lib/tts";
 import { loadBreezeAccountPool } from "@/lib/tts/breeze";
 import { MIMO_VOICE_DESIGN_ID } from "@/lib/tts/mimo";
+import { loadOpenSourceNodePool } from "@/lib/tts/opensource";
 import type { TTSProviderName } from "@/types/database";
 
 const PREVIEW_MISS_LIMIT_PER_MIN = 25;
@@ -57,8 +58,21 @@ interface ResolvedPreviewTarget {
 async function resolvePreviewTarget(
   voiceId: string
 ): Promise<ResolvedPreviewTarget | null> {
+  // Reject legacy placeholder BreezeBlue IDs immediately without calling upstream APIs
+  if (/^voc_breeze_/i.test(voiceId)) {
+    return null;
+  }
+
   const catalogVoice = getVoiceById(voiceId);
   if (catalogVoice) {
+    // Do not attempt to synthesize self-hosted open-source voices when no nodes are configured
+    if (
+      catalogVoice.provider === "opensource" &&
+      loadOpenSourceNodePool().length === 0
+    ) {
+      return null;
+    }
+
     return {
       id: catalogVoice.id,
       name: catalogVoice.name,

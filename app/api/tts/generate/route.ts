@@ -222,8 +222,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error: isFree
-            ? `This Free channel supports up to ${maxChars.toLocaleString()} characters per request. Switch to Free Massive (800 chars) or a Paid model (${PRO_TIER_MAX_CHARS.toLocaleString()} chars).`
-            : `Paid models support up to ${PRO_TIER_MAX_CHARS.toLocaleString()} characters per request.`,
+            ? `This Free channel supports up to ${maxChars.toLocaleString()} characters per request. Switch to Free Massive (800 chars) or a Paid model (up to ${PRO_TIER_MAX_CHARS.toLocaleString()} chars).`
+            : `This model supports up to ${maxChars.toLocaleString()} characters per request.`,
           code: "CHARACTER_LIMIT_EXCEEDED",
           charCount: estimate.charCount,
           maxChars,

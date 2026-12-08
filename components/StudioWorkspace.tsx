@@ -37,8 +37,8 @@ import {
   AUDIO_TAG_PRESETS_EN,
   AUDIO_TAG_PRESETS_ZH,
   getVoiceFreeChannel,
+  PUBLIC_STATIC_VOICES,
   stripInlineAudioTags,
-  VOICE_CATALOG,
 } from "@/lib/tts/voices";
 import type { TTSProviderName } from "@/types/database";
 import { cn } from "@/lib/utils";
@@ -74,13 +74,13 @@ export function StudioWorkspace() {
   const isZh = locale === "zh";
   const isStaticPreview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true";
 
-  const [allVoices, setAllVoices] = useState<VoiceOption[]>(VOICE_CATALOG);
+  const [allVoices, setAllVoices] = useState<VoiceOption[]>(PUBLIC_STATIC_VOICES);
   const [activeTab, setActiveTab] = useState<StudioTab>("free");
   const [freeChannel, setFreeChannel] = useState<FreeTierChannel>("basic");
   const [selectedVoice, setSelectedVoice] = useState<VoiceOption>(
-    VOICE_CATALOG.find(
+    PUBLIC_STATIC_VOICES.find(
       (v) => v.provider === "google" && getVoiceFreeChannel(v) === "basic"
-    ) ?? VOICE_CATALOG[0]
+    ) ?? PUBLIC_STATIC_VOICES[0]
   );
   const [languageFilter, setLanguageFilter] = useState<LangFilter>("all");
   const [genderFilter, setGenderFilter] = useState<GenderFilter>("all");
@@ -88,9 +88,9 @@ export function StudioWorkspace() {
 
   const [text, setText] = useState<string>(
     (
-      VOICE_CATALOG.find(
+      PUBLIC_STATIC_VOICES.find(
         (v) => v.provider === "google" && getVoiceFreeChannel(v) === "basic"
-      ) ?? VOICE_CATALOG[0]
+      ) ?? PUBLIC_STATIC_VOICES[0]
     ).sampleText
   );
   const [speakingRate, setSpeakingRate] = useState<number>(1.0);
@@ -149,7 +149,7 @@ export function StudioWorkspace() {
     const tabParam = params.get("tab")?.trim();
 
     if (voiceParam) {
-      const matched = VOICE_CATALOG.find((v) => v.id === voiceParam);
+      const matched = PUBLIC_STATIC_VOICES.find((v) => v.id === voiceParam);
       if (matched) {
         setSelectedVoice(matched);
         setText(matched.sampleText);
@@ -168,7 +168,7 @@ export function StudioWorkspace() {
 
     if (tabParam === "mimo" || tabParam === "breeze" || tabParam === "free") {
       setActiveTab(tabParam);
-      const fallback = VOICE_CATALOG.find((v) =>
+      const fallback = PUBLIC_STATIC_VOICES.find((v) =>
         tabParam === "mimo"
           ? v.provider === "mimo"
           : tabParam === "breeze"
@@ -192,6 +192,31 @@ export function StudioWorkspace() {
         if (active && data?.voices && data.voices.length > 0) {
           const liveVoices = data.voices;
           setAllVoices(liveVoices);
+
+          // If user deep-linked to a dynamic live voice (e.g. BreezeBlue voiceId), select it now
+          const voiceParam =
+            typeof window !== "undefined"
+              ? new URLSearchParams(window.location.search).get("voice")?.trim()
+              : undefined;
+          const deepLinkedLive = voiceParam
+            ? liveVoices.find((v) => v.id === voiceParam)
+            : undefined;
+
+          if (deepLinkedLive) {
+            setSelectedVoice(deepLinkedLive);
+            setText(deepLinkedLive.sampleText);
+            if (deepLinkedLive.provider === "mimo") {
+              setActiveTab("mimo");
+            } else if (deepLinkedLive.provider === "breeze") {
+              setActiveTab("breeze");
+            } else {
+              setActiveTab("free");
+              const ch = getVoiceFreeChannel(deepLinkedLive);
+              if (ch) setFreeChannel(ch);
+            }
+            return;
+          }
+
           setSelectedVoice((current) => {
             if (liveVoices.some((v) => v.id === current.id)) {
               return current;

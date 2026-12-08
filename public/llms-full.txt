@@ -5,7 +5,7 @@ English Entry: https://voxoratts.com/en
 Chinese Entry: https://voxoratts.com/
 Repository: https://github.com/homxuwang/VoxoraTTS (Apache-2.0)
 Support: support@voxoratts.com
-Last Updated: 2026-12-07
+Last Updated: 2026-12-08
 
 ---
 
@@ -48,6 +48,18 @@ VoxoraTTS is an open-source bilingual (Chinese & English) AI Text-to-Speech web 
   A: Register free on https://voxoratts.com/en/models/xiaomi-mimo-v2-5-tts (no credit card required) to claim 100 trial credits, select `mimo_voicedesign`, and describe any voice persona in Chinese or English.
 
 ## 6. Published Blog Articles & Research Digests
+
+### Azure Neural TTS vs. Google Cloud TTS: Free Quotas, Voices & API Compared
+- Published: 2026-12-08 | Category: comparisons | Featured Model: Google Cloud TTS
+- English URL: https://voxoratts.com/en/blog/azure-neural-tts-vs-google-cloud-tts
+- Chinese URL: https://voxoratts.com/blog/azure-neural-tts-vs-google-cloud-tts (微软 Azure Neural TTS vs Google Cloud TTS 全面对比：免费额度、中文音色与多语种实测)
+- Summary: Comparing Microsoft Azure Speech and Google Cloud Text-to-Speech on monthly free allowances, Mandarin & English realism, SSML styling, and serverless deployment ergonomics.
+- Key Takeaway: Microsoft Azure Neural TTS is famous for expressive styles on voices like Jenny, Aria, and Xiaoxiao, while Google Cloud TTS stands out with its massive multi-tier monthly free allowance and newest generative Chirp 3: HD personas.
+- FAQs:
+  - Q: Do both Azure and Google renew their free TTS quotas every month?
+    A: Yes—both provide ongoing monthly free tiers, with Google offering up to 10M characters combined across its four voice families.
+  - Q: Why does VoxoraTTS use Google Cloud TTS for its free tiers?
+    A: Its generous monthly quota, clean REST API, and Chirp 3: HD quality make it ideal for fast Cloudflare Workers edge synthesis.
 
 ### Instruction-Steerable TTS Compared: OpenAI gpt-4o-mini-tts vs. BreezeBlue v2
 - Published: 2026-12-07 | Category: comparisons | Featured Model: BreezeBlue v2

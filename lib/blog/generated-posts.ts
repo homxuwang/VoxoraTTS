@@ -3,6 +3,179 @@ import type { BlogPost } from "./types";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    "slug": "azure-neural-tts-vs-google-cloud-tts",
+    "publishedAt": "2026-12-08",
+    "category": "comparisons",
+    "tags": [
+      "Azure Neural TTS",
+      "Google Cloud TTS",
+      "云端 TTS 对比",
+      "免费额度",
+      "SSML"
+    ],
+    "readingMinutes": 6,
+    "author": "VoxoraTTS Editorial",
+    "featuredModel": "Google Cloud TTS",
+    "zh": {
+      "title": "微软 Azure Neural TTS vs Google Cloud TTS 全面对比：免费额度、中文音色与多语种实测",
+      "excerpt": "企业级云端语音合成两大巨头 Azure Speech 与 Google Cloud TTS 谁更划算？本文从每月永久免费字符、中文晓晓/云希 vs Chirp 3: HD 听感、SSML 能力与多账号架构角度全面拆解。",
+      "seoTitle": "Azure Neural TTS vs Google Cloud TTS 深度对比（2026 免费额度与音质实测）",
+      "seoDescription": "对比微软 Azure Neural TTS（晓晓/云希）与 Google Cloud TTS（Chirp 3: HD/Neural2/WaveNet）的每月免费额度、音质差异与开发接入体验。",
+      "keywords": [
+        "Azure Neural TTS",
+        "Google Cloud TTS 对比",
+        "微软晓晓 vs Google TTS",
+        "免费云端文字转语音"
+      ],
+      "sections": [
+        {
+          "id": "quota-and-price",
+          "heading": "一、免费额度与性价比：相差高达 20 倍",
+          "paragraphs": [
+            "微软 Azure Speech 的中文音色「晓晓（XiaoxiaoNeural）」「云希（YunxiNeural）」在国内视频圈家喻户晓，支持丰富的情感风格（`mstts:express-as`）；但从开发者免费起步额度来看，Google Cloud TTS 明显大方得多。"
+          ],
+          "table": {
+            "headers": [
+              "对比维度",
+              "微软 Azure Neural TTS",
+              "Google Cloud TTS"
+            ],
+            "rows": [
+              [
+                "每月免费额度（单账号）",
+                "50 万字符 / 月（Neural）",
+                "1,000 万字符 / 月（Chirp 3 HD 100万 + Neural2 100万 + WaveNet 400万 + Standard 400万）"
+              ],
+              [
+                "中文代表音色",
+                "晓晓、云希、云扬、晓辰（风格多）",
+                "Chirp 3: HD（Aoede/Puck/Kore 等）+ Neural2 + WaveNet"
+              ],
+              [
+                "超额基础单价",
+                "$16 / 100 万字符（Neural）",
+                "WaveNet/Standard $4、Neural2 $16、Chirp 3 HD $30 / 100 万字符"
+              ],
+              [
+                "SSML 情感控制",
+                "非常丰富（cheerful/sad/whispering）",
+                "标准 SSML + Chirp 3: HD 语境自适应"
+              ],
+              [
+                "REST API 轻量接入",
+                "支持（需区域 Endpoint + Key）",
+                "极简 REST（支持 Workers 边缘直连与多账号均流）"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "verdict",
+          "heading": "二、实用结论：什么时候选谁？",
+          "paragraphs": [
+            "如果你是独立开发者或内容团队，想以接近 $0 的成本支撑面向公众的免费在线配音网站，Google Cloud TTS 的每月 1,000 万免费字符叠加多账号均流优势几乎不可替代；而在情感细节表现上，可以在付费层用小米 MiMo-V2.5-TTS 与 BreezeBlue v2 补齐甚至超越传统 SSML 风格切换。"
+          ],
+          "bullets": [
+            "追求极致免费额度与全球低延迟稳定性：选 Google Cloud TTS。",
+            "高度依赖微软晓晓/云希传统情感播报风格：选 Azure Neural TTS。",
+            "追求更现代的自然口语、文字捏声与笑声/低语演出：选 MiMo-V2.5-TTS 或 BreezeBlue v2。"
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Azure 的 50 万免费字符和 Google 的 1,000 万免费字符都是永久每月重置吗？",
+          "answer": "是的，两家云厂商的免费层都是按自然月持续重置，适合长期小流量或免费工具起步。"
+        },
+        {
+          "question": "VoxoraTTS 为什么默认以 Google Cloud TTS 作为免费主力？",
+          "answer": "因为单账号 1,000 万免费字符/月 + 清晰的 REST 接口非常适合部署在 Cloudflare Workers 边缘节点，且配合 D1 多账号均流可以稳定服务大量免费用户。"
+        }
+      ],
+      "ctaTitle": "立即体验 Google Cloud TTS 免费全系列音色",
+      "ctaDescription": "打开 VoxoraTTS 工作室，无需配置云账号即可直接试听 Chirp 3: HD、Neural2 与 WaveNet。"
+    },
+    "en": {
+      "title": "Azure Neural TTS vs. Google Cloud TTS: Free Quotas, Voices & API Compared",
+      "excerpt": "Comparing Microsoft Azure Speech and Google Cloud Text-to-Speech on monthly free allowances, Mandarin & English realism, SSML styling, and serverless deployment ergonomics.",
+      "seoTitle": "Azure Neural TTS vs Google Cloud TTS (2026): Pricing, Free Tier & Voice Quality",
+      "seoDescription": "Side-by-side comparison of Microsoft Azure Neural TTS and Google Cloud TTS across free monthly character quotas, Chirp 3: HD vs Xiaoxiao/Aria voices, and API design.",
+      "keywords": [
+        "Azure Neural TTS vs Google Cloud TTS",
+        "cloud TTS comparison",
+        "free TTS API quota",
+        "SSML text to speech"
+      ],
+      "sections": [
+        {
+          "id": "quota-and-price",
+          "heading": "1. Free Tier & Pricing: Up to 20x More Free Characters on Google",
+          "paragraphs": [
+            "Microsoft Azure Neural TTS is famous for expressive styles on voices like Jenny, Aria, and Xiaoxiao, while Google Cloud TTS stands out with its massive multi-tier monthly free allowance and newest generative Chirp 3: HD personas."
+          ],
+          "table": {
+            "headers": [
+              "Dimension",
+              "Azure Neural TTS",
+              "Google Cloud TTS"
+            ],
+            "rows": [
+              [
+                "Monthly Free Quota",
+                "500K chars / month (Neural)",
+                "10M chars / month (1M Chirp 3 HD + 1M Neural2 + 4M WaveNet + 4M Standard)"
+              ],
+              [
+                "Flagship Voices",
+                "Aria, Jenny, Guy, Xiaoxiao, Yunxi",
+                "Chirp 3: HD personas + Neural2 + WaveNet"
+              ],
+              [
+                "Overage Pricing",
+                "$16 / 1M chars (Neural)",
+                "$4 (WaveNet/Standard), $16 (Neural2), $30 (Chirp 3 HD)"
+              ],
+              [
+                "Style Control",
+                "Rich `mstts:express-as` SSML styles",
+                "Standard SSML + generative Chirp 3: HD prosody"
+              ],
+              [
+                "Edge Serverless Fit",
+                "Regional endpoints + key",
+                "Clean global REST API ideal for Cloudflare Workers"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "verdict",
+          "heading": "2. Which One Should You Pick?",
+          "paragraphs": [
+            "For indie SaaS products offering a generous free tier, Google Cloud TTS's 10M monthly free characters per account (multiplied by multi-account load balancing) is hard to beat. For modern voice acting and Voice Design, pairing it with Xiaomi MiMo-V2.5-TTS and BreezeBlue v2 gives creators both free scale and studio artistry."
+          ],
+          "bullets": [
+            "Maximum free scale & low-cost WaveNet overages: Google Cloud TTS.",
+            "Deep Microsoft ecosystem or legacy Azure SSML scripts: Azure Neural TTS.",
+            "Modern prompt-driven voice acting & Audio Tags: MiMo-V2.5-TTS or BreezeBlue v2."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Do both Azure and Google renew their free TTS quotas every month?",
+          "answer": "Yes—both provide ongoing monthly free tiers, with Google offering up to 10M characters combined across its four voice families."
+        },
+        {
+          "question": "Why does VoxoraTTS use Google Cloud TTS for its free tiers?",
+          "answer": "Its generous monthly quota, clean REST API, and Chirp 3: HD quality make it ideal for fast Cloudflare Workers edge synthesis."
+        }
+      ],
+      "ctaTitle": "Try Google Cloud TTS Free Without Setup",
+      "ctaDescription": "Launch VoxoraTTS Studio to synthesize with Chirp 3: HD, Neural2, and WaveNet in seconds."
+    }
+  },
+  {
     "slug": "instruction-steerable-tts-openai-vs-breeze-blue",
     "publishedAt": "2026-12-07",
     "category": "comparisons",

@@ -5,7 +5,7 @@ English Entry: https://voxoratts.com/en
 Chinese Entry: https://voxoratts.com/
 Repository: https://github.com/homxuwang/VoxoraTTS (Apache-2.0)
 Support: support@voxoratts.com
-Last Updated: 2026-12-08
+Last Updated: 2026-12-09
 
 ---
 
@@ -48,6 +48,18 @@ VoxoraTTS is an open-source bilingual (Chinese & English) AI Text-to-Speech web 
   A: Register free on https://voxoratts.com/en/models/xiaomi-mimo-v2-5-tts (no credit card required) to claim 100 trial credits, select `mimo_voicedesign`, and describe any voice persona in Chinese or English.
 
 ## 6. Published Blog Articles & Research Digests
+
+### Can You Use Edge-TTS in Production? 403 Risks & Zero-Cost Compliant Alternatives
+- Published: 2026-12-09 | Category: engineering | Featured Model: Google Cloud TTS & Kokoro-82M
+- English URL: https://voxoratts.com/en/blog/edge-tts-production-risks-and-free-alternatives
+- Chinese URL: https://voxoratts.com/blog/edge-tts-production-risks-and-free-alternatives (Edge-TTS 免费方案能直接上生产吗？403 断流风险与零成本合规替代架构)
+- Summary: Unofficial Edge-TTS wrappers are great for local scripts, but public web apps quickly hit 403 blocks and breaking token changes. Here is a reliable, $0-start production TTS architecture.
+- Key Takeaway: The popular `edge-tts` library works by reverse-engineering Microsoft Edge's built-in Read Aloud WebSocket. While handy for local scripts, running it behind a public SaaS quickly exposes three major risks:
+- FAQs:
+  - Q: Can I still plug my own OpenAI-compatible TTS server into VoxoraTTS?
+    A: Yes—set `OPENSOURCE_TTS_BASE_URLS` in your environment and VoxoraTTS will route Free Massive traffic and failovers to your nodes automatically.
+  - Q: What does this compliant stack cost to start?
+    A: $0/month on Cloudflare Workers Free + D1 Free + KV Free + R2 10 GB Free + Google Cloud TTS's monthly free character allowance.
 
 ### Azure Neural TTS vs. Google Cloud TTS: Free Quotas, Voices & API Compared
 - Published: 2026-12-08 | Category: comparisons | Featured Model: Google Cloud TTS

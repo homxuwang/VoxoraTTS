@@ -7,27 +7,204 @@
  * Zero server cost, zero Cloudflare Worker bundle bloat, zero text sent to any server.
  */
 
-const KOKORO_CDN_URLS = [
-  "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js",
-  "https://unpkg.com/kokoro-js@1.2.1/dist/kokoro.web.js",
-];
-
+const KOKORO_PKG_PATH = "kokoro-js@1.2.1/dist/kokoro.web.js";
+const TRANSFORMERS_WASM_PATH = "@huggingface/transformers@3.5.1/dist/";
 const MODEL_ID = "onnx-community/Kokoro-82M-v1.0-ONNX";
+const HF_MODEL_PREFIX = `https://huggingface.co/${MODEL_ID}/resolve/main/`;
+const HF_MIRROR_PREFIX = `https://hf-mirror.com/${MODEL_ID}/resolve/main/`;
+const JSDELIVR_NPM_PREFIX = "https://cdn.jsdelivr.net/npm/";
+const UNPKG_PREFIX = "https://unpkg.com/";
+const DIRECT_HEADER_TIMEOUT_MS = 8000;
 const SAMPLE_RATE = 24000;
+
+const PROXY_BASE = new URL("../api/kokoro-proxy", self.location.href)
+  .href.replace(/\/$/, "");
+
+const rawFetch = self.fetch.bind(self);
+let preferHfProxy = false;
+let preferCdnProxy = false;
+
+function extractUrl(input) {
+  if (typeof input === "string") return input;
+  if (input instanceof URL) return input.href;
+  if (input && typeof input.url === "string") return input.url;
+  return "";
+}
+
+function buildFallbackInit(input, init) {
+  if (input instanceof Request) {
+    return {
+      method: input.method,
+      headers: input.headers,
+      mode: "cors",
+      credentials: "same-origin",
+      ...init,
+      signal: init?.signal,
+    };
+  }
+  return init ? { ...init } : undefined;
+}
+
+async function fetchWithHeaderTimeout(input, init, timeoutMs) {
+  if (!timeoutMs || timeoutMs <= 0) {
+    return rawFetch(input, init);
+  }
+  const controller = new AbortController();
+  const externalSignal = init?.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await rawFetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener("abort", onExternalAbort);
+    }
+  }
+}
+
+async function fetchWithFallbackUrls(input, init, fallbackUrls, directTimeoutMs) {
+  let lastError = null;
+  let lastResponse = null;
+
+  for (let i = 0; i < fallbackUrls.length; i++) {
+    const candidate = fallbackUrls[i];
+    try {
+      const target = candidate.isOriginal ? input : candidate.url;
+      const reqInit = candidate.isOriginal
+        ? init
+        : buildFallbackInit(input, init);
+      const res = candidate.timeout
+        ? await fetchWithHeaderTimeout(target, reqInit, directTimeoutMs)
+        : await rawFetch(target, reqInit);
+
+      if (res.ok || res.status === 206) {
+        if (candidate.onSuccess) candidate.onSuccess();
+        return res;
+      }
+
+      lastResponse = res;
+      // 404 on same-origin proxy (e.g. static GitHub Pages export) -> try next fallback
+      // 5xx or 403/429 -> try next fallback
+      if (candidate.onFailure) candidate.onFailure();
+    } catch (err) {
+      lastError = err;
+      if (candidate.onFailure) candidate.onFailure();
+    }
+  }
+
+  if (lastResponse) return lastResponse;
+  throw lastError || new Error("Failed to fetch Kokoro asset.");
+}
+
+// Intercept HuggingFace & CDN fetches inside the worker so blocked/unreachable
+// regions (e.g. Mainland China where huggingface.co is blocked) seamlessly fall
+// back to our same-origin /api/kokoro-proxy streaming route (and hf-mirror).
+self.fetch = function resilientKokoroFetch(input, init) {
+  const url = extractUrl(input);
+
+  if (url.startsWith(HF_MODEL_PREFIX)) {
+    const relPath = url.slice(HF_MODEL_PREFIX.length);
+    const proxyUrl = `${PROXY_BASE}/hf/${relPath}`;
+    const mirrorUrl = `${HF_MIRROR_PREFIX}${relPath}`;
+
+    const candidates = preferHfProxy
+      ? [
+          { url: proxyUrl, isOriginal: false, timeout: false },
+          { url: mirrorUrl, isOriginal: false, timeout: true },
+          { url, isOriginal: true, timeout: true },
+        ]
+      : [
+          {
+            url,
+            isOriginal: true,
+            timeout: true,
+            onFailure: () => {
+              preferHfProxy = true;
+            },
+          },
+          { url: proxyUrl, isOriginal: false, timeout: false },
+          { url: mirrorUrl, isOriginal: false, timeout: true },
+        ];
+
+    return fetchWithFallbackUrls(input, init, candidates, DIRECT_HEADER_TIMEOUT_MS);
+  }
+
+  if (url.startsWith(`${JSDELIVR_NPM_PREFIX}${TRANSFORMERS_WASM_PATH}`)) {
+    const relPath = url.slice(JSDELIVR_NPM_PREFIX.length);
+    const proxyUrl = `${PROXY_BASE}/cdn/${relPath}`;
+    const unpkgUrl = `${UNPKG_PREFIX}${relPath}`;
+
+    const candidates = preferCdnProxy
+      ? [
+          { url: proxyUrl, isOriginal: false, timeout: false },
+          { url: unpkgUrl, isOriginal: false, timeout: true },
+          { url, isOriginal: true, timeout: true },
+        ]
+      : [
+          {
+            url,
+            isOriginal: true,
+            timeout: true,
+            onFailure: () => {
+              preferCdnProxy = true;
+            },
+          },
+          { url: proxyUrl, isOriginal: false, timeout: false },
+          { url: unpkgUrl, isOriginal: false, timeout: true },
+        ];
+
+    return fetchWithFallbackUrls(input, init, candidates, DIRECT_HEADER_TIMEOUT_MS);
+  }
+
+  return rawFetch(input, init);
+};
 
 let ttsInstance = null;
 let loadPromise = null;
 
 async function importKokoroModule() {
+  const sources = [
+    {
+      url: `${JSDELIVR_NPM_PREFIX}${KOKORO_PKG_PATH}`,
+      wasmPaths: null,
+      isProxy: false,
+    },
+    {
+      url: `${PROXY_BASE}/cdn/${KOKORO_PKG_PATH}`,
+      wasmPaths: `${PROXY_BASE}/cdn/${TRANSFORMERS_WASM_PATH}`,
+      isProxy: true,
+    },
+    {
+      url: `${UNPKG_PREFIX}${KOKORO_PKG_PATH}`,
+      wasmPaths: `${UNPKG_PREFIX}${TRANSFORMERS_WASM_PATH}`,
+      isProxy: false,
+    },
+  ];
+
   let lastErr = null;
-  for (const url of KOKORO_CDN_URLS) {
+  for (const src of sources) {
     try {
-      return await import(url);
+      const mod = await import(src.url);
+      if (src.isProxy) {
+        preferCdnProxy = true;
+      }
+      if (src.wasmPaths && mod.env) {
+        mod.env.wasmPaths = src.wasmPaths;
+      }
+      return mod;
     } catch (err) {
       lastErr = err;
     }
   }
-  throw lastErr || new Error("Failed to load kokoro-js from CDN.");
+  throw lastErr || new Error("Failed to load kokoro-js runtime.");
 }
 
 async function ensureModelLoaded() {

@@ -2,7 +2,13 @@
   "slug": "short-video-ai-voiceover-workflow-guide",
   "publishedAt": "2026-12-10",
   "category": "guides",
-  "tags": ["短视频配音", "YouTube Shorts", "抖音配音", "AI 配音技巧", "创作工作流"],
+  "tags": [
+    "短视频配音",
+    "YouTube Shorts",
+    "抖音配音",
+    "AI 配音技巧",
+    "创作工作流"
+  ],
   "readingMinutes": 5,
   "author": "VoxoraTTS Editorial",
   "featuredModel": "Chirp 3: HD / MiMo-V2.5-TTS / BreezeBlue v2",
@@ -11,7 +17,13 @@
     "excerpt": "为什么别人用 AI 配音的视频完播率超高，你的却一听像机器人？本文总结 5 条经过验证的短视频配音调校技巧，涵盖语速控制、断句标点、情绪标签与多语种出海音色匹配。",
     "seoTitle": "短视频 AI 配音实战指南：YouTube Shorts / TikTok / 抖音高完播率配音技巧",
     "seoDescription": "详解短视频 AI 配音完整工作流：前 3 秒钩子语速设置、中文断句技巧、Audio Tags 情绪转折以及多语种出海一键切换同风格音色。",
-    "keywords": ["短视频 AI 配音", "YouTube Shorts 配音", "TikTok 文字转语音", "高完播率配音技巧", "多语种视频出海"],
+    "keywords": [
+      "短视频 AI 配音",
+      "YouTube Shorts 配音",
+      "TikTok 文字转语音",
+      "高完播率配音技巧",
+      "多语种视频出海"
+    ],
     "sections": [
       {
         "id": "hook-pacing",
@@ -57,7 +69,12 @@
     "excerpt": "Why do some AI-narrated Shorts go viral while others get swiped away in 2 seconds? Master 5 proven voiceover tactics: hook pacing, clean phrasing, Audio Tags, and one-click multilingual voice matching.",
     "seoTitle": "YouTube Shorts & TikTok AI Voiceover Guide: High-Retention TTS Workflow",
     "seoDescription": "Step-by-step AI voiceover workflow for Shorts, Reels, and TikTok: optimal speaking speeds, punctuation pacing, emotional Audio Tags, and multilingual channel dubbing.",
-    "keywords": ["YouTube Shorts AI voiceover", "TikTok TTS workflow", "multilingual AI dubbing", "high retention voiceover tips"],
+    "keywords": [
+      "YouTube Shorts AI voiceover",
+      "TikTok TTS workflow",
+      "multilingual AI dubbing",
+      "high retention voiceover tips"
+    ],
     "sections": [
       {
         "id": "hook-pacing",

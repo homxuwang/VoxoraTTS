@@ -23,6 +23,9 @@ const prodUrl = process.env.NEXT_PUBLIC_PROD_URL?.trim();
 const r2PublicUrl = process.env.R2_PUBLIC_URL?.trim();
 const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
 const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID?.trim();
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
+const baiduVerification = process.env.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION?.trim();
 const enableEmailBinding = process.env.CF_ENABLE_EMAIL_BINDING?.trim() === "true";
 
 // Apply resolved environment-specific Cloudflare resource names and IDs to top-level config
@@ -65,6 +68,15 @@ if (adsenseClientId && target.isProduction) {
   config.vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID = adsenseClientId;
 } else if (target.isStaging) {
   delete config.vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
+}
+if (target.isProduction) {
+  if (googleVerification) config.vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION = googleVerification;
+  if (bingVerification) config.vars.NEXT_PUBLIC_BING_SITE_VERIFICATION = bingVerification;
+  if (baiduVerification) config.vars.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION = baiduVerification;
+} else {
+  delete config.vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+  delete config.vars.NEXT_PUBLIC_BING_SITE_VERIFICATION;
+  delete config.vars.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION;
 }
 
 if (enableEmailBinding) {

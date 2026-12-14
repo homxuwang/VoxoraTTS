@@ -34,6 +34,7 @@
     "blog:build": "node scripts/build-blog-index.mjs",
     "blog:publish": "node scripts/publish-daily-post.mjs",
     "seo:indexnow": "node scripts/notify-indexnow.mjs",
+    "seo:baidu": "node scripts/notify-baidu.mjs",
     "start": "next start",
     "lint": "eslint"
   },

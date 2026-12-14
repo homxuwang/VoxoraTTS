@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import Script from "next/script";
+import { AdSenseLoader } from "@/components/AdSenseLoader";
 import { AuthProvider } from "@/components/AuthProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import {
@@ -9,15 +9,12 @@ import {
   SiteFooter,
 } from "@/components/LayoutChrome";
 import { Navbar } from "@/components/Navbar";
-import { isAdminProfile } from "@/lib/auth/admin";
-import { getSessionProfile } from "@/lib/auth/session";
 import {
   getAppEnvironment,
   getProductionSiteUrl,
   isStagingEnv,
   shouldAllowIndexing,
 } from "@/lib/env";
-import type { Profile } from "@/types/database";
 import { getSiteUrl, SITE_KEYWORDS, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
@@ -37,6 +34,28 @@ const siteUrl = getSiteUrl();
 const allowIndexing = shouldAllowIndexing();
 const isStagingBuild = isStagingEnv();
 
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
+const baiduVerification = process.env.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION?.trim();
+
+const verificationOther: Record<string, string> = {};
+if (bingVerification) {
+  verificationOther["msvalidate.01"] = bingVerification;
+}
+if (baiduVerification) {
+  verificationOther["baidu-site-verification"] = baiduVerification;
+}
+
+const verificationMetadata: Metadata["verification"] | undefined =
+  googleVerification || Object.keys(verificationOther).length > 0
+    ? {
+        ...(googleVerification ? { google: googleVerification } : {}),
+        ...(Object.keys(verificationOther).length > 0
+          ? { other: verificationOther }
+          : {}),
+      }
+    : undefined;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -51,6 +70,7 @@ export const metadata: Metadata = {
   authors: [{ name: "homxuwang", url: "https://github.com/homxuwang" }],
   creator: "homxuwang",
   publisher: SITE_NAME,
+  ...(verificationMetadata ? { verification: verificationMetadata } : {}),
   alternates: {
     canonical: "/",
     languages: {
@@ -132,7 +152,7 @@ export const metadata: Metadata = {
       },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -141,19 +161,9 @@ export default async function RootLayout({
   const appEnv = getAppEnvironment();
   const prodUrl = getProductionSiteUrl();
 
-  let initialProfile: Profile | null = null;
-  let initialIsAdmin = false;
-  if (!isStaticPreview) {
-    initialProfile = await getSessionProfile();
-    initialIsAdmin = isAdminProfile(initialProfile);
-  }
-
   const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
-  const shouldLoadAdsense =
-    !isStaticPreview &&
-    appEnv === "production" &&
-    Boolean(adsenseClientId) &&
-    initialProfile?.tier !== "pro";
+  const canLoadAdsense =
+    !isStaticPreview && appEnv === "production" && Boolean(adsenseClientId);
 
   return (
     <html
@@ -165,20 +175,9 @@ export default async function RootLayout({
         <meta property="og:logo" content={`${siteUrl}/logo.png`} />
       </head>
       <body className="min-h-screen flex flex-col bg-[#f6f7f5] text-[#0e1413] antialiased selection:bg-teal-700/15 selection:text-teal-950">
-        {shouldLoadAdsense && (
-          <Script
-            async
-            strategy="afterInteractive"
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
-            crossOrigin="anonymous"
-          />
-        )}
-
         <LanguageProvider>
-          <AuthProvider
-            initialProfile={initialProfile}
-            initialIsAdmin={initialIsAdmin}
-          >
+          <AuthProvider>
+            <AdSenseLoader clientId={adsenseClientId} enabled={canLoadAdsense} />
             <EnvironmentBanner env={appEnv} productionUrl={prodUrl} />
             <PreviewBanner show={isStaticPreview} />
             <Navbar />

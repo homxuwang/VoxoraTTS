@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { PricingClient } from "@/components/PricingClient";
 import { buildPricingJsonLd, buildPricingMetadata } from "@/lib/seo";
 
+export const dynamic = "force-static";
+
 export const metadata: Metadata = buildPricingMetadata("zh");
 
 export default function PricingPage() {

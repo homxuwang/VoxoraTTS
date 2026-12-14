@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { buildBlogIndex, validatePost } from "./build-blog-index.mjs";
+import { submitBaidu } from "./notify-baidu.mjs";
 import { submitIndexNow } from "./notify-indexnow.mjs";
 
 const ROOT = process.cwd();
@@ -268,6 +269,9 @@ async function main() {
       "/feed.xml",
     ]).catch((err) => {
       console.warn(`⚠️  IndexNow notification skipped: ${err.message}`);
+    });
+    await submitBaidu([`/blog/${post.slug}`, "/blog"]).catch((err) => {
+      console.warn(`⚠️  Baidu push skipped: ${err.message}`);
     });
   } else {
     setGithubOutput("published", "false");

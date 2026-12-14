@@ -4,16 +4,72 @@
  * about newly published or updated VoxoraTTS pages.
  *
  * Usage:
- *   INDEXNOW_KEY=<your-hex-key> node scripts/notify-indexnow.mjs [url1 url2 ...]
+ *   npm run seo:indexnow                      # submits ALL bilingual site URLs
+ *   node scripts/notify-indexnow.mjs /blog/x  # submits specific URLs
  *
- * Note: Ensure `public/<INDEXNOW_KEY>.txt` exists (containing the exact key text)
- * or set `INDEXNOW_KEY_LOCATION` to the hosted verification file URL.
+ * The default public verification key matches `public/2dc0a60e3575442ef17046566cfc9c7b.txt`.
+ * Override via `INDEXNOW_KEY` (and optional `INDEXNOW_KEY_LOCATION`) if rotated.
  */
+import fs from "node:fs";
+import path from "node:path";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://voxoratts.com").replace(/\/+$/, "");
+const DEFAULT_INDEXNOW_KEY = "2dc0a60e3575442ef17046566cfc9c7b";
+
+const STATIC_BASE_PATHS = [
+  "/",
+  "/voices",
+  "/models",
+  "/blog",
+  "/pricing",
+  "/models/google-chirp-3-hd",
+  "/models/xiaomi-mimo-v2-5-tts",
+  "/models/breeze-blue-v2",
+  "/models/kokoro-tts",
+  "/voices/chinese-tts",
+  "/voices/cantonese-tts",
+  "/voices/taiwanese-mandarin-tts",
+  "/voices/english-tts",
+  "/voices/japanese-tts",
+  "/voices/korean-tts",
+  "/voices/european-tts",
+  "/alternatives/elevenlabs-free-alternative",
+  "/alternatives/edge-tts-alternative",
+  "/privacy",
+  "/terms",
+];
+
+function collectAllSiteUrls() {
+  const publishedDir = path.resolve(process.cwd(), "content/blog/published");
+  const blogSlugs = fs.existsSync(publishedDir)
+    ? fs
+        .readdirSync(publishedDir)
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => {
+          try {
+            return JSON.parse(fs.readFileSync(path.join(publishedDir, f), "utf8")).slug;
+          } catch {
+            return null;
+          }
+        })
+        .filter(Boolean)
+    : [];
+
+  const allBasePaths = [
+    ...STATIC_BASE_PATHS,
+    ...blogSlugs.map((slug) => `/blog/${slug}`),
+  ];
+
+  const urls = [];
+  for (const base of allBasePaths) {
+    urls.push(base === "/" ? `${SITE_URL}/` : `${SITE_URL}${base}`);
+    urls.push(base === "/" ? `${SITE_URL}/en` : `${SITE_URL}/en${base}`);
+  }
+  return urls;
+}
 
 export async function submitIndexNow(urls = []) {
-  const key = process.env.INDEXNOW_KEY?.trim();
+  const key = process.env.INDEXNOW_KEY?.trim() || DEFAULT_INDEXNOW_KEY;
   if (!key) {
     console.log("ℹ️  INDEXNOW_KEY not set; skipping IndexNow notification.");
     return { skipped: true };
@@ -23,23 +79,14 @@ export async function submitIndexNow(urls = []) {
   const keyLocation =
     process.env.INDEXNOW_KEY_LOCATION?.trim() || `${SITE_URL}/${key}.txt`;
 
+  const rawList = urls.length > 0 ? urls : collectAllSiteUrls();
   const urlList = Array.from(
     new Set(
-      (urls.length > 0
-        ? urls
-        : [
-            `${SITE_URL}/`,
-            `${SITE_URL}/en`,
-            `${SITE_URL}/blog`,
-            `${SITE_URL}/en/blog`,
-            `${SITE_URL}/voices`,
-            `${SITE_URL}/en/voices`,
-            `${SITE_URL}/models`,
-            `${SITE_URL}/en/models`,
-            `${SITE_URL}/pricing`,
-            `${SITE_URL}/en/pricing`,
-          ]
-      ).map((u) => (u.startsWith("http") ? u : `${SITE_URL}${u.startsWith("/") ? u : `/${u}`}`))
+      rawList.map((u) =>
+        u.startsWith("http")
+          ? u
+          : `${SITE_URL}${u.startsWith("/") ? u : `/${u}`}`
+      )
     )
   );
 

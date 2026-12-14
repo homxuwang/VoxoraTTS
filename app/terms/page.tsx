@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { LegalPageClient } from "@/components/LegalPageClient";
 import { buildLocaleAlternates } from "@/lib/seo";
 
+export const dynamic = "force-static";
+
 export const metadata: Metadata = {
   title: "用户协议 · Terms of Service",
   description:

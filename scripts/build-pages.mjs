@@ -5,7 +5,7 @@ import path from "node:path";
 const root = process.cwd();
 const stashDir = path.join(root, ".pages-stash");
 
-const serverOnlyPaths = ["app/api"];
+const serverOnlyPaths = ["app/api", "middleware.ts"];
 
 function moveIfExists(from, to) {
   if (!fs.existsSync(from)) return false;

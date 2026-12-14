@@ -6,8 +6,8 @@ export const dynamic = "force-static";
 
 /**
  * Generates /robots.txt:
- * - Production: welcomes traditional search crawlers (Google, Bing) and AI Answer /
- *   GEO crawlers while blocking private/API paths.
+ * - Production: welcomes traditional search crawlers (Google, Bing, Baidu) and AI
+ *   Answer / GEO crawlers while blocking private/API paths.
  * - Staging / Test: blocks all crawlers (`Disallow: /`) to prevent indexing test URLs
  *   or causing duplicate-content SEO penalties against production.
  */
@@ -32,6 +32,8 @@ export default function robots(): MetadataRoute.Robots {
           "*",
           "Googlebot",
           "Bingbot",
+          "Baiduspider",
+          "Baiduspider-render",
           "OAI-SearchBot",
           "GPTBot",
           "ChatGPT-User",
@@ -56,10 +58,11 @@ export default function robots(): MetadataRoute.Robots {
           "/llms.txt",
           "/llms-full.txt",
           "/feed.xml",
+          "/sitemap-zh.txt",
         ],
         disallow: ["/api/", "/history", "/admin"],
       },
     ],
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: [`${siteUrl}/sitemap.xml`, `${siteUrl}/sitemap-zh.txt`],
   };
 }

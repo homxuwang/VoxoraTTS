@@ -131,7 +131,7 @@ export function SeoStructuredData({ locale = "zh" }: { locale?: Locale }) {
             name: "Do I need to manually select an input language? Which languages are supported?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "No manual language dropdown is required. VoxoraTTS includes 85+ multilingual voices covering Mandarin Chinese, Taiwanese Mandarin, Cantonese, US/UK/AU English, Japanese, Korean, French, German, and Spanish, with real-time language detection and one-click voice matching. MiMo-V2.5 and BreezeBlue v2 handle mixed-language scripts natively.",
+              text: "No manual language dropdown is required. VoxoraTTS includes 100+ multilingual voices covering Mandarin Chinese, Taiwanese Mandarin, Cantonese, US/UK/AU English, Japanese, Korean, French, German, and Spanish, with real-time language detection and one-click voice matching. MiMo-V2.5 and BreezeBlue v2 handle mixed-language scripts natively.",
             },
           },
           {
@@ -165,7 +165,7 @@ export function SeoStructuredData({ locale = "zh" }: { locale?: Locale }) {
             name: "合成语音时需要手动选择语言吗？支持哪些语种？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "不需要单独下拉选择语言。平台内置 85+ 多语种音色（覆盖中文普通话、台湾国语、粤语、美/英/澳式英语、日语、韩语、法语、德语、西班牙语），支持实时自动识别输入文本语种并一键切换同风格匹配音色；收费模型 MiMo-V2.5 与 BreezeBlue v2 还天然支持中英混读。",
+              text: "不需要单独下拉选择语言。平台内置 100+ 多语种音色（覆盖中文普通话、台湾国语、粤语、美/英/澳式英语、日语、韩语、法语、德语、西班牙语），支持实时自动识别输入文本语种并一键切换同风格匹配音色；收费模型 MiMo-V2.5 与 BreezeBlue v2 还天然支持中英混读。",
             },
           },
           {

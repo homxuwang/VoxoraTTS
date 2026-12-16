@@ -176,7 +176,7 @@ export function renderBlogOgImage(post: BlogPost, localeTag: "EN" | "ZH") {
             <span>{post.readingMinutes} min read</span>
           </div>
           <span style={{ color: "#5eead4", fontWeight: 600 }}>
-            85+ Voices · Chirp 3: HD · MiMo-V2.5 · BreezeBlue v2
+            100+ Voices · Chirp 3: HD · Kokoro · MiMo-V2.5 · BreezeBlue v2
           </span>
         </div>
       </div>

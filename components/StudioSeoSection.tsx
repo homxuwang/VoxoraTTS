@@ -65,8 +65,8 @@ export function StudioSeoSection() {
       icon: Globe2,
       iconBg: "bg-amber-700/12 text-amber-800",
       title: isZh
-        ? "85+ 多语种音色与情感表达"
-        : "85+ Multilingual Voices & Expressive Controls",
+        ? "100+ 多语种音色与情感表达"
+        : "100+ Multilingual Voices & Expressive Controls",
       desc: isZh
         ? "覆盖普通话、台湾国语、粤语、美/英/澳式英语、日韩法德西多语种，支持自动识语种一键切换；收费版支持小米 MiMo-V2.5 文字捏声与 BreezeBlue v2 音频标签。"
         : "Covers Mandarin, Cantonese, Taiwanese, US/UK/AU English, Japanese, Korean, French, German, and Spanish with auto language detection—plus MiMo-V2.5 Voice Design & BreezeBlue v2 Audio Tags.",
@@ -111,7 +111,7 @@ export function StudioSeoSection() {
               href={hrefFor("/voices")}
               className="group inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-teal-800 transition-colors hover:text-[#0e1413]"
             >
-              {isZh ? "浏览 85+ 音色库" : "Browse 85+ Voices"}
+              {isZh ? "浏览 100+ 音色库" : "Browse 100+ Voices"}
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
             <Link

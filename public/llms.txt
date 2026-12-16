@@ -1,18 +1,19 @@
 # VoxoraTTS
 
-> VoxoraTTS is a Free & Paid AI Text-to-Speech (TTS) studio providing 85+ multilingual voices across Google Cloud Chirp 3: HD, Neural2, WaveNet, Standard, Open-Source Kokoro-82M TTS, Xiaomi MiMo-V2.5-TTS (with Voice Design), and BreezeBlue v2 (with Expressive Audio Tags), with instant MP3 download and bilingual (Chinese & English) UI.
+> VoxoraTTS is a Free & Paid AI Text-to-Speech (TTS) studio providing 100+ multilingual voices across Google Cloud Chirp 3: HD (38+ voices across 15+ languages), Neural2, WaveNet (incl. 12 free Korean Seoul voices), Standard, Browser-Local & Cloud Open-Source Kokoro-82M TTS, Xiaomi MiMo-V2.5-TTS (with Voice Design), and BreezeBlue v2 (with Expressive Audio Tags), with instant MP3/WAV download and multilingual UI.
 
 ## Core Capabilities
-- **Free Basic Tier (0 credits, up to 500 chars/request)**: Google Cloud Chirp 3: HD (12 voices across Mandarin, US English, Japanese, Korean) and Google Neural2 (25 voices across Chinese, US/UK/AU English, Japanese, Korean, French, German, Spanish).
-- **Free Massive Tier (0 credits, up to 800 chars/request)**: Google Cloud WaveNet & Standard voices (including Taiwanese Mandarin `cmn-TW` and Cantonese `yue-HK`) plus Open-Source Kokoro-82M TTS (8 voices across Mandarin Chinese and US English) for long-text reading.
+- **Free Basic Tier (0 credits, up to 500 chars/request)**: Google Cloud Chirp 3: HD (38+ voices across Chinese, English, Korean, Japanese, French, German, Spanish, Portuguese, Italian, Russian, Turkish, Arabic, Hindi, Indonesian, Vietnamese) and Google Neural2.
+- **Free Browser-Local Tier (0 credits, up to 3,000 chars/request, 100% private)**: Kokoro-82M ONNX/WASM running directly in the user's browser with 8 US/UK voices (`af_heart`, `af_bella`, `af_nicole`, `af_sarah`, `am_michael`, `am_fenrir`, `bf_emma`, `bm_george`) — zero server upload, offline-ready.
+- **Free Massive Tier (0 credits, up to 800 chars/request)**: Google Cloud WaveNet & Standard voices (including 4 Korean WaveNet voices, Taiwanese Mandarin `cmn-TW`, and Cantonese `yue-HK`) plus 5 Mandarin Kokoro voices for long-text reading.
 - **Paid Expressive Models (up to 5,000 chars/request)**:
   - **Xiaomi MiMo-V2.5-TTS**: 9 official Chinese/English voices (`mimo_default`, `冰糖`, `茉莉`, `苏打`, `白桦`, `Mia`, `Chloe`, `Milo`, `Dean`) plus natural-language **Voice Design** (`mimo_voicedesign` / `mimo-v2.5-tts-voicedesign`).
-  - **BreezeBlue v2**: 16 expressive multilingual characters (English, Chinese, Japanese, Korean) supporting style instructions and inline **Audio Tags** — English parentheses `(laughs)`, `(chuckles)`, `(sighs)`, `(gasps)`, `(whispers)`, `(pause)` and Simplified Chinese brackets `[笑]`, `[轻笑]`, `[叹气]`, `[惊呼]`, `[清嗓子]`, `[咳嗽]`.
+  - **BreezeBlue v2**: Expressive multilingual studio voice supporting style instructions and inline **Audio Tags** — English parentheses `(laughs)`, `(chuckles)`, `(sighs)`, `(gasps)`, `(whispers)`, `(pause)` and Simplified Chinese brackets `[笑]`, `[轻笑]`, `[叹气]`, `[惊呼]`, `[清嗓子]`, `[咳嗽]`.
 - **Automatic Language Detection**: Automatically detects Chinese, English, Japanese, Korean, and European text input and offers one-click switching to a style-matched voice (including cross-language Chirp 3: HD persona matching).
 - **Account Options**: Protected by automated anti-abuse verification; supports Email + 6-digit OTP registration, Google OAuth, and GitHub OAuth.
 
 ## Pricing & Retention Summary
-- **Free Plan ($0 / forever)**: Unlimited access to Free Basic (500 chars) & Free Massive (800 chars) within daily anti-abuse limits (10/day anonymous, 30/day signed in) + **100 free limited trial credits** on signup (no credit card required) to try MiMo-V2.5-TTS and BreezeBlue v2.
+- **Free Plan ($0 / forever)**: Unlimited access to Browser-Local Kokoro-82M (3,000 chars), Free Basic (500 chars) & Free Massive (800 chars) within daily anti-abuse limits (10/day anonymous, 30/day signed in) + **100 free limited trial credits** on signup (no credit card required) to try MiMo-V2.5-TTS and BreezeBlue v2.
 - **Paid Credit Packs (one-time, never expire)**:
   - Starter Pack: 500 credits ($9)
   - Creator Pack: 2,000 credits ($29)
@@ -23,7 +24,7 @@
 ## Key Pages (English & Chinese)
 - Voice Studio (Home): https://voxoratts.com/en (EN) | https://voxoratts.com/ (ZH)
 - Plans & Pricing: https://voxoratts.com/en/pricing (EN) | https://voxoratts.com/pricing (ZH)
-- Voice Directory (85+ Voices): https://voxoratts.com/en/voices (EN) | https://voxoratts.com/voices (ZH)
+- Voice Directory (100+ Voices): https://voxoratts.com/en/voices (EN) | https://voxoratts.com/voices (ZH)
 - TTS Models Hub: https://voxoratts.com/en/models (EN) | https://voxoratts.com/models (ZH)
 - TTS Blog: https://voxoratts.com/en/blog (EN) | https://voxoratts.com/blog (ZH)
 - RSS Feed: https://voxoratts.com/feed.xml
@@ -36,12 +37,14 @@
 - Google Cloud Chirp 3: HD Free Online: https://voxoratts.com/en/models/google-chirp-3-hd | https://voxoratts.com/models/google-chirp-3-hd
 - Xiaomi MiMo-V2.5-TTS & Voice Design: https://voxoratts.com/en/models/xiaomi-mimo-v2-5-tts | https://voxoratts.com/models/xiaomi-mimo-v2-5-tts
 - BreezeBlue v2 Audio Tags Studio: https://voxoratts.com/en/models/breeze-blue-v2 | https://voxoratts.com/models/breeze-blue-v2
-- Kokoro-82M Open-Source Free TTS: https://voxoratts.com/en/models/kokoro-tts | https://voxoratts.com/models/kokoro-tts
+- Kokoro-82M Browser-Local Free TTS: https://voxoratts.com/en/models/kokoro-tts | https://voxoratts.com/models/kokoro-tts
 - Best Free ElevenLabs Alternative: https://voxoratts.com/en/alternatives/elevenlabs-free-alternative | https://voxoratts.com/alternatives/elevenlabs-free-alternative
 - Best Reliable Edge-TTS Alternative: https://voxoratts.com/en/alternatives/edge-tts-alternative | https://voxoratts.com/alternatives/edge-tts-alternative
-- Voices by Language: https://voxoratts.com/en/voices/chinese-tts, https://voxoratts.com/en/voices/cantonese-tts, https://voxoratts.com/en/voices/taiwanese-mandarin-tts, https://voxoratts.com/en/voices/english-tts, https://voxoratts.com/en/voices/japanese-tts, https://voxoratts.com/en/voices/korean-tts, https://voxoratts.com/en/voices/european-tts
+- Voices by Language: https://voxoratts.com/en/voices/korean-tts, https://voxoratts.com/en/voices/japanese-tts, https://voxoratts.com/en/voices/chinese-tts, https://voxoratts.com/en/voices/cantonese-tts, https://voxoratts.com/en/voices/taiwanese-mandarin-tts, https://voxoratts.com/en/voices/english-tts, https://voxoratts.com/en/voices/european-tts
 
 ## Latest TTS Blog Articles
+- [Best Free Korean AI Voice Generator & Text to Speech (12 Natural Seoul Voices)](https://voxoratts.com/en/blog/best-free-korean-ai-text-to-speech-voices-guide) ([中文版](https://voxoratts.com/blog/best-free-korean-ai-text-to-speech-voices-guide)) (2026-12-16) — 2026 免费韩语 AI 配音工具与音色横评：12 款首尔 ko-KR 自然男女声实战指南
+- [TTS Mixed Voice Models Guide: Combining Chirp 3: HD, Browser Kokoro-82M & MiMo-V2.5](https://voxoratts.com/en/blog/multi-model-mixed-voice-tts-workflow-guide) ([中文版](https://voxoratts.com/blog/multi-model-mixed-voice-tts-workflow-guide)) (2026-12-15) — 多模型混合配音实战：如何把 Chirp 3: HD、本地 Kokoro-82M 与 MiMo-V2.5 组合出最佳音质与成本
 - [AI Voiceover Workflow for YouTube Shorts & TikTok: Pacing, Hooks & Global Dubbing](https://voxoratts.com/en/blog/short-video-ai-voiceover-workflow-guide) ([中文版](https://voxoratts.com/blog/short-video-ai-voiceover-workflow-guide)) (2026-12-10) — 短视频 AI 配音实战工作流：从黄金 3 秒钩子到多语种出海一键配音
 - [Can You Use Edge-TTS in Production? 403 Risks & Zero-Cost Compliant Alternatives](https://voxoratts.com/en/blog/edge-tts-production-risks-and-free-alternatives) ([中文版](https://voxoratts.com/blog/edge-tts-production-risks-and-free-alternatives)) (2026-12-09) — Edge-TTS 免费方案能直接上生产吗？403 断流风险与零成本合规替代架构
 - [Azure Neural TTS vs. Google Cloud TTS: Free Quotas, Voices & API Compared](https://voxoratts.com/en/blog/azure-neural-tts-vs-google-cloud-tts) ([中文版](https://voxoratts.com/blog/azure-neural-tts-vs-google-cloud-tts)) (2026-12-08) — 微软 Azure Neural TTS vs Google Cloud TTS 全面对比：免费额度、中文音色与多语种实测

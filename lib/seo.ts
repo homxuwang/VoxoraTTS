@@ -21,10 +21,11 @@ export const SITE_NAME = "VoxoraTTS";
  * Single source of truth for factual product metrics across metadata, JSON-LD, UI, and llms.txt.
  */
 export const SITE_FACTS = {
-  voiceCount: 85,
-  voiceCountLabel: "85+",
+  voiceCount: 108,
+  voiceCountLabel: "100+",
   freeBasicMaxChars: 500,
   freeMassiveMaxChars: 800,
+  browserLocalMaxChars: 3000,
   paidMaxChars: 5000,
   freeSignupCredits: 100,
   freeRetentionDays: 1,
@@ -44,7 +45,9 @@ export const SITE_KEYWORDS = [
   "Google Cloud Chirp 3 HD TTS",
   "Xiaomi MiMo-V2.5-TTS",
   "BreezeBlue v2 TTS",
-  "Kokoro Open Source TTS",
+  "Kokoro-82M 浏览器本地 TTS",
+  "免费韩语 AI 配音",
+  "免费日语 AI 配音",
   "Voice Design 文字捏声",
   "Audio Tags 情感语音合成",
   "MP3 语音生成",
@@ -56,15 +59,19 @@ export const SITE_KEYWORDS = [
 export const SITE_KEYWORDS_EN = [
   "Free AI Text to Speech",
   "Online AI Voice Generator",
+  "Free Korean AI Voice Generator",
+  "Korean Text to Speech",
+  "Realistic Japanese TTS",
   "Google Cloud Chirp 3 HD TTS",
   "Xiaomi MiMo-V2.5-TTS Online",
   "BreezeBlue v2 Audio Tags TTS",
-  "Kokoro-82M Free TTS",
+  "Kokoro-82M Browser Local TTS",
+  "am_michael Kokoro Voice",
+  "TTS Mixed Voice Models",
   "AI Voice Design",
   "Free ElevenLabs Alternative",
   "Edge-TTS Alternative",
   "Multilingual Text to Speech MP3",
-  "Chinese English Mixed TTS",
 ];
 
 const LOCALIZED_PUBLIC_PREFIXES = [
@@ -195,11 +202,11 @@ export function buildHomeMetadata(locale: Locale): Metadata {
 
   return {
     title: isEn
-      ? "VoxoraTTS — Free & Paid AI Text-to-Speech Studio (85+ Voices)"
-      : "VoxoraTTS — 免费 & 收费在线 AI 语音合成工作室 | Free & Paid AI Text-to-Speech",
+      ? "VoxoraTTS — Free & Paid AI Text-to-Speech Studio (100+ Voices)"
+      : "VoxoraTTS — 免费 & 收费在线 AI 语音合成工作室（100+ 多语种音色）| Free AI TTS",
     description: isEn
-      ? "Free & paid online AI Text-to-Speech studio with 85+ multilingual voices: free Google Cloud Chirp 3: HD, Neural2, WaveNet & Kokoro TTS, plus Xiaomi MiMo-V2.5-TTS (Voice Design) and BreezeBlue v2 (Audio Tags). Claim 100 free trial credits."
-      : "VoxoraTTS 提供免费 Google Cloud Chirp 3: HD / Neural2 / WaveNet / 开源 Kokoro TTS 与收费小米 MiMo-V2.5-TTS（文字捏声）、BreezeBlue v2（情感音频标签），支持 85+ 多语种音色与 MP3 下载，注册即赠 100 试用积分。",
+      ? "Free & paid online AI Text-to-Speech studio with 100+ multilingual voices: free Google Cloud Chirp 3: HD, Neural2, WaveNet & Browser-Local Kokoro-82M TTS, plus Xiaomi MiMo-V2.5-TTS (Voice Design) and BreezeBlue v2 (Audio Tags). Claim 100 free trial credits."
+      : "VoxoraTTS 提供免费 Google Cloud Chirp 3: HD / Neural2 / WaveNet / 浏览器本地 Kokoro-82M TTS 与收费小米 MiMo-V2.5-TTS（文字捏声）、BreezeBlue v2（情感音频标签），支持 100+ 多语种音色与 MP3 下载，注册即赠 100 试用积分。",
     keywords: isEn ? SITE_KEYWORDS_EN : SITE_KEYWORDS,
     alternates: {
       ...buildLocaleAlternates("/", locale),
@@ -214,11 +221,11 @@ export function buildHomeMetadata(locale: Locale): Metadata {
       alternateLocale: isEn ? ["zh_CN"] : ["en_US"],
       url: isEn ? `${siteUrl}/en` : `${siteUrl}/`,
       title: isEn
-        ? "VoxoraTTS — Free & Paid AI Text-to-Speech Studio (85+ Voices)"
-        : "VoxoraTTS — 免费 & 收费在线 AI 语音合成 | Free & Paid AI TTS",
+        ? "VoxoraTTS — Free & Paid AI Text-to-Speech Studio (100+ Voices)"
+        : "VoxoraTTS — 免费 & 收费在线 AI 语音合成（100+ 音色）| Free AI TTS",
       description: isEn
-        ? "85+ multilingual AI voices: free Google Chirp 3: HD, WaveNet & Kokoro TTS (0 credits), plus Xiaomi MiMo-V2.5 Voice Design & BreezeBlue v2 Audio Tags. 100 free signup trial credits."
-        : "85+ 多语种 AI 配音：免费 Chirp 3: HD / WaveNet / 开源 Kokoro TTS（0 积分），收费小米 MiMo-V2.5 文字捏声与 BreezeBlue v2 情感音频标签，注册赠 100 试用积分。",
+        ? "100+ multilingual AI voices: free Google Chirp 3: HD, WaveNet & Browser-Local Kokoro-82M (0 credits), plus Xiaomi MiMo-V2.5 Voice Design & BreezeBlue v2 Audio Tags. 100 free signup trial credits."
+        : "100+ 多语种 AI 配音：免费 Chirp 3: HD / WaveNet / 浏览器本地 Kokoro-82M（0 积分），收费小米 MiMo-V2.5 文字捏声与 BreezeBlue v2 情感音频标签，注册赠 100 试用积分。",
       images: [
         {
           url: "/og-cover.png",
@@ -235,8 +242,8 @@ export function buildHomeMetadata(locale: Locale): Metadata {
         ? "VoxoraTTS — Free & Paid AI Text-to-Speech Studio"
         : "VoxoraTTS — 免费 & 收费在线 AI 语音合成工作室",
       description: isEn
-        ? "85+ multilingual voices across Google Chirp 3: HD, WaveNet, Kokoro TTS, Xiaomi MiMo-V2.5-TTS & BreezeBlue v2. Claim 100 free trial credits on signup."
-        : "85+ 多语种音色：免费 Google Chirp 3: HD / WaveNet / Kokoro，收费 MiMo-V2.5 文字捏声与 BreezeBlue v2 情感标签，注册送 100 积分。",
+        ? "100+ multilingual voices across Google Chirp 3: HD, WaveNet, Browser-Local Kokoro-82M, Xiaomi MiMo-V2.5-TTS & BreezeBlue v2. Claim 100 free trial credits on signup."
+        : "100+ 多语种音色：免费 Google Chirp 3: HD / WaveNet / 本地 Kokoro-82M，收费 MiMo-V2.5 文字捏声与 BreezeBlue v2 情感标签，注册送 100 积分。",
       images: ["/og-cover.png"],
     },
   };

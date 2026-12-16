@@ -3,6 +3,388 @@ import type { BlogPost } from "./types";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    "slug": "best-free-korean-ai-text-to-speech-voices-guide",
+    "publishedAt": "2026-12-16",
+    "category": "comparisons",
+    "tags": [
+      "Korean TTS",
+      "Free AI Voice Generator",
+      "Google Chirp 3: HD",
+      "Google WaveNet",
+      "ko-KR",
+      "Multilingual TTS"
+    ],
+    "readingMinutes": 5,
+    "author": "VoxoraTTS Editorial",
+    "featuredModel": "Google Chirp 3: HD (ko-KR)",
+    "zh": {
+      "title": "2026 免费韩语 AI 配音工具与音色横评：12 款首尔 ko-KR 自然男女声实战指南",
+      "excerpt": "想找自然不机械、免绑卡的免费韩语文字转语音（Korean TTS）？本文实测对比 Google Chirp 3: HD、Neural2 与 WaveNet 共 12 款首尔韩语音色，帮你按场景快速选声。",
+      "seoTitle": "免费韩语 AI 配音指南（2026）— 12 款首尔 ko-KR 自然男女声实测对比",
+      "seoDescription": "对比 12 款免费韩语文字转语音（ko-KR）音色：Google Chirp 3: HD（6 款超自然对话声线）、Neural2（2 款）与 WaveNet（4 款 800 字长文），免注册在线导出 MP3。",
+      "keywords": [
+        "免费韩语 AI 配音",
+        "韩语文字转语音",
+        "Korean Text to Speech",
+        "ko-KR 音色",
+        "Google Chirp 3 HD 韩语",
+        "韩语 MP3 语音合成"
+      ],
+      "sections": [
+        {
+          "id": "korean-tts-tiers",
+          "heading": "免费韩语 AI 音色三档横评：Chirp 3: HD vs Neural2 vs WaveNet",
+          "paragraphs": [
+            "韩语（Hangul）具有复杂的连音化、紧音化以及敬语/半语语调起伏，早期传统 TTS 往往听起来生硬机械。新一代对话模型 Google Chirp 3: HD 显著改善了首尔韩语的呼吸停顿与情绪流动。",
+            "在 VoxoraTTS 上，你无需注册 Google Cloud 或绑定信用卡，即可 0 积分免费使用 12 款标准首尔（ko-KR）男女声线，按字数长度与语速需求自由切换："
+          ],
+          "table": {
+            "headers": [
+              "韩语引擎档位",
+              "可用免费音色（ko-KR）",
+              "单次字符上限",
+              "语速调节",
+              "最佳适用场景"
+            ],
+            "rows": [
+              [
+                "Google Chirp 3: HD（6 款）",
+                "女声：Kore、Aoede、Leda；男声：Puck、Charon、Orus",
+                "500 字符",
+                "模型自适应真人节奏",
+                "YouTube、TikTok/Reels、韩语播客、纪录片旁白"
+              ],
+              [
+                "Google Neural2（2 款）",
+                "ko-KR-Neural2-A（女）、ko-KR-Neural2-C（男）",
+                "500 字符",
+                "支持 0.5x – 2.0x",
+                "韩语 TOPIK 听力跟读、教学课件、标准新闻播报"
+              ],
+              [
+                "Google WaveNet（4 款）",
+                "Seoyeon (A)、Jisoo (B)、Minho (C)、Doyun (D)",
+                "800 字符",
+                "支持 0.5x – 2.0x",
+                "韩语长文章朗读、电子书章节、高频免费批量试听"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "korean-voice-picks",
+          "heading": "按场景挑出最自然的韩语男女声",
+          "paragraphs": [
+            "根据口播节奏与受众偏好，以下是 12 款免费韩语音色中最受创作者欢迎的组合建议："
+          ],
+          "bullets": [
+            "韩语短视频 / Vlog 活力解说：优先选 ko-KR-Chirp3-HD-Puck（男声）或 ko-KR-Chirp3-HD-Kore（女声），节奏轻快自然。",
+            "韩语治愈系播客 / 故事旁白：优先选 ko-KR-Chirp3-HD-Aoede（温暖对话女声）、Leda（温柔女声）或 Charon（深沉磁性男声）。",
+            "韩语学习 / TOPIK 慢速听写：优先选 ko-KR-Neural2-A/C 或 ko-KR-Wavenet-A/B/C/D，将语速调至 0.8x–0.9x 即可清晰跟读每一个收音与连音。"
+          ],
+          "callout": {
+            "title": "自动识别韩文（Hangul）技巧",
+            "body": "直接把韩语文本粘贴进 VoxoraTTS 编辑器，系统会自动检测到韩文字符并弹出“一键切换匹配韩语音色”提示；如果你想把同一条中文或英文视频本地化成韩语版，同名 Chirp 3: HD 声线（如 Aoede、Kore、Puck）还能保持一致的声音气质。"
+          }
+        }
+      ],
+      "faqs": [
+        {
+          "question": "免费韩语文字转语音有字数限制或水印吗？",
+          "answer": "导出的是纯净高质量 MP3，无任何音频水印。Chirp 3: HD 与 Neural2 单次最高 500 字符，WaveNet 单次最高 800 字符，全部消耗 0 积分。"
+        },
+        {
+          "question": "需要注册账号才能下载韩语 MP3 吗？",
+          "answer": "不需要。访客打开页面即可免费试听并下载韩语 MP3（每日 10 次）；免费注册后每日免费额度提升至 30 次，还附赠 100 付费体验积分。"
+        }
+      ],
+      "ctaTitle": "立即免费试听全部 12 款自然首尔韩语音色",
+      "ctaDescription": "打开 VoxoraTTS 韩语语音专区，免登录 0 积分体验 Google Chirp 3: HD、Neural2 与 WaveNet，一键下载纯净 MP3。"
+    },
+    "en": {
+      "title": "Best Free Korean AI Voice Generator & Text to Speech (12 Natural Seoul Voices)",
+      "excerpt": "Looking for realistic Korean text to speech (ko-KR) without subscriptions or robotic phrasing? Compare 12 free Seoul Korean voices across Google Chirp 3: HD, Neural2, and WaveNet with instant MP3 export.",
+      "seoTitle": "Best Free Korean Text to Speech & AI Voice Generator (2026) — 12 Seoul Voices",
+      "seoDescription": "Compare 12 free Korean AI voices (ko-KR) online with no signup: 6 lifelike Google Chirp 3: HD voices, 2 Neural2 voices, and 4 WaveNet voices (up to 800 chars) with instant MP3 download.",
+      "keywords": [
+        "free ai voice generator korean",
+        "korean text to speech",
+        "text to speech korean",
+        "free korean tts mp3",
+        "google chirp 3 hd korean",
+        "seoul korean ai voice"
+      ],
+      "sections": [
+        {
+          "id": "korean-tts-tiers",
+          "heading": "Comparing 12 Free Korean (ko-KR) AI Voices: Chirp 3: HD vs. Neural2 vs. WaveNet",
+          "paragraphs": [
+            "Natural Korean speech relies heavily on subtle liaison rules, honorific intonation, and conversational breathing—areas where older robotic TTS engines fall flat. Google's next-generation Chirp 3: HD voices dramatically elevate Seoul Korean realism.",
+            "On VoxoraTTS, you can synthesize all 12 natural Seoul Korean (ko-KR) voices completely free at 0 credits with no signup or credit card required:"
+          ],
+          "table": {
+            "headers": [
+              "Korean TTS Tier",
+              "Included Free Voices (ko-KR)",
+              "Max Chars / Req",
+              "Speed Control",
+              "Best Use Cases"
+            ],
+            "rows": [
+              [
+                "Google Chirp 3: HD (6 voices)",
+                "Female: Kore, Aoede, Leda · Male: Puck, Charon, Orus",
+                "500 chars",
+                "Adaptive natural cadence",
+                "YouTube, TikTok/Reels, K-content narration, podcasts"
+              ],
+              [
+                "Google Neural2 (2 voices)",
+                "ko-KR-Neural2-A (Female), ko-KR-Neural2-C (Male)",
+                "500 chars",
+                "0.5x – 2.0x adjustable",
+                "TOPIK Korean listening drills, courses, news"
+              ],
+              [
+                "Google WaveNet (4 voices)",
+                "Seoyeon (A), Jisoo (B), Minho (C), Doyun (D)",
+                "800 chars",
+                "0.5x – 2.0x adjustable",
+                "Long Korean articles, study notes, high-volume free reading"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "korean-voice-picks",
+          "heading": "Which Free Korean AI Voice Should You Pick?",
+          "paragraphs": [
+            "Here is how creators and Korean language learners match the 12 free ko-KR voices to real projects:"
+          ],
+          "bullets": [
+            "YouTube Shorts, Reels & Vlogs: Pick ko-KR-Chirp3-HD-Puck (energetic male) or ko-KR-Chirp3-HD-Kore (crisp, modern female) for snappy conversational pacing.",
+            "Storytelling, Podcasts & Documentaries: Choose ko-KR-Chirp3-HD-Aoede (warm conversational female), Leda (gentle audiobook female), or Charon (deep resonant male).",
+            "Korean Study & Long-Form Reading (up to 800 chars): Pick ko-KR-Wavenet-A/B/C/D or ko-KR-Neural2-A/C and dial speed down to 0.8x–0.9x for crystal-clear Hangul shadowing."
+          ],
+          "callout": {
+            "title": "Instant Hangul Auto-Detection & Cross-Language Consistency",
+            "body": "Paste any Korean text into VoxoraTTS and the studio automatically detects Hangul and offers a one-click switch to a matched Korean persona. Localizing from English or Japanese? Matching Chirp 3: HD personas (Aoede, Kore, Puck, Charon) keep your brand voice consistent across languages."
+          }
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Is VoxoraTTS Korean text to speech really free with no signup?",
+          "answer": "Yes. All 12 Seoul Korean (ko-KR) voices across Google Chirp 3: HD, Neural2, and WaveNet cost 0 credits and produce clean, watermark-free MP3 downloads immediately without signing up. Optional free signup increases daily free limits from 10 to 30 generations."
+        },
+        {
+          "question": "What is the maximum character limit for free Korean TTS?",
+          "answer": "Google Chirp 3: HD and Neural2 Korean voices support up to 500 characters per request, while the 4 Google WaveNet Korean voices support up to 800 characters per request at 0 credits."
+        }
+      ],
+      "ctaTitle": "Try All 12 Free Korean AI Voices Online Now",
+      "ctaDescription": "Open the VoxoraTTS Korean Voice Studio to preview Google Chirp 3: HD, Neural2, and WaveNet Seoul voices and download clean MP3s—0 credits, no signup required."
+    }
+  },
+  {
+    "slug": "multi-model-mixed-voice-tts-workflow-guide",
+    "publishedAt": "2026-12-15",
+    "category": "guides",
+    "tags": [
+      "Mixed Voice TTS",
+      "TTS Models",
+      "Kokoro-82M",
+      "Google Chirp 3: HD",
+      "Xiaomi MiMo-V2.5-TTS",
+      "BreezeBlue v2"
+    ],
+    "readingMinutes": 6,
+    "author": "VoxoraTTS Editorial",
+    "featuredModel": "Multi-Model TTS",
+    "zh": {
+      "title": "多模型混合配音实战：如何把 Chirp 3: HD、本地 Kokoro-82M 与 MiMo-V2.5 组合出最佳音质与成本",
+      "excerpt": "单一 TTS 模型很难同时兼顾 0 成本、超长文本与电影级情感演出。本文拆解创作者如何用混合模型策略（Mixed-Voice TTS）把免费高清、浏览器本地与付费情感模型协同组合。",
+      "seoTitle": "多模型混合 AI 配音指南 — Chirp 3: HD + Kokoro-82M + 小米 MiMo-V2.5 组合方案",
+      "seoDescription": "解析如何在一套工作流中组合 Google Chirp 3: HD、浏览器本地 Kokoro-82M（af_heart/am_michael）与小米 MiMo-V2.5 / BreezeBlue v2，将配音成本压低 80% 以上。",
+      "keywords": [
+        "混合配音 TTS",
+        "多模型语音合成",
+        "TTS 模型选型",
+        "Kokoro-82M 本地运行",
+        "am_michael 音色",
+        "Chirp 3 HD 免费配音"
+      ],
+      "sections": [
+        {
+          "id": "why-mixed-voice-models",
+          "heading": "为什么 2026 年专业创作者都在用「混合 TTS 模型」？",
+          "paragraphs": [
+            "许多创作者习惯把整期视频或整本有声书全部丢进单一付费 TTS 平台，结果不仅账单高昂，还经常遇到“英文极好但中文发僵”或“旁白不错但角色台词没戏”的短板。",
+            "多模型混合配音（Mixed-Voice / Multi-Model TTS）的核心思路是按段落职责分配引擎：把占比 70%–80% 的常规旁白交给 0 积分的免费高清或浏览器本地模型，把最关键的开场钩子、双语混读与角色对白交给高表现力情感模型。"
+          ],
+          "table": {
+            "headers": [
+              "内容段落",
+              "推荐模型与代表音色",
+              "成本",
+              "单次上限",
+              "核心优势"
+            ],
+            "rows": [
+              [
+                "日常多语种口播 / 主旁白",
+                "Google Chirp 3: HD（Aoede、Kore、Puck、Charon）",
+                "0 积分免费",
+                "500 字符",
+                "38+ 全球声线，真人呼吸感与对话节奏"
+              ],
+              [
+                "超长英文文章 / 隐私草稿",
+                "Kokoro-82M 浏览器本地（af_heart、am_michael、bf_emma、bm_george）",
+                "0 积分免费",
+                "3,000 字符",
+                "浏览器本地 ONNX/WASM 推理，零上传、零延迟排队"
+              ],
+              [
+                "中英混读 / 自定义角色人设",
+                "小米 MiMo-V2.5-TTS（冰糖、Mia + 文字捏声 Voice Design）",
+                "按字加权计费（注册送 100 积分）",
+                "5,000 字符",
+                "原生中英无缝切换，一句话捏出专属角色声线"
+              ],
+              [
+                "剧情高潮 / 笑声耳语演出",
+                "BreezeBlue v2（行内 Audio Tags）",
+                "按字加权计费（注册送 100 积分）",
+                "5,000 字符",
+                "精准表演 (laughs)、(whispers)、[笑]、[叹气]"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "practical-recipes",
+          "heading": "3 套高频混合模型配音配方（直接复用）",
+          "paragraphs": [
+            "在 VoxoraTTS 同一工作台中，你可以无缝切换全部 100+ 音色，不需要注册多个平台或来回导出导入账号。以下是创作者验证效率最高的 3 套组合："
+          ],
+          "bullets": [
+            "YouTube / B 站长视频配方：开场前 15 秒用 BreezeBlue v2 搭配 (laughs) / (whispers) 拉满完播钩子，中段主体解说用免费的 Google Chirp 3: HD（Kore / Charon）或浏览器本地 Kokoro-82M（am_michael / af_heart），整体费用接近零。",
+            "双语播客与有声剧配方：主持人口播采用免费 Chirp 3: HD，双语嘉宾或定制角色用小米 MiMo-V2.5-VoiceDesign 文字捏声生成不同年龄与性格的声线，再用剪辑软件统一响度至 -16 LUFS。",
+            "跨国多语种矩阵配方：中文用 Chirp 3: HD Aoede，英文用同声线 Chirp 3: HD Aoede 或本地 af_heart，韩语用 ko-KR-Chirp3-HD-Aoede，日语用 ja-JP-Chirp3-HD-Aoede，实现 4 国语言声线风格高度一致。"
+          ],
+          "callout": {
+            "title": "后期混音关键技巧：统一响度与频响",
+            "body": "不同 TTS 模型导出的原始音量略有差异。建议在剪映、Premiere 或 FFmpeg 中统一归一化到 -14 LUFS（短视频）或 -16 LUFS（播客），并在 80 Hz 处做轻度高通滤波，混合多模型音轨时听感会像在同一录音棚录制。"
+          }
+        }
+      ],
+      "faqs": [
+        {
+          "question": "把多个 TTS 模型的声音混剪在同一条视频里会听起来违和吗？",
+          "answer": "只要把不同模型分配给“不同角色或功能区”（例如旁白固定用 Chirp 3: HD 或 Kokoro am_michael，引用/角色台词用 MiMo-V2.5 或 BreezeBlue v2），再统一响度标准，反而比单一平直声线更有层次感。"
+        },
+        {
+          "question": "浏览器本地 Kokoro-82M（如 am_michael）和云端 Chirp 3: HD 怎么选？",
+          "answer": "需要处理长达 1,000–3,000 字符的英文长文或高度私密的文稿时，优先用浏览器本地 Kokoro-82M（af_heart、am_michael、bf_emma 等 8 款）；需要中文/韩语/日语等 15+ 多语种或极强口语对话感时，首选 Google Chirp 3: HD。"
+        }
+      ],
+      "ctaTitle": "在一个工作台自由组合 100+ 多模型音色",
+      "ctaDescription": "零成本试用 Google Chirp 3: HD 与浏览器本地 Kokoro-82M（含 af_heart、am_michael），注册即领 100 积分体验小米 MiMo-V2.5 与 BreezeBlue v2。"
+    },
+    "en": {
+      "title": "TTS Mixed Voice Models Guide: Combining Chirp 3: HD, Browser Kokoro-82M & MiMo-V2.5",
+      "excerpt": "No single TTS model wins on cost, long-form length, multilingual coverage, and emotional acting at once. Here is how creators mix free HD cloud voices, browser-local Kokoro-82M (af_heart, am_michael), and expressive models in one workflow.",
+      "seoTitle": "TTS Mixed Voice Models Guide — Combine Chirp 3 HD, Kokoro-82M & MiMo-V2.5",
+      "seoDescription": "Learn how to combine multiple TTS voice models (Google Chirp 3: HD, Browser-Local Kokoro-82M am_michael/af_heart, Xiaomi MiMo-V2.5 & BreezeBlue v2) to cut voiceover costs by 80%+.",
+      "keywords": [
+        "tts mixed voice models",
+        "multi-model tts workflow",
+        "tts model comparison",
+        "kokoro 82m am_michael",
+        "google chirp 3 hd free",
+        "xiaomi mimo tts voice design"
+      ],
+      "sections": [
+        {
+          "id": "why-mixed-voice-models",
+          "heading": "Why Creators Are Switching to Mixed-Voice TTS Workflows in 2026",
+          "paragraphs": [
+            "Relying on a single paid text-to-speech provider for every script creates predictable bottlenecks: monthly credit burn on routine narration, foreign accents on secondary languages, or flat acting on dramatic beats.",
+            "A mixed voice model (multi-model TTS) strategy routes each section to the engine built for it—putting 70%–80% of standard narration on 0-credit Google Chirp 3: HD or browser-local Kokoro-82M, while reserving paid expressive engines for hooks, bilingual code-switching, and character acting."
+          ],
+          "table": {
+            "headers": [
+              "Script Role",
+              "Recommended Model & Flagship Voices",
+              "Cost",
+              "Max Chars",
+              "Why It Wins"
+            ],
+            "rows": [
+              [
+                "Primary Multilingual Narration",
+                "Google Chirp 3: HD (Aoede, Kore, Puck, Charon)",
+                "0 Credits (Free)",
+                "500 chars",
+                "38+ voices across 15+ languages with lifelike conversational breath"
+              ],
+              [
+                "Long-Form English / Private Drafts",
+                "Kokoro-82M Browser Local (af_heart, af_bella, am_michael, am_fenrir, bf_emma, bm_george)",
+                "0 Credits (Free)",
+                "3,000 chars",
+                "100% client-side ONNX/WASM inference, zero server upload, instant repeat runs"
+              ],
+              [
+                "Bilingual Scripts & Custom Personas",
+                "Xiaomi MiMo-V2.5-TTS & Voice Design (mimo_voicedesign)",
+                "Weighted credits (100 free on signup)",
+                "5,000 chars",
+                "Native Chinese-English mixing + prompt-based custom character voices"
+              ],
+              [
+                "Dramatic Hooks & Acting Beats",
+                "BreezeBlue v2 with inline Audio Tags",
+                "Weighted credits (100 free on signup)",
+                "5,000 chars",
+                "Directs real laughter, whispers, sighs, and pauses via (laughs) / (whispers)"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "practical-recipes",
+          "heading": "3 Proven Mixed-Voice Recipes You Can Run in One Studio",
+          "paragraphs": [
+            "Inside VoxoraTTS, you can switch across 100+ voices and every engine listed above without juggling separate API keys or subscriptions:"
+          ],
+          "bullets": [
+            "YouTube Explainer Stack: Open with a 15-second BreezeBlue v2 hook using (chuckles) or (whispers), then switch to free Browser-Local Kokoro-82M (am_michael for crisp male delivery or af_heart for warm female narration) or Google Chirp 3: HD for the main body—cutting production cost by over 80%.",
+            "Multi-Speaker Audiobook & Podcast Stack: Assign a steady narrator like Kokoro am_fenrir or bm_george, then generate distinct guest or character personas with Xiaomi MiMo-V2.5 Voice Design so every speaker sounds unmistakably separate.",
+            "Global Localization Stack: Keep one consistent persona across markets using matched Chirp 3: HD voices—Aoede and Kore across English, Chinese, Korean (ko-KR), and Japanese (ja-JP)."
+          ],
+          "callout": {
+            "title": "Pro Mixing Tip: Match Loudness Across Models",
+            "body": "Different TTS engines export at slightly different RMS levels. Normalize all exported tracks to -14 LUFS (YouTube/shorts) or -16 LUFS (podcasts) with a gentle 80 Hz high-pass filter so mixed voices blend seamlessly like a single studio session."
+          }
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Does mixing different TTS models in one project sound jarring?",
+          "answer": "Not when you assign each model to a clear role—such as Kokoro am_michael or Google Chirp 3: HD for the main narrator and MiMo-V2.5 or BreezeBlue v2 for character quotes—and normalize loudness to the same LUFS target."
+        },
+        {
+          "question": "When should I use Browser-Local Kokoro-82M (like am_michael) vs. Google Chirp 3: HD?",
+          "answer": "Use Browser-Local Kokoro-82M (af_heart, am_michael, am_fenrir, bf_emma, bm_george) for long English scripts up to 3,000 characters and private offline synthesis. Choose Google Chirp 3: HD for Korean, Japanese, Chinese, European languages, and ultra-spontaneous conversational pacing."
+        }
+      ],
+      "ctaTitle": "Mix 100+ Free & Expressive TTS Voices in One Workspace",
+      "ctaDescription": "Audition Google Chirp 3: HD and Browser-Local Kokoro-82M (including af_heart and am_michael) for free—plus claim 100 trial credits for MiMo-V2.5 and BreezeBlue v2."
+    }
+  },
+  {
     "slug": "short-video-ai-voiceover-workflow-guide",
     "publishedAt": "2026-12-10",
     "category": "guides",

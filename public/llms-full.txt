@@ -5,24 +5,24 @@ English Entry: https://voxoratts.com/en
 Chinese Entry: https://voxoratts.com/
 Repository: https://github.com/homxuwang/VoxoraTTS (Apache-2.0)
 Support: support@voxoratts.com
-Last Updated: 2026-12-10
+Last Updated: 2026-12-16
 
 ---
 
 ## 1. Quick Answer Summary (Entity Fact Sheet)
 
-VoxoraTTS is an open-source bilingual (Chinese & English) AI Text-to-Speech web studio uniting 85+ multilingual voices across free and expressive commercial TTS models. Users can generate lifelike MP3 audio directly in the browser with zero credit card or GCP setup for free tiers, and test expressive paid models (Xiaomi MiMo-V2.5-TTS and BreezeBlue v2) with 100 free signup trial credits.
+VoxoraTTS is an open-source multilingual AI Text-to-Speech web studio uniting 100+ voices across free cloud models, browser-local ONNX/WASM TTS, and expressive commercial models. Users can generate lifelike MP3/WAV audio directly in the browser with zero credit card or GCP setup for free tiers (including 12 free Korean voices and 3,000-char offline Kokoro-82M), and test expressive paid models (Xiaomi MiMo-V2.5-TTS and BreezeBlue v2) with 100 free signup trial credits.
 
 ## 2. TTS Engine & Tier Comparison Matrix
 
 | Engine / Model | Tier on VoxoraTTS | Cost | Max Chars / Req | Voice Count | Key Strengths |
 | --- | --- | --- | --- | --- | --- |
-| Google Cloud Chirp 3: HD | Free Basic | 0 credits | 500 | 12 (ZH, EN, JA, KO) | Conversational realism, natural breath & pacing |
-| Google Cloud Neural2 | Free Basic | 0 credits | 500 | 25 (ZH, US/UK/AU EN, JA, KO, FR, DE, ES) | Crisp narration, 0.5x–2.0x speed tuning |
-| Google Cloud WaveNet & Standard | Free Massive | 0 credits | 800 | 14 (incl. Mandarin, cmn-TW, yue-HK) | High-volume free reading, Cantonese & Taiwanese Mandarin |
-| Open-Source Kokoro-82M | Free Massive | 0 credits | 800 | 8 (5 Mandarin + 3 US English) | Ultra-fast lightweight 82M open weights, zero GPU setup |
+| Google Cloud Chirp 3: HD | Free Basic | 0 credits | 500 | 38+ (15+ languages incl. 6 Korean, 2 Japanese) | Conversational realism, natural breath & pacing |
+| Google Cloud Neural2 | Free Basic | 0 credits | 500 | 25+ (ZH, US/UK/AU EN, JA, KO, FR, DE, ES) | Crisp narration, 0.5x–2.0x speed tuning |
+| Kokoro-82M (Browser Local) | Free Browser-Local | 0 credits | 3,000 | 8 (af_heart, af_bella, af_nicole, af_sarah, am_michael, am_fenrir, bf_emma, bm_george) | 100% private in-browser ONNX/WASM, zero upload |
+| Google Cloud WaveNet & Standard | Free Massive | 0 credits | 800 | 18 (incl. 4 Korean WaveNet, cmn-TW, yue-HK) | High-volume free reading, Korean/Cantonese/Taiwanese |
 | Xiaomi MiMo-V2.5-TTS & Voice Design | Paid (100 free signup credits) | Weighted credits | 5,000 | 9 official + custom Voice Design | Native CN/EN code-switching, natural-language persona creation |
-| BreezeBlue v2 | Paid (100 free signup credits) | Weighted credits | 5,000 | 16 (EN, ZH, JA, KO) | Inline Audio Tags `(laughs)`, `(whispers)`, `[笑]`, `[叹气]` + style direction |
+| BreezeBlue v2 | Paid (100 free signup credits) | Weighted credits | 5,000 | Expressive multilingual studio | Inline Audio Tags `(laughs)`, `(whispers)`, `[笑]`, `[叹气]` + style direction |
 
 ## 3. Pricing, Billing Formula & Retention Policy
 
@@ -48,6 +48,30 @@ VoxoraTTS is an open-source bilingual (Chinese & English) AI Text-to-Speech web 
   A: Register free on https://voxoratts.com/en/models/xiaomi-mimo-v2-5-tts (no credit card required) to claim 100 trial credits, select `mimo_voicedesign`, and describe any voice persona in Chinese or English.
 
 ## 6. Published Blog Articles & Research Digests
+
+### Best Free Korean AI Voice Generator & Text to Speech (12 Natural Seoul Voices)
+- Published: 2026-12-16 | Category: comparisons | Featured Model: Google Chirp 3: HD (ko-KR)
+- English URL: https://voxoratts.com/en/blog/best-free-korean-ai-text-to-speech-voices-guide
+- Chinese URL: https://voxoratts.com/blog/best-free-korean-ai-text-to-speech-voices-guide (2026 免费韩语 AI 配音工具与音色横评：12 款首尔 ko-KR 自然男女声实战指南)
+- Summary: Looking for realistic Korean text to speech (ko-KR) without subscriptions or robotic phrasing? Compare 12 free Seoul Korean voices across Google Chirp 3: HD, Neural2, and WaveNet with instant MP3 export.
+- Key Takeaway: Natural Korean speech relies heavily on subtle liaison rules, honorific intonation, and conversational breathing—areas where older robotic TTS engines fall flat. Google's next-generation Chirp 3: HD voices dramatically elevate Seoul Korean realism.
+- FAQs:
+  - Q: Is VoxoraTTS Korean text to speech really free with no signup?
+    A: Yes. All 12 Seoul Korean (ko-KR) voices across Google Chirp 3: HD, Neural2, and WaveNet cost 0 credits and produce clean, watermark-free MP3 downloads immediately without signing up. Optional free signup increases daily free limits from 10 to 30 generations.
+  - Q: What is the maximum character limit for free Korean TTS?
+    A: Google Chirp 3: HD and Neural2 Korean voices support up to 500 characters per request, while the 4 Google WaveNet Korean voices support up to 800 characters per request at 0 credits.
+
+### TTS Mixed Voice Models Guide: Combining Chirp 3: HD, Browser Kokoro-82M & MiMo-V2.5
+- Published: 2026-12-15 | Category: guides | Featured Model: Multi-Model TTS
+- English URL: https://voxoratts.com/en/blog/multi-model-mixed-voice-tts-workflow-guide
+- Chinese URL: https://voxoratts.com/blog/multi-model-mixed-voice-tts-workflow-guide (多模型混合配音实战：如何把 Chirp 3: HD、本地 Kokoro-82M 与 MiMo-V2.5 组合出最佳音质与成本)
+- Summary: No single TTS model wins on cost, long-form length, multilingual coverage, and emotional acting at once. Here is how creators mix free HD cloud voices, browser-local Kokoro-82M (af_heart, am_michael), and expressive models in one workflow.
+- Key Takeaway: Relying on a single paid text-to-speech provider for every script creates predictable bottlenecks: monthly credit burn on routine narration, foreign accents on secondary languages, or flat acting on dramatic beats.
+- FAQs:
+  - Q: Does mixing different TTS models in one project sound jarring?
+    A: Not when you assign each model to a clear role—such as Kokoro am_michael or Google Chirp 3: HD for the main narrator and MiMo-V2.5 or BreezeBlue v2 for character quotes—and normalize loudness to the same LUFS target.
+  - Q: When should I use Browser-Local Kokoro-82M (like am_michael) vs. Google Chirp 3: HD?
+    A: Use Browser-Local Kokoro-82M (af_heart, am_michael, am_fenrir, bf_emma, bm_george) for long English scripts up to 3,000 characters and private offline synthesis. Choose Google Chirp 3: HD for Korean, Japanese, Chinese, European languages, and ultra-spontaneous conversational pacing.
 
 ### AI Voiceover Workflow for YouTube Shorts & TikTok: Pacing, Hooks & Global Dubbing
 - Published: 2026-12-10 | Category: guides | Featured Model: Chirp 3: HD / MiMo-V2.5-TTS / BreezeBlue v2

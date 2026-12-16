@@ -265,31 +265,35 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
   },
   {
     slug: "japanese-tts",
-    eyebrow: { zh: "JAPANESE AI VOICE", en: "JAPANESE AI VOICE" },
+    eyebrow: { zh: "REALISTIC JAPANESE AI TTS", en: "REALISTIC JAPANESE AI TTS" },
     title: {
-      zh: "免费日语 AI 配音与文字转语音（ja-JP）",
-      en: "Free Japanese AI Text-to-Speech (ja-JP) Online",
+      zh: "免费逼真日语 AI 配音与文字转语音（ja-JP · 即时 MP3）",
+      en: "Realistic Japanese TTS — Free AI Voice Generator (ja-JP MP3)",
     },
     seoTitle: {
-      zh: "免费日语 AI 配音 — Google Chirp 3: HD & Neural2 在线日语语音合成",
-      en: "Free Japanese Text to Speech (ja-JP) — Chirp 3 HD & Neural2 Voices",
+      zh: "免费逼真日语 AI 配音 — Google Chirp 3: HD & Neural2 在线日语语音合成",
+      en: "Realistic Japanese TTS Free Online — AI Voice Generator (Chirp 3 HD, No Signup)",
     },
     seoDescription: {
-      zh: "免费在线日语（ja-JP）AI 文字转语音，提供 Google Chirp 3: HD、Neural2 东京标准音色与 BreezeBlue v2 日语情感角色，0 积分支持 MP3 即时下载。",
-      en: "Free Japanese (ja-JP) AI text-to-speech powered by Google Chirp 3: HD and Neural2 Tokyo voices, plus expressive BreezeBlue v2 Japanese acting.",
+      zh: "免注册免费体验超逼真日语（ja-JP）AI 文字转语音：Google Chirp 3: HD（Aoede/Charon）与 Neural2 东京男女声，0 积分在线试听并一键下载高清 MP3。",
+      en: "Generate realistic Japanese (ja-JP) speech online for free with no signup. Powered by Google Chirp 3: HD (Aoede, Charon) and Neural2 Tokyo male & female voices with instant MP3 download.",
     },
     answerSummary: {
-      zh: "VoxoraTTS 提供 5 款东京标准日语（ja-JP）音色，涵盖免费超自然 Google Chirp 3: HD（Aoede）、Neural2 男女声，以及支持情感标签的 BreezeBlue v2 日语角色音色，自动识别日文并一键下载 MP3。",
-      en: "VoxoraTTS offers 5 Tokyo Japanese (ja-JP) voices including free Google Chirp 3: HD (Aoede) and Neural2 male/female voices plus an expressive BreezeBlue v2 character, with automatic Japanese detection and instant MP3 download.",
+      zh: "VoxoraTTS 免费提供 5 款逼真的东京标准日语（ja-JP）AI 音色，包含新一代对话级 Google Chirp 3: HD 男女声（Aoede、Charon）与可调语速的 Neural2 声线，0 积分免登录即可在线合成并下载高清 MP3。",
+      en: "VoxoraTTS provides 5 realistic Tokyo Japanese (ja-JP) AI voices completely free (0 credits, no signup): lifelike Google Chirp 3: HD female & male personas (Aoede, Charon) plus speed-adjustable Neural2 voices with instant MP3 download.",
     },
     highlights: [
       {
-        zh: "包含免费超自然 Google Chirp 3: HD 日语女声，适合动漫解说、日语学习与出海视频。",
-        en: "Includes free lifelike Google Chirp 3: HD Japanese female voice plus Neural2 narrators.",
+        zh: "真人对话质感：Google Chirp 3: HD 日语女声 Aoede 与沉稳男声 Charon，自然停顿告别机械腔。",
+        en: "Lifelike conversational Japanese: Google Chirp 3: HD female (Aoede) and grounded male (Charon) voices.",
       },
       {
-        zh: "输入日文假名或汉字自动识别并推荐一键切换匹配音色。",
-        en: "Automatically detects Japanese Kana/Kanji input and suggests a one-click voice switch.",
+        zh: "支持 0.5x – 2.0x 语速调节（Neural2），非常适合日语听力精听、动漫解说与出海视频。",
+        en: "0.5x–2.0x speed tuning (Neural2) for JLPT listening practice, anime explainers, and narration.",
+      },
+      {
+        zh: "输入日文假名或汉字自动识别语种，一键切换匹配音色并导出 MP3。",
+        en: "Automatic Kana/Kanji language detection with one-click voice matching and instant MP3 export.",
       },
     ],
     defaultStudioVoiceId: "ja-JP-Chirp3-HD-Aoede",
@@ -297,43 +301,57 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
     faqs: [
       {
         q: {
-          zh: "日语配音支持调节语速用于日语听力练习吗？",
-          en: "Can I adjust speaking speed for Japanese listening practice?",
+          zh: "Which free Japanese TTS voice sounds most realistic?",
+          en: "Which free Japanese TTS voice sounds most realistic?",
         },
         a: {
-          zh: "支持。Google Neural2 日语音色可在工作台自由调节 0.5x – 2.0x 语速。",
-          en: "Yes. Google Neural2 Japanese voices support 0.5x–2.0x speaking rate control inside the studio.",
+          zh: "追求最逼真自然的东京日语对话感，首选 Google Chirp 3: HD 的 Aoede（女声）和 Charon（男声）；如需用于日语听力慢速跟读，可选 Neural2 并自由调节 0.5x – 2.0x 语速。",
+          en: "Google Chirp 3: HD Aoede (female) and Charon (male) deliver the most realistic conversational Tokyo Japanese. For listening practice with custom speed (0.5x–2.0x), pick Google Neural2.",
+        },
+      },
+      {
+        q: {
+          zh: "日语配音免费吗？需要登录吗？",
+          en: "Is this Japanese AI voice generator free without signup?",
+        },
+        a: {
+          zh: "完全免费（0 积分），无需注册即可直接合成下载 MP3；免费注册后每日免费额度提升至 30 次。",
+          en: "Yes—0 credits and no signup required to start generating MP3s immediately. Free registration boosts daily limits to 30 generations/day.",
         },
       },
     ],
   },
   {
     slug: "korean-tts",
-    eyebrow: { zh: "KOREAN AI VOICE", en: "KOREAN AI VOICE" },
+    eyebrow: { zh: "FREE KOREAN AI VOICE GENERATOR", en: "FREE KOREAN AI VOICE GENERATOR" },
     title: {
-      zh: "免费韩语 AI 配音与文字转语音（ko-KR）",
-      en: "Free Korean AI Text-to-Speech (ko-KR) Online",
+      zh: "免费韩语 AI 配音与文字转语音（12 款首尔 ko-KR 音色 · MP3）",
+      en: "Free Korean AI Voice Generator & Text to Speech (12 Seoul Voices)",
     },
     seoTitle: {
-      zh: "免费韩语 AI 配音 — Google Chirp 3: HD & Neural2 在线韩语语音合成",
-      en: "Free Korean Text to Speech (ko-KR) — Chirp 3 HD & Neural2 Voices",
+      zh: "免费韩语 AI 配音（12 款音色）— Google Chirp 3: HD / WaveNet 在线转 MP3",
+      en: "Free Korean Text to Speech & AI Voice Generator — 12 Natural Voices (No Signup, MP3)",
     },
     seoDescription: {
-      zh: "免费在线韩语（首尔 ko-KR）文字转语音，提供 Google Chirp 3: HD 与 Neural2 自然男女声及 BreezeBlue v2 韩语角色，一键下载 MP3。",
-      en: "Convert Korean text to natural Seoul speech online for free using Google Chirp 3: HD and Neural2 voices, plus expressive BreezeBlue v2 Korean acting.",
+      zh: "免注册免费在线韩语（ko-KR）文字转语音：12 款自然首尔男女声覆盖 Google Chirp 3: HD（6 款）、Neural2（2 款）与 WaveNet（4 款，单次 800 字），0 积分一键导出 MP3。",
+      en: "Convert Korean text to natural Seoul speech online for free with no signup. Choose from 12 free Korean AI voices across Google Chirp 3: HD (6 voices), Neural2 (2), and WaveNet (4, up to 800 chars) with instant MP3 download.",
     },
     answerSummary: {
-      zh: "VoxoraTTS 提供 4 款首尔标准韩语（ko-KR）AI 音色，覆盖免费 Google Chirp 3: HD（Kore）、Neural2 男女声线以及收费 BreezeBlue v2 韩语角色，在线生成高质量 MP3。",
-      en: "VoxoraTTS includes 4 Seoul Korean (ko-KR) AI voices across free Google Chirp 3: HD (Kore) and Neural2 male/female voices plus a BreezeBlue v2 expressive character.",
+      zh: "VoxoraTTS 免费提供 12 款标准首尔韩语（ko-KR）AI 音色，全部 0 积分、免登录即用：包含 6 款超自然对话级 Google Chirp 3: HD 声线（Kore、Aoede、Leda、Puck、Charon、Orus，500 字/次）、2 款 Neural2 声线以及 4 款支持单次 800 字长文与语速调节的 WaveNet 声线，支持自动识别韩文（Hangul）并即时下载 MP3。",
+      en: "VoxoraTTS offers 12 natural Seoul Korean (ko-KR) AI voices completely free (0 credits, no signup): 6 lifelike Google Chirp 3: HD voices (Kore, Aoede, Leda, Puck, Charon, Orus — up to 500 chars/req), 2 Neural2 voices, and 4 WaveNet voices supporting up to 800 characters/request and adjustable 0.5x–2.0x speed with instant MP3 export.",
     },
     highlights: [
       {
-        zh: "首尔标准发音（ko-KR），涵盖 Chirp 3: HD 自然女声与 Neural2 男女声。",
-        en: "Natural Seoul Korean (ko-KR) pronunciation across Chirp 3: HD and Neural2.",
+        zh: "6 款新一代 Google Chirp 3: HD 首尔男女声（Kore/Aoede/Leda 女声 + Puck/Charon/Orus 男声），呼吸感贴近真人。",
+        en: "6 next-gen Google Chirp 3: HD Seoul voices (female: Kore, Aoede, Leda; male: Puck, Charon, Orus) with lifelike cadence.",
       },
       {
-        zh: "自动识别韩文（Hangul）输入，一键切换韩语音色。",
-        en: "Auto-detects Hangul scripts with one-click voice matching.",
+        zh: "4 款 Google WaveNet 韩语音色（Seoyeon、Jisoo、Minho、Doyun），0 积分支持单次最高 800 字长文本与语速调节。",
+        en: "4 Google WaveNet Korean voices (Seoyeon, Jisoo, Minho, Doyun) at 0 credits supporting up to 800 characters & speed control.",
+      },
+      {
+        zh: "自动识别韩文（Hangul）输入，无需手动选语种，一键试听并下载高质量 MP3。",
+        en: "Automatic Hangul language detection—paste Korean text, preview instantly, and download studio-clean MP3.",
       },
     ],
     defaultStudioVoiceId: "ko-KR-Chirp3-HD-Kore",
@@ -341,12 +359,22 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
     faqs: [
       {
         q: {
-          zh: "韩语 AI 配音免费吗？单次能转多少字？",
-          en: "Are the Korean AI voices free to use?",
+          zh: "Which free Korean AI voice sounds most natural for YouTube and podcasts?",
+          en: "Which free Korean AI voice sounds most natural for YouTube and podcasts?",
         },
         a: {
-          zh: "Google Chirp 3: HD 与 Neural2 韩语音色完全免费（0 积分），单次最高 500 字，可即时播放与下载 MP3。",
-          en: "Google Chirp 3: HD and Neural2 Korean voices are 0 credits with up to 500 characters per request and instant MP3 download.",
+          zh: "推荐 Google Chirp 3: HD 系列：女声首选 Kore（清晰干练）或 Aoede（温暖对话），男声首选 Puck（活力 Vlog）或 Charon（深沉纪录片）；需要朗读超过 500 字的韩语文章时可选 WaveNet（最高 800 字/次）。",
+          en: "For natural YouTube and podcast narration, pick Google Chirp 3: HD: Kore or Aoede for female voices, and Puck or Charon for male voices. For longer Korean passages up to 800 characters, choose any of the 4 free WaveNet voices.",
+        },
+      },
+      {
+        q: {
+          zh: "免费韩语文字转语音需要注册或绑卡吗？",
+          en: "Is this Korean text-to-speech generator free without signup or credit card?",
+        },
+        a: {
+          zh: "完全免费（0 积分），无需注册或绑卡即可直接生成与下载 MP3；免费注册账号后每日免费合成上限可从 10 次提升至 30 次。",
+          en: "Yes—all 12 Korean voices cost 0 credits with no signup or credit card required. Optional free registration increases daily free usage from 10 to 30 generations per day.",
         },
       },
     ],
@@ -402,20 +430,20 @@ export const MODEL_LANDING_PAGES: ModelPageConfig[] = [
     slug: "google-chirp-3-hd",
     badge: { zh: "免费基础版 · 0 积分", en: "Free Basic · 0 Credits" },
     title: {
-      zh: "Google Cloud Chirp 3: HD 免费在线试用与语音合成",
-      en: "Try Google Cloud Chirp 3: HD TTS Online for Free",
+      zh: "Google Cloud Chirp 3: HD 免费在线试用（38+ 全球多语种音色）",
+      en: "Google Chirp 3: HD Free Online TTS — 38+ Lifelike Global Voices",
     },
     seoTitle: {
-      zh: "Google Chirp 3: HD 免费在线配音 — 12 款中英日韩超自然高清音色",
-      en: "Google Cloud Chirp 3: HD Free Online TTS — 12 Lifelike Voices",
+      zh: "Google Chirp 3: HD 免费在线配音 — 38+ 全球多语种超自然高清音色",
+      en: "Google Chirp 3: HD Free Online TTS — Try 38+ Voices Free (No GCP Needed)",
     },
     seoDescription: {
-      zh: "无需配置 Google Cloud API Key，在 VoxoraTTS 免费在线体验 Google Chirp 3: HD 超自然语音合成：支持中文、英语、日语、韩语 12 款高清声线，0 积分下载 MP3。",
-      en: "Use Google Cloud Chirp 3: HD online for free without GCP billing or API keys. 12 lifelike voices across Mandarin Chinese, US English, Japanese, and Korean.",
+      zh: "无需配置 Google Cloud API Key，免费在线体验 38+ 款 Google Chirp 3: HD 超自然语音：支持中文、英语、韩语（6 款）、日语、法德西葡意俄阿印等 15+ 语种，0 积分下载 MP3。",
+      en: "Use Google Cloud Chirp 3: HD online for free with no GCP billing or API key. 38+ lifelike voices across English, Chinese, Korean (6 voices), Japanese, French, German, Spanish, and 15+ languages.",
     },
     answerSummary: {
-      zh: "Google Chirp 3: HD 是 Google Cloud 最新一代对话级高清语音模型，具有极高的自然呼吸感与语调起伏。在 VoxoraTTS 上，你无需绑定 GCP 信用卡或写代码，即可 0 积分免费使用全部 12 款中/英/日/韩 Chirp 3: HD 声线（单次最高 500 字），并支持跨语种同名声线自动切换。",
-      en: "Google Cloud Chirp 3: HD is Google's latest conversational HD speech model with realistic breath and prosody. On VoxoraTTS, you can use 12 Chirp 3: HD voices across Mandarin Chinese, US English, Japanese, and Korean completely free (0 credits, up to 500 chars/req) with no GCP account or credit card required.",
+      zh: "Google Chirp 3: HD 是 Google Cloud 最新一代对话级高清语音模型，具有极高的自然呼吸感与语调起伏。在 VoxoraTTS 上，你无需绑定 GCP 信用卡或写代码，即可 0 积分免费使用 38+ 款覆盖全球 15+ 语种的 Chirp 3: HD 声线（单次最高 500 字），并支持跨语种同名声线自动切换。",
+      en: "Google Cloud Chirp 3: HD is Google's latest conversational HD speech model with realistic breath and prosody. On VoxoraTTS, use 38+ Chirp 3: HD voices across 15+ global languages—including English, Mandarin Chinese, Korean (6 voices), Japanese, French, German, and Spanish—completely free (0 credits, up to 500 chars/req) with no GCP account or credit card required.",
     },
     pricingTier: "free",
     maxChars: 500,
@@ -424,7 +452,7 @@ export const MODEL_LANDING_PAGES: ModelPageConfig[] = [
     specs: [
       { label: { zh: "使用费用", en: "Cost" }, value: { zh: "0 积分（永久免费）", en: "0 Credits (Free Forever)" } },
       { label: { zh: "单次字数上限", en: "Max Length" }, value: { zh: "500 字符 / 次", en: "500 chars / request" } },
-      { label: { zh: "覆盖语种", en: "Languages" }, value: { zh: "中文 / 英语 / 日语 / 韩语（12 声线）", en: "ZH, EN, JA, KO (12 Voices)" } },
+      { label: { zh: "覆盖语种", en: "Languages" }, value: { zh: "15+ 全球语种（38+ 声线）", en: "15+ Languages (38+ Voices)" } },
       { label: { zh: "核心优势", en: "Best For" }, value: { zh: "真人对话感、口播与播客", en: "Conversational narration & podcasts" } },
     ],
     comparisonTable: {
@@ -669,70 +697,74 @@ export const MODEL_LANDING_PAGES: ModelPageConfig[] = [
   },
   {
     slug: "kokoro-tts",
-    badge: { zh: "开源免费 · 800 字长文", en: "Open Source · 800 Chars Free" },
+    badge: { zh: "浏览器本地开源 · 3,000 字免费", en: "Browser-Local Open Source · 3,000 Chars Free" },
     title: {
-      zh: "Kokoro-82M 开源 TTS 免费在线体验（无需部署 GPU）",
-      en: "Free Kokoro-82M Open-Source TTS Online (No GPU Required)",
+      zh: "Kokoro-82M 开源 TTS 浏览器本地免费体验（无需部署 GPU）",
+      en: "Kokoro-82M Free Online TTS — Browser-Local Voices (af_heart, am_michael, bf_emma)",
     },
     seoTitle: {
-      zh: "Kokoro-82M 免费在线试用 — 开源轻量 TTS 中英语音合成 MP3",
-      en: "Try Kokoro-82M Open-Source TTS Online Free — Instant MP3",
+      zh: "Kokoro-82M 免费在线试用 — 浏览器本地 WASM/ONNX 合成（支持 am_michael / af_heart）",
+      en: "Kokoro-82M Online Free (Browser Local) — Try af_heart, am_michael & 13 Voices",
     },
     seoDescription: {
-      zh: "无需本地部署或购买显卡，在 VoxoraTTS 免费在线使用 Kokoro-82M 开源文字转语音模型：8 款精选中文与美式英语声线，0 积分支持单次 800 字符合成与 MP3 下载。",
-      en: "Run Kokoro-82M open-source TTS directly in your browser for free—no Python or GPU setup. 8 curated Mandarin Chinese & US English voices, 0 credits, up to 800 chars/request.",
+      zh: "无需安装 Python 或显卡，在浏览器本地直接运行 Kokoro-82M 开源语音模型：8 款美英式本地音色（af_heart、af_bella、af_nicole、af_sarah、am_michael、am_fenrir、bf_emma、bm_george，最高 3,000 字离线隐私合成）+ 5 款中文音色。",
+      en: "Run Kokoro-82M 100% locally in your browser with zero GPU or signup: 8 US/UK local voices (af_heart, af_bella, af_nicole, af_sarah, am_michael, am_fenrir, bf_emma, bm_george) up to 3,000 chars + 5 Mandarin voices.",
     },
     answerSummary: {
-      zh: "Kokoro-82M 是仅有 8200 万参数却在自然度上媲美大型闭源模型的开源 TTS 明星项目。VoxoraTTS 将 Kokoro 纳入免费海量通道（0 积分，单次最高 800 字），无需配置 Python 环境或 GPU，打开浏览器即可直接用 5 款中文声线（晓晓、晓伊、晓妮、云希、云扬）与 3 款美式英语声线（Heart、Bella、Adam）生成 MP3。",
-      en: "Kokoro-82M is a viral 82M-parameter open-source TTS model renowned for rivaling much larger commercial models. VoxoraTTS hosts 8 curated Kokoro voices (5 Mandarin Chinese + 3 US English) in the Free Massive tier (0 credits, up to 800 chars/req) so you can synthesize MP3s in your browser with zero GPU or local setup.",
+      zh: "Kokoro-82M 是仅有 8200 万参数却在自然度上媲美大型闭源模型的 Apache-2.0 开源 TTS 明星。VoxoraTTS 内置 13 款 Kokoro-82M 精选声线：其中 8 款美/英式英语声线（af_heart、af_bella、af_nicole、af_sarah、am_michael、am_fenrir、bf_emma、bm_george）直接在你的浏览器本地通过 ONNX/WASM 推理，完全免费、隐私不上传、单次支持高达 3,000 字符；另有 5 款中文普通话声线（zf_xiaoxiao、zf_xiaoyi、zf_xiaoni、zm_yunxi、zm_yunyang）支持 800 字免费合成。",
+      en: "Kokoro-82M is a viral 82M-parameter Apache-2.0 open-source TTS model rivaling much larger cloud voices. VoxoraTTS includes 13 curated Kokoro voices: 8 US/UK English voices (af_heart, af_bella, af_nicole, af_sarah, am_michael, am_fenrir, bf_emma, bm_george) run 100% locally inside your browser via ONNX/WASM—completely free, private, and up to 3,000 characters per synthesis—plus 5 Mandarin Chinese voices (zf_xiaoxiao, zf_xiaoyi, zf_xiaoni, zm_yunxi, zm_yunyang).",
     },
     pricingTier: "free",
-    maxChars: 800,
+    maxChars: 3000,
     studioTab: "free",
     defaultStudioVoiceId: "af_heart",
     specs: [
-      { label: { zh: "使用费用", en: "Cost" }, value: { zh: "0 积分（免费海量版）", en: "0 Credits (Free Massive)" } },
-      { label: { zh: "单次字数上限", en: "Max Length" }, value: { zh: "800 字符 / 次", en: "800 chars / request" } },
-      { label: { zh: "内置声线", en: "Voices" }, value: { zh: "8 款（5 中文 + 3 美式英语）", en: "8 Voices (5 Mandarin + 3 US English)" } },
-      { label: { zh: "技术特点", en: "Architecture" }, value: { zh: "82M 轻量参数、极低延迟、开源权重", en: "82M params, ultra-fast open weights" } },
+      { label: { zh: "使用费用", en: "Cost" }, value: { zh: "0 积分（浏览器本地零成本）", en: "0 Credits (100% Free Local)" } },
+      { label: { zh: "单次字数上限", en: "Max Length" }, value: { zh: "本地英音 3,000 字 / 中文 800 字", en: "3,000 chars (Local EN) / 800 (ZH)" } },
+      { label: { zh: "内置声线", en: "Voices" }, value: { zh: "13 款（8 本地美英音 + 5 中文）", en: "13 Voices (8 Local US/UK + 5 ZH)" } },
+      { label: { zh: "隐私与架构", en: "Privacy & Runtime" }, value: { zh: "82M Apache-2.0 · 浏览器 WASM 本地推理", en: "82M Apache-2.0 · In-Browser ONNX/WASM" } },
     ],
     comparisonTable: {
       headers: {
-        zh: ["对比项", "本地自建 Kokoro-82M", "在 VoxoraTTS 在线使用 Kokoro"],
-        en: ["Aspect", "Self-Hosting Kokoro-82M", "Kokoro on VoxoraTTS"],
+        zh: ["音色 ID", "风格与口音", "运行方式", "单次上限"],
+        en: ["Voice ID", "Accent & Style", "Runtime", "Max Chars"],
       },
       rows: [
         {
-          zh: ["环境配置", "需安装 Python / PyTorch / ONNX / 权重下载", "零配置，打开网页即用"],
-          en: ["Setup", "Python, PyTorch/ONNX, model downloads", "Zero setup, instant browser studio"],
+          zh: ["af_heart / af_bella", "美式女声（A 级旗舰 · 播客/口播首选）", "浏览器本地 ONNX/WASM", "3,000 字符"],
+          en: ["af_heart / af_bella", "US Female (Grade-A flagship · podcasts & narration)", "Browser-Local ONNX/WASM", "3,000 chars"],
         },
         {
-          zh: ["硬件要求", "建议独立 GPU 或高配 CPU", "任何电脑 / 手机浏览器均可"],
-          en: ["Hardware", "GPU or fast CPU recommended", "Any desktop or mobile browser"],
+          zh: ["af_nicole / af_sarah", "美式女声（轻柔 ASMR / 清晰讲解）", "浏览器本地 ONNX/WASM", "3,000 字符"],
+          en: ["af_nicole / af_sarah", "US Female (Soft ASMR / clear explainer)", "Browser-Local ONNX/WASM", "3,000 chars"],
         },
         {
-          zh: ["使用成本", "服务器与电费维护成本", "0 积分免费（最高 800 字/次）"],
-          en: ["Cost", "Compute & maintenance cost", "0 credits free (up to 800 chars/req)"],
+          zh: ["am_michael / am_fenrir", "美式男声（清晰播报 / 深沉纪录片有声书）", "浏览器本地 ONNX/WASM", "3,000 字符"],
+          en: ["am_michael / am_fenrir", "US Male (Studio-clean narrator / deep audiobook)", "Browser-Local ONNX/WASM", "3,000 chars"],
         },
         {
-          zh: ["扩展能力", "仅单模型", "随时一键切换 Chirp 3: HD / MiMo-V2.5 / BreezeBlue v2"],
-          en: ["Flexibility", "Single model only", "Switch to Chirp 3: HD, MiMo-V2.5 or BreezeBlue v2 anytime"],
+          zh: ["bf_emma / bm_george", "英式男女声（优雅英伦腔 · 文学/科普）", "浏览器本地 ONNX/WASM", "3,000 字符"],
+          en: ["bf_emma / bm_george", "UK Female & Male (Polished British narration)", "Browser-Local ONNX/WASM", "3,000 chars"],
+        },
+        {
+          zh: ["zf_xiaoxiao 等 5 款", "中文普通话男女声（长文朗读）", "免费云端开源通道", "800 字符"],
+          en: ["zf_xiaoxiao (+4 ZH)", "Mandarin Chinese Female & Male", "Free Cloud Open-Source", "800 chars"],
         },
       ],
     },
     useCases: [
       {
-        title: { zh: "长文、博客与学习笔记朗读", en: "Articles, Blogs & Study Notes" },
+        title: { zh: "长文、博客与英文有声书隐私朗读", en: "Private Long-Form Articles & Audiobooks" },
         desc: {
-          zh: "800 字符高上限 + 0 积分免费额度，特别适合日常中英文文章泛听与课件配音。",
-          en: "800-character free limit makes Kokoro ideal for reading long articles, newsletters, and study notes.",
+          zh: "最高 3,000 字符在浏览器本地直接完成推理，文本不上传服务器，支持离线反复试听与下载。",
+          en: "Synthesize up to 3,000 characters privately inside your browser with am_michael, af_heart, or bf_emma—no text leaves your device.",
         },
       },
       {
-        title: { zh: "开发者选型前快速试听", en: "Fast Voice Evaluation for Developers" },
+        title: { zh: "开发者选型前快速试听 Kokoro-82M 音色", en: "Instant Audition of Kokoro-82M Voice IDs" },
         desc: {
-          zh: "在决定是否本地部署 Kokoro 之前，直接在网页试听中文与美式英语核心声线的真实表现。",
-          en: "Audition Kokoro's flagship Mandarin and US English voices in seconds before self-hosting.",
+          zh: "无需配置 Python/PyTorch，直接对比 af_heart、am_michael、am_fenrir、bf_emma、bm_george 等热门音色效果。",
+          en: "Audition af_heart, am_michael, am_fenrir, bf_emma, and bm_george directly in your browser without Python or GPU setup.",
         },
       },
     ],
@@ -740,12 +772,22 @@ export const MODEL_LANDING_PAGES: ModelPageConfig[] = [
     faqs: [
       {
         q: {
-          zh: "Kokoro-82M 支持哪些语言？",
-          en: "Which languages are available for Kokoro on VoxoraTTS?",
+          zh: "如何在浏览器里直接试用 Kokoro-82M 的 am_michael 或 af_heart？",
+          en: "How do I try Kokoro-82M voices like am_michael or af_heart online?",
         },
         a: {
-          zh: "VoxoraTTS 提供 Kokoro 精选的 8 款热门声线，包含 5 款中文普通话（晓晓、晓伊、晓妮、云希、云扬）与 3 款美式英语（Heart、Bella、Adam）。",
-          en: "VoxoraTTS offers 8 curated Kokoro voices covering 5 Mandarin Chinese voices (Xiaoxiao, Xiaoyi, Xiaoni, Yunxi, Yunyang) and 3 US English voices (Heart, Bella, Adam).",
+          zh: "点击下方音色卡片中的「去工作台配音」即可直达对应音色。首次使用会自动在浏览器缓存轻量级 ONNX 权重，之后无需联网上传文案即可本地合成长达 3,000 字符的音频。",
+          en: "Click 'Use in Studio' on any voice card below (such as am_michael or af_heart). Your browser caches the compact ONNX model once, then synthesizes up to 3,000 characters locally with zero API fees.",
+        },
+      },
+      {
+        q: {
+          zh: "Kokoro-82M 支持哪些语言和音色？",
+          en: "Which languages and voices are included for Kokoro-82M on VoxoraTTS?",
+        },
+        a: {
+          zh: "共包含 13 款精选声线：8 款浏览器本地美/英式英语声线（af_heart、af_bella、af_nicole、af_sarah、am_michael、am_fenrir、bf_emma、bm_george）和 5 款中文普通话声线（zf_xiaoxiao、zf_xiaoyi、zf_xiaoni、zm_yunxi、zm_yunyang）。",
+          en: "VoxoraTTS offers 13 curated Kokoro-82M voices: 8 browser-local US & UK English voices (af_heart, af_bella, af_nicole, af_sarah, am_michael, am_fenrir, bf_emma, bm_george) plus 5 Mandarin Chinese voices.",
         },
       },
     ],

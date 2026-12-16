@@ -34,13 +34,13 @@ export function VoicesHubView({ locale }: { locale: Locale }) {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       name: isZh
-        ? "VoxoraTTS 85+ 多语种 AI 音色目录"
-        : "VoxoraTTS 85+ Multilingual AI Voice Directory",
+        ? "VoxoraTTS 100+ 多语种 AI 音色目录"
+        : "VoxoraTTS 100+ Multilingual AI Voice Directory",
       url: pageUrl,
       inLanguage: isZh ? "zh-CN" : "en-US",
       description: isZh
-        ? "在线试听 VoxoraTTS 85+ 多语种 AI 语音音色：涵盖中文普通话、粤语、台湾国语、美英澳英语、日语、韩语、法德西欧语。"
-        : "Browse and preview 85+ multilingual AI voices on VoxoraTTS across Mandarin, Cantonese, Taiwanese Mandarin, US/UK/AU English, Japanese, Korean, French, German, and Spanish.",
+        ? "在线试听 VoxoraTTS 100+ 多语种 AI 语音音色：涵盖中文普通话、粤语、台湾国语、美英澳英语、日语、韩语、法德西欧语。"
+        : "Browse and preview 100+ multilingual AI voices on VoxoraTTS across Mandarin, Cantonese, Taiwanese Mandarin, US/UK/AU English, Japanese, Korean, French, German, and Spanish.",
     },
     {
       "@context": "https://schema.org",
@@ -72,12 +72,12 @@ export function VoicesHubView({ locale }: { locale: Locale }) {
       <header className="mb-10 border-b border-[#e3e6e2] pb-8">
         <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-teal-700">
           <Globe2 className="h-3.5 w-3.5" />
-          <span>{isZh ? "VOICE DIRECTORY · 85+ VOICES" : "VOICE DIRECTORY · 85+ VOICES"}</span>
+          <span>{isZh ? "VOICE DIRECTORY · 100+ VOICES" : "VOICE DIRECTORY · 100+ VOICES"}</span>
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-[#0e1413] sm:text-4xl">
           {isZh
-            ? "VoxoraTTS 85+ 多语种 AI 配音音色库"
-            : "85+ Multilingual AI Voices — Free & Expressive TTS Directory"}
+            ? "VoxoraTTS 100+ 多语种 AI 配音音色库"
+            : "100+ Multilingual AI Voices — Free & Expressive TTS Directory"}
         </h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#55615e] sm:text-base">
           {isZh

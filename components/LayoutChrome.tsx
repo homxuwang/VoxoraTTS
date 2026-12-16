@@ -132,7 +132,7 @@ export function SiteFooter() {
             <ul className="mt-3 space-y-2">
               <li>
                 <Link href={hrefFor("/voices")} className="transition-colors hover:text-teal-800">
-                  {isZh ? "85+ 全部音色目录" : "All 85+ Voices"}
+                  {isZh ? "100+ 全部音色目录" : "All 100+ Voices"}
                 </Link>
               </li>
               <li>

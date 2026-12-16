@@ -1,0 +1,184 @@
+{
+  "slug": "best-free-korean-ai-text-to-speech-voices-guide",
+  "publishedAt": "2026-12-16",
+  "category": "comparisons",
+  "tags": [
+    "Korean TTS",
+    "Free AI Voice Generator",
+    "Google Chirp 3: HD",
+    "Google WaveNet",
+    "ko-KR",
+    "Multilingual TTS"
+  ],
+  "readingMinutes": 5,
+  "author": "VoxoraTTS Editorial",
+  "featuredModel": "Google Chirp 3: HD (ko-KR)",
+  "zh": {
+    "title": "2026 免费韩语 AI 配音工具与音色横评：12 款首尔 ko-KR 自然男女声实战指南",
+    "excerpt": "想找自然不机械、免绑卡的免费韩语文字转语音（Korean TTS）？本文实测对比 Google Chirp 3: HD、Neural2 与 WaveNet 共 12 款首尔韩语音色，帮你按场景快速选声。",
+    "seoTitle": "免费韩语 AI 配音指南（2026）— 12 款首尔 ko-KR 自然男女声实测对比",
+    "seoDescription": "对比 12 款免费韩语文字转语音（ko-KR）音色：Google Chirp 3: HD（6 款超自然对话声线）、Neural2（2 款）与 WaveNet（4 款 800 字长文），免注册在线导出 MP3。",
+    "keywords": [
+      "免费韩语 AI 配音",
+      "韩语文字转语音",
+      "Korean Text to Speech",
+      "ko-KR 音色",
+      "Google Chirp 3 HD 韩语",
+      "韩语 MP3 语音合成"
+    ],
+    "sections": [
+      {
+        "id": "korean-tts-tiers",
+        "heading": "免费韩语 AI 音色三档横评：Chirp 3: HD vs Neural2 vs WaveNet",
+        "paragraphs": [
+          "韩语（Hangul）具有复杂的连音化、紧音化以及敬语/半语语调起伏，早期传统 TTS 往往听起来生硬机械。新一代对话模型 Google Chirp 3: HD 显著改善了首尔韩语的呼吸停顿与情绪流动。",
+          "在 VoxoraTTS 上，你无需注册 Google Cloud 或绑定信用卡，即可 0 积分免费使用 12 款标准首尔（ko-KR）男女声线，按字数长度与语速需求自由切换："
+        ],
+        "table": {
+          "headers": [
+            "韩语引擎档位",
+            "可用免费音色（ko-KR）",
+            "单次字符上限",
+            "语速调节",
+            "最佳适用场景"
+          ],
+          "rows": [
+            [
+              "Google Chirp 3: HD（6 款）",
+              "女声：Kore、Aoede、Leda；男声：Puck、Charon、Orus",
+              "500 字符",
+              "模型自适应真人节奏",
+              "YouTube、TikTok/Reels、韩语播客、纪录片旁白"
+            ],
+            [
+              "Google Neural2（2 款）",
+              "ko-KR-Neural2-A（女）、ko-KR-Neural2-C（男）",
+              "500 字符",
+              "支持 0.5x – 2.0x",
+              "韩语 TOPIK 听力跟读、教学课件、标准新闻播报"
+            ],
+            [
+              "Google WaveNet（4 款）",
+              "Seoyeon (A)、Jisoo (B)、Minho (C)、Doyun (D)",
+              "800 字符",
+              "支持 0.5x – 2.0x",
+              "韩语长文章朗读、电子书章节、高频免费批量试听"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "korean-voice-picks",
+        "heading": "按场景挑出最自然的韩语男女声",
+        "paragraphs": [
+          "根据口播节奏与受众偏好，以下是 12 款免费韩语音色中最受创作者欢迎的组合建议："
+        ],
+        "bullets": [
+          "韩语短视频 / Vlog 活力解说：优先选 ko-KR-Chirp3-HD-Puck（男声）或 ko-KR-Chirp3-HD-Kore（女声），节奏轻快自然。",
+          "韩语治愈系播客 / 故事旁白：优先选 ko-KR-Chirp3-HD-Aoede（温暖对话女声）、Leda（温柔女声）或 Charon（深沉磁性男声）。",
+          "韩语学习 / TOPIK 慢速听写：优先选 ko-KR-Neural2-A/C 或 ko-KR-Wavenet-A/B/C/D，将语速调至 0.8x–0.9x 即可清晰跟读每一个收音与连音。"
+        ],
+        "callout": {
+          "title": "自动识别韩文（Hangul）技巧",
+          "body": "直接把韩语文本粘贴进 VoxoraTTS 编辑器，系统会自动检测到韩文字符并弹出“一键切换匹配韩语音色”提示；如果你想把同一条中文或英文视频本地化成韩语版，同名 Chirp 3: HD 声线（如 Aoede、Kore、Puck）还能保持一致的声音气质。"
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "免费韩语文字转语音有字数限制或水印吗？",
+        "answer": "导出的是纯净高质量 MP3，无任何音频水印。Chirp 3: HD 与 Neural2 单次最高 500 字符，WaveNet 单次最高 800 字符，全部消耗 0 积分。"
+      },
+      {
+        "question": "需要注册账号才能下载韩语 MP3 吗？",
+        "answer": "不需要。访客打开页面即可免费试听并下载韩语 MP3（每日 10 次）；免费注册后每日免费额度提升至 30 次，还附赠 100 付费体验积分。"
+      }
+    ],
+    "ctaTitle": "立即免费试听全部 12 款自然首尔韩语音色",
+    "ctaDescription": "打开 VoxoraTTS 韩语语音专区，免登录 0 积分体验 Google Chirp 3: HD、Neural2 与 WaveNet，一键下载纯净 MP3。"
+  },
+  "en": {
+    "title": "Best Free Korean AI Voice Generator & Text to Speech (12 Natural Seoul Voices)",
+    "excerpt": "Looking for realistic Korean text to speech (ko-KR) without subscriptions or robotic phrasing? Compare 12 free Seoul Korean voices across Google Chirp 3: HD, Neural2, and WaveNet with instant MP3 export.",
+    "seoTitle": "Best Free Korean Text to Speech & AI Voice Generator (2026) — 12 Seoul Voices",
+    "seoDescription": "Compare 12 free Korean AI voices (ko-KR) online with no signup: 6 lifelike Google Chirp 3: HD voices, 2 Neural2 voices, and 4 WaveNet voices (up to 800 chars) with instant MP3 download.",
+    "keywords": [
+      "free ai voice generator korean",
+      "korean text to speech",
+      "text to speech korean",
+      "free korean tts mp3",
+      "google chirp 3 hd korean",
+      "seoul korean ai voice"
+    ],
+    "sections": [
+      {
+        "id": "korean-tts-tiers",
+        "heading": "Comparing 12 Free Korean (ko-KR) AI Voices: Chirp 3: HD vs. Neural2 vs. WaveNet",
+        "paragraphs": [
+          "Natural Korean speech relies heavily on subtle liaison rules, honorific intonation, and conversational breathing—areas where older robotic TTS engines fall flat. Google's next-generation Chirp 3: HD voices dramatically elevate Seoul Korean realism.",
+          "On VoxoraTTS, you can synthesize all 12 natural Seoul Korean (ko-KR) voices completely free at 0 credits with no signup or credit card required:"
+        ],
+        "table": {
+          "headers": [
+            "Korean TTS Tier",
+            "Included Free Voices (ko-KR)",
+            "Max Chars / Req",
+            "Speed Control",
+            "Best Use Cases"
+          ],
+          "rows": [
+            [
+              "Google Chirp 3: HD (6 voices)",
+              "Female: Kore, Aoede, Leda · Male: Puck, Charon, Orus",
+              "500 chars",
+              "Adaptive natural cadence",
+              "YouTube, TikTok/Reels, K-content narration, podcasts"
+            ],
+            [
+              "Google Neural2 (2 voices)",
+              "ko-KR-Neural2-A (Female), ko-KR-Neural2-C (Male)",
+              "500 chars",
+              "0.5x – 2.0x adjustable",
+              "TOPIK Korean listening drills, courses, news"
+            ],
+            [
+              "Google WaveNet (4 voices)",
+              "Seoyeon (A), Jisoo (B), Minho (C), Doyun (D)",
+              "800 chars",
+              "0.5x – 2.0x adjustable",
+              "Long Korean articles, study notes, high-volume free reading"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "korean-voice-picks",
+        "heading": "Which Free Korean AI Voice Should You Pick?",
+        "paragraphs": [
+          "Here is how creators and Korean language learners match the 12 free ko-KR voices to real projects:"
+        ],
+        "bullets": [
+          "YouTube Shorts, Reels & Vlogs: Pick ko-KR-Chirp3-HD-Puck (energetic male) or ko-KR-Chirp3-HD-Kore (crisp, modern female) for snappy conversational pacing.",
+          "Storytelling, Podcasts & Documentaries: Choose ko-KR-Chirp3-HD-Aoede (warm conversational female), Leda (gentle audiobook female), or Charon (deep resonant male).",
+          "Korean Study & Long-Form Reading (up to 800 chars): Pick ko-KR-Wavenet-A/B/C/D or ko-KR-Neural2-A/C and dial speed down to 0.8x–0.9x for crystal-clear Hangul shadowing."
+        ],
+        "callout": {
+          "title": "Instant Hangul Auto-Detection & Cross-Language Consistency",
+          "body": "Paste any Korean text into VoxoraTTS and the studio automatically detects Hangul and offers a one-click switch to a matched Korean persona. Localizing from English or Japanese? Matching Chirp 3: HD personas (Aoede, Kore, Puck, Charon) keep your brand voice consistent across languages."
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is VoxoraTTS Korean text to speech really free with no signup?",
+        "answer": "Yes. All 12 Seoul Korean (ko-KR) voices across Google Chirp 3: HD, Neural2, and WaveNet cost 0 credits and produce clean, watermark-free MP3 downloads immediately without signing up. Optional free signup increases daily free limits from 10 to 30 generations."
+      },
+      {
+        "question": "What is the maximum character limit for free Korean TTS?",
+        "answer": "Google Chirp 3: HD and Neural2 Korean voices support up to 500 characters per request, while the 4 Google WaveNet Korean voices support up to 800 characters per request at 0 credits."
+      }
+    ],
+    "ctaTitle": "Try All 12 Free Korean AI Voices Online Now",
+    "ctaDescription": "Open the VoxoraTTS Korean Voice Studio to preview Google Chirp 3: HD, Neural2, and WaveNet Seoul voices and download clean MP3s—0 credits, no signup required."
+  }
+}

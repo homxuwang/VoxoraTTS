@@ -15,11 +15,11 @@ export function buildVoicesHubMetadata(locale: Locale): Metadata {
 
   return {
     title: isEn
-      ? "85+ Multilingual AI Voices Directory — Free & Expressive TTS"
-      : "85+ 多语种 AI 配音音色库 — 免费高清与情感音色试听",
+      ? "100+ Multilingual AI Voices Directory — Free & Expressive TTS"
+      : "100+ 多语种 AI 配音音色库 — 免费高清与情感音色试听",
     description: isEn
-      ? "Explore and preview all 85+ multilingual AI voices on VoxoraTTS: Mandarin, Cantonese, Taiwanese Mandarin, US/UK/AU English, Japanese, Korean, French, German, and Spanish."
-      : "在线试听 VoxoraTTS 全部 85+ 多语种 AI 音色：涵盖中文普通话、粤语、台湾国语、美英澳英语、日语、韩语与法德西欧语，一键直达工作台合成 MP3。",
+      ? "Explore and preview 100+ multilingual AI voices on VoxoraTTS: Mandarin, Cantonese, Taiwanese Mandarin, US/UK/AU English, Korean (12 voices), Japanese, French, German, Spanish, and more."
+      : "在线试听 VoxoraTTS 全部 100+ 多语种 AI 音色：涵盖中文普通话、粤语、台湾国语、美英澳英语、韩语（12 音色）、日语及全球 15+ 语种，一键直达工作台合成 MP3。",
     alternates: buildLocaleAlternates("/voices", locale),
     openGraph: {
       type: "website",
@@ -28,19 +28,19 @@ export function buildVoicesHubMetadata(locale: Locale): Metadata {
       alternateLocale: isEn ? ["zh_CN"] : ["en_US"],
       url,
       title: isEn
-        ? "VoxoraTTS Voice Directory — 85+ Multilingual AI Voices"
-        : "VoxoraTTS 85+ 多语种 AI 配音音色库",
+        ? "VoxoraTTS Voice Directory — 100+ Multilingual AI Voices"
+        : "VoxoraTTS 100+ 多语种 AI 配音音色库",
       description: isEn
-        ? "Preview free Google Chirp 3: HD, Neural2, WaveNet, Kokoro-82M, plus expressive Xiaomi MiMo-V2.5 & BreezeBlue v2 voices."
-        : "试听 Google Chirp 3: HD、Neural2、WaveNet、Kokoro-82M 免费音色以及小米 MiMo-V2.5、BreezeBlue v2 情感角色音色。",
+        ? "Preview free Google Chirp 3: HD, Neural2, WaveNet, Browser-Local Kokoro-82M, plus expressive Xiaomi MiMo-V2.5 & BreezeBlue v2 voices."
+        : "试听 Google Chirp 3: HD、Neural2、WaveNet、浏览器本地 Kokoro-82M 免费音色以及小米 MiMo-V2.5、BreezeBlue v2 情感角色音色。",
       images: [{ url: "/og-cover.png", width: 1200, height: 630, type: "image/png" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: isEn ? "VoxoraTTS 85+ AI Voice Directory" : "VoxoraTTS 85+ AI 音色库",
+      title: isEn ? "VoxoraTTS 100+ AI Voice Directory" : "VoxoraTTS 100+ AI 音色库",
       description: isEn
-        ? "Preview 85+ multilingual AI voices and synthesize MP3s free online."
-        : "在线试听 85+ 多语种 AI 音色，0 积分免费生成 MP3。",
+        ? "Preview 100+ multilingual AI voices and synthesize MP3s free online."
+        : "在线试听 100+ 多语种 AI 音色，0 积分免费生成 MP3。",
       images: ["/og-cover.png"],
     },
   };

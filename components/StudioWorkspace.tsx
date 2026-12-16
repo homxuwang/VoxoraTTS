@@ -90,33 +90,48 @@ type StudioTab = "free" | "mimo" | "breeze";
 type LangFilter = "all" | VoiceLanguageGroup;
 type GenderFilter = "all" | "Female" | "Male";
 
+const DEFAULT_VOICE_BY_UI_LOCALE: Record<string, string> = {
+  zh: "cmn-CN-Chirp3-HD-Aoede",
+  en: "en-US-Chirp3-HD-Aoede",
+  ja: "ja-JP-Chirp3-HD-Aoede",
+  ko: "ko-KR-Chirp3-HD-Kore",
+  es: "es-ES-Chirp3-HD-Aoede",
+  fr: "fr-FR-Chirp3-HD-Aoede",
+  de: "de-DE-Chirp3-HD-Kore",
+};
+
+const ALL_BUILTIN_SAMPLE_TEXTS = new Set(
+  PUBLIC_STATIC_VOICES.map((v) => v.sampleText.trim())
+);
+
 export function StudioWorkspace() {
   const { user, profile, openAuthModal, updateCreditsBalance } = useAuth();
-  const { locale, t } = useLanguage();
+  const { locale, uiLocale, t } = useLanguage();
   const isZh = locale === "zh";
   const isStaticPreview = process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true";
 
   const [allVoices, setAllVoices] = useState<VoiceOption[]>(PUBLIC_STATIC_VOICES);
   const [activeTab, setActiveTab] = useState<StudioTab>("free");
   const [freeChannel, setFreeChannel] = useState<FreeTierChannel>("basic");
-  const [selectedVoice, setSelectedVoice] = useState<VoiceOption>(
+  const initialDefaultVoice =
+    PUBLIC_STATIC_VOICES.find(
+      (v) => v.id === DEFAULT_VOICE_BY_UI_LOCALE[uiLocale]
+    ) ??
     PUBLIC_STATIC_VOICES.find(
       (v) => v.provider === "google" && getVoiceFreeChannel(v) === "basic"
-    ) ?? PUBLIC_STATIC_VOICES[0]
-  );
+    ) ??
+    PUBLIC_STATIC_VOICES[0];
+  const [selectedVoice, setSelectedVoice] =
+    useState<VoiceOption>(initialDefaultVoice);
   const [languageFilter, setLanguageFilter] = useState<LangFilter>("all");
   const [genderFilter, setGenderFilter] = useState<GenderFilter>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  const [text, setText] = useState<string>(
-    (
-      PUBLIC_STATIC_VOICES.find(
-        (v) => v.provider === "google" && getVoiceFreeChannel(v) === "basic"
-      ) ?? PUBLIC_STATIC_VOICES[0]
-    ).sampleText
-  );
+  const [text, setText] = useState<string>(initialDefaultVoice.sampleText);
   const [speakingRate, setSpeakingRate] = useState<number>(1.0);
   const [instructions, setInstructions] = useState<string>("");
+  const prevUiLocaleRef = useRef<string>(uiLocale);
+  const hasExplicitVoiceSelectionRef = useRef<boolean>(false);
 
   const [turnstileToken, setTurnstileToken] = useState<string>("");
   const [turnstileResetKey, setTurnstileResetKey] = useState<number>(0);
@@ -173,6 +188,7 @@ export function StudioWorkspace() {
     if (voiceParam) {
       const matched = PUBLIC_STATIC_VOICES.find((v) => v.id === voiceParam);
       if (matched) {
+        hasExplicitVoiceSelectionRef.current = true;
         setSelectedVoice(matched);
         setText(matched.sampleText);
         if (matched.provider === "mimo") {
@@ -204,6 +220,30 @@ export function StudioWorkspace() {
     }
   }, []);
 
+  // When user switches UI language (zh/en/ko/ja/es/fr/de), update untouched default
+  // sample text & voice so the script box immediately matches the chosen language.
+  useEffect(() => {
+    if (prevUiLocaleRef.current === uiLocale) return;
+    prevUiLocaleRef.current = uiLocale;
+
+    if (hasExplicitVoiceSelectionRef.current) return;
+    const targetVoiceId = DEFAULT_VOICE_BY_UI_LOCALE[uiLocale];
+    if (!targetVoiceId) return;
+    const matched = PUBLIC_STATIC_VOICES.find((v) => v.id === targetVoiceId);
+    if (!matched) return;
+
+    setText((prevText) => {
+      const trimmed = prevText.trim();
+      if (trimmed === "" || ALL_BUILTIN_SAMPLE_TEXTS.has(trimmed)) {
+        setSelectedVoice(matched);
+        setActiveTab("free");
+        setFreeChannel("basic");
+        return matched.sampleText;
+      }
+      return prevText;
+    });
+  }, [uiLocale]);
+
   // Listen to HomeAnnouncementBanner CTA voice switches without page reload
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -213,6 +253,7 @@ export function StudioWorkspace() {
       if (!targetId) return;
       const matched = PUBLIC_STATIC_VOICES.find((v) => v.id === targetId);
       if (!matched) return;
+      hasExplicitVoiceSelectionRef.current = true;
       setSelectedVoice(matched);
       setText(matched.sampleText);
       if (matched.provider === "mimo") {
@@ -2023,9 +2064,19 @@ export function StudioWorkspace() {
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e3e7e2] bg-white/85 px-3.5 py-2 text-xs text-[#55615e]">
                 <span className="flex items-center gap-1.5">
                   <MessageSquareHeart className="h-3.5 w-3.5 text-teal-700" />
-                  {isZh
+                  {uiLocale === "zh"
                     ? "本次生成体验如何？有想要的语种、音色或功能吗？"
-                    : "How did this sound? Missing a voice, language, or feature?"}
+                    : uiLocale === "ko"
+                      ? "방금 생성한 음성은 어떠셨나요? 원하는 언어·기능이 있나요?"
+                      : uiLocale === "ja"
+                        ? "生成された音声はいかがでしたか？ご要望をお聞かせください"
+                        : uiLocale === "es"
+                          ? "¿Qué te pareció el audio? ¿Necesitas alguna voz o función?"
+                          : uiLocale === "fr"
+                            ? "Comment trouvez-vous cet audio ? Une voix ou fonction souhaitée ?"
+                            : uiLocale === "de"
+                              ? "Wie klang das Audio? Fehlt eine Stimme oder Funktion?"
+                              : "How did this sound? Missing a voice, language, or feature?"}
                 </span>
                 <button
                   type="button"
@@ -2045,7 +2096,19 @@ export function StudioWorkspace() {
                   }}
                   className="inline-flex items-center gap-1 rounded-lg border border-teal-700/25 bg-teal-50/80 px-2.5 py-1 text-[11px] font-semibold text-teal-900 transition-colors hover:bg-teal-100 cursor-pointer"
                 >
-                  {isZh ? "填写体验与需求反馈" : "Share Feedback"}
+                  {uiLocale === "zh"
+                    ? "填写体验与需求反馈"
+                    : uiLocale === "ko"
+                      ? "피드백 및 기능 요청"
+                      : uiLocale === "ja"
+                        ? "フィードバックを送る"
+                        : uiLocale === "es"
+                          ? "Enviar comentarios"
+                          : uiLocale === "fr"
+                            ? "Donner mon avis"
+                            : uiLocale === "de"
+                              ? "Feedback geben"
+                              : "Share Feedback"}
                 </button>
               </div>
             </div>

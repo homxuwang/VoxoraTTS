@@ -10,11 +10,24 @@ import path from "node:path";
 
 const ROOT = process.cwd();
 const PUBLISHED_DIR = path.join(ROOT, "content/blog/published");
+const KO_PUBLISHED_DIR = path.join(ROOT, "content/blog/ko");
 const GENERATED_TS_PATH = path.join(ROOT, "lib/blog/generated-posts.ts");
+const GENERATED_KO_TS_PATH = path.join(ROOT, "lib/blog/generated-ko-posts.ts");
 const LLMS_TXT_PATH = path.join(ROOT, "public/llms.txt");
 const LLMS_FULL_TXT_PATH = path.join(ROOT, "public/llms-full.txt");
 
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://voxoratts.com").replace(/\/+$/, "");
+
+function validateLocalizedBlock(loc, label) {
+  for (const k of ["title", "excerpt", "seoTitle", "seoDescription", "sections", "faqs", "ctaTitle", "ctaDescription"]) {
+    if (!loc || !loc[k]) {
+      throw new Error(`${label}: missing "${k}"`);
+    }
+  }
+  if (!Array.isArray(loc.sections) || loc.sections.length === 0) {
+    throw new Error(`${label}: "sections" must be a non-empty array`);
+  }
+}
 
 export function validatePost(post, sourceLabel = "post") {
   if (!post || typeof post !== "object") {
@@ -27,22 +40,30 @@ export function validatePost(post, sourceLabel = "post") {
     }
   }
   for (const lang of ["zh", "en"]) {
-    const loc = post[lang];
-    for (const k of ["title", "excerpt", "seoTitle", "seoDescription", "sections", "faqs", "ctaTitle", "ctaDescription"]) {
-      if (!loc || !loc[k]) {
-        throw new Error(`${sourceLabel}: missing "${lang}.${k}"`);
-      }
-    }
-    if (!Array.isArray(loc.sections) || loc.sections.length === 0) {
-      throw new Error(`${sourceLabel}: "${lang}.sections" must be a non-empty array`);
-    }
+    validateLocalizedBlock(post[lang], `${sourceLabel}.${lang}`);
   }
 }
 
-function generateLlmsTxt(posts) {
+export function validateKoreanPost(post, sourceLabel = "ko-post") {
+  if (!post || typeof post !== "object") {
+    throw new Error(`${sourceLabel}: must be a JSON object`);
+  }
+  const requiredTop = ["slug", "publishedAt", "category", "tags", "readingMinutes", "author", "ko"];
+  for (const field of requiredTop) {
+    if (!post[field]) {
+      throw new Error(`${sourceLabel}: missing required field "${field}"`);
+    }
+  }
+  validateLocalizedBlock(post.ko, `${sourceLabel}.ko`);
+}
+
+function generateLlmsTxt(posts, koPosts = []) {
   const articleLines = posts.slice(0, 30).map(
     (p) =>
       `- [${p.en.title}](${SITE_URL}/en/blog/${p.slug}) ([中文版](${SITE_URL}/blog/${p.slug})) (${p.publishedAt}) — ${p.zh.title}`
+  );
+  const koLines = koPosts.slice(0, 20).map(
+    (p) => `- [${p.ko.title}](${SITE_URL}/ko/blog/${p.slug}) (${p.publishedAt})`
   );
 
   return `# VoxoraTTS
@@ -75,7 +96,7 @@ function generateLlmsTxt(posts) {
 - Plans & Pricing: ${SITE_URL}/en/pricing (EN) | ${SITE_URL}/pricing (ZH)
 - Voice Directory (100+ Voices): ${SITE_URL}/en/voices (EN) | ${SITE_URL}/voices (ZH)
 - TTS Models Hub: ${SITE_URL}/en/models (EN) | ${SITE_URL}/models (ZH)
-- TTS Blog: ${SITE_URL}/en/blog (EN) | ${SITE_URL}/blog (ZH)
+- TTS Blog: ${SITE_URL}/en/blog (EN) | ${SITE_URL}/blog (ZH) | ${SITE_URL}/ko/blog (KO)
 - RSS Feed: ${SITE_URL}/feed.xml
 - Extended Machine Reference: ${SITE_URL}/llms-full.txt
 - Privacy Policy: ${SITE_URL}/en/privacy (EN) | ${SITE_URL}/privacy (ZH)
@@ -94,10 +115,10 @@ function generateLlmsTxt(posts) {
 
 ## Latest TTS Blog Articles
 ${articleLines.join("\n")}
-`;
+${koLines.length > 0 ? `\n## Korean TTS Guides (한국어 전용 가이드 — /ko/blog)\n${koLines.join("\n")}\n` : ""}`;
 }
 
-function generateLlmsFullTxt(posts) {
+function generateLlmsFullTxt(posts, koPosts = []) {
   const articleDigests = posts
     .slice(0, 30)
     .map((p) => {
@@ -116,11 +137,26 @@ function generateLlmsFullTxt(posts) {
     })
     .join("\n\n");
 
+  const koDigests = koPosts
+    .slice(0, 20)
+    .map((p) => {
+      const faqs = (p.ko.faqs || [])
+        .slice(0, 2)
+        .map((f) => `  - Q: ${f.question}\n    A: ${f.answer}`)
+        .join("\n");
+      return `### ${p.ko.title}
+- Published: ${p.publishedAt} | Category: ${p.category} | Language: ko-KR
+- Korean URL: ${SITE_URL}/ko/blog/${p.slug}
+- Summary: ${p.ko.excerpt}${faqs ? `\n- FAQs:\n${faqs}` : ""}`;
+    })
+    .join("\n\n");
+
   return `# VoxoraTTS — Full Machine-Readable Reference (llms-full.txt)
 
 Canonical Website: ${SITE_URL}
 English Entry: ${SITE_URL}/en
 Chinese Entry: ${SITE_URL}/
+Korean Blog Hub: ${SITE_URL}/ko/blog
 Repository: https://github.com/homxuwang/VoxoraTTS (Apache-2.0)
 Support: support@voxoratts.com
 Last Updated: ${posts[0]?.publishedAt || "2026-12-16"}
@@ -169,11 +205,13 @@ VoxoraTTS is an open-source multilingual AI Text-to-Speech web studio uniting 11
 ## 6. Published Blog Articles & Research Digests
 
 ${articleDigests}
-`;
+${koDigests ? `\n## 7. Korean-Only TTS Blog Guides (한국어 전용 가이드 — /ko/blog)\n\n${koDigests}\n` : ""}`;
 }
 
 export function buildBlogIndex() {
   fs.mkdirSync(PUBLISHED_DIR, { recursive: true });
+  fs.mkdirSync(KO_PUBLISHED_DIR, { recursive: true });
+
   const files = fs
     .readdirSync(PUBLISHED_DIR)
     .filter((f) => f.endsWith(".json"))
@@ -201,20 +239,54 @@ export function buildBlogIndex() {
     return a.slug.localeCompare(b.slug);
   });
 
+  const koFiles = fs
+    .readdirSync(KO_PUBLISHED_DIR)
+    .filter((f) => f.endsWith(".json"))
+    .sort();
+
+  const koPosts = [];
+  const seenKoSlugs = new Set();
+
+  for (const file of koFiles) {
+    const fullPath = path.join(KO_PUBLISHED_DIR, file);
+    const raw = fs.readFileSync(fullPath, "utf8");
+    const parsed = JSON.parse(raw);
+    validateKoreanPost(parsed, file);
+    if (seenKoSlugs.has(parsed.slug)) {
+      throw new Error(`Duplicate Korean blog slug "${parsed.slug}" in ${file}`);
+    }
+    seenKoSlugs.add(parsed.slug);
+    koPosts.push(parsed);
+  }
+
+  koPosts.sort((a, b) => {
+    if (a.publishedAt !== b.publishedAt) {
+      return b.publishedAt.localeCompare(a.publishedAt);
+    }
+    return a.slug.localeCompare(b.slug);
+  });
+
   const tsContent = `// AUTO-GENERATED by scripts/build-blog-index.mjs — DO NOT EDIT MANUALLY.
 import type { BlogPost } from "./types";
 
 export const BLOG_POSTS: BlogPost[] = ${JSON.stringify(posts, null, 2)};
 `;
 
+  const koTsContent = `// AUTO-GENERATED by scripts/build-blog-index.mjs — DO NOT EDIT MANUALLY.
+import type { KoreanBlogPost } from "./types";
+
+export const KOREAN_BLOG_POSTS: KoreanBlogPost[] = ${JSON.stringify(koPosts, null, 2)};
+`;
+
   fs.mkdirSync(path.dirname(GENERATED_TS_PATH), { recursive: true });
   fs.writeFileSync(GENERATED_TS_PATH, tsContent, "utf8");
+  fs.writeFileSync(GENERATED_KO_TS_PATH, koTsContent, "utf8");
 
-  fs.writeFileSync(LLMS_TXT_PATH, generateLlmsTxt(posts), "utf8");
-  fs.writeFileSync(LLMS_FULL_TXT_PATH, generateLlmsFullTxt(posts), "utf8");
+  fs.writeFileSync(LLMS_TXT_PATH, generateLlmsTxt(posts, koPosts), "utf8");
+  fs.writeFileSync(LLMS_FULL_TXT_PATH, generateLlmsFullTxt(posts, koPosts), "utf8");
 
   console.log(
-    `✅ Built blog index (${posts.length} articles), updated public/llms.txt and public/llms-full.txt.`
+    `✅ Built blog index (${posts.length} bilingual + ${koPosts.length} Korean-only articles), updated public/llms.txt and public/llms-full.txt.`
   );
   return posts;
 }

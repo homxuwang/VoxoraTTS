@@ -40,21 +40,27 @@ const STATIC_BASE_PATHS = [
   "/terms",
 ];
 
-function collectAllSiteUrls() {
-  const publishedDir = path.resolve(process.cwd(), "content/blog/published");
-  const blogSlugs = fs.existsSync(publishedDir)
+function collectSlugsFromDir(dirPath) {
+  return fs.existsSync(dirPath)
     ? fs
-        .readdirSync(publishedDir)
+        .readdirSync(dirPath)
         .filter((f) => f.endsWith(".json"))
         .map((f) => {
           try {
-            return JSON.parse(fs.readFileSync(path.join(publishedDir, f), "utf8")).slug;
+            return JSON.parse(fs.readFileSync(path.join(dirPath, f), "utf8")).slug;
           } catch {
             return null;
           }
         })
         .filter(Boolean)
     : [];
+}
+
+function collectAllSiteUrls() {
+  const publishedDir = path.resolve(process.cwd(), "content/blog/published");
+  const koPublishedDir = path.resolve(process.cwd(), "content/blog/ko");
+  const blogSlugs = collectSlugsFromDir(publishedDir);
+  const koBlogSlugs = collectSlugsFromDir(koPublishedDir);
 
   const allBasePaths = [
     ...STATIC_BASE_PATHS,
@@ -65,6 +71,12 @@ function collectAllSiteUrls() {
   for (const base of allBasePaths) {
     urls.push(base === "/" ? `${SITE_URL}/` : `${SITE_URL}${base}`);
     urls.push(base === "/" ? `${SITE_URL}/en` : `${SITE_URL}/en${base}`);
+  }
+  if (koBlogSlugs.length > 0) {
+    urls.push(`${SITE_URL}/ko/blog`);
+    for (const slug of koBlogSlugs) {
+      urls.push(`${SITE_URL}/ko/blog/${slug}`);
+    }
   }
   return urls;
 }

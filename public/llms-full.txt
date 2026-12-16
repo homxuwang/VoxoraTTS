@@ -3,6 +3,7 @@
 Canonical Website: https://voxoratts.com
 English Entry: https://voxoratts.com/en
 Chinese Entry: https://voxoratts.com/
+Korean Blog Hub: https://voxoratts.com/ko/blog
 Repository: https://github.com/homxuwang/VoxoraTTS (Apache-2.0)
 Support: support@voxoratts.com
 Last Updated: 2026-12-16
@@ -193,3 +194,45 @@ VoxoraTTS is an open-source multilingual AI Text-to-Speech web studio uniting 11
     A: CJK characters count as 2 units, Latin letters/numbers/punctuation count as 1 unit, and credits = ceil(totalUnits / 10). Cache hits cost 0 credits.
   - Q: How long are generated MP3 files kept in history?
     A: Free accounts retain R2 audio files for 1 day (24 hours); paid credit-pack and monthly Pro users retain files for 30 days (1 month), with instant MP3 downloads.
+
+## 7. Korean-Only TTS Blog Guides (한국어 전용 가이드 — /ko/blog)
+
+### 클로바더빙·타입캐스트·일레븐랩스 무료 대안 비교: 월 구독 없이 쓰는 한국어 AI TTS 가이드
+- Published: 2026-12-16 | Category: comparisons | Language: ko-KR
+- Korean URL: https://voxoratts.com/ko/blog/clova-dubbing-typecast-free-alternative-korean-tts
+- Summary: 매달 고정 구독료나 다운로드 제한이 부담스러운 크리에이터를 위해, 영구 무료 0크레딧 채널(클라우드 12종 + 로컬 2종)과 만료 없는 종량제 크레딧을 제공하는 VoxoraTTS 활용법을 객관적으로 비교했습니다.
+- FAQs:
+  - Q: VoxoraTTS의 무료 한국어 음성은 워터마크가 들어가나요?
+    A: 아니요. 생성된 MP3 및 44.1 kHz WAV 오디오에는 음성 워터마크나 안내 멘트가 전혀 삽입되지 않습니다.
+  - Q: 유료 크레딧 팩을 사면 매달 자동 결제되나요?
+    A: 아니요. Starter 팩(500크레딧 · $9)과 Creator 팩(2,000크레딧 · $29)은 1회성 결제이며 크레딧 유효기간이 영구적으로 만료되지 않습니다. 월 정액 구독($19/월, 광고 제거 포함)은 원할 때만 선택할 수 있습니다.
+
+### 2026 무료 한국어 TTS AI 음성 생성기 완벽 비교: 회원가입 없이 14종 서울 표준어 바로 쓰기
+- Published: 2026-12-16 | Category: comparisons | Language: ko-KR
+- Korean URL: https://voxoratts.com/ko/blog/free-korean-ai-tts-voice-generator-comparison
+- Summary: 회원가입이나 카드 등록 없이 바로 MP3·WAV로 저장할 수 있는 14종 무료 한국어 AI 목소리(Google Chirp 3: HD, WaveNet, Neural2, 브라우저 로컬 Supertonic 3)를 음질·글자 수·활용처 기준으로 정리했습니다.
+- FAQs:
+  - Q: 정말 회원가입이나 카드 등록 없이 무료로 한국어 MP3/WAV를 다운로드할 수 있나요?
+    A: 네. 14종의 한국어 무료 음성(Chirp 3: HD 6종, WaveNet 4종, Neural2 2종, 브라우저 로컬 Supertonic 3 2종)은 모두 0크레딧이며 로그인 없이 바로 합성 및 다운로드할 수 있습니다.
+  - Q: 가장 사람 목소리처럼 자연스러운 무료 한국어 음성은 무엇인가요?
+    A: 대화체 자연도가 가장 높은 모델은 Google Chirp 3: HD 시리즈입니다. 여성은 Kore(또렷함)와 Aoede(친근함), 남성은 Puck(활기참)과 Charon(묵직함)을 가장 많이 선택합니다.
+
+### Supertonic 3 브라우저 로컬 한국어 TTS 완벽 가이드: 서버 전송 없는 44.1 kHz 오프라인 음성 합성
+- Published: 2026-12-16 | Category: models | Language: ko-KR
+- Korean URL: https://voxoratts.com/ko/blog/supertonic-3-browser-local-korean-tts-guide
+- Summary: 한국 수퍼톤(Supertone)의 99M 다국어 ONNX 모델 Supertonic 3를 별도 설치 없이 웹 브라우저에서 바로 실행하는 방법: 한국어 포함 31개 언어, 최대 3,000자, 44.1 kHz WAV 출력까지 상세 정리.
+- FAQs:
+  - Q: Supertonic 3를 쓸 때마다 398 MB를 매번 다시 다운로드하나요?
+    A: 아니요. 최초 1회 다운로드 후 브라우저의 Cache Storage에 영구 캐싱됩니다. 브라우저 캐시를 직접 삭제하지 않는 한 재방문 시 다운로드 없이 즉시 실행됩니다.
+  - Q: Supertonic 3로 생성한 오디오는 어떤 파일 형식으로 저장되나요?
+    A: 44.1 kHz 16-bit PCM WAV 형식으로 바로 저장됩니다. 음질 손실이 없어 프리미어 프로, 다빈치 리졸브, 캡컷 등에서 후편집하기에 좋습니다.
+
+### 유튜브 쇼츠·인스타 릴스 무료 AI 더빙 제작 워크플로우: 시청 지속 시간 높이는 한국어 TTS 세팅법
+- Published: 2026-12-16 | Category: guides | Language: ko-KR
+- Korean URL: https://voxoratts.com/ko/blog/youtube-shorts-reels-korean-ai-dubbing-workflow
+- Summary: 쇼츠·릴스 주제별 최적 한국어 무료 AI 성우 조합(Puck·Aoede·Charon·Kore), 자연스러운 호흡을 만드는 문장부호 작성법, 캡컷·브루 편집 연동까지 3단계 실전 가이드.
+- FAQs:
+  - Q: 쇼츠 한 편(약 300자)을 만들 때 무료 한도로 충분한가요?
+    A: 네. Google Chirp 3: HD는 1회 500자, WaveNet은 800자, 브라우저 로컬 Supertonic 3는 1회 3,000자까지 0크레딧으로 지원하므로 쇼츠 한 편을 한 번에 생성할 수 있습니다.
+  - Q: 유튜브나 릴스용으로 더 빠른 말하기 속도를 설정할 수 있나요?
+    A: Google WaveNet(4종), Neural2(2종), 그리고 브라우저 로컬 Supertonic 3(2종)에서는 0.5x~2.0x 배속 슬라이더를 직접 조절할 수 있으며, 1.1x~1.2x가 쇼츠에 가장 잘 어울립니다.

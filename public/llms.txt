@@ -28,7 +28,7 @@
 - Plans & Pricing: https://voxoratts.com/en/pricing (EN) | https://voxoratts.com/pricing (ZH)
 - Voice Directory (100+ Voices): https://voxoratts.com/en/voices (EN) | https://voxoratts.com/voices (ZH)
 - TTS Models Hub: https://voxoratts.com/en/models (EN) | https://voxoratts.com/models (ZH)
-- TTS Blog: https://voxoratts.com/en/blog (EN) | https://voxoratts.com/blog (ZH)
+- TTS Blog: https://voxoratts.com/en/blog (EN) | https://voxoratts.com/blog (ZH) | https://voxoratts.com/ko/blog (KO)
 - RSS Feed: https://voxoratts.com/feed.xml
 - Extended Machine Reference: https://voxoratts.com/llms-full.txt
 - Privacy Policy: https://voxoratts.com/en/privacy (EN) | https://voxoratts.com/privacy (ZH)
@@ -58,3 +58,9 @@
 - [Google Cloud TTS Models Explained: Chirp 3: HD vs. Neural2 vs. WaveNet](https://voxoratts.com/en/blog/google-cloud-tts-chirp3-hd-vs-neural2-vs-wavenet) ([中文版](https://voxoratts.com/blog/google-cloud-tts-chirp3-hd-vs-neural2-vs-wavenet)) (2026-12-03) — Google Cloud TTS 模型全解析：Chirp 3: HD、Neural2 与 WaveNet 深度对比
 - [Xiaomi MiMo-V2.5-TTS Review: Expressive Chinese/English Voices & Voice Design Guide](https://voxoratts.com/en/blog/xiaomi-mimo-v2-5-tts-voice-design-review) ([中文版](https://voxoratts.com/blog/xiaomi-mimo-v2-5-tts-voice-design-review)) (2026-12-02) — 小米 MiMo-V2.5-TTS 深度评测：中英情感表现力与「文字捏声」实战指南
 - [BreezeBlue v2 Guide: Directing Laughter, Whispers & Acting With Audio Tags](https://voxoratts.com/en/blog/breeze-blue-v2-audio-tags-expressive-tts-guide) ([中文版](https://voxoratts.com/blog/breeze-blue-v2-audio-tags-expressive-tts-guide)) (2026-12-01) — BreezeBlue v2 语音合成指南：用 Audio Tags 打造电影级笑声、低语与角色配音
+
+## Korean TTS Guides (한국어 전용 가이드 — /ko/blog)
+- [클로바더빙·타입캐스트·일레븐랩스 무료 대안 비교: 월 구독 없이 쓰는 한국어 AI TTS 가이드](https://voxoratts.com/ko/blog/clova-dubbing-typecast-free-alternative-korean-tts) (2026-12-16)
+- [2026 무료 한국어 TTS AI 음성 생성기 완벽 비교: 회원가입 없이 14종 서울 표준어 바로 쓰기](https://voxoratts.com/ko/blog/free-korean-ai-tts-voice-generator-comparison) (2026-12-16)
+- [Supertonic 3 브라우저 로컬 한국어 TTS 완벽 가이드: 서버 전송 없는 44.1 kHz 오프라인 음성 합성](https://voxoratts.com/ko/blog/supertonic-3-browser-local-korean-tts-guide) (2026-12-16)
+- [유튜브 쇼츠·인스타 릴스 무료 AI 더빙 제작 워크플로우: 시청 지속 시간 높이는 한국어 TTS 세팅법](https://voxoratts.com/ko/blog/youtube-shorts-reels-korean-ai-dubbing-workflow) (2026-12-16)

@@ -878,7 +878,7 @@ const UI_LOCALE_OVERRIDES: Record<
     studio: {
       title: "AI 음성 합성 스튜디오",
       subtitle:
-        "무료 티어에서 16개 이상 언어(Google Chirp 3 HD / WaveNet)와 브라우저 로컬 Kokoro-82M(최대 3,000자)을 지원하며, 유료 티어에서 MiMo-V2.5-TTS 및 BreezeBlue v2를 제공합니다.",
+        "무료 티어에서 한국어 14종을 포함한 110+ 다국어 음성(Google Chirp 3 HD / WaveNet)과 브라우저 로컬 Supertonic 3 · Kokoro-82M(최대 3,000자)을 지원하며, 유료 티어에서 MiMo-V2.5-TTS 및 BreezeBlue v2를 제공합니다.",
       useSample: "샘플 입력",
       clear: "지우기",
       speakingSpeed: "말하기 속도",
@@ -893,7 +893,7 @@ const UI_LOCALE_OVERRIDES: Record<
     player: {
       generatedAudio: "생성된 오디오",
       freeLabel: "무료",
-      downloadMp3: "오디오 다운로드",
+      downloadMp3: "MP3 다운로드",
     },
   },
   es: {

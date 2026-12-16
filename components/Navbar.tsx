@@ -44,7 +44,11 @@ export function Navbar() {
       href: hrefFor("/models"),
       label: t.nav.models,
     },
-    { baseHref: "/blog", href: hrefFor("/blog"), label: t.nav.blog },
+    {
+      baseHref: "/blog",
+      href: uiLocale === "ko" ? "/ko/blog" : hrefFor("/blog"),
+      label: t.nav.blog,
+    },
     { baseHref: "/pricing", href: hrefFor("/pricing"), label: t.nav.pricing },
     { baseHref: "/history", href: "/history", label: t.nav.history },
     ...(isAdmin
@@ -90,7 +94,9 @@ export function Navbar() {
               const active =
                 basePathname === link.baseHref ||
                 (link.baseHref !== "/" &&
-                  basePathname.startsWith(`${link.baseHref}/`));
+                  basePathname.startsWith(`${link.baseHref}/`)) ||
+                (link.baseHref === "/blog" &&
+                  (pathname === "/ko/blog" || pathname.startsWith("/ko/blog/")));
               return (
                 <Link
                   key={link.baseHref}

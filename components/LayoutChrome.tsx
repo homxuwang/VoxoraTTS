@@ -73,8 +73,9 @@ export function PreviewBanner({ show }: { show: boolean }) {
 }
 
 export function SiteFooter() {
-  const { locale, t, hrefFor } = useLanguage();
+  const { locale, uiLocale, t, hrefFor } = useLanguage();
   const isZh = locale === "zh";
+  const blogHref = uiLocale === "ko" ? "/ko/blog" : hrefFor("/blog");
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -202,7 +203,7 @@ export function SiteFooter() {
             </p>
             <ul className="mt-3 space-y-2">
               <li>
-                <Link href={hrefFor("/blog")} className="transition-colors hover:text-teal-800">
+                <Link href={blogHref} className="transition-colors hover:text-teal-800">
                   {t.footer.blog}
                 </Link>
               </li>
@@ -258,7 +259,7 @@ export function SiteFooter() {
             {t.footer.studio}
           </Link>
           <Link
-            href={hrefFor("/blog")}
+            href={blogHref}
             className="transition-colors hover:text-[#0e1413]"
           >
             {t.footer.blog}

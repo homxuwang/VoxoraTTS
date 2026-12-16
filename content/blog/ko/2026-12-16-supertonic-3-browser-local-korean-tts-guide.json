@@ -1,0 +1,123 @@
+{
+  "slug": "supertonic-3-browser-local-korean-tts-guide",
+  "publishedAt": "2026-12-16",
+  "category": "models",
+  "tags": [
+    "Supertonic 3",
+    "브라우저 로컬 TTS",
+    "오프라인 한국어 TTS",
+    "WebGPU",
+    "ONNX",
+    "44.1kHz WAV"
+  ],
+  "readingMinutes": 5,
+  "author": "VoxoraTTS Editorial",
+  "featuredModel": "Supertonic 3 (99M ONNX)",
+  "ctaVoiceId": "st3_f1_ko",
+  "ko": {
+    "title": "Supertonic 3 브라우저 로컬 한국어 TTS 완벽 가이드: 서버 전송 없는 44.1 kHz 오프라인 음성 합성",
+    "excerpt": "한국 수퍼톤(Supertone)의 99M 다국어 ONNX 모델 Supertonic 3를 별도 설치 없이 웹 브라우저에서 바로 실행하는 방법: 한국어 포함 31개 언어, 최대 3,000자, 44.1 kHz WAV 출력까지 상세 정리.",
+    "seoTitle": "Supertonic 3 브라우저 로컬 한국어 TTS 무료 사용법 — 31개 언어 · 3,000자 오프라인 44.1kHz WAV",
+    "seoDescription": "Python 설치나 GPU 서버 없이 브라우저에서 바로 돌리는 Supertonic 3 한국어 TTS 가이드. WebGPU/WASM 지원, 0크레딧, 1회 3,000자, 사내 문서 보안에 완벽한 100% 온디바이스 음성 합성.",
+    "keywords": [
+      "Supertonic 3 한국어",
+      "수퍼톤 Supertonic TTS",
+      "브라우저 로컬 TTS",
+      "오프라인 한국어 TTS 무료",
+      "WebGPU 음성 합성",
+      "보안 텍스트 음성 변환",
+      "44.1kHz WAV TTS"
+    ],
+    "sections": [
+      {
+        "id": "what-is-supertonic-3",
+        "heading": "Supertonic 3란? 왜 한국어 브라우저 로컬 TTS로 주목받을까?",
+        "paragraphs": [
+          "지금까지 브라우저에서 직접 돌아가는 경량 오픈소스 TTS(예: Kokoro-82M)는 영어 성능은 훌륭하지만 한국어나 일본어를 네이티브로 지원하지 못하는 한계가 있었습니다. Supertonic 3는 한국 AI 오디오 기업 수퍼톤(Supertone)이 공개한 99M 파라미터급 초경량 다국어 TTS 모델로, 한국어·일본어·영어·프랑스어·독일어·스페인어 등 총 31개 언어를 단일 ONNX 파이프라인에서 네이티브로 합성합니다.",
+          "VoxoraTTS는 별도의 Python 환경이나 CUDA 설치 없이 일반 크롬·엣지·사파리 브라우저에서 Web Worker + ONNX Runtime Web(WebGPU 가속 및 WASM CPU 자동 폴백)으로 Supertonic 3를 즉시 실행할 수 있도록 통합했습니다."
+        ],
+        "table": {
+          "headers": [
+            "비교 항목",
+            "Supertonic 3 (브라우저 로컬)",
+            "Kokoro-82M (브라우저 로컬)",
+            "Google Chirp 3: HD (클라우드)"
+          ],
+          "rows": [
+            [
+              "지원 언어",
+              "31개 언어 (한국어·일본어·영어·유럽어 등)",
+              "영어 전용 (미국/영국 8종)",
+              "15개 이상 글로벌 언어 (한국어 6종)"
+            ],
+            [
+              "1회 최대 글자 수",
+              "3,000자",
+              "3,000자",
+              "500자"
+            ],
+            [
+              "출력 음질 / 포맷",
+              "44.1 kHz 무손실 PCM WAV",
+              "24 kHz PCM WAV",
+              "24 kHz MP3"
+            ],
+            [
+              "텍스트 서버 전송",
+              "없음 (100% 기기 내 연산)",
+              "없음 (100% 기기 내 연산)",
+              "클라우드 API 합성"
+            ],
+            [
+              "최초 1회 캐시 용량",
+              "약 398 MB (브라우저 영구 캐시)",
+              "약 92 MB (브라우저 영구 캐시)",
+              "다운로드 불필요 (즉시 실행)"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "available-voices",
+        "heading": "VoxoraTTS에 탑재된 Supertonic 3 로컬 음성 6종",
+        "paragraphs": [
+          "로컬 무료(Local Free) 탭에서 한국어 전용 프리셋 2종, 일본어 2종, 그리고 입력한 문장의 언어를 자동 판별하는 31개 언어 자동 감지 프리셋 2종을 바로 사용할 수 있습니다."
+        ],
+        "bullets": [
+          "Sora (st3_f1_ko · 한국어 여성): 맑고 자연스러운 서울 표준어 여성 톤 — 롱폼 유튜브 나레이션, 교육 자료, 프레젠테이션 리허설",
+          "Jun (st3_m1_ko · 한국어 남성): 안정적이고 차분한 한국어 남성 톤 — 리포트 낭독, 오디오 요약, 다큐멘터리 초안",
+          "Yuki / Ren (st3_f2_ja, st3_m2_ja · 일본어): 도쿄 표준어 남녀 음성 — 일본어 학습 및 해외 쇼츠 제작",
+          "Aria / Leo (st3_f3_multi, st3_m3_multi · 31개 언어 자동 감지): 영어·유럽어·동남아어 등 다국어 스크립트를 자동 언어로 합성"
+        ]
+      },
+      {
+        "id": "privacy-and-caching",
+        "heading": "최초 로딩 원리와 오프라인 캐시 활용법",
+        "paragraphs": [
+          "처음 Supertonic 3 음성을 실행하면 4단계 ONNX 가중치(duration_predictor, text_encoder, vector_estimator, vocoder, 합계 약 398 MB)를 다운로드하며 실시간 진행률이 화면에 표시됩니다. 다운로드가 끝나면 브라우저의 Cache Storage에 자동 저장되므로, 다음 방문부터는 추가 다운로드 없이 몇 초 만에 바로 합성이 시작됩니다.",
+          "클라우드 무료 티어와 달리 서버 일일 요청 한도나 Turnstile 보안 검증 없이 0크레딧으로 무제한 테스트할 수 있고, 민감한 법률·의료·기업 내부 원고를 외부 서버에 업로드하지 않아도 된다는 점이 가장 큰 장점입니다."
+        ],
+        "callout": {
+          "title": "최적의 속도로 쓰는 브라우저 환경",
+          "body": "최신 Chrome 또는 Edge 데스크톱 브라우저에서는 WebGPU 가속이 자동으로 활성화되어 짧은 문장은 2~4초 만에 44.1 kHz WAV로 합성됩니다. WebGPU가 없는 기기에서도 WASM CPU 모드로 자동 전환되어 정상 동작합니다."
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Supertonic 3를 쓸 때마다 398 MB를 매번 다시 다운로드하나요?",
+        "answer": "아니요. 최초 1회 다운로드 후 브라우저의 Cache Storage에 영구 캐싱됩니다. 브라우저 캐시를 직접 삭제하지 않는 한 재방문 시 다운로드 없이 즉시 실행됩니다."
+      },
+      {
+        "question": "Supertonic 3로 생성한 오디오는 어떤 파일 형식으로 저장되나요?",
+        "answer": "44.1 kHz 16-bit PCM WAV 형식으로 바로 저장됩니다. 음질 손실이 없어 프리미어 프로, 다빈치 리졸브, 캡컷 등에서 후편집하기에 좋습니다."
+      },
+      {
+        "question": "한국어 외에 영어 문장을 입력해도 Supertonic 3가 읽을 수 있나요?",
+        "answer": "네. 다국어 자동 감지 프리셋인 Aria(st3_f3_multi) 또는 Leo(st3_m3_multi)를 선택하면 한국어·영어·일본어·독일어·프랑스어 등 31개 언어를 자동으로 판별해 자연스럽게 읽어줍니다."
+      }
+    ],
+    "ctaTitle": "브라우저에서 바로 Supertonic 3 한국어 로컬 TTS 실행하기",
+    "ctaDescription": "설치 0, 서버 업로드 0, 최대 3,000자까지 44.1 kHz WAV로 무료 합성해 보세요."
+  }
+}

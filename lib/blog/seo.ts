@@ -230,3 +230,223 @@ export function buildBlogPostJsonLd(post: BlogPost, locale: Locale) {
       : []),
   ];
 }
+
+export function buildKoreanBlogIndexMetadata(): Metadata {
+  const siteUrl = getSiteUrl();
+  const pageUrl = `${siteUrl}/ko/blog`;
+
+  return {
+    title: "무료 한국어 TTS 블로그 · AI 음성 합성 가이드 & 모델 비교",
+    description:
+      "한국어 전용 AI 텍스트 음성 변환(TTS) 실전 가이드: 무료 한국어 음성 14종 비교(Google Chirp 3: HD, WaveNet, Neural2), 브라우저 로컬 Supertonic 3 오프라인 합성, 쇼츠·릴스 더빙 팁.",
+    keywords: [
+      "무료 한국어 TTS",
+      "한국어 AI 음성 생성기",
+      "Supertonic 3 한국어",
+      "구글 Chirp 3 HD 한국어",
+      "유튜브 쇼츠 AI 더빙",
+      "클로바더빙 무료 대안",
+    ],
+    alternates: {
+      canonical: pageUrl,
+      languages: {
+        "ko-KR": pageUrl,
+        ko: pageUrl,
+      },
+    },
+    openGraph: {
+      type: "website",
+      url: pageUrl,
+      siteName: SITE_NAME,
+      locale: "ko_KR",
+      title: "VoxoraTTS 한국어 TTS 블로그 — 무료 AI 성우·모델 비교 가이드",
+      description:
+        "회원가입 없이 바로 쓰는 14종 무료 한국어 AI 음성과 브라우저 로컬 Supertonic 3 44.1 kHz 오프라인 합성 가이드.",
+      images: [
+        {
+          url: "/og-cover.png",
+          width: 1200,
+          height: 630,
+          type: "image/png",
+          alt: "VoxoraTTS 한국어 TTS 블로그",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "VoxoraTTS 한국어 TTS 블로그 · 무료 AI 음성 가이드",
+      description:
+        "Google Chirp 3: HD, WaveNet, Supertonic 3 브라우저 로컬 한국어 TTS 비교 및 쇼츠 더빙 워크플로우.",
+      images: ["/og-cover.png"],
+    },
+  };
+}
+
+export function buildKoreanBlogIndexJsonLd(posts: import("@/lib/blog/types").KoreanBlogPost[]) {
+  const siteUrl = getSiteUrl();
+  const baseUrl = `${siteUrl}/ko/blog`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "VoxoraTTS 한국어 TTS 블로그",
+    url: baseUrl,
+    inLanguage: "ko-KR",
+    image: `${siteUrl}/og-cover.png`,
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: siteUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/logo.png`,
+        width: 512,
+        height: 512,
+      },
+    },
+    description:
+      "한국어 사용자를 위한 무료 AI TTS 모델 비교, 브라우저 로컬 Supertonic 3 가이드 및 유튜브 쇼츠·릴스 더빙 팁.",
+    blogPost: posts.slice(0, 20).map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.ko.title,
+      url: `${baseUrl}/${post.slug}`,
+      datePublished: post.publishedAt,
+      inLanguage: "ko-KR",
+      author: {
+        "@type": "Organization",
+        name: post.author,
+      },
+    })),
+  };
+}
+
+export function buildKoreanBlogPostMetadata(
+  post: import("@/lib/blog/types").KoreanBlogPost
+): Metadata {
+  const loc = post.ko;
+  const siteUrl = getSiteUrl();
+  const canonical = `${siteUrl}/ko/blog/${post.slug}`;
+
+  return {
+    title: loc.seoTitle,
+    description: loc.seoDescription,
+    keywords: Array.from(new Set([...loc.keywords, ...post.tags])),
+    alternates: {
+      canonical,
+      languages: {
+        "ko-KR": canonical,
+        ko: canonical,
+      },
+    },
+    openGraph: {
+      type: "article",
+      url: canonical,
+      siteName: SITE_NAME,
+      locale: "ko_KR",
+      title: loc.title,
+      description: loc.seoDescription,
+      publishedTime: `${post.publishedAt}T00:00:00.000Z`,
+      modifiedTime: `${post.updatedAt ?? post.publishedAt}T00:00:00.000Z`,
+      tags: post.tags,
+      images: [
+        {
+          url: "/og-cover.png",
+          width: 1200,
+          height: 630,
+          type: "image/png",
+          alt: loc.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: loc.seoTitle,
+      description: loc.seoDescription,
+      images: ["/og-cover.png"],
+    },
+  };
+}
+
+export function buildKoreanBlogPostJsonLd(
+  post: import("@/lib/blog/types").KoreanBlogPost
+) {
+  const loc = post.ko;
+  const siteUrl = getSiteUrl();
+  const canonical = `${siteUrl}/ko/blog/${post.slug}`;
+
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: loc.title,
+      description: loc.seoDescription,
+      image: `${siteUrl}/og-cover.png`,
+      datePublished: `${post.publishedAt}T00:00:00.000Z`,
+      dateModified: `${post.updatedAt ?? post.publishedAt}T00:00:00.000Z`,
+      inLanguage: "ko-KR",
+      url: canonical,
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": canonical,
+      },
+      author: {
+        "@type": "Organization",
+        name: post.author,
+        url: siteUrl,
+      },
+      publisher: {
+        "@type": "Organization",
+        name: SITE_NAME,
+        url: siteUrl,
+        logo: {
+          "@type": "ImageObject",
+          url: `${siteUrl}/logo.png`,
+          width: 512,
+          height: 512,
+        },
+      },
+      keywords: [...loc.keywords, ...post.tags].join(", "),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "홈",
+          item: `${siteUrl}/en`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "한국어 블로그",
+          item: `${siteUrl}/ko/blog`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: loc.title,
+          item: canonical,
+        },
+      ],
+    },
+    ...(loc.faqs.length > 0
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: loc.faqs.map((faq) => ({
+              "@type": "Question",
+              name: faq.question,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: faq.answer,
+              },
+            })),
+          },
+        ]
+      : []),
+  ];
+}
+

@@ -427,22 +427,34 @@ export function AudioPlayer({
             )}
           </button>
 
-          <a
-            href={src}
-            download={downloadFileName}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-all",
-              isDarkDeck
-                ? "bg-white text-[#0b1313] shadow-xs hover:bg-teal-50"
-                : "border border-[#d5dad5] bg-white text-[#1a2220] shadow-2xs hover:bg-[#f0f2ef]"
-            )}
-            title={t.player.downloadMp3}
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{t.player.downloadMp3}</span>
-          </a>
+          {(() => {
+            const isWav =
+              downloadFileName.toLowerCase().endsWith(".wav") ||
+              formatLabel.toUpperCase().startsWith("WAV");
+            const downloadLabel = isWav
+              ? t.player.downloadMp3.includes("MP3")
+                ? t.player.downloadMp3.replace("MP3", "WAV")
+                : `${t.player.downloadMp3} (WAV)`
+              : t.player.downloadMp3;
+            return (
+              <a
+                href={src}
+                download={downloadFileName}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-all",
+                  isDarkDeck
+                    ? "bg-white text-[#0b1313] shadow-xs hover:bg-teal-50"
+                    : "border border-[#d5dad5] bg-white text-[#1a2220] shadow-2xs hover:bg-[#f0f2ef]"
+                )}
+                title={downloadLabel}
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{downloadLabel}</span>
+              </a>
+            );
+          })()}
         </div>
       </div>
     </div>

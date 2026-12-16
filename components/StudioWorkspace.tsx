@@ -1803,6 +1803,16 @@ export function StudioWorkspace() {
                       {t.studio.addCredits}
                     </Link>
                   </span>
+                ) : isBrowserLocal ? (
+                  <span>
+                    {isSupertonicLocal
+                      ? isZh
+                        ? "输出格式：WAV · 44.1 kHz 浏览器本地即时下载"
+                        : "Output format: WAV · 44.1 kHz browser-local instant download"
+                      : isZh
+                        ? "输出格式：WAV · 24 kHz 浏览器本地即时下载"
+                        : "Output format: WAV · 24 kHz browser-local instant download"}
+                  </span>
                 ) : (
                   <span>{t.studio.outputHint}</span>
                 )}

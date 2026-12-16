@@ -118,6 +118,15 @@ export function isEnglishPathname(pathname: string | null | undefined): boolean 
 }
 
 /**
+ * Detects whether a pathname belongs to the Korean-only route tree (`/ko` or `/ko/...`).
+ */
+export function isKoreanPathname(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  const normalized = normalizePath(pathname);
+  return normalized === "/ko" || normalized.startsWith("/ko/");
+}
+
+/**
  * Checks whether a pathname has an indexable bilingual counterpart (`/en/...`).
  */
 export function isLocalizedPublicPath(pathname: string): boolean {

@@ -22,6 +22,7 @@ import {
 } from "@/lib/i18n";
 import {
   isEnglishPathname,
+  isKoreanPathname,
   isLocalizedPublicPath,
   localizePath,
 } from "@/lib/seo";
@@ -51,19 +52,25 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
 
+  const isKoreanRoute = isKoreanPathname(pathname);
   const isPublicLocalized = isLocalizedPublicPath(pathname);
-  const routeLocale: Locale = isEnglishPathname(pathname) ? "en" : "zh";
+  const routeLocale: Locale =
+    isEnglishPathname(pathname) || isKoreanRoute ? "en" : "zh";
 
   // Private routes (/history, /admin) fall back to persisted client preference;
   // public SEO routes bind strictly to URL locale for SSR/crawler parity.
   const [privateLocale, setPrivateLocale] = useState<Locale>("zh");
   // UI display locale can be one of 7 languages (zh/en/ja/ko/es/fr/de);
-  // initialized strictly from routeLocale so SSR HTML and initial hydration match 100%.
-  const [uiLocaleState, setUiLocaleState] = useState<UILocale>(routeLocale);
+  // initialized strictly from URL route so SSR HTML and initial hydration match 100%.
+  const [uiLocaleState, setUiLocaleState] = useState<UILocale>(
+    isKoreanRoute ? "ko" : routeLocale
+  );
 
-  const locale: Locale = isPublicLocalized ? routeLocale : privateLocale;
-  const uiLocale: UILocale =
-    locale === "zh"
+  const locale: Locale =
+    isPublicLocalized || isKoreanRoute ? routeLocale : privateLocale;
+  const uiLocale: UILocale = isKoreanRoute
+    ? "ko"
+    : locale === "zh"
       ? "zh"
       : uiLocaleState === "zh"
         ? "en"
@@ -74,6 +81,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       const savedUI = window.localStorage.getItem(UI_LOCALE_STORAGE_KEY);
       const savedRoute = window.localStorage.getItem(LOCALE_STORAGE_KEY);
       const isBot = BOT_UA_REGEX.test(navigator.userAgent || "");
+
+      if (isKoreanRoute) {
+        setUiLocaleState("ko");
+        document.documentElement.lang = "ko";
+        return;
+      }
 
       if (isPublicLocalized) {
         if (routeLocale === "en") {
@@ -131,7 +144,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage errors in restricted browser contexts
     }
-  }, [isPublicLocalized, pathname, routeLocale, router]);
+  }, [isKoreanRoute, isPublicLocalized, pathname, routeLocale, router]);
 
   const setUILocale = useCallback(
     (next: UILocale) => {
@@ -146,6 +159,17 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
       setUiLocaleState(next);
 
+      if (isKoreanRoute) {
+        if (next === "ko") return;
+        router.push(next === "zh" ? "/blog" : "/en/blog");
+        return;
+      }
+
+      if (next === "ko" && (pathname === "/blog" || pathname === "/en/blog")) {
+        router.push("/ko/blog");
+        return;
+      }
+
       if (isPublicLocalized) {
         const search =
           typeof window !== "undefined" ? window.location.search : "";
@@ -158,7 +182,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
       setPrivateLocale(targetRouteLocale);
     },
-    [isPublicLocalized, pathname, router]
+    [isKoreanRoute, isPublicLocalized, pathname, router]
   );
 
   const setLocale = useCallback(

@@ -46,3 +46,17 @@ export interface BlogPost {
   zh: BlogLocalizedContent;
   en: BlogLocalizedContent;
 }
+
+export interface KoreanBlogPost {
+  slug: string;
+  publishedAt: string; // YYYY-MM-DD
+  updatedAt?: string; // YYYY-MM-DD
+  category: BlogCategory;
+  tags: string[];
+  readingMinutes: number;
+  author: string;
+  featuredModel?: string;
+  ctaVoiceId?: string;
+  ko: BlogLocalizedContent;
+}
+

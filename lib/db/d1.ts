@@ -969,3 +969,66 @@ export async function getMonthlyAccountUsageSummary(
     return [];
   }
 }
+
+export interface UsabilityFeedbackInsertInput {
+  id: string;
+  userId: string | null;
+  contactEmail: string | null;
+  rating: number;
+  workedWell: boolean;
+  needs: string[];
+  comment: string | null;
+  provider: string | null;
+  voiceId: string | null;
+  voiceName: string | null;
+  charCount: number;
+  isBrowserLocal: boolean;
+  locale: "zh" | "en";
+  pagePath: string | null;
+  clientIpHash: string | null;
+  userAgent: string | null;
+}
+
+export async function insertUsabilityFeedback(
+  input: UsabilityFeedbackInsertInput
+): Promise<void> {
+  await executeQuery(
+    `INSERT INTO usability_feedback (
+      id,
+      user_id,
+      contact_email,
+      rating,
+      worked_well,
+      needs_json,
+      comment,
+      provider,
+      voice_id,
+      voice_name,
+      char_count,
+      is_browser_local,
+      locale,
+      page_path,
+      client_ip_hash,
+      user_agent
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      input.id,
+      input.userId,
+      input.contactEmail,
+      Math.max(1, Math.min(5, Math.round(input.rating))),
+      input.workedWell ? 1 : 0,
+      JSON.stringify(input.needs),
+      input.comment,
+      input.provider,
+      input.voiceId,
+      input.voiceName,
+      Math.max(0, Math.round(input.charCount)),
+      input.isBrowserLocal ? 1 : 0,
+      input.locale,
+      input.pagePath,
+      input.clientIpHash,
+      input.userAgent,
+    ]
+  );
+}
+

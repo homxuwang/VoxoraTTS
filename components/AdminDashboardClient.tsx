@@ -14,23 +14,28 @@ import {
   ExternalLink,
   Loader2,
   Lock,
+  MessageSquareHeart,
   RefreshCw,
   Search,
   Server,
   Shield,
   Sparkles,
+  Star,
+  ThumbsUp,
   TrendingUp,
   Users,
   Volume2,
   XCircle,
 } from "lucide-react";
 import type {
+  AdminFeedbackPageResult,
   AdminOverviewData,
   AdminPaymentRecord,
   AdminUsageJobRecord,
   AdminUserSummary,
   PaginatedResult,
 } from "@/lib/db/admin";
+import { getFeedbackNeedLabel } from "@/lib/feedback";
 import type { CreditTransactionType, UserTier } from "@/types/database";
 import { useAuth } from "./AuthProvider";
 import { useLanguage } from "./LanguageProvider";
@@ -147,6 +152,14 @@ export function AdminDashboardClient({
   const [usageProvider, setUsageProvider] = useState<string>("all");
   const [usageStatus, setUsageStatus] = useState<string>("all");
 
+  // Feedback tab state
+  const [feedbackData, setFeedbackData] =
+    useState<AdminFeedbackPageResult | null>(null);
+  const [feedbackLoading, setFeedbackLoading] = useState(false);
+  const [feedbackPage, setFeedbackPage] = useState(1);
+  const [feedbackSearch, setFeedbackSearch] = useState("");
+  const [feedbackRating, setFeedbackRating] = useState<string>("all");
+
   const fetchOverview = useCallback(async () => {
     setOverviewLoading(true);
     setOverviewError(null);
@@ -249,6 +262,31 @@ export function AdminDashboardClient({
     [usagePage, usageProvider, usageStatus, usageSearch]
   );
 
+  const fetchFeedback = useCallback(
+    async (pageOverride?: number) => {
+      setFeedbackLoading(true);
+      try {
+        const p = pageOverride ?? feedbackPage;
+        const params = new URLSearchParams({
+          page: String(p),
+          pageSize: "20",
+          rating: feedbackRating,
+        });
+        if (feedbackSearch.trim()) params.set("search", feedbackSearch.trim());
+        const res = await fetch(`/api/admin/feedback?${params.toString()}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = (await res.json()) as AdminFeedbackPageResult;
+          setFeedbackData(data);
+        }
+      } finally {
+        setFeedbackLoading(false);
+      }
+    },
+    [feedbackPage, feedbackRating, feedbackSearch]
+  );
+
   // Initial load when authorized on client after sign-in
   useEffect(() => {
     if (authorized && !overview && !overviewLoading) {
@@ -265,14 +303,17 @@ export function AdminDashboardClient({
       void fetchPayments();
     } else if (activeTab === "usage") {
       void fetchUsage();
+    } else if (activeTab === "feedback") {
+      void fetchFeedback();
     }
-  }, [authorized, activeTab, fetchUsers, fetchPayments, fetchUsage]);
+  }, [authorized, activeTab, fetchUsers, fetchPayments, fetchUsage, fetchFeedback]);
 
   const handleRefreshAll = async () => {
     await fetchOverview();
     if (activeTab === "users") await fetchUsers();
     if (activeTab === "payments") await fetchPayments();
     if (activeTab === "usage") await fetchUsage();
+    if (activeTab === "feedback") await fetchFeedback();
   };
 
   const handleSubmitCreditAdjustment = async () => {
@@ -682,6 +723,15 @@ export function AdminDashboardClient({
           <TabsTrigger value="usage" className="gap-1.5">
             <Server className="h-3.5 w-3.5" />
             {isZh ? "使用情况" : "Usage & Quota"}
+          </TabsTrigger>
+          <TabsTrigger value="feedback" className="gap-1.5">
+            <MessageSquareHeart className="h-3.5 w-3.5" />
+            {isZh ? "用户反馈" : "Feedback"}
+            {feedbackData && (
+              <span className="ml-1 font-mono text-[10px] opacity-75">
+                ({feedbackData.summary.totalCount})
+              </span>
+            )}
           </TabsTrigger>
         </TabsList>
 
@@ -1746,6 +1796,210 @@ export function AdminDashboardClient({
                 total={usageData.total}
                 isZh={isZh}
                 onPageChange={setUsagePage}
+              />
+            )}
+          </div>
+        </TabsContent>
+
+        {/* ================================================================= */}
+        {/* TAB 5: USABILITY FEEDBACK & FEATURE REQUESTS                      */}
+        {/* ================================================================= */}
+        <TabsContent value="feedback" className="mt-5 space-y-5">
+          {/* Summary KPI Cards */}
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="studio-surface rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs text-[#636f6c]">
+                <span>{isZh ? "累计收集反馈" : "Total Feedback"}</span>
+                <MessageSquareHeart className="h-4 w-4 text-teal-700" />
+              </div>
+              <p className="mt-2 font-mono text-2xl font-bold text-[#0e1413]">
+                {formatNumber(feedbackData?.summary.totalCount ?? 0)}
+              </p>
+            </div>
+            <div className="studio-surface rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs text-[#636f6c]">
+                <span>{isZh ? "平均体验评分" : "Average Rating"}</span>
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+              </div>
+              <p className="mt-2 font-mono text-2xl font-bold text-[#0e1413]">
+                {feedbackData && feedbackData.summary.totalCount > 0
+                  ? `${feedbackData.summary.avgRating} / 5`
+                  : "—"}
+              </p>
+            </div>
+            <div className="studio-surface rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs text-[#636f6c]">
+                <span>{isZh ? "生成播放顺畅率" : "Smooth Playback Rate"}</span>
+                <ThumbsUp className="h-4 w-4 text-emerald-700" />
+              </div>
+              <p className="mt-2 font-mono text-2xl font-bold text-[#0e1413]">
+                {feedbackData && feedbackData.summary.totalCount > 0
+                  ? `${feedbackData.summary.workedWellRate}%`
+                  : "—"}
+              </p>
+            </div>
+          </div>
+
+          {/* Top Requested Features */}
+          {feedbackData && feedbackData.summary.topNeeds.length > 0 && (
+            <div className="studio-surface rounded-2xl p-5">
+              <h3 className="text-sm font-semibold text-[#0e1413]">
+                {isZh ? "高频用户需求统计" : "Top Requested Features & Needs"}
+              </h3>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {feedbackData.summary.topNeeds.map((item) => (
+                  <span
+                    key={item.id}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-teal-700/20 bg-teal-50/80 px-3 py-1 text-xs font-medium text-teal-900"
+                  >
+                    <span>{getFeedbackNeedLabel(item.id, isZh)}</span>
+                    <span className="rounded-full bg-teal-700/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold">
+                      {item.count}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Feedback Table & Filters */}
+          <div className="studio-surface rounded-2xl p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative flex-1 sm:max-w-sm">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#85918e]" />
+                <input
+                  type="text"
+                  value={feedbackSearch}
+                  onChange={(e) => {
+                    setFeedbackSearch(e.target.value);
+                    setFeedbackPage(1);
+                  }}
+                  placeholder={
+                    isZh
+                      ? "搜索评论内容、音色或邮箱..."
+                      : "Search comments, voice, or email..."
+                  }
+                  className="w-full rounded-xl border border-[#dfe3de] bg-[#f7f9f7] py-2 pl-8.5 pr-3 text-xs text-[#0e1413] placeholder:text-[#8f9b98] focus:border-teal-700/75 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <select
+                  value={feedbackRating}
+                  onChange={(e) => {
+                    setFeedbackRating(e.target.value);
+                    setFeedbackPage(1);
+                  }}
+                  className="rounded-xl border border-[#dfe3de] bg-white px-3 py-2 text-xs text-[#0e1413] focus:border-teal-700/75 focus:outline-none"
+                >
+                  <option value="all">{isZh ? "全部评分" : "All Ratings"}</option>
+                  <option value="5">5 ★</option>
+                  <option value="4">4 ★</option>
+                  <option value="3">3 ★</option>
+                  <option value="2">2 ★</option>
+                  <option value="1">1 ★</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#e5e9e4] text-[11px] font-semibold uppercase tracking-wider text-[#6f7b78]">
+                    <th className="py-2.5 pr-3">{isZh ? "时间" : "Time"}</th>
+                    <th className="py-2.5 pr-3">{isZh ? "评分 / 状态" : "Rating"}</th>
+                    <th className="py-2.5 pr-3">{isZh ? "使用音色" : "Voice"}</th>
+                    <th className="py-2.5 pr-3">{isZh ? "需求标签与留言" : "Needs & Comment"}</th>
+                    <th className="py-2.5">{isZh ? "联系邮箱" : "Contact"}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#eef1ed]">
+                  {feedbackLoading ? (
+                    <tr>
+                      <td colSpan={5} className="py-10 text-center text-[#6f7b78]">
+                        <Loader2 className="mx-auto h-5 w-5 animate-spin text-teal-700" />
+                      </td>
+                    </tr>
+                  ) : !feedbackData || feedbackData.items.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-10 text-center text-[#6f7b78]">
+                        {isZh ? "暂无用户反馈记录" : "No feedback submissions yet"}
+                      </td>
+                    </tr>
+                  ) : (
+                    feedbackData.items.map((fb) => (
+                      <tr key={fb.id} className="align-top hover:bg-[#fafbfa]">
+                        <td className="whitespace-nowrap py-3 pr-3 font-mono text-[11px] text-[#636f6c]">
+                          {formatDateTime(fb.created_at, locale)}
+                        </td>
+                        <td className="whitespace-nowrap py-3 pr-3">
+                          <div className="flex items-center gap-1 font-mono font-semibold text-[#0e1413]">
+                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                            <span>{fb.rating}/5</span>
+                          </div>
+                          <span
+                            className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                              fb.worked_well
+                                ? "bg-emerald-50 text-emerald-800"
+                                : "bg-amber-50 text-amber-800"
+                            }`}
+                          >
+                            {fb.worked_well
+                              ? isZh
+                                ? "顺畅"
+                                : "Smooth"
+                              : isZh
+                                ? "遇异常"
+                                : "Issue"}
+                          </span>
+                        </td>
+                        <td className="py-3 pr-3">
+                          <p className="font-medium text-[#0e1413]">
+                            {fb.voice_name || fb.voice_id || "—"}
+                          </p>
+                          <p className="font-mono text-[10px] text-[#7a8683]">
+                            {fb.provider || "—"}
+                            {fb.is_browser_local ? " (Local)" : ""} · {fb.char_count}c
+                          </p>
+                        </td>
+                        <td className="max-w-md py-3 pr-3">
+                          {fb.needs.length > 0 && (
+                            <div className="mb-1.5 flex flex-wrap gap-1">
+                              {fb.needs.map((needId) => (
+                                <span
+                                  key={needId}
+                                  className="rounded-full border border-[#dce2dd] bg-[#f4f7f5] px-2 py-0.5 text-[10px] text-[#3a4643]"
+                                >
+                                  {getFeedbackNeedLabel(needId, isZh)}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          <p className="whitespace-pre-wrap text-[#25302e]">
+                            {fb.comment || (
+                              <span className="text-[#95a09d]">
+                                {isZh ? "（未填写文字说明）" : "(No written comment)"}
+                              </span>
+                            )}
+                          </p>
+                        </td>
+                        <td className="whitespace-nowrap py-3 font-mono text-[11px] text-[#55615e]">
+                          {fb.contact_email || fb.user_email || "—"}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {feedbackData && (
+              <PaginationBar
+                page={feedbackData.page}
+                totalPages={feedbackData.totalPages}
+                total={feedbackData.total}
+                isZh={isZh}
+                onPageChange={setFeedbackPage}
               />
             )}
           </div>

@@ -1016,3 +1016,219 @@ export async function getAdminUsageJobs(options: {
     totalPages: Math.max(1, Math.ceil(total / pageSize)),
   };
 }
+
+export interface AdminFeedbackRecord {
+  id: string;
+  user_id: string | null;
+  user_email: string | null;
+  contact_email: string | null;
+  rating: number;
+  worked_well: boolean;
+  needs: string[];
+  comment: string | null;
+  provider: string | null;
+  voice_id: string | null;
+  voice_name: string | null;
+  char_count: number;
+  is_browser_local: boolean;
+  locale: string;
+  page_path: string | null;
+  created_at: string;
+}
+
+export interface AdminFeedbackSummary {
+  totalCount: number;
+  avgRating: number;
+  workedWellRate: number;
+  topNeeds: Array<{ id: string; count: number }>;
+}
+
+export interface AdminFeedbackPageResult
+  extends PaginatedResult<AdminFeedbackRecord> {
+  summary: AdminFeedbackSummary;
+}
+
+export async function getAdminFeedbackList(options: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  rating?: number;
+}): Promise<AdminFeedbackPageResult> {
+  const page = Math.max(1, Math.floor(options.page ?? 1));
+  const pageSize = Math.min(100, Math.max(5, Math.floor(options.pageSize ?? 20)));
+  const offset = (page - 1) * pageSize;
+
+  if (!(await isD1Configured())) {
+    return {
+      items: [],
+      total: 0,
+      page,
+      pageSize,
+      totalPages: 1,
+      summary: {
+        totalCount: 0,
+        avgRating: 0,
+        workedWellRate: 0,
+        topNeeds: [],
+      },
+    };
+  }
+
+  try {
+    const whereClauses: string[] = [];
+    const params: unknown[] = [];
+
+    if (typeof options.rating === "number" && options.rating >= 1 && options.rating <= 5) {
+      whereClauses.push("f.rating = ?");
+      params.push(options.rating);
+    }
+
+    const q = options.search?.trim();
+    if (q) {
+      const like = `%${q.toLowerCase()}%`;
+      whereClauses.push(
+        "(lower(COALESCE(f.comment, '')) LIKE ? OR lower(COALESCE(f.contact_email, '')) LIKE ? OR lower(COALESCE(u.email, '')) LIKE ? OR lower(COALESCE(f.voice_name, '')) LIKE ? OR lower(COALESCE(f.voice_id, '')) LIKE ?)"
+      );
+      params.push(like, like, like, like, like);
+    }
+
+    const whereSql =
+      whereClauses.length > 0 ? `WHERE ${whereClauses.join(" AND ")}` : "";
+
+    const [countRes, summaryRes, needsRes, listRes] = await Promise.all([
+      executeD1Query(
+        `SELECT COUNT(*) AS total
+         FROM usability_feedback f
+         LEFT JOIN users u ON u.id = f.user_id
+         ${whereSql}`,
+        params
+      ),
+      executeD1Query(
+        `SELECT
+           COUNT(*) AS total_count,
+           AVG(rating) AS avg_rating,
+           AVG(worked_well) AS worked_well_rate
+         FROM usability_feedback`,
+        []
+      ),
+      executeD1Query(
+        `SELECT needs_json FROM usability_feedback ORDER BY created_at DESC LIMIT 500`,
+        []
+      ),
+      executeD1Query(
+        `SELECT
+           f.id,
+           f.user_id,
+           u.email AS user_email,
+           f.contact_email,
+           f.rating,
+           f.worked_well,
+           f.needs_json,
+           f.comment,
+           f.provider,
+           f.voice_id,
+           f.voice_name,
+           f.char_count,
+           f.is_browser_local,
+           f.locale,
+           f.page_path,
+           f.created_at
+         FROM usability_feedback f
+         LEFT JOIN users u ON u.id = f.user_id
+         ${whereSql}
+         ORDER BY f.created_at DESC
+         LIMIT ? OFFSET ?`,
+        [...params, pageSize, offset]
+      ),
+    ]);
+
+    const total = Number(countRes.results[0]?.total ?? 0);
+    const sRow = summaryRes.results[0];
+    const totalCount = Number(sRow?.total_count ?? 0);
+    const avgRating = Number(sRow?.avg_rating ?? 0);
+    const workedWellRate = Number(sRow?.worked_well_rate ?? 0);
+
+    const needCounts = new Map<string, number>();
+    for (const row of needsRes.results) {
+      try {
+        const parsed = JSON.parse(String(row.needs_json || "[]"));
+        if (Array.isArray(parsed)) {
+          for (const tag of parsed) {
+            if (typeof tag === "string" && tag) {
+              needCounts.set(tag, (needCounts.get(tag) ?? 0) + 1);
+            }
+          }
+        }
+      } catch {
+        // ignore malformed row
+      }
+    }
+
+    const topNeeds = Array.from(needCounts.entries())
+      .map(([id, count]) => ({ id, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
+
+    const items: AdminFeedbackRecord[] = listRes.results.map((row) => {
+      let needs: string[] = [];
+      try {
+        const parsed = JSON.parse(String(row.needs_json || "[]"));
+        if (Array.isArray(parsed)) {
+          needs = parsed.filter((v): v is string => typeof v === "string");
+        }
+      } catch {
+        needs = [];
+      }
+      return {
+        id: String(row.id),
+        user_id: (row.user_id as string | null) ?? null,
+        user_email: (row.user_email as string | null) ?? null,
+        contact_email: (row.contact_email as string | null) ?? null,
+        rating: Number(row.rating ?? 5),
+        worked_well: Boolean(Number(row.worked_well ?? 1)),
+        needs,
+        comment: (row.comment as string | null) ?? null,
+        provider: (row.provider as string | null) ?? null,
+        voice_id: (row.voice_id as string | null) ?? null,
+        voice_name: (row.voice_name as string | null) ?? null,
+        char_count: Number(row.char_count ?? 0),
+        is_browser_local: Boolean(Number(row.is_browser_local ?? 0)),
+        locale: String(row.locale ?? "zh"),
+        page_path: (row.page_path as string | null) ?? null,
+        created_at: String(row.created_at),
+      };
+    });
+
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+      summary: {
+        totalCount,
+        avgRating: Number.isFinite(avgRating) ? Number(avgRating.toFixed(2)) : 0,
+        workedWellRate: Number.isFinite(workedWellRate)
+          ? Math.round(workedWellRate * 100)
+          : 0,
+        topNeeds,
+      },
+    };
+  } catch (err) {
+    console.warn("[admin] getAdminFeedbackList fallback (table may not exist yet):", err);
+    return {
+      items: [],
+      total: 0,
+      page,
+      pageSize,
+      totalPages: 1,
+      summary: {
+        totalCount: 0,
+        avgRating: 0,
+        workedWellRate: 0,
+        topNeeds: [],
+      },
+    };
+  }
+}
+

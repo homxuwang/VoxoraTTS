@@ -12,6 +12,7 @@ import {
   Gift,
   Languages,
   Loader2,
+  MessageSquareHeart,
   Play,
   Search,
   SlidersHorizontal,
@@ -60,6 +61,10 @@ import { AudioPlayer } from "./AudioPlayer";
 import { useAuth } from "./AuthProvider";
 import { useLanguage } from "./LanguageProvider";
 import { TurnstileWidget } from "./TurnstileWidget";
+import {
+  UsabilityFeedbackModal,
+  type FeedbackContextInfo,
+} from "./UsabilityFeedbackModal";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Slider } from "./ui/slider";
@@ -282,6 +287,99 @@ export function StudioWorkspace() {
       unsubKokoro();
       unsubSupertonic();
     };
+  }, []);
+
+  const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
+  const [feedbackContext, setFeedbackContext] =
+    useState<FeedbackContextInfo | null>(null);
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) {
+        clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleFeedbackPrompt = useCallback((ctx: FeedbackContextInfo) => {
+    setFeedbackContext(ctx);
+    if (typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem("voxora_usability_feedback_v1");
+      if (raw) {
+        const state = JSON.parse(raw) as {
+          dismissedForever?: boolean;
+          submittedAt?: number;
+          snoozedUntil?: number;
+        };
+        const now = Date.now();
+        if (state.dismissedForever) return;
+        if (
+          typeof state.submittedAt === "number" &&
+          now - state.submittedAt < 30 * 24 * 60 * 60 * 1000
+        ) {
+          return;
+        }
+        if (typeof state.snoozedUntil === "number" && now < state.snoozedUntil) {
+          return;
+        }
+      }
+    } catch {
+      // Ignore localStorage parse errors
+    }
+
+    if (feedbackTimerRef.current) {
+      clearTimeout(feedbackTimerRef.current);
+    }
+    feedbackTimerRef.current = setTimeout(() => {
+      setFeedbackModalOpen(true);
+    }, 1800);
+  }, []);
+
+  const handleFeedbackModalOpenChange = useCallback((nextOpen: boolean) => {
+    setFeedbackModalOpen(nextOpen);
+    if (!nextOpen && typeof window !== "undefined") {
+      try {
+        const raw = window.localStorage.getItem("voxora_usability_feedback_v1");
+        const prev = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+        if (!prev.submittedAt && !prev.dismissedForever) {
+          window.localStorage.setItem(
+            "voxora_usability_feedback_v1",
+            JSON.stringify({
+              ...prev,
+              snoozedUntil: Date.now() + 3 * 24 * 60 * 60 * 1000,
+            })
+          );
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, []);
+
+  const handleFeedbackSubmitted = useCallback(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(
+        "voxora_usability_feedback_v1",
+        JSON.stringify({ submittedAt: Date.now() })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const handleFeedbackDismissForever = useCallback(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(
+        "voxora_usability_feedback_v1",
+        JSON.stringify({ dismissedForever: true })
+      );
+    } catch {
+      // Ignore storage errors
+    }
   }, []);
 
   const freeBasicVoices = useMemo(
@@ -558,7 +656,23 @@ export function StudioWorkspace() {
 
         setPreviewLoadingVoiceId(null);
         setPreviewingVoiceId(voice.id);
-        await audio.play();
+        try {
+          await audio.play();
+        } catch (playErr) {
+          const isAutoplayBlocked =
+            playErr instanceof DOMException && playErr.name === "NotAllowedError";
+          if (isAutoplayBlocked) {
+            previewAudioRef.current = null;
+            setPreviewingVoiceId(null);
+            setPreviewError(
+              isZh
+                ? "本地模型已下载并缓存完成，请再次点击试听按钮播放。"
+                : "Local model is now cached and ready — click Preview again to play."
+            );
+            return;
+          }
+          throw playErr;
+        }
       };
 
       // Static GitHub Pages demo mode (no backend API available)
@@ -839,6 +953,13 @@ export function StudioWorkspace() {
           creditsCharged: 0,
           cacheHit: false,
         });
+        scheduleFeedbackPrompt({
+          provider: isSupertonicLocal ? "supertonic-3" : "kokoro-local",
+          voiceId: selectedVoice.id,
+          voiceName: displayName,
+          charCount: costEstimate.charCount,
+          isBrowserLocal: true,
+        });
       } catch (err) {
         setErrorMessage(
           err instanceof Error
@@ -873,6 +994,13 @@ export function StudioWorkspace() {
         billableUnits: costEstimate.billableUnits,
         creditsCharged: 0,
         cacheHit: true,
+      });
+      scheduleFeedbackPrompt({
+        provider,
+        voiceId: selectedVoice.id,
+        voiceName: displayName,
+        charCount: costEstimate.charCount,
+        isBrowserLocal: false,
       });
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -951,6 +1079,13 @@ export function StudioWorkspace() {
         billableUnits: data.billableUnits,
         creditsCharged: data.creditsCharged,
         cacheHit: Boolean(data.cacheHit),
+      });
+      scheduleFeedbackPrompt({
+        provider: data.provider,
+        voiceId: data.voiceId,
+        voiceName: data.voiceName ?? selectedVoice.name,
+        charCount: data.charCount,
+        isBrowserLocal: false,
       });
 
       if (typeof data.remainingBalance === "number") {
@@ -1739,7 +1874,9 @@ export function StudioWorkspace() {
                   />
                   {isZh ? "ACOUSTIC SYNTHESIS · 运行中" : "ACOUSTIC SYNTHESIS · LIVE"}
                 </span>
-                <span>{selectedVoice.engine} · 24 kHz</span>
+                <span>
+                  {selectedVoice.engine} · {isSupertonicLocal ? "44.1 kHz" : "24 kHz"}
+                </span>
               </div>
 
               <div className="h-16 w-full overflow-hidden rounded-xl bg-black/30 ring-1 ring-white/[0.06]">
@@ -1755,36 +1892,75 @@ export function StudioWorkspace() {
                     ? `正在为「${selectedVoiceDisplayName}」声学合成语音...`
                     : `Synthesizing acoustic waveform for "${selectedVoiceDisplayName}"...`}
                 </p>
-                <span className="font-mono text-[11px] text-white/45">MP3</span>
+                <span className="font-mono text-[11px] text-white/45">
+                  {isBrowserLocal ? "WAV" : "MP3"}
+                </span>
               </div>
             </div>
           ) : generatedTrack ? (
-            <AudioPlayer
-              src={generatedTrack.audioUrl}
-              title={`${generatedTrack.voiceName} · ${
-                generatedTrack.provider === "breeze"
-                  ? t.studio.enginePro
-                  : generatedTrack.provider === "mimo"
-                    ? isZh
-                      ? "收费 · 小米 MiMo-V2.5"
-                      : "Paid · MiMo-V2.5-TTS"
-                    : generatedTrack.provider === "opensource"
+            <div className="space-y-2.5">
+              <AudioPlayer
+                src={generatedTrack.audioUrl}
+                title={`${generatedTrack.voiceName} · ${
+                  generatedTrack.provider === "breeze"
+                    ? t.studio.enginePro
+                    : generatedTrack.provider === "mimo"
                       ? isZh
-                        ? "免费海量 · 开源 TTS"
-                        : "Free Massive · Open-Source TTS"
-                      : t.studio.engineFree
-              }`}
-              subtitle={`${generatedTrack.charCount} ${t.studio.charsLabel} · #${generatedTrack.jobId.slice(
-                0,
-                8
-              )}`}
-              cacheHit={generatedTrack.cacheHit}
-              creditsCharged={generatedTrack.creditsCharged}
-              downloadFileName={`voxora-${generatedTrack.voiceId}-${generatedTrack.jobId.slice(
-                0,
-                8
-              )}.mp3`}
-            />
+                        ? "收费 · 小米 MiMo-V2.5"
+                        : "Paid · MiMo-V2.5-TTS"
+                      : generatedTrack.provider === "opensource"
+                        ? isZh
+                          ? "免费 · 开源 TTS"
+                          : "Free · Open-Source TTS"
+                        : t.studio.engineFree
+                }`}
+                subtitle={`${generatedTrack.charCount} ${t.studio.charsLabel} · #${generatedTrack.jobId.slice(
+                  0,
+                  8
+                )}`}
+                cacheHit={generatedTrack.cacheHit}
+                creditsCharged={generatedTrack.creditsCharged}
+                downloadFileName={`voxora-${generatedTrack.voiceId}-${generatedTrack.jobId.slice(
+                  0,
+                  8
+                )}.${generatedTrack.jobId.startsWith("local-") ? "wav" : "mp3"}`}
+                formatLabel={
+                  generatedTrack.jobId.startsWith("local-")
+                    ? generatedTrack.voiceId.startsWith("st3_")
+                      ? "WAV · 44.1 kHz"
+                      : "WAV · 24 kHz"
+                    : "MP3 · 24 kHz"
+                }
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e3e7e2] bg-white/85 px-3.5 py-2 text-xs text-[#55615e]">
+                <span className="flex items-center gap-1.5">
+                  <MessageSquareHeart className="h-3.5 w-3.5 text-teal-700" />
+                  {isZh
+                    ? "本次生成体验如何？有想要的语种、音色或功能吗？"
+                    : "How did this sound? Missing a voice, language, or feature?"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFeedbackContext({
+                      provider: generatedTrack.jobId.startsWith("local-")
+                        ? selectedVoice.browserEngine === "supertonic"
+                          ? "supertonic-3"
+                          : "kokoro-local"
+                        : generatedTrack.provider,
+                      voiceId: generatedTrack.voiceId,
+                      voiceName: generatedTrack.voiceName,
+                      charCount: generatedTrack.charCount,
+                      isBrowserLocal: generatedTrack.jobId.startsWith("local-"),
+                    });
+                    setFeedbackModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-teal-700/25 bg-teal-50/80 px-2.5 py-1 text-[11px] font-semibold text-teal-900 transition-colors hover:bg-teal-100 cursor-pointer"
+                >
+                  {isZh ? "填写体验与需求反馈" : "Share Feedback"}
+                </button>
+              </div>
+            </div>
           ) : (
             <div
               className={cn(
@@ -2086,6 +2262,15 @@ export function StudioWorkspace() {
           </div>
         </aside>
       </div>
+
+      <UsabilityFeedbackModal
+        open={feedbackModalOpen}
+        onOpenChange={handleFeedbackModalOpenChange}
+        context={feedbackContext}
+        defaultEmail={profile?.email ?? user?.email ?? null}
+        onSubmitted={handleFeedbackSubmitted}
+        onDismissForever={handleFeedbackDismissForever}
+      />
     </div>
   );
 }

@@ -19,6 +19,7 @@ interface AudioPlayerProps {
   cacheHit?: boolean;
   creditsCharged?: number;
   downloadFileName?: string;
+  formatLabel?: string;
   compact?: boolean;
 }
 
@@ -59,6 +60,7 @@ export function AudioPlayer({
   cacheHit = false,
   creditsCharged,
   downloadFileName = "voxora-tts.mp3",
+  formatLabel = "MP3 · 24 kHz",
   compact = false,
 }: AudioPlayerProps) {
   const { t } = useLanguage();
@@ -193,7 +195,7 @@ export function AudioPlayer({
                   isPlaying ? "bg-teal-400" : "bg-white/30"
                 )}
               />
-              MP3 · 24 kHz
+              {formatLabel}
             </span>
 
             {cacheHit && (

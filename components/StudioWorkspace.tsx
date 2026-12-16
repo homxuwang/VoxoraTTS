@@ -32,6 +32,12 @@ import {
   type KokoroEngineStatus,
 } from "@/lib/tts/browser-kokoro";
 import {
+  getSupertonicStatus,
+  subscribeSupertonicStatus,
+  synthesizeWithBrowserSupertonic,
+  type SupertonicEngineStatus,
+} from "@/lib/tts/browser-supertonic";
+import {
   detectTextLanguage,
   findStyleMatchedVoice,
 } from "@/lib/tts/lang-detect";
@@ -266,9 +272,16 @@ export function StudioWorkspace() {
   const [kokoroStatus, setKokoroStatus] = useState<KokoroEngineStatus>(() =>
     getKokoroStatus()
   );
+  const [supertonicStatus, setSupertonicStatus] =
+    useState<SupertonicEngineStatus>(() => getSupertonicStatus());
 
   useEffect(() => {
-    return subscribeKokoroStatus(setKokoroStatus);
+    const unsubKokoro = subscribeKokoroStatus(setKokoroStatus);
+    const unsubSupertonic = subscribeSupertonicStatus(setSupertonicStatus);
+    return () => {
+      unsubKokoro();
+      unsubSupertonic();
+    };
   }, []);
 
   const freeBasicVoices = useMemo(
@@ -305,6 +318,8 @@ export function StudioWorkspace() {
   const provider: TTSProviderName = selectedVoice.provider;
   const isPaidProvider = !isFreeProvider(provider);
   const isBrowserLocal = Boolean(selectedVoice.browserLocal);
+  const isSupertonicLocal = selectedVoice.browserEngine === "supertonic";
+  const activeLocalStatus = isSupertonicLocal ? supertonicStatus : kokoroStatus;
   const selectedFreeChannel = getVoiceFreeChannel(selectedVoice);
 
   const maxChars = getMaxCharsForVoice(
@@ -603,8 +618,9 @@ export function StudioWorkspace() {
         return;
       }
 
-      // Browser-local Kokoro-82M voices: synthesize sample locally in Web Worker (zero API calls)
+      // Browser-local ONNX/WASM voices (Kokoro-82M & Supertonic 3): synthesize sample locally in Web Worker
       if (voice.browserLocal) {
+        const isSt3 = voice.browserEngine === "supertonic";
         try {
           const cachedBlobUrl = previewBlobCacheRef.current.get(voice.id);
           if (cachedBlobUrl) {
@@ -612,11 +628,18 @@ export function StudioWorkspace() {
             return;
           }
           setPreviewLoadingVoiceId(voice.id);
-          const result = await synthesizeWithBrowserKokoro({
-            text: voice.sampleText,
-            voiceId: voice.id,
-            speed: 1.0,
-          });
+          const result = isSt3
+            ? await synthesizeWithBrowserSupertonic({
+                text: voice.sampleText,
+                styleName: voice.supertonicStyle,
+                lang: voice.supertonicLang,
+                speed: 1.05,
+              })
+            : await synthesizeWithBrowserKokoro({
+                text: voice.sampleText,
+                voiceId: voice.id,
+                speed: 1.0,
+              });
           if (previewRequestIdRef.current !== requestId) {
             URL.revokeObjectURL(result.blobUrl);
             return;
@@ -628,10 +651,11 @@ export function StudioWorkspace() {
             setPreviewLoadingVoiceId(null);
             setPreviewingVoiceId(null);
             const msg = err instanceof Error ? err.message : "";
+            const engineLabel = isSt3 ? "Supertonic 3" : "Kokoro";
             setPreviewError(
               isZh
-                ? `本地 Kokoro 试听失败：${msg || "请确认浏览器支持 WASM 且网络可下载首次模型权重。"}`
-                : `Browser-local Kokoro preview failed: ${msg || "Please retry."}`
+                ? `本地 ${engineLabel} 试听失败：${msg || "请确认浏览器支持 WASM/WebGPU 且网络可下载首次模型权重。"}`
+                : `Browser-local ${engineLabel} preview failed: ${msg || "Please retry."}`
             );
           }
         }
@@ -766,9 +790,13 @@ export function StudioWorkspace() {
           maxChars.toLocaleString(),
           !isPaidProvider
             ? selectedFreeChannel === "local"
-              ? isZh
-                ? "本地免费版 (Kokoro)"
-                : "Browser Local (Kokoro)"
+              ? isSupertonicLocal
+                ? isZh
+                  ? "本地免费版 (Supertonic 3)"
+                  : "Browser Local (Supertonic 3)"
+                : isZh
+                  ? "本地免费版 (Kokoro)"
+                  : "Browser Local (Kokoro)"
               : selectedFreeChannel === "massive"
                 ? isZh
                   ? "免费海量版"
@@ -782,15 +810,22 @@ export function StudioWorkspace() {
       return;
     }
 
-    // Browser-local Kokoro-82M synthesis (100% client-side, 0 server cost, no Turnstile needed)
+    // Browser-local ONNX synthesis (Kokoro-82M / Supertonic 3: 100% client-side, 0 server cost, no Turnstile needed)
     if (isBrowserLocal) {
       setIsGenerating(true);
       try {
-        const result = await synthesizeWithBrowserKokoro({
-          text,
-          voiceId: selectedVoice.id,
-          speed: speakingRate,
-        });
+        const result = isSupertonicLocal
+          ? await synthesizeWithBrowserSupertonic({
+              text,
+              styleName: selectedVoice.supertonicStyle,
+              lang: selectedVoice.supertonicLang,
+              speed: speakingRate,
+            })
+          : await synthesizeWithBrowserKokoro({
+              text,
+              voiceId: selectedVoice.id,
+              speed: speakingRate,
+            });
         const displayName =
           isZh && selectedVoice.nameZh ? selectedVoice.nameZh : selectedVoice.name;
         setGeneratedTrack({
@@ -808,9 +843,13 @@ export function StudioWorkspace() {
         setErrorMessage(
           err instanceof Error
             ? err.message
-            : isZh
-              ? "浏览器本地 Kokoro 合成失败，请检查网络连接（首次需下载约 92MB 模型权重）或切换至云端免费通道。"
-              : "Browser-local Kokoro synthesis failed. Please check your network for the first-time 92 MB model download or switch to a cloud free voice."
+            : isSupertonicLocal
+              ? isZh
+                ? "浏览器本地 Supertonic 3 合成失败，请检查网络连接（首次需下载约 398MB 模型权重）或切换至云端免费通道。"
+                : "Browser-local Supertonic 3 synthesis failed. Please check your network for the first-time ~398 MB model download or switch to a cloud free voice."
+              : isZh
+                ? "浏览器本地 Kokoro 合成失败，请检查网络连接（首次需下载约 92MB 模型权重）或切换至云端免费通道。"
+                : "Browser-local Kokoro synthesis failed. Please check your network for the first-time 92 MB model download or switch to a cloud free voice."
         );
       } finally {
         setIsGenerating(false);
@@ -1435,7 +1474,7 @@ export function StudioWorkspace() {
               </div>
             </div>
 
-            {/* Cloudflare Turnstile (Required for cloud Free Tier requests; skipped for browser-local Kokoro) */}
+            {/* Cloudflare Turnstile (Required for cloud Free Tier requests; skipped for browser-local engines) */}
             {!isPaidProvider && !isBrowserLocal && (
               <div className="mt-4">
                 <TurnstileWidget
@@ -1446,37 +1485,49 @@ export function StudioWorkspace() {
               </div>
             )}
 
-            {/* Browser-Local Kokoro-82M Engine Status & Download Progress */}
+            {/* Browser-Local ONNX Engine Status & Download Progress (Kokoro-82M / Supertonic 3) */}
             {isBrowserLocal && (
               <div className="mt-4 rounded-xl border border-sky-200/90 bg-sky-50/75 px-3.5 py-2.5 text-xs text-sky-950">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 font-medium">
                     <Cpu className="h-3.5 w-3.5 shrink-0 text-sky-700" />
                     <span>
-                      {kokoroStatus.phase === "loading"
-                        ? isZh
-                          ? "正在下载浏览器本地模型 Kokoro-82M（约 92 MB，仅首次需要）..."
-                          : "Downloading browser-local Kokoro-82M model (~92 MB, one-time cache)..."
-                        : kokoroStatus.phase === "ready"
+                      {activeLocalStatus.phase === "loading"
+                        ? isSupertonicLocal
                           ? isZh
-                            ? "Kokoro-82M 本地引擎已就绪 · 100% 浏览器离线推理，0 积分无限用"
-                            : "Kokoro-82M local engine ready · 100% on-device, 0 credits, private"
+                            ? "正在下载浏览器本地模型 Supertonic 3（约 398 MB，31 语种，仅首次缓存）..."
+                            : "Downloading browser-local Supertonic 3 model (~398 MB, 31 languages, one-time cache)..."
                           : isZh
-                            ? "浏览器本地运行 Kokoro-82M（英文）· 首次合成将下载约 92 MB 权重并自动缓存"
-                            : "Runs Kokoro-82M (English) locally in your browser · First run caches ~92 MB weights"}
+                            ? "正在下载浏览器本地模型 Kokoro-82M（约 92 MB，仅首次需要）..."
+                            : "Downloading browser-local Kokoro-82M model (~92 MB, one-time cache)..."
+                        : activeLocalStatus.phase === "ready"
+                          ? isSupertonicLocal
+                            ? isZh
+                              ? "Supertonic 3 本地引擎已就绪 · 31 语种 44.1 kHz WebGPU/WASM 离线推理，0 积分无限用"
+                              : "Supertonic 3 local engine ready · 31 languages, 44.1 kHz WebGPU/WASM, 0 credits"
+                            : isZh
+                              ? "Kokoro-82M 本地引擎已就绪 · 100% 浏览器离线推理，0 积分无限用"
+                              : "Kokoro-82M local engine ready · 100% on-device, 0 credits, private"
+                          : isSupertonicLocal
+                            ? isZh
+                              ? "浏览器本地运行 Supertonic 3（支持韩/日/英/法/德/西等 31 语种）· 首次合成将下载约 398 MB 权重并自动缓存"
+                              : "Runs Supertonic 3 (31 languages incl. Korean, Japanese & English) locally in your browser · First run caches ~398 MB weights"
+                            : isZh
+                              ? "浏览器本地运行 Kokoro-82M（英文）· 首次合成将下载约 92 MB 权重并自动缓存"
+                              : "Runs Kokoro-82M (English) locally in your browser · First run caches ~92 MB weights"}
                     </span>
                   </div>
-                  {kokoroStatus.phase === "loading" && (
+                  {activeLocalStatus.phase === "loading" && (
                     <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-sky-800">
-                      {kokoroStatus.progress}%
+                      {activeLocalStatus.progress}%
                     </span>
                   )}
                 </div>
-                {kokoroStatus.phase === "loading" && (
+                {activeLocalStatus.phase === "loading" && (
                   <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-sky-200/80">
                     <div
                       className="h-full rounded-full bg-sky-600 transition-all duration-300"
-                      style={{ width: `${Math.max(4, kokoroStatus.progress)}%` }}
+                      style={{ width: `${Math.max(4, activeLocalStatus.progress)}%` }}
                     />
                   </div>
                 )}
@@ -1918,7 +1969,7 @@ export function StudioWorkspace() {
                         </span>
                       </span>
                       <span className="mt-0.5 font-mono text-[9.5px] leading-tight text-[#74807d]">
-                        {isZh ? "Kokoro · 3000字" : "Kokoro · 3000c"}
+                        {isZh ? "ONNX · 3000字" : "ONNX · 3000c"}
                       </span>
                     </button>
                   </div>
@@ -1933,8 +1984,8 @@ export function StudioWorkspace() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={
                       isZh
-                        ? "搜索音色名、口音、场景（如：Chirp、Kokoro、冰糖、粤语）..."
-                        : "Search voice, model, style (e.g., Chirp, Kokoro, MiMo)..."
+                        ? "搜索音色名、模型、场景（如：Chirp、Supertonic、Kokoro、韩语）..."
+                        : "Search voice, model, style (e.g., Chirp, Supertonic, Kokoro)..."
                     }
                     className="w-full rounded-xl border border-[#e0e4e0] bg-[#f6f8f6] py-2 pl-8.5 pr-8 text-xs text-[#0e1413] placeholder:text-[#8f9b98] transition-all focus:border-teal-700/75 focus:bg-white focus:outline-none focus:ring-3 focus:ring-teal-700/10"
                   />

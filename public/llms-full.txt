@@ -11,7 +11,7 @@ Last Updated: 2026-12-16
 
 ## 1. Quick Answer Summary (Entity Fact Sheet)
 
-VoxoraTTS is an open-source multilingual AI Text-to-Speech web studio uniting 100+ voices across free cloud models, browser-local ONNX/WASM TTS, and expressive commercial models. Users can generate lifelike MP3/WAV audio directly in the browser with zero credit card or GCP setup for free tiers (including 12 free Korean voices and 3,000-char offline Kokoro-82M), and test expressive paid models (Xiaomi MiMo-V2.5-TTS and BreezeBlue v2) with 100 free signup trial credits.
+VoxoraTTS is an open-source multilingual AI Text-to-Speech web studio uniting 114 voices across free cloud models, browser-local ONNX/WebGPU/WASM TTS, and expressive commercial models. Users can generate lifelike MP3/WAV audio directly in the browser with zero credit card or GCP setup for free tiers (including 14 free Korean voices, 7 free Japanese voices, 3,000-char offline Kokoro-82M, and 3,000-char 31-language offline Supertonic 3), and test expressive paid models (Xiaomi MiMo-V2.5-TTS and BreezeBlue v2) with 100 free signup trial credits.
 
 ## 2. TTS Engine & Tier Comparison Matrix
 
@@ -19,7 +19,8 @@ VoxoraTTS is an open-source multilingual AI Text-to-Speech web studio uniting 10
 | --- | --- | --- | --- | --- | --- |
 | Google Cloud Chirp 3: HD | Free Basic | 0 credits | 500 | 38+ (15+ languages incl. 6 Korean, 2 Japanese) | Conversational realism, natural breath & pacing |
 | Google Cloud Neural2 | Free Basic | 0 credits | 500 | 25+ (ZH, US/UK/AU EN, JA, KO, FR, DE, ES) | Crisp narration, 0.5x–2.0x speed tuning |
-| Kokoro-82M (Browser Local) | Free Browser-Local | 0 credits | 3,000 | 8 (af_heart, af_bella, af_nicole, af_sarah, am_michael, am_fenrir, bf_emma, bm_george) | 100% private in-browser ONNX/WASM, zero upload |
+| Kokoro-82M (Browser Local) | Free Browser-Local | 0 credits | 3,000 | 8 (af_heart, af_bella, af_nicole, af_sarah, am_michael, am_fenrir, bf_emma, bm_george) | 100% private in-browser ONNX/WASM, zero upload (~92 MB cache) |
+| Supertonic 3 (99M Browser Local) | Free Browser-Local | 0 credits | 3,000 | 6 (Korean, Japanese & 31-language auto-detect presets) | 31 languages on-device via WebGPU/WASM, 44.1 kHz WAV, zero upload |
 | Google Cloud WaveNet & Standard | Free Massive | 0 credits | 800 | 18 (incl. 4 Korean WaveNet, cmn-TW, yue-HK) | High-volume free reading, Korean/Cantonese/Taiwanese |
 | Xiaomi MiMo-V2.5-TTS & Voice Design | Paid (100 free signup credits) | Weighted credits | 5,000 | 9 official + custom Voice Design | Native CN/EN code-switching, natural-language persona creation |
 | BreezeBlue v2 | Paid (100 free signup credits) | Weighted credits | 5,000 | Expressive multilingual studio | Inline Audio Tags `(laughs)`, `(whispers)`, `[笑]`, `[叹气]` + style direction |

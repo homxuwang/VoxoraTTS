@@ -17,8 +17,14 @@ export interface VoiceOption {
   provider: TTSProviderName;
   tier: UserTier;
   freeChannel?: FreeTierChannel;
-  /** Runs 100% client-side in a browser Web Worker (e.g. Kokoro-82M ONNX) */
+  /** Runs 100% client-side in a browser Web Worker (e.g. Kokoro-82M or Supertonic 3 ONNX) */
   browserLocal?: boolean;
+  /** Selects which browser-local ONNX Web Worker executes this voice */
+  browserEngine?: "kokoro" | "supertonic";
+  /** Preset voice style file name for Supertonic 3 (e.g. "F1".."F5", "M1".."M5") */
+  supertonicStyle?: string;
+  /** Default Supertonic 3 ISO-639-1 language tag (e.g. "ko", "ja", "en", or "auto") */
+  supertonicLang?: string;
   languageCode: string;
   languageGroup: VoiceLanguageGroup;
   languageLabel: string;

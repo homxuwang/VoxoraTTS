@@ -12,6 +12,7 @@ import {
   getVoicesForModelPage,
 } from "@/lib/seo-pages";
 import { synthesizeWithBrowserKokoro } from "@/lib/tts/browser-kokoro";
+import { synthesizeWithBrowserSupertonic } from "@/lib/tts/browser-supertonic";
 import type { VoiceOption } from "@/lib/tts/types";
 import { getVoiceFreeChannel } from "@/lib/tts/voices";
 import { cn } from "@/lib/utils";
@@ -129,11 +130,19 @@ export function VoiceDirectoryGrid({
       let url = blobCacheRef.current.get(voice.id);
       if (!url) {
         if (voice.browserLocal) {
-          const result = await synthesizeWithBrowserKokoro({
-            text: voice.sampleText,
-            voiceId: voice.id,
-            speed: 1.0,
-          });
+          const result =
+            voice.browserEngine === "supertonic"
+              ? await synthesizeWithBrowserSupertonic({
+                  text: voice.sampleText,
+                  styleName: voice.supertonicStyle,
+                  lang: voice.supertonicLang,
+                  speed: 1.05,
+                })
+              : await synthesizeWithBrowserKokoro({
+                  text: voice.sampleText,
+                  voiceId: voice.id,
+                  speed: 1.0,
+                });
           url = result.blobUrl;
           blobCacheRef.current.set(voice.id, url);
         } else {
@@ -214,8 +223,8 @@ export function VoiceDirectoryGrid({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 isZh
-                  ? "搜索音色、引擎或语言，如 Chirp / 粤语 / Kokoro..."
-                  : "Search voice, engine, accent (e.g. Chirp, Kokoro)..."
+                  ? "搜索音色、引擎或语言，如 Chirp / Supertonic / Kokoro / 韩语..."
+                  : "Search voice, engine, accent (e.g. Chirp, Supertonic, Kokoro)..."
               }
               className="w-full rounded-xl border border-[#dfe3de] bg-white py-2 pl-8.5 pr-3 text-xs text-[#0e1413] placeholder:text-[#8f9b98] focus:border-teal-700/75 focus:outline-none focus:ring-3 focus:ring-teal-700/10"
             />

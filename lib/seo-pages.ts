@@ -271,16 +271,16 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
       en: "Realistic Japanese TTS — Free AI Voice Generator (ja-JP MP3)",
     },
     seoTitle: {
-      zh: "免费逼真日语 AI 配音 — Google Chirp 3: HD & Neural2 在线日语语音合成",
-      en: "Realistic Japanese TTS Free Online — AI Voice Generator (Chirp 3 HD, No Signup)",
+      zh: "免费逼真日语 AI 配音（7 款音色）— Chirp 3: HD / Supertonic 3 在线日语合成",
+      en: "Realistic Japanese TTS Free Online — 7 AI Voices (Chirp 3 HD & Local Supertonic 3)",
     },
     seoDescription: {
-      zh: "免注册免费体验超逼真日语（ja-JP）AI 文字转语音：Google Chirp 3: HD（Aoede/Charon）与 Neural2 东京男女声，0 积分在线试听并一键下载高清 MP3。",
-      en: "Generate realistic Japanese (ja-JP) speech online for free with no signup. Powered by Google Chirp 3: HD (Aoede, Charon) and Neural2 Tokyo male & female voices with instant MP3 download.",
+      zh: "免注册免费体验 7 款逼真日语（ja-JP）AI 文字转语音：云端 Google Chirp 3: HD（Aoede/Charon）与 Neural2 东京男女声 + 浏览器本地 Supertonic 3（单次 3,000 字离线合成），0 积分一键导出 MP3/WAV。",
+      en: "Generate realistic Japanese (ja-JP) speech online for free with no signup. Choose from 7 free voices: cloud Google Chirp 3: HD & Neural2 plus browser-local Supertonic 3 (up to 3,000 chars offline, 44.1 kHz WAV).",
     },
     answerSummary: {
-      zh: "VoxoraTTS 免费提供 5 款逼真的东京标准日语（ja-JP）AI 音色，包含新一代对话级 Google Chirp 3: HD 男女声（Aoede、Charon）与可调语速的 Neural2 声线，0 积分免登录即可在线合成并下载高清 MP3。",
-      en: "VoxoraTTS provides 5 realistic Tokyo Japanese (ja-JP) AI voices completely free (0 credits, no signup): lifelike Google Chirp 3: HD female & male personas (Aoede, Charon) plus speed-adjustable Neural2 voices with instant MP3 download.",
+      zh: "VoxoraTTS 免费提供 7 款逼真的东京标准日语（ja-JP）AI 音色，全部 0 积分免登录：包含 5 款云端 Google Chirp 3: HD（Aoede、Charon）与 Neural2 声线（即时 MP3），以及 2 款浏览器本地运行的 Supertonic 3 声线（Yuki、Ren，单次最高 3,000 字、44.1 kHz 离线合成不上传文本）。",
+      en: "VoxoraTTS provides 7 realistic Tokyo Japanese (ja-JP) AI voices completely free (0 credits, no signup): 5 cloud Google Chirp 3: HD & Neural2 voices (instant MP3) plus 2 browser-local Supertonic 3 voices (Yuki, Ren) running 100% on-device up to 3,000 characters in 44.1 kHz WAV.",
     },
     highlights: [
       {
@@ -288,12 +288,12 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
         en: "Lifelike conversational Japanese: Google Chirp 3: HD female (Aoede) and grounded male (Charon) voices.",
       },
       {
-        zh: "支持 0.5x – 2.0x 语速调节（Neural2），非常适合日语听力精听、动漫解说与出海视频。",
-        en: "0.5x–2.0x speed tuning (Neural2) for JLPT listening practice, anime explainers, and narration.",
+        zh: "浏览器本地长文离线合成：Supertonic 3（Yuki / Ren）单次最高 3,000 字、0 上传、WebGPU/WASM 44.1 kHz 输出。",
+        en: "Browser-local long-form synthesis: Supertonic 3 (Yuki & Ren) handles up to 3,000 chars on-device with zero upload.",
       },
       {
-        zh: "输入日文假名或汉字自动识别语种，一键切换匹配音色并导出 MP3。",
-        en: "Automatic Kana/Kanji language detection with one-click voice matching and instant MP3 export.",
+        zh: "支持 0.5x – 2.0x 语速调节（Neural2 & Supertonic 3），非常适合日语听力精听、动漫解说与出海视频。",
+        en: "0.5x–2.0x speed tuning (Neural2 & Supertonic 3) for JLPT listening practice, anime explainers, and narration.",
       },
     ],
     defaultStudioVoiceId: "ja-JP-Chirp3-HD-Aoede",
@@ -305,8 +305,8 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
           en: "Which free Japanese TTS voice sounds most realistic?",
         },
         a: {
-          zh: "追求最逼真自然的东京日语对话感，首选 Google Chirp 3: HD 的 Aoede（女声）和 Charon（男声）；如需用于日语听力慢速跟读，可选 Neural2 并自由调节 0.5x – 2.0x 语速。",
-          en: "Google Chirp 3: HD Aoede (female) and Charon (male) deliver the most realistic conversational Tokyo Japanese. For listening practice with custom speed (0.5x–2.0x), pick Google Neural2.",
+          zh: "追求最逼真自然的东京日语对话感，首选 Google Chirp 3: HD 的 Aoede（女声）和 Charon（男声）；需要 3,000 字超长日文隐私离线合成时，推荐选择本地通道的 Supertonic 3（Yuki / Ren）。",
+          en: "Google Chirp 3: HD Aoede (female) and Charon (male) deliver the most realistic conversational Tokyo Japanese. For private offline narration up to 3,000 characters, choose browser-local Supertonic 3 (Yuki or Ren).",
         },
       },
       {
@@ -315,8 +315,8 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
           en: "Is this Japanese AI voice generator free without signup?",
         },
         a: {
-          zh: "完全免费（0 积分），无需注册即可直接合成下载 MP3；免费注册后每日免费额度提升至 30 次。",
-          en: "Yes—0 credits and no signup required to start generating MP3s immediately. Free registration boosts daily limits to 30 generations/day.",
+          zh: "完全免费（0 积分），无需注册即可直接合成下载 MP3/WAV；免费注册后每日云端免费额度提升至 30 次，本地 Supertonic 3 无每日次数限制。",
+          en: "Yes—0 credits and no signup required to start generating audio immediately. Free registration boosts daily cloud limits to 30/day, while browser-local Supertonic 3 has no server cap.",
         },
       },
     ],
@@ -325,20 +325,20 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
     slug: "korean-tts",
     eyebrow: { zh: "FREE KOREAN AI VOICE GENERATOR", en: "FREE KOREAN AI VOICE GENERATOR" },
     title: {
-      zh: "免费韩语 AI 配音与文字转语音（12 款首尔 ko-KR 音色 · MP3）",
-      en: "Free Korean AI Voice Generator & Text to Speech (12 Seoul Voices)",
+      zh: "免费韩语 AI 配音与文字转语音（14 款首尔 ko-KR 音色 · 云端+本地离线）",
+      en: "Free Korean AI Voice Generator & Text to Speech (14 Seoul Voices)",
     },
     seoTitle: {
-      zh: "免费韩语 AI 配音（12 款音色）— Google Chirp 3: HD / WaveNet 在线转 MP3",
-      en: "Free Korean Text to Speech & AI Voice Generator — 12 Natural Voices (No Signup, MP3)",
+      zh: "免费韩语 AI 配音（14 款音色）— Chirp 3: HD / WaveNet / Supertonic 3 本地离线",
+      en: "Free Korean Text to Speech & AI Voice Generator — 14 Voices (Cloud + Local Offline)",
     },
     seoDescription: {
-      zh: "免注册免费在线韩语（ko-KR）文字转语音：12 款自然首尔男女声覆盖 Google Chirp 3: HD（6 款）、Neural2（2 款）与 WaveNet（4 款，单次 800 字），0 积分一键导出 MP3。",
-      en: "Convert Korean text to natural Seoul speech online for free with no signup. Choose from 12 free Korean AI voices across Google Chirp 3: HD (6 voices), Neural2 (2), and WaveNet (4, up to 800 chars) with instant MP3 download.",
+      zh: "免注册免费在线韩语（ko-KR）文字转语音：14 款自然首尔男女声覆盖云端 Google Chirp 3: HD（6 款）、Neural2（2 款）、WaveNet（4 款，800 字）及浏览器本地 Supertonic 3（2 款，3,000 字离线 44.1 kHz），0 积分导出 MP3/WAV。",
+      en: "Convert Korean text to natural Seoul speech online for free with no signup. 14 free Korean AI voices: cloud Google Chirp 3: HD (6), Neural2 (2), WaveNet (4, 800 chars) plus 2 browser-local Supertonic 3 voices (up to 3,000 chars offline).",
     },
     answerSummary: {
-      zh: "VoxoraTTS 免费提供 12 款标准首尔韩语（ko-KR）AI 音色，全部 0 积分、免登录即用：包含 6 款超自然对话级 Google Chirp 3: HD 声线（Kore、Aoede、Leda、Puck、Charon、Orus，500 字/次）、2 款 Neural2 声线以及 4 款支持单次 800 字长文与语速调节的 WaveNet 声线，支持自动识别韩文（Hangul）并即时下载 MP3。",
-      en: "VoxoraTTS offers 12 natural Seoul Korean (ko-KR) AI voices completely free (0 credits, no signup): 6 lifelike Google Chirp 3: HD voices (Kore, Aoede, Leda, Puck, Charon, Orus — up to 500 chars/req), 2 Neural2 voices, and 4 WaveNet voices supporting up to 800 characters/request and adjustable 0.5x–2.0x speed with instant MP3 export.",
+      zh: "VoxoraTTS 免费提供 14 款标准首尔韩语（ko-KR）AI 音色，全部 0 积分、免登录即用：包含 6 款对话级 Google Chirp 3: HD 声线（Kore、Aoede、Leda、Puck、Charon、Orus）、2 款 Neural2、4 款长文 WaveNet（800 字/次），以及 2 款由韩国 Supertone 开源的浏览器本地 Supertonic 3 声线（Sora、Jun，单次最高 3,000 字、44.1 kHz 离线合成零上传）。",
+      en: "VoxoraTTS offers 14 natural Seoul Korean (ko-KR) AI voices completely free (0 credits, no signup): 6 lifelike Google Chirp 3: HD voices (Kore, Aoede, Leda, Puck, Charon, Orus), 2 Neural2 voices, 4 WaveNet voices (up to 800 chars), plus 2 browser-local Supertonic 3 voices (Sora & Jun) running 100% on-device up to 3,000 characters in 44.1 kHz WAV.",
     },
     highlights: [
       {
@@ -346,12 +346,12 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
         en: "6 next-gen Google Chirp 3: HD Seoul voices (female: Kore, Aoede, Leda; male: Puck, Charon, Orus) with lifelike cadence.",
       },
       {
-        zh: "4 款 Google WaveNet 韩语音色（Seoyeon、Jisoo、Minho、Doyun），0 积分支持单次最高 800 字长文本与语速调节。",
-        en: "4 Google WaveNet Korean voices (Seoyeon, Jisoo, Minho, Doyun) at 0 credits supporting up to 800 characters & speed control.",
+        zh: "2 款浏览器本地 Supertonic 3 原生韩语声线（Sora / Jun）：单次最高 3,000 字、WebGPU/WASM 离线运行、零上传隐私保护。",
+        en: "2 browser-local Supertonic 3 native Korean voices (Sora & Jun): up to 3,000 chars/run via WebGPU/WASM with zero server upload.",
       },
       {
-        zh: "自动识别韩文（Hangul）输入，无需手动选语种，一键试听并下载高质量 MP3。",
-        en: "Automatic Hangul language detection—paste Korean text, preview instantly, and download studio-clean MP3.",
+        zh: "4 款 Google WaveNet 韩语音色（Seoyeon、Jisoo、Minho、Doyun），0 积分支持单次最高 800 字云端 MP3 与语速调节。",
+        en: "4 Google WaveNet Korean voices (Seoyeon, Jisoo, Minho, Doyun) at 0 credits supporting up to 800 characters & speed control.",
       },
     ],
     defaultStudioVoiceId: "ko-KR-Chirp3-HD-Kore",
@@ -363,8 +363,8 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
           en: "Which free Korean AI voice sounds most natural for YouTube and podcasts?",
         },
         a: {
-          zh: "推荐 Google Chirp 3: HD 系列：女声首选 Kore（清晰干练）或 Aoede（温暖对话），男声首选 Puck（活力 Vlog）或 Charon（深沉纪录片）；需要朗读超过 500 字的韩语文章时可选 WaveNet（最高 800 字/次）。",
-          en: "For natural YouTube and podcast narration, pick Google Chirp 3: HD: Kore or Aoede for female voices, and Puck or Charon for male voices. For longer Korean passages up to 800 characters, choose any of the 4 free WaveNet voices.",
+          zh: "追求广播级云端自然度，首选 Google Chirp 3: HD（女声 Kore/Aoede，男声 Puck/Charon）；需要一次性生成 3,000 字长篇韩文且不想上传文本到云端时，推荐切换至本地通道的 Supertonic 3（Sora / Jun，44.1 kHz WAV）。",
+          en: "For studio cloud realism, pick Google Chirp 3: HD (female: Kore/Aoede, male: Puck/Charon). For 3,000-character long Korean scripts or offline privacy, switch to browser-local Supertonic 3 (Sora or Jun, 44.1 kHz WAV).",
         },
       },
       {
@@ -373,8 +373,8 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
           en: "Is this Korean text-to-speech generator free without signup or credit card?",
         },
         a: {
-          zh: "完全免费（0 积分），无需注册或绑卡即可直接生成与下载 MP3；免费注册账号后每日免费合成上限可从 10 次提升至 30 次。",
-          en: "Yes—all 12 Korean voices cost 0 credits with no signup or credit card required. Optional free registration increases daily free usage from 10 to 30 generations per day.",
+          zh: "完全免费（0 积分），无需注册或绑卡即可直接生成与下载 MP3/WAV；免费注册账号后云端每日免费上限可从 10 次提升至 30 次，本地 Supertonic 3 则完全不占服务器配额。",
+          en: "Yes—all 14 Korean voices cost 0 credits with no signup or credit card required. Optional free registration boosts cloud daily limits from 10 to 30/day, and browser-local Supertonic 3 runs without server limits.",
         },
       },
     ],
@@ -788,6 +788,99 @@ export const MODEL_LANDING_PAGES: ModelPageConfig[] = [
         a: {
           zh: "共包含 13 款精选声线：8 款浏览器本地美/英式英语声线（af_heart、af_bella、af_nicole、af_sarah、am_michael、am_fenrir、bf_emma、bm_george）和 5 款中文普通话声线（zf_xiaoxiao、zf_xiaoyi、zf_xiaoni、zm_yunxi、zm_yunyang）。",
           en: "VoxoraTTS offers 13 curated Kokoro-82M voices: 8 browser-local US & UK English voices (af_heart, af_bella, af_nicole, af_sarah, am_michael, am_fenrir, bf_emma, bm_george) plus 5 Mandarin Chinese voices.",
+        },
+      },
+    ],
+  },
+  {
+    slug: "supertonic-3",
+    badge: { zh: "浏览器本地 · 31 语种免费离线", en: "Browser-Local · 31 Languages Free" },
+    title: {
+      zh: "Supertonic 3 浏览器本地 31 语种 AI TTS（韩语 / 日语 / 欧语免费离线）",
+      en: "Supertonic 3 Browser-Local TTS — Free 31-Language AI Voice (Korean, Japanese & More)",
+    },
+    seoTitle: {
+      zh: "Supertonic 3 在线免费试用 — 浏览器本地 31 语种（韩语/日语/英语）离线 TTS",
+      en: "Supertonic 3 Online Free (Browser Local) — 31-Language Korean, Japanese & English TTS",
+    },
+    seoDescription: {
+      zh: "无需安装 Python 或购买 GPU，直接在浏览器本地运行韩国 Supertone 开源 Supertonic 3（99M ONNX）：支持韩语、日语、英语、法德西等 31 种语言，单次 3,000 字 44.1kHz 免费隐私合成。",
+      en: "Run Supertone's 99M open-weight Supertonic 3 TTS 100% locally inside your browser via WebGPU/WASM: 31 languages (Korean, Japanese, English, European, Arabic, Hindi, Vietnamese), 44.1 kHz audio, up to 3,000 chars free.",
+    },
+    answerSummary: {
+      zh: "Supertonic 3 是韩国语音公司 Supertone 推出的 99M 轻量级端侧多语种 TTS（ONNX Runtime + OpenRAIL-M / MIT），单个模型即可在浏览器本地通过 WebGPU/WASM 离线合成韩语、日语、英语、法语、德语、西班牙语、阿拉伯语、印地语、越南语等 31 种语言的 44.1kHz 高清人声，无需上传文本到云端，单次支持高达 3,000 字符。",
+      en: "Supertonic 3 is Supertone's compact 99M-parameter on-device TTS engine running 100% locally in your browser via ONNX Runtime Web (WebGPU with WASM fallback). A single cached model synthesizes studio-clear 44.1 kHz speech across 31 languages—including Korean, Japanese, English, French, German, Spanish, Arabic, Hindi, and Vietnamese—up to 3,000 characters with zero cloud uploads.",
+    },
+    pricingTier: "free",
+    maxChars: 3000,
+    studioTab: "free",
+    defaultStudioVoiceId: "st3_f1_ko",
+    specs: [
+      { label: { zh: "使用费用", en: "Cost" }, value: { zh: "0 积分（浏览器本地零成本）", en: "0 Credits (100% Free Local)" } },
+      { label: { zh: "支持语种", en: "Languages" }, value: { zh: "31 国语言（韩/日/英/欧/阿/印/越等）", en: "31 Languages (KO, JA, EN, EU, AR, HI, VI...)" } },
+      { label: { zh: "单次字数上限", en: "Max Length" }, value: { zh: "3,000 字符 / 次", en: "3,000 chars / synthesis" } },
+      { label: { zh: "输出与引擎", en: "Audio & Runtime" }, value: { zh: "44.1 kHz WAV · 99M WebGPU/WASM", en: "44.1 kHz WAV · 99M WebGPU/WASM" } },
+    ],
+    comparisonTable: {
+      headers: {
+        zh: ["对比维度", "Supertonic 3（浏览器本地）", "Kokoro-82M（浏览器本地）", "Google Chirp 3: HD（云端免费）"],
+        en: ["Dimension", "Supertonic 3 (Browser Local)", "Kokoro-82M (Browser Local)", "Google Chirp 3: HD (Cloud Free)"],
+      },
+      rows: [
+        {
+          zh: ["本地支持语言", "31 国语言（韩/日/英/法/德/西/俄/阿/印/越等）", "美式 & 英式英语（8 声线）", "云端 15+ 语种（含中文/韩语/日语）"],
+          en: ["Local Languages", "31 languages (KO, JA, EN, FR, DE, ES, RU, AR, HI, VI...)", "US & UK English (8 voices)", "Cloud 15+ languages (ZH, KO, JA, EN...)"],
+        },
+        {
+          zh: ["首次模型缓存", "约 398 MB（仅首次下载，永久本地缓存）", "约 92 MB（轻量极速）", "0 MB（云端秒出）"],
+          en: ["One-Time Cache", "~398 MB (cached permanently in browser)", "~92 MB (ultra-light)", "0 MB (instant cloud)"],
+        },
+        {
+          zh: ["隐私与字数上限", "文本不离开设备 · 单次 3,000 字", "文本不离开设备 · 单次 3,000 字", "云端合成 · 单次 500 字"],
+          en: ["Privacy & Limit", "100% private on-device · 3,000 chars", "100% private on-device · 3,000 chars", "Cloud synthesis · 500 chars"],
+        },
+        {
+          zh: ["硬件要求", "WebGPU 加速 + CPU/WASM 自动回退", "WebGPU / WASM CPU", "任意设备"],
+          en: ["Hardware", "WebGPU accelerated + WASM CPU fallback", "WebGPU / WASM CPU", "Any device"],
+        },
+      ],
+    },
+    useCases: [
+      {
+        title: { zh: "韩语 / 日语离线听力与长文朗读", en: "Offline Korean & Japanese Reading Practice" },
+        desc: {
+          zh: "由韩国语音团队 Supertone 打造，韩语与日语自然度极高，首次缓存后可离线反复合成长达 3,000 字符的文章与笔记。",
+          en: "Built by Korean voice AI team Supertone, delivering natural Korean and Japanese narration up to 3,000 characters completely offline after first load.",
+        },
+      },
+      {
+        title: { zh: "多语种隐私文档本地朗读", en: "Private 31-Language Document Narration" },
+        desc: {
+          zh: "覆盖 31 种语言且所有推理均在浏览器内完成，适合企业内部资料、学习草稿等不想上传第三方服务器的文本。",
+          en: "Synthesize drafts across 31 languages directly on your device—zero text leaves your browser.",
+        },
+      },
+    ],
+    matchVoice: (v) => v.browserEngine === "supertonic",
+    faqs: [
+      {
+        q: {
+          zh: "Supertonic 3 在浏览器里首次加载需要下载多大？之后还会重复下载吗？",
+          en: "How big is the initial Supertonic 3 download, and is it cached?",
+        },
+        a: {
+          zh: "首次使用时会下载约 398 MB 的 4 个 ONNX 权重文件并自动存入浏览器 Cache Storage；后续刷新或再次打开会直接从本地缓存秒级加载，无需重复下载。",
+          en: "The first run downloads ~398 MB of ONNX weights and stores them permanently in Browser Cache Storage. Subsequent visits load locally with zero re-download.",
+        },
+      },
+      {
+        q: {
+          zh: "没有独立显卡或不支持 WebGPU 的电脑/浏览器能跑 Supertonic 3 吗？",
+          en: "Does Supertonic 3 work without WebGPU or a dedicated GPU?",
+        },
+        a: {
+          zh: "可以。VoxoraTTS 的 Supertonic 3 引擎会优先调用 WebGPU 加速，若设备不支持则自动无缝回退到 ONNX Runtime WebAssembly (CPU) 模式运行。",
+          en: "Yes. VoxoraTTS prefers WebGPU when available and automatically falls back to ONNX Runtime WebAssembly (CPU) on devices without WebGPU.",
         },
       },
     ],

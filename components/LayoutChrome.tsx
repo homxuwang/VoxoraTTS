@@ -122,6 +122,11 @@ export function SiteFooter() {
                   Kokoro-82M Open Source
                 </Link>
               </li>
+              <li>
+                <Link href={hrefFor("/models/supertonic-3")} className="transition-colors hover:text-teal-800">
+                  {isZh ? "Supertonic 3（31语种本地）" : "Supertonic 3 (31-Lang Local)"}
+                </Link>
+              </li>
             </ul>
           </div>
 

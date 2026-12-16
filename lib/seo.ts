@@ -21,7 +21,7 @@ export const SITE_NAME = "VoxoraTTS";
  * Single source of truth for factual product metrics across metadata, JSON-LD, UI, and llms.txt.
  */
 export const SITE_FACTS = {
-  voiceCount: 108,
+  voiceCount: 114,
   voiceCountLabel: "100+",
   freeBasicMaxChars: 500,
   freeMassiveMaxChars: 800,
@@ -46,6 +46,7 @@ export const SITE_KEYWORDS = [
   "Xiaomi MiMo-V2.5-TTS",
   "BreezeBlue v2 TTS",
   "Kokoro-82M 浏览器本地 TTS",
+  "Supertonic 3 浏览器本地多语种 TTS",
   "免费韩语 AI 配音",
   "免费日语 AI 配音",
   "Voice Design 文字捏声",
@@ -66,6 +67,7 @@ export const SITE_KEYWORDS_EN = [
   "Xiaomi MiMo-V2.5-TTS Online",
   "BreezeBlue v2 Audio Tags TTS",
   "Kokoro-82M Browser Local TTS",
+  "Supertonic 3 Browser Local TTS",
   "am_michael Kokoro Voice",
   "TTS Mixed Voice Models",
   "AI Voice Design",

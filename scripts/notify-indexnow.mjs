@@ -26,6 +26,7 @@ const STATIC_BASE_PATHS = [
   "/models/xiaomi-mimo-v2-5-tts",
   "/models/breeze-blue-v2",
   "/models/kokoro-tts",
+  "/models/supertonic-3",
   "/voices/chinese-tts",
   "/voices/cantonese-tts",
   "/voices/taiwanese-mandarin-tts",

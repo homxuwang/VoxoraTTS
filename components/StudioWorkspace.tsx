@@ -204,6 +204,34 @@ export function StudioWorkspace() {
     }
   }, []);
 
+  // Listen to HomeAnnouncementBanner CTA voice switches without page reload
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleSelectVoiceEvent = (event: Event) => {
+      const detail = (event as CustomEvent<{ voiceId?: string }>).detail;
+      const targetId = detail?.voiceId?.trim();
+      if (!targetId) return;
+      const matched = PUBLIC_STATIC_VOICES.find((v) => v.id === targetId);
+      if (!matched) return;
+      setSelectedVoice(matched);
+      setText(matched.sampleText);
+      if (matched.provider === "mimo") {
+        setActiveTab("mimo");
+      } else if (matched.provider === "breeze") {
+        setActiveTab("breeze");
+      } else {
+        setActiveTab("free");
+        const ch = getVoiceFreeChannel(matched);
+        if (ch) setFreeChannel(ch);
+      }
+    };
+
+    window.addEventListener("voxora:select-voice", handleSelectVoiceEvent);
+    return () => {
+      window.removeEventListener("voxora:select-voice", handleSelectVoiceEvent);
+    };
+  }, []);
+
   // Hydrate live voices & monthly free quota status from backend
   useEffect(() => {
     if (isStaticPreview) return;

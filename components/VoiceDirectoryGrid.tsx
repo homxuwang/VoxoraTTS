@@ -13,6 +13,10 @@ import {
 } from "@/lib/seo-pages";
 import { synthesizeWithBrowserKokoro } from "@/lib/tts/browser-kokoro";
 import { synthesizeWithBrowserSupertonic } from "@/lib/tts/browser-supertonic";
+import {
+  extractErrorMessageAndStack,
+  reportClientError,
+} from "@/lib/client-error-reporter";
 import type { VoiceOption } from "@/lib/tts/types";
 import { getVoiceFreeChannel } from "@/lib/tts/voices";
 import { cn } from "@/lib/utils";
@@ -150,6 +154,15 @@ export function VoiceDirectoryGrid({
             `/api/voices/preview?voiceId=${encodeURIComponent(voice.id)}`
           );
           if (!res.ok) {
+            reportClientError({
+              source: "tts.preview",
+              severity: res.status >= 500 ? "error" : "warning",
+              message: `Voice directory preview failed (HTTP ${res.status})`,
+              component: "VoiceDirectoryGrid",
+              voiceId: voice.id,
+              provider: voice.provider,
+              metadata: { status: res.status },
+            });
             setLoadingId(null);
             return;
           }
@@ -169,7 +182,21 @@ export function VoiceDirectoryGrid({
       setLoadingId(null);
       setPlayingId(voice.id);
       await audio.play();
-    } catch {
+    } catch (err) {
+      const { message, stack } = extractErrorMessageAndStack(err);
+      reportClientError({
+        source: "tts.preview",
+        severity: "error",
+        message,
+        stack,
+        component: "VoiceDirectoryGrid",
+        voiceId: voice.id,
+        provider: voice.browserLocal
+          ? voice.browserEngine === "supertonic"
+            ? "supertonic-3"
+            : "kokoro-local"
+          : voice.provider,
+      });
       setPlayingId(null);
       setLoadingId(null);
     }

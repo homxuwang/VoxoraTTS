@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { AdSenseLoader } from "@/components/AdSenseLoader";
 import { AuthProvider } from "@/components/AuthProvider";
+import { ClientErrorMonitor } from "@/components/ClientErrorMonitor";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import {
   EnvironmentBanner,
@@ -177,6 +178,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col bg-[#f6f7f5] text-[#0e1413] antialiased selection:bg-teal-700/15 selection:text-teal-950">
         <LanguageProvider>
           <AuthProvider>
+            <ClientErrorMonitor />
             <AdSenseLoader clientId={adsenseClientId} enabled={canLoadAdsense} />
             <EnvironmentBanner env={appEnv} productionUrl={prodUrl} />
             <PreviewBanner show={isStaticPreview} />

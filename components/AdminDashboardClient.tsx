@@ -5,6 +5,7 @@ import {
   Activity,
   AlertTriangle,
   BarChart3,
+  Bug,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -28,6 +29,8 @@ import {
   XCircle,
 } from "lucide-react";
 import type {
+  AdminErrorLogPageResult,
+  AdminErrorLogStatus,
   AdminFeedbackPageResult,
   AdminOverviewData,
   AdminPaymentRecord,
@@ -160,6 +163,19 @@ export function AdminDashboardClient({
   const [feedbackSearch, setFeedbackSearch] = useState("");
   const [feedbackRating, setFeedbackRating] = useState<string>("all");
 
+  // Error logs tab state
+  const [errorsData, setErrorsData] = useState<AdminErrorLogPageResult | null>(
+    null
+  );
+  const [errorsLoading, setErrorsLoading] = useState(false);
+  const [errorsPage, setErrorsPage] = useState(1);
+  const [errorsSearch, setErrorsSearch] = useState("");
+  const [errorsSource, setErrorsSource] = useState<string>("all");
+  const [errorsSeverity, setErrorsSeverity] = useState<string>("all");
+  const [errorsStatus, setErrorsStatus] = useState<string>("open");
+  const [expandedErrorId, setExpandedErrorId] = useState<string | null>(null);
+  const [errorBusyId, setErrorBusyId] = useState<string | null>(null);
+
   const fetchOverview = useCallback(async () => {
     setOverviewLoading(true);
     setOverviewError(null);
@@ -287,6 +303,54 @@ export function AdminDashboardClient({
     [feedbackPage, feedbackRating, feedbackSearch]
   );
 
+  const fetchErrors = useCallback(
+    async (pageOverride?: number) => {
+      setErrorsLoading(true);
+      try {
+        const p = pageOverride ?? errorsPage;
+        const params = new URLSearchParams({
+          page: String(p),
+          pageSize: "25",
+          source: errorsSource,
+          severity: errorsSeverity,
+          status: errorsStatus,
+        });
+        if (errorsSearch.trim()) params.set("search", errorsSearch.trim());
+        const res = await fetch(`/api/admin/errors?${params.toString()}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = (await res.json()) as AdminErrorLogPageResult;
+          setErrorsData(data);
+        }
+      } finally {
+        setErrorsLoading(false);
+      }
+    },
+    [errorsPage, errorsSource, errorsSeverity, errorsStatus, errorsSearch]
+  );
+
+  const handleUpdateErrorStatus = async (params: {
+    id?: string;
+    fingerprint?: string;
+    status: AdminErrorLogStatus;
+  }) => {
+    const busyKey = params.id || params.fingerprint || "batch";
+    setErrorBusyId(busyKey);
+    try {
+      const res = await fetch("/api/admin/errors", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(params),
+      });
+      if (res.ok) {
+        await fetchErrors();
+      }
+    } finally {
+      setErrorBusyId(null);
+    }
+  };
+
   // Initial load when authorized on client after sign-in
   useEffect(() => {
     if (authorized && !overview && !overviewLoading) {
@@ -305,8 +369,18 @@ export function AdminDashboardClient({
       void fetchUsage();
     } else if (activeTab === "feedback") {
       void fetchFeedback();
+    } else if (activeTab === "errors") {
+      void fetchErrors();
     }
-  }, [authorized, activeTab, fetchUsers, fetchPayments, fetchUsage, fetchFeedback]);
+  }, [
+    authorized,
+    activeTab,
+    fetchUsers,
+    fetchPayments,
+    fetchUsage,
+    fetchFeedback,
+    fetchErrors,
+  ]);
 
   const handleRefreshAll = async () => {
     await fetchOverview();
@@ -314,6 +388,7 @@ export function AdminDashboardClient({
     if (activeTab === "payments") await fetchPayments();
     if (activeTab === "usage") await fetchUsage();
     if (activeTab === "feedback") await fetchFeedback();
+    if (activeTab === "errors") await fetchErrors();
   };
 
   const handleSubmitCreditAdjustment = async () => {
@@ -730,6 +805,15 @@ export function AdminDashboardClient({
             {feedbackData && (
               <span className="ml-1 font-mono text-[10px] opacity-75">
                 ({feedbackData.summary.totalCount})
+              </span>
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="errors" className="gap-1.5">
+            <Bug className="h-3.5 w-3.5" />
+            {isZh ? "错误日志" : "Error Logs"}
+            {errorsData && errorsData.summary.openCount > 0 && (
+              <span className="ml-1 rounded-full bg-red-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-red-700">
+                {errorsData.summary.openCount}
               </span>
             )}
           </TabsTrigger>
@@ -2000,6 +2084,366 @@ export function AdminDashboardClient({
                 total={feedbackData.total}
                 isZh={isZh}
                 onPageChange={setFeedbackPage}
+              />
+            )}
+          </div>
+        </TabsContent>
+
+        {/* ================================================================= */}
+        {/* TAB 6: CLIENT ERROR LOGS                                          */}
+        {/* ================================================================= */}
+        <TabsContent value="errors" className="mt-5 space-y-5">
+          {/* Summary KPI Cards */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="studio-surface rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs text-[#636f6c]">
+                <span>{isZh ? "近 24 小时报错" : "Last 24h Errors"}</span>
+                <Activity className="h-4 w-4 text-amber-600" />
+              </div>
+              <p className="mt-2 font-mono text-2xl font-bold text-[#0e1413]">
+                {formatNumber(errorsData?.summary.last24hCount ?? 0)}
+              </p>
+            </div>
+            <div className="studio-surface rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs text-[#636f6c]">
+                <span>{isZh ? "待处理报错 (Open)" : "Open Issues"}</span>
+                <Bug className="h-4 w-4 text-red-600" />
+              </div>
+              <p className="mt-2 font-mono text-2xl font-bold text-red-700">
+                {formatNumber(errorsData?.summary.openCount ?? 0)}
+              </p>
+            </div>
+            <div className="studio-surface rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs text-[#636f6c]">
+                <span>{isZh ? "未解决崩溃 (Fatal)" : "Open Fatal Crashes"}</span>
+                <AlertTriangle className="h-4 w-4 text-red-700" />
+              </div>
+              <p className="mt-2 font-mono text-2xl font-bold text-[#0e1413]">
+                {formatNumber(errorsData?.summary.fatalCount ?? 0)}
+              </p>
+            </div>
+            <div className="studio-surface rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs text-[#636f6c]">
+                <span>{isZh ? "累计错误日志" : "Total Recorded"}</span>
+                <Database className="h-4 w-4 text-teal-700" />
+              </div>
+              <p className="mt-2 font-mono text-2xl font-bold text-[#0e1413]">
+                {formatNumber(errorsData?.summary.totalCount ?? 0)}
+              </p>
+            </div>
+          </div>
+
+          {/* Open Error Source Breakdown Pills */}
+          {errorsData && errorsData.summary.topSources.length > 0 && (
+            <div className="studio-surface rounded-2xl p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-[#3f4a48]">
+                  {isZh ? "待处理来源分布：" : "Open by source:"}
+                </span>
+                {errorsData.summary.topSources.map((src) => (
+                  <button
+                    key={src.source}
+                    type="button"
+                    onClick={() => {
+                      setErrorsSource(
+                        errorsSource === src.source ? "all" : src.source
+                      );
+                      setErrorsPage(1);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+                      errorsSource === src.source
+                        ? "border-[#0e1b1a] bg-[#0e1b1a] text-white"
+                        : "border-[#dfe3de] bg-[#f7f9f7] text-[#3a4643] hover:border-[#bfc7c2]"
+                    }`}
+                  >
+                    <span>{src.source}</span>
+                    <span className="rounded-full bg-black/10 px-1.5 py-0.2 text-[10px]">
+                      {src.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Filters & Error Log Table */}
+          <div className="studio-surface rounded-2xl p-5">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="relative flex-1 lg:max-w-sm">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#85918e]" />
+                <input
+                  type="text"
+                  value={errorsSearch}
+                  onChange={(e) => {
+                    setErrorsSearch(e.target.value);
+                    setErrorsPage(1);
+                  }}
+                  placeholder={
+                    isZh
+                      ? "搜索报错信息、堆栈、页面路径、音色或邮箱..."
+                      : "Search message, stack, path, voice, or email..."
+                  }
+                  className="w-full rounded-xl border border-[#dfe3de] bg-[#f7f9f7] py-2 pl-8.5 pr-3 text-xs text-[#0e1413] placeholder:text-[#8f9b98] focus:border-teal-700/75 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={errorsSource}
+                  onChange={(e) => {
+                    setErrorsSource(e.target.value);
+                    setErrorsPage(1);
+                  }}
+                  className="rounded-xl border border-[#dfe3de] bg-white px-2.5 py-2 text-xs text-[#0e1413] focus:border-teal-700/75 focus:outline-none"
+                >
+                  <option value="all">{isZh ? "全部来源" : "All Sources"}</option>
+                  <option value="tts.local">tts.local</option>
+                  <option value="tts.cloud">tts.cloud</option>
+                  <option value="tts.preview">tts.preview</option>
+                  <option value="audio.playback">audio.playback</option>
+                  <option value="window.error">window.error</option>
+                  <option value="unhandledrejection">unhandledrejection</option>
+                  <option value="react.error_boundary">react.error_boundary</option>
+                  <option value="resource.error">resource.error</option>
+                </select>
+
+                <select
+                  value={errorsSeverity}
+                  onChange={(e) => {
+                    setErrorsSeverity(e.target.value);
+                    setErrorsPage(1);
+                  }}
+                  className="rounded-xl border border-[#dfe3de] bg-white px-2.5 py-2 text-xs text-[#0e1413] focus:border-teal-700/75 focus:outline-none"
+                >
+                  <option value="all">{isZh ? "全部级别" : "All Severity"}</option>
+                  <option value="fatal">Fatal</option>
+                  <option value="error">Error</option>
+                  <option value="warning">Warning</option>
+                </select>
+
+                <select
+                  value={errorsStatus}
+                  onChange={(e) => {
+                    setErrorsStatus(e.target.value);
+                    setErrorsPage(1);
+                  }}
+                  className="rounded-xl border border-[#dfe3de] bg-white px-2.5 py-2 text-xs text-[#0e1413] focus:border-teal-700/75 focus:outline-none"
+                >
+                  <option value="open">{isZh ? "仅待处理 (Open)" : "Open"}</option>
+                  <option value="all">{isZh ? "全部状态" : "All Status"}</option>
+                  <option value="resolved">{isZh ? "已解决 (Resolved)" : "Resolved"}</option>
+                  <option value="ignored">{isZh ? "已忽略 (Ignored)" : "Ignored"}</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#e5e9e4] text-[11px] font-semibold uppercase tracking-wider text-[#6f7b78]">
+                    <th className="py-2.5 pr-3">{isZh ? "时间" : "Time"}</th>
+                    <th className="py-2.5 pr-3">{isZh ? "级别 / 状态" : "Level / Status"}</th>
+                    <th className="py-2.5 pr-3">{isZh ? "来源 / 音色" : "Source / Context"}</th>
+                    <th className="py-2.5 pr-3">{isZh ? "报错摘要与页面" : "Message & Page"}</th>
+                    <th className="py-2.5">{isZh ? "操作" : "Actions"}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#eef1ed]">
+                  {errorsLoading ? (
+                    <tr>
+                      <td colSpan={5} className="py-10 text-center text-[#6f7b78]">
+                        <Loader2 className="mx-auto h-5 w-5 animate-spin text-teal-700" />
+                      </td>
+                    </tr>
+                  ) : !errorsData || errorsData.items.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-10 text-center text-[#6f7b78]">
+                        {isZh ? "当前筛选条件下暂无客户端报错日志 🎉" : "No client error logs match these filters"}
+                      </td>
+                    </tr>
+                  ) : (
+                    errorsData.items.map((item) => {
+                      const isExpanded = expandedErrorId === item.id;
+                      const isBusy =
+                        errorBusyId === item.id ||
+                        errorBusyId === item.fingerprint;
+                      return (
+                        <tr key={item.id} className="align-top hover:bg-[#fafbfa]">
+                          <td className="whitespace-nowrap py-3 pr-3 font-mono text-[11px] text-[#636f6c]">
+                            {formatDateTime(item.created_at, locale)}
+                            <p className="mt-0.5 text-[10px] text-[#95a09d]">
+                              #{item.fingerprint.slice(0, 8)}
+                            </p>
+                          </td>
+                          <td className="whitespace-nowrap py-3 pr-3">
+                            <span
+                              className={`inline-block rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                                item.severity === "fatal"
+                                  ? "bg-red-100 text-red-800"
+                                  : item.severity === "warning"
+                                    ? "bg-amber-100 text-amber-900"
+                                    : "bg-rose-50 text-rose-800"
+                              }`}
+                            >
+                              {item.severity}
+                            </span>
+                            <div className="mt-1">
+                              <span
+                                className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                                  item.status === "resolved"
+                                    ? "bg-emerald-50 text-emerald-800"
+                                    : item.status === "ignored"
+                                      ? "bg-stone-100 text-stone-600"
+                                      : "bg-amber-50 text-amber-800"
+                                }`}
+                              >
+                                {item.status}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-3 pr-3">
+                            <p className="font-mono text-[11px] font-semibold text-[#0e1413]">
+                              {item.source}
+                            </p>
+                            {(item.component || item.voice_id || item.provider) && (
+                              <p className="mt-0.5 font-mono text-[10px] text-[#6d7976]">
+                                {[item.component, item.provider, item.voice_id]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                            )}
+                            {item.user_email && (
+                              <p className="mt-0.5 font-mono text-[10px] text-teal-800">
+                                {item.user_email}
+                              </p>
+                            )}
+                          </td>
+                          <td className="max-w-lg py-3 pr-3">
+                            <p className="break-words font-medium text-[#17211f]">
+                              {item.message}
+                            </p>
+                            <p className="mt-0.5 font-mono text-[10px] text-[#7a8683]">
+                              {item.page_path || "/"} · {item.locale || "—"} ·{" "}
+                              {item.viewport || "—"}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedErrorId(isExpanded ? null : item.id)
+                              }
+                              className="mt-1.5 text-[11px] font-medium text-teal-800 hover:underline cursor-pointer"
+                            >
+                              {isExpanded
+                                ? isZh
+                                  ? "收起堆栈与详情"
+                                  : "Hide details"
+                                : isZh
+                                  ? "展开堆栈 / UA / 元数据"
+                                  : "Inspect stack & metadata"}
+                            </button>
+                            {isExpanded && (
+                              <div className="mt-2 space-y-2 rounded-xl border border-[#e3e7e2] bg-[#f7f9f7] p-3 font-mono text-[10.5px] text-[#283330]">
+                                {item.page_url && (
+                                  <p className="break-all">
+                                    <span className="font-semibold">URL: </span>
+                                    {item.page_url}
+                                  </p>
+                                )}
+                                {item.user_agent && (
+                                  <p className="break-all">
+                                    <span className="font-semibold">UA: </span>
+                                    {item.user_agent}
+                                  </p>
+                                )}
+                                {Object.keys(item.metadata).length > 0 && (
+                                  <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg bg-white p-2 text-[10px] ring-1 ring-[#e5e9e4]">
+                                    {JSON.stringify(item.metadata, null, 2)}
+                                  </pre>
+                                )}
+                                {item.stack && (
+                                  <pre className="max-h-52 overflow-auto whitespace-pre-wrap rounded-lg bg-[#0f1716] p-2.5 text-[10px] text-emerald-200">
+                                    {item.stack}
+                                  </pre>
+                                )}
+                              </div>
+                            )}
+                          </td>
+                          <td className="whitespace-nowrap py-3">
+                            <div className="flex flex-col gap-1.5">
+                              {item.status !== "resolved" ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() =>
+                                      void handleUpdateErrorStatus({
+                                        id: item.id,
+                                        status: "resolved",
+                                      })
+                                    }
+                                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 cursor-pointer"
+                                  >
+                                    {isZh ? "标记已解决" : "Resolve"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() =>
+                                      void handleUpdateErrorStatus({
+                                        fingerprint: item.fingerprint,
+                                        status: "resolved",
+                                      })
+                                    }
+                                    className="rounded-lg border border-teal-200 bg-white px-2 py-1 text-[10.5px] font-medium text-teal-800 hover:bg-teal-50 disabled:opacity-50 cursor-pointer"
+                                  >
+                                    {isZh ? "批量解决同类" : "Resolve similar"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() =>
+                                      void handleUpdateErrorStatus({
+                                        id: item.id,
+                                        status: "ignored",
+                                      })
+                                    }
+                                    className="rounded-lg border border-[#dfe3de] bg-white px-2 py-1 text-[10.5px] text-[#636f6c] hover:bg-[#f4f6f4] disabled:opacity-50 cursor-pointer"
+                                  >
+                                    {isZh ? "忽略" : "Ignore"}
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() =>
+                                    void handleUpdateErrorStatus({
+                                      id: item.id,
+                                      status: "open",
+                                    })
+                                  }
+                                  className="rounded-lg border border-[#dfe3de] bg-white px-2 py-1 text-[11px] text-[#495552] hover:bg-[#f4f6f4] disabled:opacity-50 cursor-pointer"
+                                >
+                                  {isZh ? "重新打开" : "Reopen"}
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {errorsData && (
+              <PaginationBar
+                page={errorsData.page}
+                totalPages={errorsData.totalPages}
+                total={errorsData.total}
+                isZh={isZh}
+                onPageChange={setErrorsPage}
               />
             )}
           </div>

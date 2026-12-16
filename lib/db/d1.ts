@@ -1032,3 +1032,73 @@ export async function insertUsabilityFeedback(
   );
 }
 
+export interface ClientErrorLogInsertInput {
+  id: string;
+  fingerprint: string;
+  source: string;
+  severity: "warning" | "error" | "fatal";
+  message: string;
+  stack: string | null;
+  pageUrl: string | null;
+  pagePath: string | null;
+  component: string | null;
+  voiceId: string | null;
+  provider: string | null;
+  locale: string | null;
+  userId: string | null;
+  userEmail: string | null;
+  userAgent: string | null;
+  viewport: string | null;
+  clientIpHash: string | null;
+  metadata: Record<string, unknown>;
+}
+
+export async function insertClientErrorLog(
+  input: ClientErrorLogInsertInput
+): Promise<void> {
+  await executeQuery(
+    `INSERT INTO client_error_logs (
+      id,
+      fingerprint,
+      source,
+      severity,
+      message,
+      stack,
+      page_url,
+      page_path,
+      component,
+      voice_id,
+      provider,
+      locale,
+      user_id,
+      user_email,
+      user_agent,
+      viewport,
+      client_ip_hash,
+      metadata_json,
+      status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open')`,
+    [
+      input.id,
+      input.fingerprint,
+      input.source,
+      input.severity,
+      input.message,
+      input.stack,
+      input.pageUrl,
+      input.pagePath,
+      input.component,
+      input.voiceId,
+      input.provider,
+      input.locale,
+      input.userId,
+      input.userEmail,
+      input.userAgent,
+      input.viewport,
+      input.clientIpHash,
+      JSON.stringify(input.metadata ?? {}),
+    ]
+  );
+}
+
+

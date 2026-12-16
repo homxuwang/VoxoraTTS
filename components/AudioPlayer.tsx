@@ -10,6 +10,10 @@ import {
   Zap,
 } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
+import {
+  extractErrorMessageAndStack,
+  reportClientError,
+} from "@/lib/client-error-reporter";
 import { cn } from "@/lib/utils";
 
 interface AudioPlayerProps {
@@ -93,6 +97,19 @@ export function AudioPlayer({
         setIsPlaying(true);
       } catch (err) {
         console.error("[AudioPlayer] Playback failed:", err);
+        const { message, stack } = extractErrorMessageAndStack(err);
+        reportClientError({
+          source: "audio.playback",
+          severity: "warning",
+          message: `AudioPlayer play() failed: ${message}`,
+          stack,
+          component: "AudioPlayer",
+          metadata: {
+            downloadFileName,
+            formatLabel,
+            isBlobUrl: src.startsWith("blob:"),
+          },
+        });
       }
     }
   };
@@ -143,6 +160,20 @@ export function AudioPlayer({
         onEnded={() => setIsPlaying(false)}
         onPause={() => setIsPlaying(false)}
         onPlay={() => setIsPlaying(true)}
+        onError={(e) => {
+          const mediaErr = e.currentTarget.error;
+          reportClientError({
+            source: "audio.playback",
+            severity: "error",
+            message: `HTMLAudioElement error (code ${mediaErr?.code ?? "unknown"}): ${mediaErr?.message || "Media decode/load failed"}`,
+            component: "AudioPlayer",
+            metadata: {
+              downloadFileName,
+              formatLabel,
+              isBlobUrl: src.startsWith("blob:"),
+            },
+          });
+        }}
       />
 
       {!compact && (

@@ -55,6 +55,10 @@ import {
   stripInlineAudioTags,
 } from "@/lib/tts/voices";
 import type { TTSProviderName } from "@/types/database";
+import {
+  extractErrorMessageAndStack,
+  reportClientError,
+} from "@/lib/client-error-reporter";
 import { cn } from "@/lib/utils";
 import { AcousticWaveCanvas } from "./AcousticWaveCanvas";
 import { AudioPlayer } from "./AudioPlayer";
@@ -764,12 +768,21 @@ export function StudioWorkspace() {
           if (previewRequestIdRef.current === requestId) {
             setPreviewLoadingVoiceId(null);
             setPreviewingVoiceId(null);
-            const msg = err instanceof Error ? err.message : "";
+            const { message, stack } = extractErrorMessageAndStack(err);
             const engineLabel = isSt3 ? "Supertonic 3" : "Kokoro";
+            reportClientError({
+              source: "tts.preview",
+              severity: "error",
+              message: `Local ${engineLabel} preview failed: ${message}`,
+              stack,
+              component: "StudioWorkspace",
+              voiceId: voice.id,
+              provider: isSt3 ? "supertonic-3" : "kokoro-local",
+            });
             setPreviewError(
               isZh
-                ? `本地 ${engineLabel} 试听失败：${msg || "请确认浏览器支持 WASM/WebGPU 且网络可下载首次模型权重。"}`
-                : `Browser-local ${engineLabel} preview failed: ${msg || "Please retry."}`
+                ? `本地 ${engineLabel} 试听失败：${message || "请确认浏览器支持 WASM/WebGPU 且网络可下载首次模型权重。"}`
+                : `Browser-local ${engineLabel} preview failed: ${message || "Please retry."}`
             );
           }
         }
@@ -961,6 +974,17 @@ export function StudioWorkspace() {
           isBrowserLocal: true,
         });
       } catch (err) {
+        const { message, stack } = extractErrorMessageAndStack(err);
+        reportClientError({
+          source: "tts.local",
+          severity: "error",
+          message: `Local ${isSupertonicLocal ? "Supertonic 3" : "Kokoro"} synthesis failed: ${message}`,
+          stack,
+          component: "StudioWorkspace",
+          voiceId: selectedVoice.id,
+          provider: isSupertonicLocal ? "supertonic-3" : "kokoro-local",
+          metadata: { charCount: costEstimate.charCount, speakingRate },
+        });
         setErrorMessage(
           err instanceof Error
             ? err.message
@@ -1059,6 +1083,21 @@ export function StudioWorkspace() {
       const data = await response.json();
 
       if (!response.ok) {
+        if (response.status >= 500 || response.status === 429) {
+          reportClientError({
+            source: "tts.cloud",
+            severity: response.status >= 500 ? "error" : "warning",
+            message: `Cloud TTS HTTP ${response.status}: ${data.error || "Unknown error"}`,
+            component: "StudioWorkspace",
+            voiceId: selectedVoice.id,
+            provider,
+            metadata: {
+              status: response.status,
+              code: typeof data.code === "string" ? data.code : null,
+              charCount: costEstimate.charCount,
+            },
+          });
+        }
         setErrorMessage(data.error || t.studio.errors.generateFailed);
         if (data.code === "FREE_QUOTA_EXHAUSTED") {
           refreshFreeQuota();
@@ -1091,7 +1130,18 @@ export function StudioWorkspace() {
       if (typeof data.remainingBalance === "number") {
         updateCreditsBalance(data.remainingBalance);
       }
-    } catch {
+    } catch (err) {
+      const { message, stack } = extractErrorMessageAndStack(err);
+      reportClientError({
+        source: "tts.cloud",
+        severity: "error",
+        message: `Cloud TTS network error: ${message}`,
+        stack,
+        component: "StudioWorkspace",
+        voiceId: selectedVoice.id,
+        provider,
+        metadata: { charCount: costEstimate.charCount },
+      });
       setErrorMessage(t.studio.errors.networkError);
     } finally {
       setIsGenerating(false);

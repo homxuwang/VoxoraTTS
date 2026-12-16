@@ -1232,3 +1232,270 @@ export async function getAdminFeedbackList(options: {
   }
 }
 
+export type AdminErrorLogStatus = "open" | "resolved" | "ignored";
+export type AdminErrorLogSeverity = "warning" | "error" | "fatal";
+
+export interface AdminErrorLogRecord {
+  id: string;
+  fingerprint: string;
+  source: string;
+  severity: AdminErrorLogSeverity;
+  message: string;
+  stack: string | null;
+  page_url: string | null;
+  page_path: string | null;
+  component: string | null;
+  voice_id: string | null;
+  provider: string | null;
+  locale: string | null;
+  user_id: string | null;
+  user_email: string | null;
+  user_agent: string | null;
+  viewport: string | null;
+  metadata: Record<string, unknown>;
+  status: AdminErrorLogStatus;
+  created_at: string;
+}
+
+export interface AdminErrorLogSummary {
+  totalCount: number;
+  last24hCount: number;
+  openCount: number;
+  fatalCount: number;
+  topSources: Array<{ source: string; count: number }>;
+}
+
+export interface AdminErrorLogPageResult
+  extends PaginatedResult<AdminErrorLogRecord> {
+  summary: AdminErrorLogSummary;
+}
+
+export async function getAdminErrorLogs(options: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  source?: string;
+  severity?: string;
+  status?: string;
+}): Promise<AdminErrorLogPageResult> {
+  const page = Math.max(1, Math.floor(options.page ?? 1));
+  const pageSize = Math.min(100, Math.max(5, Math.floor(options.pageSize ?? 25)));
+  const offset = (page - 1) * pageSize;
+
+  if (!(await isD1Configured())) {
+    return {
+      items: [],
+      total: 0,
+      page,
+      pageSize,
+      totalPages: 1,
+      summary: {
+        totalCount: 0,
+        last24hCount: 0,
+        openCount: 0,
+        fatalCount: 0,
+        topSources: [],
+      },
+    };
+  }
+
+  try {
+    const whereClauses: string[] = [];
+    const params: unknown[] = [];
+
+    if (options.source && options.source !== "all") {
+      whereClauses.push("e.source = ?");
+      params.push(options.source);
+    }
+    if (
+      options.severity &&
+      (options.severity === "warning" ||
+        options.severity === "error" ||
+        options.severity === "fatal")
+    ) {
+      whereClauses.push("e.severity = ?");
+      params.push(options.severity);
+    }
+    if (
+      options.status &&
+      (options.status === "open" ||
+        options.status === "resolved" ||
+        options.status === "ignored")
+    ) {
+      whereClauses.push("e.status = ?");
+      params.push(options.status);
+    }
+
+    const q = options.search?.trim();
+    if (q) {
+      const like = `%${q.toLowerCase()}%`;
+      whereClauses.push(
+        "(lower(e.message) LIKE ? OR lower(COALESCE(e.stack, '')) LIKE ? OR lower(COALESCE(e.page_path, '')) LIKE ? OR lower(COALESCE(e.voice_id, '')) LIKE ? OR lower(COALESCE(e.user_email, '')) LIKE ? OR lower(COALESCE(e.component, '')) LIKE ?)"
+      );
+      params.push(like, like, like, like, like, like);
+    }
+
+    const whereSql =
+      whereClauses.length > 0 ? `WHERE ${whereClauses.join(" AND ")}` : "";
+    const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+    const [countRes, summaryRes, sourcesRes, listRes] = await Promise.all([
+      executeD1Query(
+        `SELECT COUNT(*) AS total FROM client_error_logs e ${whereSql}`,
+        params
+      ),
+      executeD1Query(
+        `SELECT
+           COUNT(*) AS total_count,
+           SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS last_24h_count,
+           SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open_count,
+           SUM(CASE WHEN severity = 'fatal' AND status = 'open' THEN 1 ELSE 0 END) AS fatal_count
+         FROM client_error_logs`,
+        [since24h]
+      ),
+      executeD1Query(
+        `SELECT source, COUNT(*) AS cnt
+         FROM client_error_logs
+         WHERE status = 'open'
+         GROUP BY source
+         ORDER BY cnt DESC
+         LIMIT 8`,
+        []
+      ),
+      executeD1Query(
+        `SELECT
+           e.id,
+           e.fingerprint,
+           e.source,
+           e.severity,
+           e.message,
+           e.stack,
+           e.page_url,
+           e.page_path,
+           e.component,
+           e.voice_id,
+           e.provider,
+           e.locale,
+           e.user_id,
+           e.user_email,
+           e.user_agent,
+           e.viewport,
+           e.metadata_json,
+           e.status,
+           e.created_at
+         FROM client_error_logs e
+         ${whereSql}
+         ORDER BY e.created_at DESC
+         LIMIT ? OFFSET ?`,
+        [...params, pageSize, offset]
+      ),
+    ]);
+
+    const total = Number(countRes.results[0]?.total ?? 0);
+    const sRow = summaryRes.results[0];
+
+    const items: AdminErrorLogRecord[] = listRes.results.map((row) => {
+      let metadata: Record<string, unknown> = {};
+      try {
+        const parsed = JSON.parse(String(row.metadata_json || "{}"));
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          metadata = parsed as Record<string, unknown>;
+        }
+      } catch {
+        metadata = {};
+      }
+
+      return {
+        id: String(row.id),
+        fingerprint: String(row.fingerprint),
+        source: String(row.source),
+        severity: (row.severity === "fatal"
+          ? "fatal"
+          : row.severity === "warning"
+            ? "warning"
+            : "error") as AdminErrorLogSeverity,
+        message: String(row.message),
+        stack: (row.stack as string | null) ?? null,
+        page_url: (row.page_url as string | null) ?? null,
+        page_path: (row.page_path as string | null) ?? null,
+        component: (row.component as string | null) ?? null,
+        voice_id: (row.voice_id as string | null) ?? null,
+        provider: (row.provider as string | null) ?? null,
+        locale: (row.locale as string | null) ?? null,
+        user_id: (row.user_id as string | null) ?? null,
+        user_email: (row.user_email as string | null) ?? null,
+        user_agent: (row.user_agent as string | null) ?? null,
+        viewport: (row.viewport as string | null) ?? null,
+        metadata,
+        status: (row.status === "resolved"
+          ? "resolved"
+          : row.status === "ignored"
+            ? "ignored"
+            : "open") as AdminErrorLogStatus,
+        created_at: String(row.created_at),
+      };
+    });
+
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+      summary: {
+        totalCount: Number(sRow?.total_count ?? 0),
+        last24hCount: Number(sRow?.last_24h_count ?? 0),
+        openCount: Number(sRow?.open_count ?? 0),
+        fatalCount: Number(sRow?.fatal_count ?? 0),
+        topSources: sourcesRes.results.map((r) => ({
+          source: String(r.source),
+          count: Number(r.cnt ?? 0),
+        })),
+      },
+    };
+  } catch (err) {
+    console.warn("[admin] getAdminErrorLogs fallback (table may not exist yet):", err);
+    return {
+      items: [],
+      total: 0,
+      page,
+      pageSize,
+      totalPages: 1,
+      summary: {
+        totalCount: 0,
+        last24hCount: 0,
+        openCount: 0,
+        fatalCount: 0,
+        topSources: [],
+      },
+    };
+  }
+}
+
+export async function updateAdminErrorLogStatus(params: {
+  id?: string;
+  fingerprint?: string;
+  status: AdminErrorLogStatus;
+}): Promise<{ updated: number }> {
+  if (!(await isD1Configured())) return { updated: 0 };
+
+  if (params.fingerprint) {
+    const res = await executeD1Query(
+      `UPDATE client_error_logs SET status = ? WHERE fingerprint = ?`,
+      [params.status, params.fingerprint]
+    );
+    return { updated: res.changes };
+  }
+
+  if (params.id) {
+    const res = await executeD1Query(
+      `UPDATE client_error_logs SET status = ? WHERE id = ?`,
+      [params.status, params.id]
+    );
+    return { updated: res.changes };
+  }
+
+  return { updated: 0 };
+}
+
+

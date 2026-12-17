@@ -29,8 +29,8 @@ export function KoreanBlogPostClient({
 }) {
   const loc = post.ko;
   const studioHref = post.ctaVoiceId
-    ? `/en?voice=${encodeURIComponent(post.ctaVoiceId)}`
-    : "/en?voice=ko-KR-Chirp3-HD-Kore";
+    ? `/en#voice=${encodeURIComponent(post.ctaVoiceId)}`
+    : "/en#voice=ko-KR-Chirp3-HD-Kore";
 
   return (
     <article lang="ko" className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">

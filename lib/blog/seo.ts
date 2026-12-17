@@ -103,9 +103,7 @@ export function buildBlogPostMetadata(post: BlogPost, locale: Locale): Metadata 
   const canonical = isEn
     ? `${siteUrl}/en/blog/${post.slug}`
     : `${siteUrl}/blog/${post.slug}`;
-  const ogImageUrl = isEn
-    ? `${siteUrl}/en/blog/${post.slug}/opengraph-image`
-    : `${siteUrl}/blog/${post.slug}/opengraph-image`;
+  const ogImageUrl = `${siteUrl}/og-cover.png`;
 
   return {
     title: loc.seoTitle,
@@ -150,9 +148,7 @@ export function buildBlogPostJsonLd(post: BlogPost, locale: Locale) {
   const canonical = isEn
     ? `${siteUrl}/en/blog/${post.slug}`
     : `${siteUrl}/blog/${post.slug}`;
-  const ogImageUrl = isEn
-    ? `${siteUrl}/en/blog/${post.slug}/opengraph-image`
-    : `${siteUrl}/blog/${post.slug}/opengraph-image`;
+  const ogImageUrl = `${siteUrl}/og-cover.png`;
 
   return [
     {

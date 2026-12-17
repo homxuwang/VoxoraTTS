@@ -231,7 +231,7 @@ export function VoiceLanguageLandingView({
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link
               href={localizePath(
-                `/?voice=${encodeURIComponent(page.defaultStudioVoiceId)}`,
+                `/#voice=${encodeURIComponent(page.defaultStudioVoiceId)}`,
                 locale
               )}
               className="inline-flex items-center gap-2 rounded-xl bg-[#0e1b1a] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-teal-900 sm:text-sm"
@@ -403,7 +403,7 @@ export function ModelsHubView({ locale }: { locale: Locale }) {
                 </Link>
                 <Link
                   href={localizePath(
-                    `/?voice=${encodeURIComponent(model.defaultStudioVoiceId)}`,
+                    `/#voice=${encodeURIComponent(model.defaultStudioVoiceId)}`,
                     locale
                   )}
                   className="rounded-lg bg-[#0e1b1a] px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-900"
@@ -578,7 +578,7 @@ export function ModelLandingView({
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href={localizePath(
-                `/?voice=${encodeURIComponent(model.defaultStudioVoiceId)}`,
+                `/#voice=${encodeURIComponent(model.defaultStudioVoiceId)}`,
                 locale
               )}
               className="inline-flex items-center gap-2 rounded-xl bg-[#0e1b1a] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-teal-900 sm:text-sm"

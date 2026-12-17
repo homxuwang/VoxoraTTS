@@ -372,7 +372,7 @@ export function VoiceDirectoryGrid({
 
                 <Link
                   href={localizePath(
-                    `/?voice=${encodeURIComponent(voice.id)}`,
+                    `/#voice=${encodeURIComponent(voice.id)}`,
                     locale
                   )}
                   className="group inline-flex items-center gap-1 text-xs font-semibold text-teal-800 transition-colors hover:text-[#0e1413]"

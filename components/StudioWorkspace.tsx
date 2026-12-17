@@ -178,46 +178,65 @@ export function StudioWorkspace() {
       .catch(() => {});
   }, [isStaticPreview]);
 
-  // Apply deep-link query params (?voice=<id>&tab=<free|mimo|breeze>) from SEO landing pages
+  // Apply deep-link params (#voice=<id>&tab=<free|mimo|breeze> or legacy ?voice=<id>) from SEO landing pages
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const voiceParam = params.get("voice")?.trim();
-    const tabParam = params.get("tab")?.trim();
 
-    if (voiceParam) {
-      const matched = PUBLIC_STATIC_VOICES.find((v) => v.id === voiceParam);
-      if (matched) {
-        hasExplicitVoiceSelectionRef.current = true;
-        setSelectedVoice(matched);
-        setText(matched.sampleText);
-        if (matched.provider === "mimo") {
-          setActiveTab("mimo");
-        } else if (matched.provider === "breeze") {
-          setActiveTab("breeze");
-        } else {
-          setActiveTab("free");
-          const ch = getVoiceFreeChannel(matched);
-          if (ch) setFreeChannel(ch);
+    const applyDeepLink = () => {
+      const hashRaw = window.location.hash.replace(/^#/, "");
+      const hashParams = new URLSearchParams(hashRaw);
+      const searchParams = new URLSearchParams(window.location.search);
+      const voiceParam = (
+        hashParams.get("voice") ||
+        searchParams.get("voice") ||
+        ""
+      ).trim();
+      const tabParam = (
+        hashParams.get("tab") ||
+        searchParams.get("tab") ||
+        ""
+      ).trim();
+
+      if (voiceParam) {
+        const matched = PUBLIC_STATIC_VOICES.find((v) => v.id === voiceParam);
+        if (matched) {
+          hasExplicitVoiceSelectionRef.current = true;
+          setSelectedVoice(matched);
+          setText(matched.sampleText);
+          if (matched.provider === "mimo") {
+            setActiveTab("mimo");
+          } else if (matched.provider === "breeze") {
+            setActiveTab("breeze");
+          } else {
+            setActiveTab("free");
+            const ch = getVoiceFreeChannel(matched);
+            if (ch) setFreeChannel(ch);
+          }
+          return;
         }
-        return;
       }
-    }
 
-    if (tabParam === "mimo" || tabParam === "breeze" || tabParam === "free") {
-      setActiveTab(tabParam);
-      const fallback = PUBLIC_STATIC_VOICES.find((v) =>
-        tabParam === "mimo"
-          ? v.provider === "mimo"
-          : tabParam === "breeze"
-          ? v.provider === "breeze"
-          : v.provider === "google" && getVoiceFreeChannel(v) === "basic"
-      );
-      if (fallback) {
-        setSelectedVoice(fallback);
-        setText(fallback.sampleText);
+      if (tabParam === "mimo" || tabParam === "breeze" || tabParam === "free") {
+        setActiveTab(tabParam);
+        const fallback = PUBLIC_STATIC_VOICES.find((v) =>
+          tabParam === "mimo"
+            ? v.provider === "mimo"
+            : tabParam === "breeze"
+            ? v.provider === "breeze"
+            : v.provider === "google" && getVoiceFreeChannel(v) === "basic"
+        );
+        if (fallback) {
+          setSelectedVoice(fallback);
+          setText(fallback.sampleText);
+        }
       }
-    }
+    };
+
+    applyDeepLink();
+    window.addEventListener("hashchange", applyDeepLink);
+    return () => {
+      window.removeEventListener("hashchange", applyDeepLink);
+    };
   }, []);
 
   // When user switches UI language (zh/en/ko/ja/es/fr/de), update untouched default

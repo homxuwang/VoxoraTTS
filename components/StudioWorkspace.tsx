@@ -1149,7 +1149,7 @@ export function StudioWorkspace() {
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         if (response.status >= 500 || response.status === 429) {
@@ -1954,14 +1954,14 @@ export function StudioWorkspace() {
                 {isGenerating ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    {t.studio.synthesizing}
+                    <span>{t.studio.synthesizing}</span>
                   </>
                 ) : isPaidProvider && !user && !isStaticPreview ? (
-                  t.studio.signInToGenerate
+                  <span>{t.studio.signInToGenerate}</span>
                 ) : isPaidProvider ? (
                   <>
                     <Sparkles className="h-4 w-4" />
-                    {t.studio.generatePro(costEstimate.credits)}
+                    <span>{t.studio.generatePro(costEstimate.credits)}</span>
                   </>
                 ) : provider === "google" &&
                   freeQuota &&
@@ -1973,13 +1973,11 @@ export function StudioWorkspace() {
                           ? "neural2"
                           : "wavenet_standard"
                     ]?.exhausted) ? (
-                  isZh ? (
-                    "当月免费额度已用完"
-                  ) : (
-                    "Monthly Free Quota Reached"
-                  )
+                  <span>
+                    {isZh ? "当月免费额度已用完" : "Monthly Free Quota Reached"}
+                  </span>
                 ) : (
-                  t.studio.generateFree
+                  <span>{t.studio.generateFree}</span>
                 )}
               </Button>
             </div>

@@ -5,6 +5,13 @@ import {
   extractErrorMessageAndStack,
   reportClientError,
 } from "@/lib/client-error-reporter";
+import { installDomTranslationGuard } from "@/lib/dom-translation-guard";
+
+// Install immediately on client module evaluation so hydration and early
+// effects are protected against browser-translation DOM mutations.
+if (typeof window !== "undefined") {
+  installDomTranslationGuard();
+}
 
 /**
  * Global browser-side error monitor mounted once in RootLayout.
@@ -13,6 +20,7 @@ import {
  */
 export function ClientErrorMonitor() {
   useEffect(() => {
+    installDomTranslationGuard();
     const handleWindowError = (event: ErrorEvent) => {
       const target = event.target;
       // Resource loading error (script / link / audio)

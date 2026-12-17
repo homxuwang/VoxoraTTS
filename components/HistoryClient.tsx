@@ -88,10 +88,17 @@ export function HistoryClient({
     try {
       const res = await fetch("/api/history");
       if (res.ok) {
-        const data = await res.json();
-        setJobs(data.jobs ?? []);
-        setTransactions(data.transactions ?? []);
+        const data = (await res.json().catch(() => null)) as {
+          jobs?: TTSJob[];
+          transactions?: CreditTransaction[];
+        } | null;
+        if (data) {
+          setJobs(data.jobs ?? []);
+          setTransactions(data.transactions ?? []);
+        }
       }
+    } catch {
+      // Network error while refreshing history; keep existing list without crashing
     } finally {
       setRefreshing(false);
     }

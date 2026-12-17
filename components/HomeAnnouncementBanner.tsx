@@ -299,7 +299,7 @@ export function HomeAnnouncementBanner() {
             ) : (
               <Sparkles className="h-3 w-3 text-teal-300" />
             )}
-            {current.badge[langKey]}
+            <span>{current.badge[langKey]}</span>
           </span>
 
           <p className="text-xs font-medium leading-snug text-white/92 sm:text-[12.5px]">

@@ -48,4 +48,13 @@ describe("static runtime safety regressions", () => {
     );
     assert.match(src, /if \(requiresAuth && !user\)\s*\{\s*openAuthModal\("register"/);
   });
+
+  it("mounts GoogleAnalytics in RootLayout and validates GTM/GA4 ID formats", () => {
+    const layoutSrc = readRepoFile("app/layout.tsx");
+    const gaSrc = readRepoFile("components/GoogleAnalytics.tsx");
+    assert.match(layoutSrc, /GTM-PJDRF9CB/);
+    assert.match(layoutSrc, /<GoogleAnalytics[\s\S]*gtmId=\{gtmId\}[\s\S]*measurementId=\{gaMeasurementId\}/);
+    assert.match(gaSrc, /GTM_CONTAINER_ID_REGEX/);
+    assert.match(gaSrc, /GA_MEASUREMENT_ID_REGEX/);
+  });
 });

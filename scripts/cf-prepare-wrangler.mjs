@@ -23,6 +23,7 @@ const prodUrl = process.env.NEXT_PUBLIC_PROD_URL?.trim();
 const r2PublicUrl = process.env.R2_PUBLIC_URL?.trim();
 const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
 const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID?.trim();
+const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
 const baiduVerification = process.env.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION?.trim();
@@ -68,6 +69,11 @@ if (adsenseClientId && target.isProduction) {
   config.vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID = adsenseClientId;
 } else if (target.isStaging) {
   delete config.vars.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
+}
+if (gaMeasurementId && target.isProduction) {
+  config.vars.NEXT_PUBLIC_GA_MEASUREMENT_ID = gaMeasurementId;
+} else if (target.isStaging) {
+  delete config.vars.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 }
 if (target.isProduction) {
   if (googleVerification) config.vars.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION = googleVerification;

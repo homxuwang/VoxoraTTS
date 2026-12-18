@@ -3,6 +3,7 @@ import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { AdSenseLoader } from "@/components/AdSenseLoader";
 import { AuthProvider } from "@/components/AuthProvider";
 import { ClientErrorMonitor } from "@/components/ClientErrorMonitor";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import {
   EnvironmentBanner,
@@ -166,6 +167,13 @@ export default function RootLayout({
   const canLoadAdsense =
     !isStaticPreview && appEnv === "production" && Boolean(adsenseClientId);
 
+  const gtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim() || "GTM-PJDRF9CB";
+  const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+  const canLoadAnalytics =
+    !isStaticPreview &&
+    appEnv === "production" &&
+    Boolean(gtmId || gaMeasurementId);
+
   return (
     <html
       lang="zh-CN"
@@ -176,9 +184,25 @@ export default function RootLayout({
         <meta property="og:logo" content={`${siteUrl}/logo.png`} />
       </head>
       <body className="min-h-screen flex flex-col bg-[#f6f7f5] text-[#0e1413] antialiased selection:bg-teal-700/15 selection:text-teal-950">
+        {canLoadAnalytics && gtmId && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(gtmId)}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+              title="Google Tag Manager"
+            />
+          </noscript>
+        )}
         <LanguageProvider>
           <AuthProvider>
             <ClientErrorMonitor />
+            <GoogleAnalytics
+              gtmId={gtmId}
+              measurementId={gaMeasurementId}
+              enabled={canLoadAnalytics}
+            />
             <AdSenseLoader clientId={adsenseClientId} enabled={canLoadAdsense} />
             <EnvironmentBanner env={appEnv} productionUrl={prodUrl} />
             <PreviewBanner show={isStaticPreview} />

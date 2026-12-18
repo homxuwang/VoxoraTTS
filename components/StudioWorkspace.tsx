@@ -508,6 +508,8 @@ export function StudioWorkspace() {
   const provider: TTSProviderName = selectedVoice.provider;
   const isPaidProvider = !isFreeProvider(provider);
   const isBrowserLocal = Boolean(selectedVoice.browserLocal);
+  const requiresAuth =
+    !isBrowserLocal && (isPaidProvider || provider === "google");
   const isSupertonicLocal = selectedVoice.browserEngine === "supertonic";
   const activeLocalStatus = isSupertonicLocal ? supertonicStatus : kokoroStatus;
   const selectedFreeChannel = getVoiceFreeChannel(selectedVoice);
@@ -1133,7 +1135,7 @@ export function StudioWorkspace() {
       return;
     }
 
-    if (isPaidProvider && !user) {
+    if (requiresAuth && !user) {
       openAuthModal("register", "/");
       return;
     }
@@ -1156,6 +1158,7 @@ export function StudioWorkspace() {
         body: JSON.stringify({
           text,
           voiceId: selectedVoice.id,
+          voiceName: selectedVoice.name,
           provider,
           turnstileToken: !isPaidProvider ? turnstileToken : undefined,
           extraParams: {
@@ -1187,6 +1190,9 @@ export function StudioWorkspace() {
           });
         }
         setErrorMessage(data.error || t.studio.errors.generateFailed);
+        if (data.code === "AUTH_REQUIRED") {
+          openAuthModal("login", "/");
+        }
         if (data.code === "FREE_QUOTA_EXHAUSTED") {
           refreshFreeQuota();
         }
@@ -1748,7 +1754,7 @@ export function StudioWorkspace() {
             </div>
 
             {/* Cloudflare Turnstile (Required for cloud Free Tier requests; skipped for browser-local engines) */}
-            {!isPaidProvider && !isBrowserLocal && (
+            {!isPaidProvider && !isBrowserLocal && (!requiresAuth || Boolean(user)) && (
               <div className="mt-4">
                 <TurnstileWidget
                   onVerify={(token) => setTurnstileToken(token)}
@@ -1928,6 +1934,12 @@ export function StudioWorkspace() {
                     </strong>
                     .
                   </span>
+                ) : requiresAuth && !user ? (
+                  <span>
+                    {isZh
+                      ? "免费注册 / 登录后即可 0 积分使用 Google 音色（另赠 100 体验积分）；本地离线模型免登录可用。"
+                      : "Register or sign in for free to use Google voices (0 credits + 100 trial credits); local offline models work without signing in."}
+                  </span>
                 ) : hasInsufficientCredits ? (
                   <span className="text-red-700">
                     {t.studio.insufficientHint(
@@ -1975,7 +1987,7 @@ export function StudioWorkspace() {
                     <Loader2 className="h-4 w-4 animate-spin" />
                     <span>{t.studio.synthesizing}</span>
                   </>
-                ) : isPaidProvider && !user && !isStaticPreview ? (
+                ) : requiresAuth && !user && !isStaticPreview ? (
                   <span>{t.studio.signInToGenerate}</span>
                 ) : isPaidProvider ? (
                   <>

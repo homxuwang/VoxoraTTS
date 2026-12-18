@@ -175,6 +175,38 @@ export function AdminDashboardClient({
   const [errorsStatus, setErrorsStatus] = useState<string>("open");
   const [expandedErrorId, setExpandedErrorId] = useState<string | null>(null);
   const [errorBusyId, setErrorBusyId] = useState<string | null>(null);
+  const [voiceNameMap, setVoiceNameMap] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/voices")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { voices?: Array<{ id?: string; name?: string }> } | null) => {
+        if (!active || !Array.isArray(data?.voices)) return;
+        const map: Record<string, string> = {};
+        for (const v of data.voices) {
+          if (v?.id && v?.name) {
+            map[v.id] = v.name;
+          }
+        }
+        setVoiceNameMap(map);
+      })
+      .catch(() => {
+        // Non-fatal: fall back to stored voice_name or raw voice_id
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const resolveVoiceName = useCallback(
+    (voiceId?: string | null, storedName?: string | null): string => {
+      if (storedName && storedName !== voiceId) return storedName;
+      if (voiceId && voiceNameMap[voiceId]) return voiceNameMap[voiceId];
+      return storedName || voiceId || "—";
+    },
+    [voiceNameMap]
+  );
 
   const fetchOverview = useCallback(async () => {
     setOverviewLoading(true);
@@ -1064,9 +1096,10 @@ export function AdminDashboardClient({
                         </td>
                         <td className="py-2.5">
                           <span className="font-medium text-[#0e1413]">
-                            {v.voice_name || v.voice_id}
+                            {resolveVoiceName(v.voice_id, v.voice_name)}
                           </span>
-                          {v.voice_name && v.voice_name !== v.voice_id && (
+                          {resolveVoiceName(v.voice_id, v.voice_name) !==
+                            v.voice_id && (
                             <span className="ml-2 font-mono text-[11px] text-[#7a8683]">
                               {v.voice_id}
                             </span>
@@ -1796,9 +1829,24 @@ export function AdminDashboardClient({
                           )}
                         </td>
                         <td className="py-3 pr-3">
-                          <div className="font-medium text-[#0e1413]">
-                            {job.voice_name || job.voice_id}
-                          </div>
+                          {(() => {
+                            const displayName = resolveVoiceName(
+                              job.voice_id,
+                              job.voice_name
+                            );
+                            return (
+                              <>
+                                <div className="font-medium text-[#0e1413]">
+                                  {displayName}
+                                </div>
+                                {displayName !== job.voice_id && (
+                                  <div className="font-mono text-[10px] text-[#8a9693]">
+                                    {job.voice_id}
+                                  </div>
+                                )}
+                              </>
+                            );
+                          })()}
                           <div className="text-[10.5px] text-[#7a8683]">
                             {PROVIDER_LABELS[job.provider] ?? job.provider}
                             {job.cache_hit && (
@@ -2039,7 +2087,7 @@ export function AdminDashboardClient({
                         </td>
                         <td className="py-3 pr-3">
                           <p className="font-medium text-[#0e1413]">
-                            {fb.voice_name || fb.voice_id || "—"}
+                            {resolveVoiceName(fb.voice_id, fb.voice_name)}
                           </p>
                           <p className="font-mono text-[10px] text-[#7a8683]">
                             {fb.provider || "—"}

@@ -49,6 +49,7 @@ export const maxDuration = 60;
 const generateSchema = z.object({
   text: z.string().trim().min(1, "Please enter text to synthesize."),
   voiceId: z.string().min(1, "Voice selection is required."),
+  voiceName: z.string().trim().min(1).max(120).optional(),
   provider: z.enum(["google", "opensource", "mimo", "breeze"]),
   turnstileToken: z.string().optional(),
   extraParams: z
@@ -78,8 +79,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { text, voiceId, provider: providerName, turnstileToken, extraParams } =
-      parsed.data;
+    const {
+      text,
+      voiceId,
+      voiceName: requestedVoiceName,
+      provider: providerName,
+      turnstileToken,
+      extraParams,
+    } = parsed.data;
 
     const isFree = isFreeProvider(providerName);
     const isPaidProvider = !isFree;
@@ -103,7 +110,7 @@ export async function POST(request: NextRequest) {
 
     const voice = catalogVoice ?? {
       id: voiceId,
-      name: voiceId,
+      name: requestedVoiceName || voiceId,
       provider: "breeze" as const,
       tier: "pro" as const,
       languageCode: "en-US",
@@ -115,7 +122,23 @@ export async function POST(request: NextRequest) {
     const user = await getSessionProfile();
     const clientIp = getClientIp(request.headers);
 
-    // 3. Enforce model-specific anti-abuse & auth gates
+    // 3. Enforce model-specific auth & anti-abuse gates.
+    // Both paid models and Google Cloud TTS require a signed-in account.
+    // Browser-local offline models (Kokoro-82M / Supertonic 3) run entirely
+    // client-side and do not call this endpoint.
+    const requiresAuth = isPaidProvider || providerName === "google";
+    if (requiresAuth && !user) {
+      return NextResponse.json(
+        {
+          error: isPaidProvider
+            ? "Register or sign in to use Paid models (MiMo-V2.5-TTS / BreezeBlue v2) — includes 100 free trial credits."
+            : "Register or sign in for free to use Google Cloud TTS models (0 credits, plus 100 free trial credits). Local offline models do not require an account.",
+          code: "AUTH_REQUIRED",
+        },
+        { status: 401 }
+      );
+    }
+
     if (isFree) {
       // Turnstile verification required for ALL free-tier requests (Basic & Massive)
       const turnstile = await verifyTurnstileToken(turnstileToken, clientIp);
@@ -169,15 +192,6 @@ export async function POST(request: NextRequest) {
           );
         }
       }
-    } else if (!user) {
-      return NextResponse.json(
-        {
-          error:
-            "Register or sign in to use Paid models (MiMo-V2.5-TTS / BreezeBlue v2) — includes 100 free trial credits.",
-          code: "AUTH_REQUIRED",
-        },
-        { status: 401 }
-      );
     }
 
     // 4. Normalize text, enforce character ceiling, and compute cost + cache hash

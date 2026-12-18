@@ -33,4 +33,19 @@ describe("static runtime safety regressions", () => {
     const src = readRepoFile("components/HistoryClient.tsx");
     assert.match(src, /fetch\("\/api\/history"\)[\s\S]*?catch\s*\{/);
   });
+
+  it("requires authentication for Google TTS on the API route", () => {
+    const src = readRepoFile("app/api/tts/generate/route.ts");
+    assert.match(src, /const requiresAuth = isPaidProvider \|\| providerName === "google";/);
+    assert.match(src, /if \(requiresAuth && !user\)[\s\S]*?code: "AUTH_REQUIRED"[\s\S]*?status: 401/);
+  });
+
+  it("gates Google TTS behind requiresAuth in StudioWorkspace while exempting browser-local models", () => {
+    const src = readRepoFile("components/StudioWorkspace.tsx");
+    assert.match(
+      src,
+      /const requiresAuth =\s*!isBrowserLocal && \(isPaidProvider \|\| provider === "google"\);/
+    );
+    assert.match(src, /if \(requiresAuth && !user\)\s*\{\s*openAuthModal\("register"/);
+  });
 });

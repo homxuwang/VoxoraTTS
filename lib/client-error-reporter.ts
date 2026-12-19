@@ -35,6 +35,8 @@ const IGNORED_MESSAGE_PATTERNS = [
   /^Script error\.?$/i,
   /AbortError/i,
   /The user aborted a request/i,
+  /signal is aborted/i,
+  /aborted without reason/i,
   /cancelled/i,
   /chrome-extension:\/\//i,
   /moz-extension:\/\//i,

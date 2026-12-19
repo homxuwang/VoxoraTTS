@@ -1,0 +1,205 @@
+{
+  "slug": "xiaomi-mimo-v2-5-tts-voice-design-prompts-guide",
+  "publishedAt": "2026-12-19",
+  "category": "guides",
+  "tags": [
+    "Xiaomi MiMo",
+    "MiMo-V2.5-TTS",
+    "Voice Design",
+    "Chinese English TTS",
+    "AI Voice Prompts"
+  ],
+  "readingMinutes": 6,
+  "author": "VoxoraTTS Editorial",
+  "featuredModel": "Xiaomi MiMo-V2.5-TTS",
+  "zh": {
+    "title": "小米 MiMo-V2.5-TTS 实战指南：9 大官方音色测评与 12 套「文字捏声」可直接复制提示词",
+    "excerpt": "想充分发挥小米 MiMo-V2.5-TTS 的中英混读和「文字捏声（Voice Design）」能力？本文整理 9 个官方音色适用场景 + 12 套实测有效的角色人设 Prompt 模板，在 VoxoraTTS 免费注册即送 100 试用积分直接开测。",
+    "seoTitle": "小米 MiMo-V2.5-TTS 提示词大全 — 12 套文字捏声 Voice Design 模板",
+    "seoDescription": "在线免费试用小米 MiMo-V2.5-TTS（注册赠 100 积分免绑卡）：9 大官方中英音色对比 + 12 套可直接复制的 Voice Design 文字捏声提示词模板，覆盖播客、有声书与科技口播。",
+    "keywords": [
+      "xiaomi mimo",
+      "小米 MiMo-V2.5-TTS",
+      "MiMo 文字捏声提示词",
+      "Voice Design 提示词",
+      "中英混读 AI 配音",
+      "MiMo TTS 在线试用"
+    ],
+    "sections": [
+      {
+        "id": "mimo-official-voices",
+        "heading": "小米 MiMo-V2.5-TTS 9 大官方音色快速选型表",
+        "paragraphs": [
+          "小米 MiMo-V2.5-TTS 最大的优势在于原生中英无缝混读与极具表现力的中文韵律，单次支持高达 5,000 字符。VoxoraTTS 内置了全部 9 款官方调校音色以及独立「文字捏声（mimo-v2.5-tts-voicedesign）」通道：",
+          "如果你只需要快速出片，直接选以下对应官方声线即可："
+        ],
+        "table": {
+          "headers": [
+            "官方音色",
+            "语言特长",
+            "声音气质",
+            "推荐内容场景"
+          ],
+          "rows": [
+            [
+              "mimo_default（默认女声）",
+              "中英双语混读",
+              "自然大气、通用均衡",
+              "知识科普、产品发布、综合视频旁白"
+            ],
+            [
+              "冰糖 / 茉莉 / 苏打",
+              "中文普通话为主",
+              "甜美清新 / 温柔知性 / 活力元气",
+              "Vlog、情感电台、生活方式与美食探店"
+            ],
+            [
+              "白桦",
+              "中文普通话为主",
+              "沉稳磁性男声",
+              "商业财经、深度纪录片、历史故事"
+            ],
+            [
+              "Mia / Chloe / Milo / Dean",
+              "英文 & 中英混读",
+              "现代美式对话男女声",
+              "双语科技评测、出海 SaaS 演示、英文播客"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "voice-design-formula",
+        "heading": "「文字捏声（Voice Design）」4 要素黄金公式 + 12 套可直接复制 Prompt",
+        "paragraphs": [
+          "写 Voice Design 人设描述时，最容易踩的坑是只写“好听的女声”这种模糊词。实测最稳的四要素结构是：**年龄性别 + 音色质地 + 情绪态度 + 语速/场景**。以下 12 套模板可直接复制进 VoxoraTTS 的 MiMo 文字捏声指令框："
+        ],
+        "bullets": [
+          "深夜治愈电台：「28岁温柔知性女声，声音微带气声与温暖共鸣，语速舒缓从容，像深夜电台主播在耳边轻声聊天。」",
+          "科技硬核评测：「30岁干练理性男声，吐字清晰果断，中英专业术语切换自然，略带一点极客兴奋感，语速中等偏快。」",
+          "悬疑有声剧旁白：「40岁低沉微哑男声，带有沧桑感与克制的神秘氛围，关键句前自然放慢停顿，适合悬疑推理解说。」",
+          "元气短视频种草：「22岁明亮清脆少女声，尾音轻快上扬，充满分享欲和亲和力，适合 30 秒高完播好物安利。」",
+          "温暖童话绘本：「32岁温柔亲切的年轻妈妈声音，语调富有起伏和画面感，温和耐心，适合儿童睡前故事。」",
+          "专业财经评论：「38岁沉稳权威男声，音色厚实有穿透力，节奏稳健客观，类似资深财经频道评论员。」",
+          "热血游戏/动漫解说：「24岁高能量少年男声，情绪饱满富有张力，重音突出、爆发力强，适合高燃剧情解说。」",
+          "高端奢侈品广告：「30岁优雅清冷女声，音质细腻克制，节奏从容有高级留白感，适合品牌 TCV 旁白。」",
+          "幽默脱口秀播客：「29岁松弛幽默男声，说话像老朋友吐槽，带一点轻松调侃的笑意，口语感十足。」",
+          "双语教学老师：「27岁清晰耐心的双语女教师，中英文发音标准圆润，重点词汇清晰强调，语速略慢。」",
+          "古风武侠说书人：「45岁浑厚磁性男声，略带江湖豪气与评书节奏感，抑扬顿挫明显。」",
+          "冷静科幻 AI 助手：「中性偏清澈的未来感女声，发音精准干净，带有轻微温和的人情味而非冰冷机械感。」"
+        ],
+        "callout": {
+          "title": "0 风险免费实测：注册即赠 100 试用积分",
+          "body": "在 VoxoraTTS 用邮箱、Google 或 GitHub 免费注册（无需绑卡）即可自动获得 100 限定试用积分，足够实测约 500 汉字或 1,000 英文字符的 MiMo-V2.5-TTS 与文字捏声；相同文本重复试听命中缓存消耗 0 积分。"
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "小米 MiMo-V2.5-TTS 如何免费在线试用？",
+        "answer": "打开 VoxoraTTS 切换到「收费 · MiMo」面板，免费注册账号即可领取 100 试用积分（无需绑定信用卡），立即在线试听 9 款官方音色及「文字捏声」Voice Design，并导出 MP3。"
+      },
+      {
+        "question": "中英混读脚本需要手动标音标或切语言吗？",
+        "answer": "不需要。小米 MiMo-V2.5-TTS 原生支持中英混排无缝切换，直接输入类似“今天我们来实测 WebGPU 本地跑 Kokoro-82M 的延迟表现”即可流畅读出。"
+      }
+    ],
+    "ctaTitle": "立即用 100 免费积分实测小米 MiMo-V2.5 文字捏声",
+    "ctaDescription": "打开 VoxoraTTS 的 MiMo-V2.5-TTS 专属工作台，免绑卡注册即领 100 试用积分，复制上方模板一秒定制你的专属 AI 声音。"
+  },
+  "en": {
+    "title": "Xiaomi MiMo-V2.5-TTS Online Guide: 9 Official Voices & 12 Voice Design Prompts",
+    "excerpt": "Want to try Xiaomi MiMo-V2.5-TTS online without setting up API keys? Compare all 9 official voices and steal 12 tested copy-paste Voice Design prompts—free to test on VoxoraTTS with 100 signup trial credits.",
+    "seoTitle": "Xiaomi MiMo-V2.5-TTS Guide: 12 Voice Design Prompts",
+    "seoDescription": "Try Xiaomi MiMo TTS online free (100 trial credits, no card). Compare all 9 official MiMo-V2.5-TTS voices and copy 12 proven Voice Design persona prompts for podcasts, tech videos & audiobooks.",
+    "keywords": [
+      "xiaomi mimo",
+      "xiaomi mimo tts",
+      "mimo-v2.5-tts online",
+      "mimo voice design prompts",
+      "bilingual chinese english tts",
+      "ai voice design generator"
+    ],
+    "sections": [
+      {
+        "id": "mimo-official-voices",
+        "heading": "Xiaomi MiMo-V2.5-TTS: Choosing Among the 9 Official Voices",
+        "paragraphs": [
+          "Xiaomi MiMo-V2.5-TTS stands out for native Chinese-English code-switching, expressive conversational cadence, and long-form stability up to 5,000 characters per synthesis. VoxoraTTS hosts all 9 official voices plus the dedicated mimo-v2.5-tts-voicedesign model:",
+          "Use this quick reference to match an official voice before diving into custom Voice Design:"
+        ],
+        "table": {
+          "headers": [
+            "Official Voice",
+            "Language Strength",
+            "Vocal Character",
+            "Best Use Cases"
+          ],
+          "rows": [
+            [
+              "mimo_default",
+              "Bilingual CN + EN",
+              "Balanced, natural studio female",
+              "Product explainers, tutorials, general narration"
+            ],
+            [
+              "BingTang / MoLi / SuDa",
+              "Mandarin Chinese",
+              "Sweet / warm intellectual / upbeat energetic",
+              "Vlogs, lifestyle Shorts, late-night podcasts"
+            ],
+            [
+              "BaiHua",
+              "Mandarin Chinese",
+              "Grounded, resonant male",
+              "Finance commentary, documentaries, history"
+            ],
+            [
+              "Mia / Chloe / Milo / Dean",
+              "English & CN-EN Mixing",
+              "Modern conversational US English voices",
+              "SaaS demos, bilingual tech reviews, podcasts"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "voice-design-formula",
+        "heading": "The 4-Part Voice Design Formula + 12 Copy-Paste Prompts",
+        "paragraphs": [
+          "Generic instructions like 'nice female voice' produce flat results. The most reliable Xiaomi MiMo Voice Design prompt structure combines four cues: **Age & Gender + Vocal Texture + Emotion/Attitude + Pacing/Context**. Copy any of these 12 tested templates straight into VoxoraTTS:"
+        ],
+        "bullets": [
+          "Warm Podcast Host: 'Warm 28-year-old female podcast host, gentle breathy resonance, relaxed conversational pacing, welcoming late-night studio tone.'",
+          "Crisp Tech Reviewer: 'Energetic 30-year-old male tech YouTuber, crisp articulation, confident medium-fast cadence, natural pronunciation of English product names.'",
+          "Noir Audiobook Narrator: 'Deep, slightly raspy 42-year-old male storyteller, calm suspenseful delivery with deliberate pauses before key reveals.'",
+          "Upbeat Shorts Creator: 'Bright 22-year-old female creator, cheerful rising inflection, snappy TikTok/Reels hook energy, friendly and relatable.'",
+          "Bedtime Storybook Voice: 'Gentle 32-year-old female narrator, soothing warmth and playful pitch dynamics, patient pacing for children's stories.'",
+          "Finance & News Anchor: 'Authoritative 38-year-old male analyst, rich baritone clarity, measured objective cadence like a business broadcast host.'",
+          "High-Energy Gaming/Anime Commentary: 'Expressive 24-year-old young male voice, dynamic emotional range, punchy emphasis for action recaps.'",
+          "Luxury Brand Commercial: 'Poised 30-year-old female narrator, velvety understated elegance, unhurried cinematic rhythm with clean pauses.'",
+          "Witty Conversational Co-Host: 'Relaxed 29-year-old male host, dry humor with a subtle smile in the voice, casual friend-across-the-table style.'",
+          "Clear Bilingual Tutor: 'Patient 27-year-old bilingual female instructor, crystal-clear enunciation, slightly slower cadence emphasizing key vocabulary.'",
+          "Dramatic Fantasy Chronicler: 'Rich 45-year-old male voice, theatrical gravitas and rhythmic storytelling cadence for epic lore narration.'",
+          "Friendly Sci-Fi AI Assistant: 'Clear, calm modern female voice, immaculate diction with subtle human warmth rather than robotic monotony.'"
+        ],
+        "callout": {
+          "title": "Test Xiaomi MiMo Free with 100 Trial Credits",
+          "body": "Sign up free on VoxoraTTS (Email OTP, Google, or GitHub—no credit card required) to claim 100 trial credits, covering roughly 1,000 English characters or 500 Chinese characters. Repeat cache hits always cost 0 credits."
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can I try Xiaomi MiMo-V2.5-TTS online without a Xiaomi API key?",
+        "answer": "Yes. VoxoraTTS gives you direct browser access to all 9 Xiaomi MiMo-V2.5-TTS voices and Voice Design with 100 free signup trial credits and no credit card required."
+      },
+      {
+        "question": "How long can a single Xiaomi MiMo-V2.5-TTS generation be?",
+        "answer": "Each MiMo-V2.5-TTS request on VoxoraTTS supports up to 5,000 characters, making it suitable for full YouTube segments, podcast intros, and audiobook chapters."
+      }
+    ],
+    "ctaTitle": "Try Xiaomi MiMo-V2.5-TTS & Voice Design Free Online",
+    "ctaDescription": "Launch the MiMo-V2.5-TTS workspace on VoxoraTTS, claim 100 free signup credits (no card), and test these 12 Voice Design prompts in seconds."
+  }
+}

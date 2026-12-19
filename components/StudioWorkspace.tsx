@@ -138,6 +138,7 @@ export function StudioWorkspace() {
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [rateLimitPrompt, setRateLimitPrompt] = useState<boolean>(false);
   const [generatedTrack, setGeneratedTrack] = useState<GeneratedTrack | null>(
     null
   );
@@ -1150,6 +1151,7 @@ export function StudioWorkspace() {
     }
 
     setIsGenerating(true);
+    setRateLimitPrompt(false);
 
     try {
       const response = await fetch("/api/tts/generate", {
@@ -1174,7 +1176,9 @@ export function StudioWorkspace() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        if (response.status >= 500 || response.status === 429) {
+        const isExpectedUserRateLimit =
+          response.status === 429 && data.code === "RATE_LIMIT_EXCEEDED";
+        if (response.status >= 500 || (response.status === 429 && !isExpectedUserRateLimit)) {
           reportClientError({
             source: "tts.cloud",
             severity: response.status >= 500 ? "error" : "warning",
@@ -1189,6 +1193,7 @@ export function StudioWorkspace() {
             },
           });
         }
+        setRateLimitPrompt(isExpectedUserRateLimit);
         setErrorMessage(data.error || t.studio.errors.generateFailed);
         if (data.code === "AUTH_REQUIRED") {
           openAuthModal("login", "/");
@@ -1822,6 +1827,64 @@ export function StudioWorkspace() {
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
                 <div className="flex-1">
                   <p>{errorMessage}</p>
+                  {rateLimitPrompt && (
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {!user && (
+                        <button
+                          type="button"
+                          onClick={() => openAuthModal("register", "/")}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#0e1b1a] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-teal-900"
+                        >
+                          <span>
+                            {uiLocale === "zh"
+                              ? "免费注册解锁 30 次/天 + 100 积分"
+                              : uiLocale === "ko"
+                                ? "무료 가입 (일 30회 + 100 크레딧)"
+                                : uiLocale === "ja"
+                                  ? "無料登録で30回/日 + 100クレジット"
+                                  : "Sign Up Free (30/day + 100 Credits)"}
+                          </span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const lang = selectedVoice.languageCode.toLowerCase();
+                          const preferredLocalId = lang.startsWith("ko")
+                            ? "st3_f1_ko"
+                            : lang.startsWith("ja")
+                              ? "st3_f2_ja"
+                              : lang.startsWith("en")
+                                ? "af_heart"
+                                : "st3_f3_multi";
+                          const localVoice =
+                            allVoices.find((v) => v.id === preferredLocalId) ||
+                            allVoices.find(
+                              (v) => getVoiceFreeChannel(v) === "local"
+                            );
+                          setActiveTab("free");
+                          setFreeChannel("local");
+                          if (localVoice) {
+                            hasExplicitVoiceSelectionRef.current = true;
+                            setSelectedVoice(localVoice);
+                          }
+                          setErrorMessage(null);
+                          setRateLimitPrompt(false);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg border border-teal-700/30 bg-white px-3 py-1.5 text-[11px] font-semibold text-teal-900 transition-colors hover:bg-teal-50"
+                      >
+                        <span>
+                          {uiLocale === "zh"
+                            ? "改用浏览器本地免费版（3,000 字不限次）"
+                            : uiLocale === "ko"
+                              ? "브라우저 로컬 무료 사용 (3,000자 무제한)"
+                              : uiLocale === "ja"
+                                ? "ブラウザローカル無料版へ切替 (3,000字)"
+                                : "Switch to Browser-Local Free (3,000 chars, Unlimited)"}
+                        </span>
+                      </button>
+                    </div>
+                  )}
                   {errorMessage.toLowerCase().includes("insufficient credits") && (
                     <Link
                       href="/pricing"

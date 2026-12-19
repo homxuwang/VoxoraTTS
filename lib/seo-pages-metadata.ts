@@ -18,8 +18,8 @@ export function buildVoicesHubMetadata(locale: Locale): Metadata {
       ? "100+ Multilingual AI Voices Directory — Free & Expressive TTS"
       : "100+ 多语种 AI 配音音色库 — 免费高清与情感音色试听",
     description: isEn
-      ? "Explore and preview 100+ multilingual AI voices on VoxoraTTS: Mandarin, Cantonese, Taiwanese Mandarin, US/UK/AU English, Korean (12 voices), Japanese, French, German, Spanish, and more."
-      : "在线试听 VoxoraTTS 全部 100+ 多语种 AI 音色：涵盖中文普通话、粤语、台湾国语、美英澳英语、韩语（12 音色）、日语及全球 15+ 语种，一键直达工作台合成 MP3。",
+      ? "Explore and preview 100+ multilingual AI voices on VoxoraTTS: Mandarin, Cantonese, Taiwanese Mandarin, US/UK/AU English, Korean (14 voices incl. local Supertonic 3), Japanese, French, German, Spanish, and more."
+      : "在线试听 VoxoraTTS 全部 100+ 多语种 AI 音色：涵盖中文普通话、粤语、台湾国语、美英澳英语、韩语（14 音色，含本地离线 Supertonic 3）、日语及全球 15+ 语种，一键直达工作台合成 MP3/WAV。",
     alternates: buildLocaleAlternates("/voices", locale),
     openGraph: {
       type: "website",
@@ -31,16 +31,16 @@ export function buildVoicesHubMetadata(locale: Locale): Metadata {
         ? "VoxoraTTS Voice Directory — 100+ Multilingual AI Voices"
         : "VoxoraTTS 100+ 多语种 AI 配音音色库",
       description: isEn
-        ? "Preview free Google Chirp 3: HD, Neural2, WaveNet, Browser-Local Kokoro-82M, plus expressive Xiaomi MiMo-V2.5 & BreezeBlue v2 voices."
-        : "试听 Google Chirp 3: HD、Neural2、WaveNet、浏览器本地 Kokoro-82M 免费音色以及小米 MiMo-V2.5、BreezeBlue v2 情感角色音色。",
+        ? "Preview free Google Chirp 3: HD, Neural2, WaveNet, Browser-Local Kokoro-82M & Supertonic 3, plus expressive Xiaomi MiMo-V2.5 & BreezeBlue v2 voices."
+        : "试听 Google Chirp 3: HD、Neural2、WaveNet、浏览器本地 Kokoro-82M 与 Supertonic 3 免费音色，以及小米 MiMo-V2.5、BreezeBlue v2 情感角色音色。",
       images: [{ url: "/og-cover.png", width: 1200, height: 630, type: "image/png" }],
     },
     twitter: {
       card: "summary_large_image",
       title: isEn ? "VoxoraTTS 100+ AI Voice Directory" : "VoxoraTTS 100+ AI 音色库",
       description: isEn
-        ? "Preview 100+ multilingual AI voices and synthesize MP3s free online."
-        : "在线试听 100+ 多语种 AI 音色，0 积分免费生成 MP3。",
+        ? "Preview 100+ multilingual AI voices and synthesize MP3/WAV free online."
+        : "在线试听 100+ 多语种 AI 音色，0 积分免费生成 MP3/WAV。",
       images: ["/og-cover.png"],
     },
   };
@@ -86,11 +86,11 @@ export function buildModelsHubMetadata(locale: Locale): Metadata {
 
   return {
     title: isEn
-      ? "AI TTS Models Hub — Chirp 3: HD, MiMo-V2.5, BreezeBlue v2 & Kokoro-82M"
-      : "AI 语音合成模型中心 — Chirp 3: HD / 小米 MiMo-V2.5 / BreezeBlue v2 / Kokoro",
+      ? "TTS Mixed Voice Models — Chirp 3, Kokoro, Supertonic & MiMo"
+      : "多模型 AI 语音合成中心 — Chirp 3 / Kokoro / Supertonic 3 / 小米 MiMo",
     description: isEn
-      ? "Compare and launch top AI Text-to-Speech models online on VoxoraTTS: free Google Cloud Chirp 3: HD & Kokoro-82M, plus expressive Xiaomi MiMo-V2.5-TTS and BreezeBlue v2."
-      : "一站对比并在线试用主流 AI 语音合成（TTS）模型：免费 Google Cloud Chirp 3: HD、开源 Kokoro-82M，以及收费小米 MiMo-V2.5-TTS 文字捏声与 BreezeBlue v2 情感音频标签。",
+      ? "Compare and combine TTS mixed voice models in one free studio: Google Cloud Chirp 3: HD, browser-local Kokoro-82M & Supertonic 3 (31 languages), Xiaomi MiMo-V2.5-TTS, and BreezeBlue v2."
+      : "在一个工作台混合对比并试用主流 AI 语音合成模型：免费 Google Cloud Chirp 3: HD、浏览器本地离线 Kokoro-82M 与 Supertonic 3（31 语种），以及小米 MiMo-V2.5 文字捏声与 BreezeBlue v2 情感标签。",
     alternates: buildLocaleAlternates("/models", locale),
     openGraph: {
       type: "website",
@@ -98,18 +98,18 @@ export function buildModelsHubMetadata(locale: Locale): Metadata {
       locale: isEn ? "en_US" : "zh_CN",
       alternateLocale: isEn ? ["zh_CN"] : ["en_US"],
       url,
-      title: isEn ? "VoxoraTTS AI Speech Models Hub" : "VoxoraTTS AI 语音合成模型中心",
+      title: isEn ? "TTS Mixed Voice Models Hub — VoxoraTTS" : "VoxoraTTS 多模型 AI 语音合成中心",
       description: isEn
-        ? "Run Google Chirp 3: HD, Kokoro-82M, Xiaomi MiMo-V2.5-TTS, and BreezeBlue v2 in one studio."
-        : "一个工作台集合 Chirp 3: HD、Kokoro-82M、小米 MiMo-V2.5-TTS 与 BreezeBlue v2。",
+        ? "Combine Google Chirp 3: HD, browser-local Kokoro-82M & Supertonic 3, Xiaomi MiMo-V2.5-TTS, and BreezeBlue v2 in one studio."
+        : "一个工作台混合调用 Chirp 3: HD、本地 Kokoro-82M / Supertonic 3、小米 MiMo-V2.5 与 BreezeBlue v2。",
       images: [{ url: "/og-cover.png", width: 1200, height: 630, type: "image/png" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: isEn ? "VoxoraTTS AI TTS Models" : "VoxoraTTS AI 语音模型中心",
+      title: isEn ? "TTS Mixed Voice Models Hub — VoxoraTTS" : "VoxoraTTS AI 语音模型中心",
       description: isEn
-        ? "Compare Google Chirp 3: HD, Kokoro-82M, MiMo-V2.5-TTS, and BreezeBlue v2."
-        : "对比与试用 Google Chirp 3: HD、Kokoro-82M、MiMo-V2.5-TTS 与 BreezeBlue v2。",
+        ? "Compare & mix Google Chirp 3: HD, Kokoro-82M, Supertonic 3, MiMo-V2.5-TTS, and BreezeBlue v2."
+        : "对比与混配 Google Chirp 3: HD、Kokoro-82M、Supertonic 3、MiMo-V2.5 与 BreezeBlue v2。",
       images: ["/og-cover.png"],
     },
   };

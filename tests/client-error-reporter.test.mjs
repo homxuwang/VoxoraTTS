@@ -60,6 +60,10 @@ describe("client-error-reporter", () => {
       message: "Some error",
       stack: "at chrome-extension://abcdef/content.js:1:1",
     });
+    reportClientError({
+      source: "unhandledrejection",
+      message: "signal is aborted without reason",
+    });
     assert.equal(capturedPayloads.length, 0);
 
     reportClientError({

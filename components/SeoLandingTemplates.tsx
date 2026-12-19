@@ -81,8 +81,8 @@ export function VoicesHubView({ locale }: { locale: Locale }) {
         </h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#55615e] sm:text-base">
           {isZh
-            ? "一站式试听并对比 Google Cloud Chirp 3: HD、Neural2、WaveNet、开源 Kokoro-82M、小米 MiMo-V2.5-TTS 与 BreezeBlue v2 全部 85 款音色，点击任意音色即可一键进入工作台生成 MP3。"
-            : "Audition all 85 multilingual voices across Google Cloud Chirp 3: HD, Neural2, WaveNet, Open-Source Kokoro-82M, Xiaomi MiMo-V2.5-TTS, and BreezeBlue v2—then launch directly into the studio to generate MP3."}
+            ? `一站式试听并对比 Google Cloud Chirp 3: HD、Neural2、WaveNet、浏览器本地 Kokoro-82M 与 Supertonic 3、小米 MiMo-V2.5-TTS 及 BreezeBlue v2 超过 ${PUBLIC_STATIC_VOICES.length} 款多语种音色，点击任意音色即可一键进入工作台生成 MP3 / WAV。`
+            : `Audition ${PUBLIC_STATIC_VOICES.length}+ multilingual voices across Google Cloud Chirp 3: HD, Neural2, WaveNet, Browser-Local Kokoro-82M & Supertonic 3, Xiaomi MiMo-V2.5-TTS, and BreezeBlue v2—then launch directly into the studio to generate MP3 or 44.1 kHz WAV.`}
         </p>
 
         {/* Language Hub Chips */}
@@ -358,13 +358,13 @@ export function ModelsHubView({ locale }: { locale: Locale }) {
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-[#0e1413] sm:text-4xl">
           {isZh
-            ? "VoxoraTTS 语音合成模型中心：免费高清与专业情感模型对比"
-            : "AI TTS Models on VoxoraTTS: Free HD & Expressive Engines Compared"}
+            ? "VoxoraTTS 多模型语音合成中心：免费高清、本地离线与情感模型对比"
+            : "TTS Mixed Voice Models Hub: Cloud HD, Browser-Local & Expressive Engines"}
         </h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#55615e] sm:text-base">
           {isZh
-            ? "无需配置多个云端账号或 API Key：一个工作台聚合 Google Cloud Chirp 3: HD、Neural2、WaveNet、开源 Kokoro-82M、小米 MiMo-V2.5-TTS 与 BreezeBlue v2。"
-            : "No GCP billing setup or scattered API keys: run Google Cloud Chirp 3: HD, Neural2, WaveNet, Open-Source Kokoro-82M, Xiaomi MiMo-V2.5-TTS, and BreezeBlue v2 in one unified studio."}
+            ? "无需配置多个云端账号或 API Key：在一个工作台自由混配 Google Cloud Chirp 3: HD、Neural2、WaveNet、浏览器本地 Kokoro-82M 与 Supertonic 3（31 语种离线）、小米 MiMo-V2.5-TTS 与 BreezeBlue v2。"
+            : "Mix and switch multiple AI TTS voice models in one studio with no API keys: free Google Cloud Chirp 3: HD, Neural2, WaveNet, browser-local Kokoro-82M & Supertonic 3 (31 languages), plus Xiaomi MiMo-V2.5-TTS and BreezeBlue v2."}
         </p>
       </header>
 

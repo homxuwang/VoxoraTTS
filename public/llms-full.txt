@@ -6,7 +6,7 @@ Chinese Entry: https://voxoratts.com/
 Korean Blog Hub: https://voxoratts.com/ko/blog
 Repository: https://github.com/homxuwang/VoxoraTTS (Apache-2.0)
 Support: support@voxoratts.com
-Last Updated: 2026-12-16
+Last Updated: 2026-12-19
 
 ---
 
@@ -51,17 +51,53 @@ VoxoraTTS is an open-source multilingual AI Text-to-Speech web studio uniting 11
 
 ## 6. Published Blog Articles & Research Digests
 
-### Best Free Korean AI Voice Generator & Text to Speech (12 Natural Seoul Voices)
-- Published: 2026-12-16 | Category: comparisons | Featured Model: Google Chirp 3: HD (ko-KR)
+### Fix Edge-TTS 403 Forbidden & WebSocket Errors (2026 Free Alternatives)
+- Published: 2026-12-19 | Category: engineering | Featured Model: Google Chirp 3: HD & Local ONNX TTS
+- English URL: https://voxoratts.com/en/blog/fix-edge-tts-403-errors-free-alternatives-guide
+- Chinese URL: https://voxoratts.com/blog/fix-edge-tts-403-errors-free-alternatives-guide (Edge-TTS 403 Forbidden 与 NoAudioReceived 断流全解析：2026 稳定免费替代方案)
+- Summary: Hit by edge-tts 403 Invalid response status or NoAudioReceived again? Learn why Microsoft's private Read Aloud endpoint keeps breaking and switch to 3 reliable, zero-cost alternatives you can run in your browser today.
+- Key Takeaway: The popular Python edge-tts library is not an official public API—it reverse-engineers the Microsoft Edge browser's private Read Aloud WebSocket endpoint. Microsoft periodically rotates TrustedClientToken requirements, tightens clock-skew checks, and updates the Sec-MS-GEC token validation.
+- FAQs:
+  - Q: Why does edge-tts return 403 on my server even when it works locally?
+    A: Microsoft's edge nodes aggressively rate-limit datacenter IP ranges accessing the private Read Aloud WebSocket endpoint, causing HTTP 403 or empty NoAudioReceived responses on cloud servers.
+  - Q: Is there a free TTS alternative that can never return a 403 server error?
+    A: Yes. Browser-local ONNX engines like Kokoro-82M (8 US/UK English voices) and Supertonic 3 (31 languages including Korean, Japanese, and European languages) run 100% inside your browser on VoxoraTTS—up to 3,000 characters per run with zero server rate limits.
+
+### Run Kokoro-82M & Supertonic 3 in Your Browser Free (No GPU, 31+ Languages)
+- Published: 2026-12-19 | Category: models | Featured Model: Kokoro-82M & Supertonic 3 (Browser Local)
+- English URL: https://voxoratts.com/en/blog/run-kokoro-82m-and-supertonic-3-in-browser-free-guide
+- Chinese URL: https://voxoratts.com/blog/run-kokoro-82m-and-supertonic-3-in-browser-free-guide (浏览器免 GPU 跑 Kokoro-82M 与 Supertonic 3（31 语种）：本地离线 + 多模型混配实测指南)
+- Summary: Skip Python, CUDA, and API bills. Learn how to run Kokoro-82M (af_heart, am_michael) and 31-language Supertonic 3 (Korean, Japanese & European) 100% locally in your browser via WebGPU/WASM—and mix them with cloud HD voices.
+- Key Takeaway: Until recently, running open-weight TTS models like Kokoro-82M or Supertone's Supertonic 3 meant wrestling with Python environments, PyTorch wheels, and GPU memory. Thanks to ONNX Runtime Web (WebGPU with automatic WASM CPU fallback), you can now run both models 100% locally inside a standard browser tab.
+- FAQs:
+  - Q: Can I run Kokoro-82M or Supertonic 3 in my browser without a dedicated GPU?
+    A: Yes. VoxoraTTS automatically uses WebGPU when supported and falls back seamlessly to ONNX Runtime WebAssembly (CPU) on standard laptops and desktops.
+  - Q: Are browser-local Kokoro-82M and Supertonic 3 generations unlimited?
+    A: Yes—since inference runs locally on your own device after caching the weights, both engines cost 0 credits and have no daily server request cap.
+
+### Xiaomi MiMo-V2.5-TTS Online Guide: 9 Official Voices & 12 Voice Design Prompts
+- Published: 2026-12-19 | Category: guides | Featured Model: Xiaomi MiMo-V2.5-TTS
+- English URL: https://voxoratts.com/en/blog/xiaomi-mimo-v2-5-tts-voice-design-prompts-guide
+- Chinese URL: https://voxoratts.com/blog/xiaomi-mimo-v2-5-tts-voice-design-prompts-guide (小米 MiMo-V2.5-TTS 实战指南：9 大官方音色测评与 12 套「文字捏声」可直接复制提示词)
+- Summary: Want to try Xiaomi MiMo-V2.5-TTS online without setting up API keys? Compare all 9 official voices and steal 12 tested copy-paste Voice Design prompts—free to test on VoxoraTTS with 100 signup trial credits.
+- Key Takeaway: Xiaomi MiMo-V2.5-TTS stands out for native Chinese-English code-switching, expressive conversational cadence, and long-form stability up to 5,000 characters per synthesis. VoxoraTTS hosts all 9 official voices plus the dedicated mimo-v2.5-tts-voicedesign model:
+- FAQs:
+  - Q: Can I try Xiaomi MiMo-V2.5-TTS online without a Xiaomi API key?
+    A: Yes. VoxoraTTS gives you direct browser access to all 9 Xiaomi MiMo-V2.5-TTS voices and Voice Design with 100 free signup trial credits and no credit card required.
+  - Q: How long can a single Xiaomi MiMo-V2.5-TTS generation be?
+    A: Each MiMo-V2.5-TTS request on VoxoraTTS supports up to 5,000 characters, making it suitable for full YouTube segments, podcast intros, and audiobook chapters.
+
+### Best Free Korean AI Voice Generator & Text to Speech (14 Seoul Voices)
+- Published: 2026-12-16 | Category: comparisons | Featured Model: Google Chirp 3: HD & Supertonic 3 (ko-KR)
 - English URL: https://voxoratts.com/en/blog/best-free-korean-ai-text-to-speech-voices-guide
-- Chinese URL: https://voxoratts.com/blog/best-free-korean-ai-text-to-speech-voices-guide (2026 免费韩语 AI 配音工具与音色横评：12 款首尔 ko-KR 自然男女声实战指南)
-- Summary: Looking for realistic Korean text to speech (ko-KR) without subscriptions or robotic phrasing? Compare 12 free Seoul Korean voices across Google Chirp 3: HD, Neural2, and WaveNet with instant MP3 export.
-- Key Takeaway: Natural Korean speech relies heavily on subtle liaison rules, honorific intonation, and conversational breathing—areas where older robotic TTS engines fall flat. Google's next-generation Chirp 3: HD voices dramatically elevate Seoul Korean realism.
+- Chinese URL: https://voxoratts.com/blog/best-free-korean-ai-text-to-speech-voices-guide (2026 免费韩语 AI 配音工具与音色横评：14 款首尔 ko-KR 云端+离线声线指南)
+- Summary: Looking for natural Korean text to speech (ko-KR) with no signup or credit card? Compare 14 free Seoul Korean voices across Google Chirp 3: HD, Neural2, WaveNet, and browser-local offline Supertonic 3.
+- Key Takeaway: Natural Korean speech relies heavily on subtle liaison rules, honorific intonation, and conversational breathing—areas where older robotic TTS engines fall flat. Google's Chirp 3: HD and Supertone's open-weight Supertonic 3 dramatically elevate Seoul Korean realism.
 - FAQs:
   - Q: Is VoxoraTTS Korean text to speech really free with no signup?
-    A: Yes. All 12 Seoul Korean (ko-KR) voices across Google Chirp 3: HD, Neural2, and WaveNet cost 0 credits and produce clean, watermark-free MP3 downloads immediately without signing up. Optional free signup increases daily free limits from 10 to 30 generations.
+    A: Yes. All 14 Seoul Korean (ko-KR) voices across Google Chirp 3: HD, Neural2, WaveNet, and browser-local Supertonic 3 cost 0 credits with clean, watermark-free MP3 or 44.1 kHz WAV downloads immediately without signing up.
   - Q: What is the maximum character limit for free Korean TTS?
-    A: Google Chirp 3: HD and Neural2 Korean voices support up to 500 characters per request, while the 4 Google WaveNet Korean voices support up to 800 characters per request at 0 credits.
+    A: Cloud Google Chirp 3: HD and Neural2 Korean voices support up to 500 characters per request, WaveNet supports up to 800 characters, and browser-local Supertonic 3 supports up to 3,000 characters per synthesis offline.
 
 ### TTS Mixed Voice Models Guide: Combining Chirp 3: HD, Browser Kokoro-82M & MiMo-V2.5
 - Published: 2026-12-15 | Category: guides | Featured Model: Multi-Model TTS

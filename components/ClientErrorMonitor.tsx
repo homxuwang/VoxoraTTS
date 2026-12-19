@@ -64,6 +64,14 @@ export function ClientErrorMonitor() {
     };
 
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      if (
+        event.reason &&
+        typeof event.reason === "object" &&
+        "name" in event.reason &&
+        (event.reason as { name?: unknown }).name === "AbortError"
+      ) {
+        return;
+      }
       const { message, stack } = extractErrorMessageAndStack(event.reason);
       reportClientError({
         source: "unhandledrejection",

@@ -1,0 +1,189 @@
+{
+  "slug": "run-kokoro-82m-and-supertonic-3-in-browser-free-guide",
+  "publishedAt": "2026-12-19",
+  "category": "models",
+  "tags": [
+    "Kokoro-82M",
+    "Supertonic 3",
+    "TTS Mixed Voice Models",
+    "Browser Local TTS",
+    "WebGPU ONNX",
+    "Japanese TTS",
+    "Korean TTS"
+  ],
+  "readingMinutes": 6,
+  "author": "VoxoraTTS Editorial",
+  "featuredModel": "Kokoro-82M & Supertonic 3 (Browser Local)",
+  "zh": {
+    "title": "浏览器免 GPU 跑 Kokoro-82M 与 Supertonic 3（31 语种）：本地离线 + 多模型混配实测指南",
+    "excerpt": "不用装 Python、不用买显卡！实测如何在浏览器内通过 WebGPU/WASM 0 成本运行开源 Kokoro-82M（8 款英音）与 Supertonic 3（31 语种 44.1 kHz WAV），以及如何与云端 Chirp 3: HD 组成高性价比多模型混配工作流。",
+    "seoTitle": "Kokoro-82M 与 Supertonic 3 浏览器本地免费运行指南（免 GPU）",
+    "seoDescription": "零 GPU 在浏览器本地直接运行 Kokoro-82M（af_heart / am_michael）与 31 语种 Supertonic 3（韩语/日语/欧语 44.1 kHz WAV）：单次 3,000 字离线隐私合成，对比多模型混合配音最佳实践。",
+    "keywords": [
+      "kokoro-82m 浏览器运行",
+      "kokoro 82m 在线免费",
+      "supertonic 3 浏览器本地",
+      "多模型混合配音",
+      "webgpu tts",
+      "离线免费文字转语音"
+    ],
+    "sections": [
+      {
+        "id": "browser-local-comparison",
+        "heading": "Kokoro-82M vs Supertonic 3：两大浏览器本地开源引擎硬核对比",
+        "paragraphs": [
+          "过去想体验 Kokoro-82M 或 Supertone Supertonic 3 这类高口碑开源 TTS，开发者通常要自己配 Python、PyTorch 与 CUDA 环境。借助 ONNX Runtime Web（WebGPU 加速 + WASM CPU 自动回退），现在直接打开浏览器标签页就能 100% 在本机完成语音合成。",
+          "在 VoxoraTTS 的「本地免费版」通道中，两大端侧模型形成了完美互补——全部 0 积分、单次支持高达 3,000 字符、文本绝不上传服务器："
+        ],
+        "table": {
+          "headers": [
+            "对比维度",
+            "Kokoro-82M（本地 ONNX）",
+            "Supertonic 3（本地 99M ONNX）"
+          ],
+          "rows": [
+            [
+              "参数规模与协议",
+              "82M 参数 · Apache-2.0",
+              "99M 参数 · 端侧多语种开源权重"
+            ],
+            [
+              "首次缓存体积",
+              "约 92 MB（轻量秒下，永久缓存）",
+              "约 398 MB（4 个 ONNX 文件，永久缓存）"
+            ],
+            [
+              "本地支持语种",
+              "8 款美式/英式英语（af_heart、am_michael、bf_emma 等）",
+              "31 种语言（韩语、日语、英语、法/德/西/俄/阿/印/越等）"
+            ],
+            [
+              "单次字符上限与音质",
+              "3,000 字符 · 浏览器本地直出 WAV",
+              "3,000 字符 · 44.1 kHz 高清 WAV"
+            ],
+            [
+              "硬件兼容",
+              "WebGPU / WASM CPU 自动适配",
+              "优先 WebGPU，无独显自动回退 WASM CPU"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "best-local-voices-and-mixed-workflow",
+        "heading": "热门音色推荐 & 如何用多模型混配（Mixed Voice Models）压低成本",
+        "paragraphs": [
+          "很多创作者在制作多角色视频、双语教程或长短结合的播客时，会刻意采用「多模型混合配音（TTS Mixed Voice Models）」策略——让每个模型各干最擅长的部分："
+        ],
+        "bullets": [
+          "英文长文 / 播客主体：用浏览器本地 Kokoro-82M 的 af_heart（美式旗舰女声）、am_michael（清晰美式男声）或 bf_emma（英伦优雅女声），单次 3,000 字 0 成本无限次修改。",
+          "韩语 / 日语 / 欧洲小语种长文离线配音：用浏览器本地 Supertonic 3 的 Sora / Jun（韩语）、Yuki / Ren（日语）或 Aria / Atlas（31 语种通用），直接输出 44.1 kHz 广播级 WAV。",
+          "黄金 3 秒钩子 & 中文情感对话：在同一个 VoxoraTTS 工作台切回云端免费 Google Chirp 3: HD（自然呼吸感）或小米 MiMo-V2.5 / BreezeBlue v2（加入笑声、耳语、文字捏声），把付费积分只花在最抓耳的 10% 高潮台词上。"
+        ],
+        "callout": {
+          "title": "隐私安全与 100% 离线优势",
+          "body": "首次加载将 ONNX 权重写入浏览器 Cache Storage 后，即使你在撰写未公开的产品稿、企业内部培训材料或个人笔记，也能在本地完成 3,000 字语音生成，文本不会经过任何第三方云端 API。"
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "没有独立显卡的笔记本或普通办公电脑能跑 Kokoro-82M 和 Supertonic 3 吗？",
+        "answer": "完全可以。VoxoraTTS 优先调用浏览器 WebGPU 硬件加速，如果当前设备或浏览器不支持 WebGPU，会自动平滑回退到 ONNX Runtime WebAssembly（CPU）模式运行。"
+      },
+      {
+        "question": "本地合成的 WAV 音频可以反复免费生成吗？有每日次数上限吗？",
+        "answer": "浏览器本地 Kokoro-82M 与 Supertonic 3 完全运行在你自己的设备上，不消耗服务端算力，因此既消耗 0 积分，也没有每日云端调用次数限制。"
+      }
+    ],
+    "ctaTitle": "免装 Python，直接在浏览器体验 Kokoro-82M 与 Supertonic 3",
+    "ctaDescription": "打开 VoxoraTTS「本地免费版」，0 积分在线运行 af_heart、am_michael 与 31 语种 Supertonic 3，单次最高 3,000 字即刻下载 WAV。"
+  },
+  "en": {
+    "title": "Run Kokoro-82M & Supertonic 3 in Your Browser Free (No GPU, 31+ Languages)",
+    "excerpt": "Skip Python, CUDA, and API bills. Learn how to run Kokoro-82M (af_heart, am_michael) and 31-language Supertonic 3 (Korean, Japanese & European) 100% locally in your browser via WebGPU/WASM—and mix them with cloud HD voices.",
+    "seoTitle": "Run Kokoro-82M & Supertonic 3 in Browser Free (No GPU)",
+    "seoDescription": "Try Kokoro-82M (Kokoro 82M) and 31-language Supertonic 3 free inside your browser via WebGPU/WASM: zero GPU, up to 3,000 chars private offline WAV, plus TTS mixed voice models workflow.",
+    "keywords": [
+      "kokoro-82m",
+      "kokoro 82m",
+      "tts mixed voice models",
+      "supertonic 3 browser tts",
+      "realistic japanese tts",
+      "free offline ai voice generator"
+    ],
+    "sections": [
+      {
+        "id": "browser-local-comparison",
+        "heading": "Kokoro-82M vs. Supertonic 3: Browser-Local ONNX Engines Compared",
+        "paragraphs": [
+          "Until recently, running open-weight TTS models like Kokoro-82M or Supertone's Supertonic 3 meant wrestling with Python environments, PyTorch wheels, and GPU memory. Thanks to ONNX Runtime Web (WebGPU with automatic WASM CPU fallback), you can now run both models 100% locally inside a standard browser tab.",
+          "Inside VoxoraTTS's Local Free tab, Kokoro-82M and Supertonic 3 complement each other at 0 credits, up to 3,000 characters per synthesis, with zero text sent to any server:"
+        ],
+        "table": {
+          "headers": [
+            "Spec",
+            "Kokoro-82M (Browser Local)",
+            "Supertonic 3 (Browser Local)"
+          ],
+          "rows": [
+            [
+              "Model Size & Weights",
+              "82M params · Apache-2.0",
+              "99M params · Open-weight multilingual ONNX"
+            ],
+            [
+              "One-Time Browser Cache",
+              "~92 MB (ultra-fast first load)",
+              "~398 MB (4 ONNX files cached permanently)"
+            ],
+            [
+              "Local Languages & Voices",
+              "8 US/UK English voices (af_heart, af_bella, am_michael, bf_emma...)",
+              "31 languages (Korean, Japanese, English, FR, DE, ES, RU, AR, HI, VI...)"
+            ],
+            [
+              "Max Length & Audio Quality",
+              "3,000 chars · Clean local WAV",
+              "3,000 chars · Studio 44.1 kHz WAV"
+            ],
+            [
+              "Hardware Fallback",
+              "WebGPU + WASM CPU fallback",
+              "WebGPU preferred + automatic WASM CPU fallback"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "best-local-voices-and-mixed-workflow",
+        "heading": "Top Voice Picks & Building a TTS Mixed Voice Models Workflow",
+        "paragraphs": [
+          "Instead of locking an entire video or podcast into one expensive API, creators increasingly use a **TTS mixed voice models** workflow—pairing zero-cost browser-local engines for bulk narration with cloud HD or expressive voices for key scenes:"
+        ],
+        "bullets": [
+          "Long-Form English Narration (Kokoro-82M): Use af_heart (Grade-A flagship female), am_michael (studio-clean male narrator), am_fenrir (deep audiobook male), or bf_emma (British female) for up to 3,000 chars per pass with unlimited free retries.",
+          "Realistic Japanese, Korean & European Offline Audio (Supertonic 3): Pick Sora / Jun (Korean), Yuki / Ren (Japanese), or Aria / Atlas (31-language multilingual) for private 44.1 kHz WAV synthesis directly on-device.",
+          "Conversational Hooks & Expressive Acting (Mixed Cloud Models): Switch inside the exact same VoxoraTTS workspace to free Google Chirp 3: HD for ultra-natural dialogue, or spend free trial credits on Xiaomi MiMo-V2.5 Voice Design and BreezeBlue v2 Audio Tags for dramatic highlights."
+        ],
+        "callout": {
+          "title": "100% Private & Zero Cloud Rate Limits",
+          "body": "Because Kokoro-82M and Supertonic 3 execute inside your browser's WebGPU/WASM sandbox after the initial model cache, sensitive drafts never leave your machine and local synthesis never triggers daily cloud rate limits."
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can I run Kokoro-82M or Supertonic 3 in my browser without a dedicated GPU?",
+        "answer": "Yes. VoxoraTTS automatically uses WebGPU when supported and falls back seamlessly to ONNX Runtime WebAssembly (CPU) on standard laptops and desktops."
+      },
+      {
+        "question": "Are browser-local Kokoro-82M and Supertonic 3 generations unlimited?",
+        "answer": "Yes—since inference runs locally on your own device after caching the weights, both engines cost 0 credits and have no daily server request cap."
+      }
+    ],
+    "ctaTitle": "Run Kokoro-82M & Supertonic 3 Free in Your Browser Now",
+    "ctaDescription": "Open VoxoraTTS Local Free Studio to try af_heart, am_michael, and 31-language Supertonic 3 up to 3,000 characters—zero GPU, zero signup."
+  }
+}

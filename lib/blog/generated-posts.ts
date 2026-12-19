@@ -3,70 +3,694 @@ import type { BlogPost } from "./types";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    "slug": "fix-edge-tts-403-errors-free-alternatives-guide",
+    "publishedAt": "2026-12-19",
+    "category": "engineering",
+    "tags": [
+      "Edge-TTS Alternative",
+      "Edge-TTS 403",
+      "Google Chirp 3: HD",
+      "Kokoro-82M",
+      "Supertonic 3",
+      "Free TTS"
+    ],
+    "readingMinutes": 6,
+    "author": "VoxoraTTS Editorial",
+    "featuredModel": "Google Chirp 3: HD & Local ONNX TTS",
+    "zh": {
+      "title": "Edge-TTS 403 Forbidden 与 NoAudioReceived 断流全解析：2026 稳定免费替代方案",
+      "excerpt": "Python edge-tts 又报 403 Invalid response status 或 WebSocket 握手超时？拆解 Sec-MS-GEC 鉴权漂移根因，并对比 3 种长期稳定的 0 积分免费替代引擎（官方 Chirp 3: HD、浏览器本地 Kokoro-82M 与 Supertonic 3）。",
+      "seoTitle": "Edge-TTS 403 报错怎么办？2026 稳定免费替代方案实战指南",
+      "seoDescription": "彻底解决 edge-tts 403 Forbidden、NoAudioReceived 与频繁断连问题：对比官方 Google Chirp 3: HD、浏览器本地离线 Kokoro-82M 与 31 语种 Supertonic 3 免费替代方案。",
+      "keywords": [
+        "edge tts 403",
+        "edge tts 替代方案",
+        "edge-tts NoAudioReceived",
+        "免费稳定 AI 配音",
+        "Google Chirp 3 HD 免费",
+        "浏览器本地 TTS"
+      ],
+      "sections": [
+        {
+          "id": "why-edge-tts-403-happens",
+          "heading": "为什么 edge-tts 每隔几个月就会大规模报 403 Forbidden？",
+          "paragraphs": [
+            "开源社区常用的 Python edge-tts 库并不是微软公开支持的标准 API，而是对 Edge 浏览器「大声朗读（Read Aloud）」私有 WebSocket 端点的逆向封装。微软后端会不定期轮换 TrustedClientToken、校验时钟偏差（Clock Skew）以及强化 Sec-MS-GEC 动态签名参数。",
+            "每当上游风控策略微调，依赖 edge-tts 的脚本和在线站就会集中出现三类报错：HTTP 403 Invalid response status、NoAudioReceived 空音频流，或机房 IP（如 Cloudflare/AWS/Vercel/VPS）被整段限流。"
+          ],
+          "bullets": [
+            "临时升级依赖治标不治本：即使今天升级到新版 edge-tts 修复了签名，下一次上游变更仍会突然中断你的配音流。",
+            "云服务器 IP 更容易触发 403：数据中心 IP 段常被微软边缘节点直接拦截，本地电脑能跑但一部署上线就挂。",
+            "商用与合规风险：逆向免费接口无 SLA 保障，也不适合嵌入对外 SaaS 或稳定内容流水线。"
+          ]
+        },
+        {
+          "id": "best-free-alternatives-2026",
+          "heading": "2026 年最稳的 3 个 Edge-TTS 免费替代引擎对比",
+          "paragraphs": [
+            "与其反复折腾代理和升级逆向库，不如把配音迁移到「官方合规云引擎 + 浏览器本地开源 ONNX」的组合架构。在 VoxoraTTS 上，以下三类免费引擎全部 0 积分、免绑卡即可直接在线使用："
+          ],
+          "table": {
+            "headers": [
+              "替代引擎",
+              "稳定性与架构",
+              "免费单次字数",
+              "支持语种",
+              "最适合替代的场景"
+            ],
+            "rows": [
+              [
+                "Google Chirp 3: HD（官方云端）",
+                "官方合规 API · 零 403 风险",
+                "500 字符（0 积分）",
+                "15+ 语种（38+ 超自然音色）",
+                "短视频口播、播客、中/英/韩/日自然对话"
+              ],
+              [
+                "Google WaveNet / Neural2（官方云端）",
+                "官方合规 API · 支持 0.5x–2.0x 语速",
+                "500–800 字符（0 积分）",
+                "中/粤/台/英/日/韩/法/德/西",
+                "长文朗读、教学课件、稳定批量配音"
+              ],
+              [
+                "Kokoro-82M（浏览器本地 ONNX）",
+                "本地离线推理 · 永不限流断连",
+                "3,000 字符（0 积分）",
+                "8 款美/英式英语 + 5 款中文",
+                "英文长文、有声书、隐私文本离线生成"
+              ],
+              [
+                "Supertonic 3（浏览器本地 99M ONNX）",
+                "WebGPU/WASM 离线 · 44.1 kHz WAV",
+                "3,000 字符（0 积分）",
+                "31 种语言（韩/日/英/欧/阿/印/越等）",
+                "韩语/日语/多语种超长离线配音、零上传"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "migration-checklist",
+          "heading": "5 分钟从 Edge-TTS 迁移到 VoxoraTTS 的实操步骤",
+          "paragraphs": [
+            "如果你之前主要用 Edge-TTS 的 Xiaoxiao、Yunxi、Jenny、Aria、SunHi 或 Nanami 声线，可以按下面的对应表直接在 VoxoraTTS 找到自然度更高、且不会突然 403 的免费替代音色："
+          ],
+          "bullets": [
+            "原 Edge 中文女声（Xiaoxiao）→ 换用 Google Chirp 3: HD Aoede / Kore（更自然的呼吸与停顿）或开源中文 zf_xiaoxiao（800 字免费）。",
+            "原 Edge 英文男女声（Jenny / Guy）→ 换用浏览器本地 Kokoro-82M af_heart / am_michael（单次 3,000 字离线免费）或 Chirp 3: HD。",
+            "原 Edge 韩语 / 日语声线（SunHi / Nanami）→ 换用 Google Chirp 3: HD 韩/日声线，或浏览器本地 Supertonic 3（Sora / Yuki，3,000 字 44.1 kHz WAV 离线无限用）。"
+          ],
+          "callout": {
+            "title": "免安装、免代理、打开即用",
+            "body": "在 VoxoraTTS 上无需安装 Python 环境、无需配置 GCP 信用卡，也无需再担心 Sec-MS-GEC 签名失效。打开工作台即可一键试听所有免费云端与浏览器本地引擎并下载 MP3/WAV。"
+          }
+        }
+      ],
+      "faqs": [
+        {
+          "question": "为什么我本地电脑跑 edge-tts 正常，部署到服务器就报 403？",
+          "answer": "微软边缘节点对数据中心/云厂商 IP 段实施了更严格的速率与指纹拦截，一旦检测到机房 IP 访问私有朗读 WebSocket，就会直接返回 HTTP 403 或断开连接。"
+        },
+        {
+          "question": "有没有完全不依赖外部服务器、永远不会 403 的免费 TTS？",
+          "answer": "有。VoxoraTTS 内置的浏览器本地 Kokoro-82M（8 款英音）与 Supertonic 3（31 种语言含韩/日/英/欧语）直接通过 WebGPU/WASM 在你的浏览器里完成推理，首次缓存模型后彻底脱离服务端限流，单次最高 3,000 字符完全免费。"
+        }
+      ],
+      "ctaTitle": "立即切换到零 403 报错的免费 Edge-TTS 替代方案",
+      "ctaDescription": "在 VoxoraTTS 免费在线体验官方 Google Chirp 3: HD、WaveNet 与浏览器本地离线 Kokoro-82M / Supertonic 3，免注册即下 MP3/WAV。"
+    },
+    "en": {
+      "title": "Fix Edge-TTS 403 Forbidden & WebSocket Errors (2026 Free Alternatives)",
+      "excerpt": "Hit by edge-tts 403 Invalid response status or NoAudioReceived again? Learn why Microsoft's private Read Aloud endpoint keeps breaking and switch to 3 reliable, zero-cost alternatives you can run in your browser today.",
+      "seoTitle": "Fix Edge-TTS 403 Errors — Best Free Alternatives (2026)",
+      "seoDescription": "Stop debugging edge-tts 403 Forbidden, NoAudioReceived, and Sec-MS-GEC token breaks. Compare 3 reliable free alternatives: official Google Chirp 3: HD, browser-local Kokoro-82M, and 31-language Supertonic 3.",
+      "keywords": [
+        "edge tts alternative",
+        "edge tts 403 error",
+        "edge-tts NoAudioReceived",
+        "free edge tts replacement",
+        "reliable free text to speech",
+        "kokoro 82m browser tts"
+      ],
+      "sections": [
+        {
+          "id": "why-edge-tts-403-happens",
+          "heading": "Why Does edge-tts Keep Breaking with 403 Forbidden?",
+          "paragraphs": [
+            "The popular Python edge-tts library is not an official public API—it reverse-engineers the Microsoft Edge browser's private Read Aloud WebSocket endpoint. Microsoft periodically rotates TrustedClientToken requirements, tightens clock-skew checks, and updates the Sec-MS-GEC token validation.",
+            "Whenever those internal checks change, projects relying on edge-tts suddenly fail with HTTP 403 Invalid response status, NoAudioReceived empty streams, or blanket blocks on cloud datacenter IPs (AWS, Cloudflare, Vercel, and VPS hosts)."
+          ],
+          "bullets": [
+            "Upgrading pip packages is only temporary: every upstream header change breaks your pipeline again until maintainers patch it.",
+            "Datacenter IPs get throttled first: scripts that work on residential Wi-Fi frequently return 403 the moment you deploy them.",
+            "No SLA or commercial guarantee: unofficial wrappers are risky for creator workflows or production tools."
+          ]
+        },
+        {
+          "id": "best-free-alternatives-2026",
+          "heading": "3 Reliable Free Edge-TTS Alternatives in 2026 (Zero 403 Breaks)",
+          "paragraphs": [
+            "Instead of juggling proxies and broken Python wrappers, you can combine official cloud voices with open-weight browser-local ONNX models. All three tiers below run free at 0 credits on VoxoraTTS with no API keys or signup required:"
+          ],
+          "table": {
+            "headers": [
+              "Alternative Engine",
+              "Reliability & Runtime",
+              "Free Char Limit",
+              "Languages",
+              "Best Replacement For"
+            ],
+            "rows": [
+              [
+                "Google Chirp 3: HD (Official Cloud)",
+                "Official API · Zero 403 risk",
+                "500 chars (0 credits)",
+                "15+ languages (38+ voices)",
+                "YouTube, Shorts, podcasts, lifelike dialogue"
+              ],
+              [
+                "Google WaveNet & Neural2 (Official Cloud)",
+                "Official API · 0.5x–2.0x speed",
+                "500–800 chars (0 credits)",
+                "EN, ZH, KO, JA, FR, DE, ES, yue-HK, cmn-TW",
+                "Longer narration, language drills, steady pipelines"
+              ],
+              [
+                "Kokoro-82M (Browser-Local ONNX)",
+                "On-device WASM/WebGPU · Never rate-limited",
+                "3,000 chars (0 credits)",
+                "8 US/UK English + 5 Mandarin voices",
+                "Long English scripts, audiobooks, private offline audio"
+              ],
+              [
+                "Supertonic 3 (Browser-Local 99M ONNX)",
+                "WebGPU/WASM offline · 44.1 kHz WAV",
+                "3,000 chars (0 credits)",
+                "31 languages (KO, JA, EN, EU, AR, HI, VI...)",
+                "Unlimited offline Korean, Japanese & European TTS"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "migration-checklist",
+          "heading": "Direct Voice-for-Voice Replacement Map from Edge-TTS",
+          "paragraphs": [
+            "If you are migrating from classic Edge-TTS voices like Jenny, Guy, Xiaoxiao, SunHi, or Nanami, here are the highest-quality free equivalents ready in VoxoraTTS:"
+          ],
+          "bullets": [
+            "Edge-TTS Jenny / Aria / Guy (English) → Try browser-local Kokoro-82M af_heart, af_bella, or am_michael (up to 3,000 chars free offline) or Google Chirp 3: HD Aoede / Puck.",
+            "Edge-TTS Xiaoxiao / Yunxi (Mandarin) → Switch to Google Chirp 3: HD Mandarin voices for human breathing, or open-source zf_xiaoxiao / zm_yunxi (800 chars free).",
+            "Edge-TTS SunHi (Korean) & Nanami (Japanese) → Switch to Google Chirp 3: HD Korean/Japanese voices or browser-local Supertonic 3 (Sora / Yuki, up to 3,000 chars offline 44.1 kHz WAV)."
+          ],
+          "callout": {
+            "title": "Zero Python, Zero Proxies, Instant MP3 & WAV",
+            "body": "Visit the VoxoraTTS Edge-TTS Alternative hub or launch the Studio directly—no GCP billing card, no API keys, and zero 403 surprises."
+          }
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Why does edge-tts return 403 on my server even when it works locally?",
+          "answer": "Microsoft's edge nodes aggressively rate-limit datacenter IP ranges accessing the private Read Aloud WebSocket endpoint, causing HTTP 403 or empty NoAudioReceived responses on cloud servers."
+        },
+        {
+          "question": "Is there a free TTS alternative that can never return a 403 server error?",
+          "answer": "Yes. Browser-local ONNX engines like Kokoro-82M (8 US/UK English voices) and Supertonic 3 (31 languages including Korean, Japanese, and European languages) run 100% inside your browser on VoxoraTTS—up to 3,000 characters per run with zero server rate limits."
+        }
+      ],
+      "ctaTitle": "Switch to a Reliable Free Edge-TTS Alternative Now",
+      "ctaDescription": "Try official Google Chirp 3: HD, WaveNet, and browser-local Kokoro-82M / Supertonic 3 free on VoxoraTTS—no API keys, no 403 errors."
+    }
+  },
+  {
+    "slug": "run-kokoro-82m-and-supertonic-3-in-browser-free-guide",
+    "publishedAt": "2026-12-19",
+    "category": "models",
+    "tags": [
+      "Kokoro-82M",
+      "Supertonic 3",
+      "TTS Mixed Voice Models",
+      "Browser Local TTS",
+      "WebGPU ONNX",
+      "Japanese TTS",
+      "Korean TTS"
+    ],
+    "readingMinutes": 6,
+    "author": "VoxoraTTS Editorial",
+    "featuredModel": "Kokoro-82M & Supertonic 3 (Browser Local)",
+    "zh": {
+      "title": "浏览器免 GPU 跑 Kokoro-82M 与 Supertonic 3（31 语种）：本地离线 + 多模型混配实测指南",
+      "excerpt": "不用装 Python、不用买显卡！实测如何在浏览器内通过 WebGPU/WASM 0 成本运行开源 Kokoro-82M（8 款英音）与 Supertonic 3（31 语种 44.1 kHz WAV），以及如何与云端 Chirp 3: HD 组成高性价比多模型混配工作流。",
+      "seoTitle": "Kokoro-82M 与 Supertonic 3 浏览器本地免费运行指南（免 GPU）",
+      "seoDescription": "零 GPU 在浏览器本地直接运行 Kokoro-82M（af_heart / am_michael）与 31 语种 Supertonic 3（韩语/日语/欧语 44.1 kHz WAV）：单次 3,000 字离线隐私合成，对比多模型混合配音最佳实践。",
+      "keywords": [
+        "kokoro-82m 浏览器运行",
+        "kokoro 82m 在线免费",
+        "supertonic 3 浏览器本地",
+        "多模型混合配音",
+        "webgpu tts",
+        "离线免费文字转语音"
+      ],
+      "sections": [
+        {
+          "id": "browser-local-comparison",
+          "heading": "Kokoro-82M vs Supertonic 3：两大浏览器本地开源引擎硬核对比",
+          "paragraphs": [
+            "过去想体验 Kokoro-82M 或 Supertone Supertonic 3 这类高口碑开源 TTS，开发者通常要自己配 Python、PyTorch 与 CUDA 环境。借助 ONNX Runtime Web（WebGPU 加速 + WASM CPU 自动回退），现在直接打开浏览器标签页就能 100% 在本机完成语音合成。",
+            "在 VoxoraTTS 的「本地免费版」通道中，两大端侧模型形成了完美互补——全部 0 积分、单次支持高达 3,000 字符、文本绝不上传服务器："
+          ],
+          "table": {
+            "headers": [
+              "对比维度",
+              "Kokoro-82M（本地 ONNX）",
+              "Supertonic 3（本地 99M ONNX）"
+            ],
+            "rows": [
+              [
+                "参数规模与协议",
+                "82M 参数 · Apache-2.0",
+                "99M 参数 · 端侧多语种开源权重"
+              ],
+              [
+                "首次缓存体积",
+                "约 92 MB（轻量秒下，永久缓存）",
+                "约 398 MB（4 个 ONNX 文件，永久缓存）"
+              ],
+              [
+                "本地支持语种",
+                "8 款美式/英式英语（af_heart、am_michael、bf_emma 等）",
+                "31 种语言（韩语、日语、英语、法/德/西/俄/阿/印/越等）"
+              ],
+              [
+                "单次字符上限与音质",
+                "3,000 字符 · 浏览器本地直出 WAV",
+                "3,000 字符 · 44.1 kHz 高清 WAV"
+              ],
+              [
+                "硬件兼容",
+                "WebGPU / WASM CPU 自动适配",
+                "优先 WebGPU，无独显自动回退 WASM CPU"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "best-local-voices-and-mixed-workflow",
+          "heading": "热门音色推荐 & 如何用多模型混配（Mixed Voice Models）压低成本",
+          "paragraphs": [
+            "很多创作者在制作多角色视频、双语教程或长短结合的播客时，会刻意采用「多模型混合配音（TTS Mixed Voice Models）」策略——让每个模型各干最擅长的部分："
+          ],
+          "bullets": [
+            "英文长文 / 播客主体：用浏览器本地 Kokoro-82M 的 af_heart（美式旗舰女声）、am_michael（清晰美式男声）或 bf_emma（英伦优雅女声），单次 3,000 字 0 成本无限次修改。",
+            "韩语 / 日语 / 欧洲小语种长文离线配音：用浏览器本地 Supertonic 3 的 Sora / Jun（韩语）、Yuki / Ren（日语）或 Aria / Atlas（31 语种通用），直接输出 44.1 kHz 广播级 WAV。",
+            "黄金 3 秒钩子 & 中文情感对话：在同一个 VoxoraTTS 工作台切回云端免费 Google Chirp 3: HD（自然呼吸感）或小米 MiMo-V2.5 / BreezeBlue v2（加入笑声、耳语、文字捏声），把付费积分只花在最抓耳的 10% 高潮台词上。"
+          ],
+          "callout": {
+            "title": "隐私安全与 100% 离线优势",
+            "body": "首次加载将 ONNX 权重写入浏览器 Cache Storage 后，即使你在撰写未公开的产品稿、企业内部培训材料或个人笔记，也能在本地完成 3,000 字语音生成，文本不会经过任何第三方云端 API。"
+          }
+        }
+      ],
+      "faqs": [
+        {
+          "question": "没有独立显卡的笔记本或普通办公电脑能跑 Kokoro-82M 和 Supertonic 3 吗？",
+          "answer": "完全可以。VoxoraTTS 优先调用浏览器 WebGPU 硬件加速，如果当前设备或浏览器不支持 WebGPU，会自动平滑回退到 ONNX Runtime WebAssembly（CPU）模式运行。"
+        },
+        {
+          "question": "本地合成的 WAV 音频可以反复免费生成吗？有每日次数上限吗？",
+          "answer": "浏览器本地 Kokoro-82M 与 Supertonic 3 完全运行在你自己的设备上，不消耗服务端算力，因此既消耗 0 积分，也没有每日云端调用次数限制。"
+        }
+      ],
+      "ctaTitle": "免装 Python，直接在浏览器体验 Kokoro-82M 与 Supertonic 3",
+      "ctaDescription": "打开 VoxoraTTS「本地免费版」，0 积分在线运行 af_heart、am_michael 与 31 语种 Supertonic 3，单次最高 3,000 字即刻下载 WAV。"
+    },
+    "en": {
+      "title": "Run Kokoro-82M & Supertonic 3 in Your Browser Free (No GPU, 31+ Languages)",
+      "excerpt": "Skip Python, CUDA, and API bills. Learn how to run Kokoro-82M (af_heart, am_michael) and 31-language Supertonic 3 (Korean, Japanese & European) 100% locally in your browser via WebGPU/WASM—and mix them with cloud HD voices.",
+      "seoTitle": "Run Kokoro-82M & Supertonic 3 in Browser Free (No GPU)",
+      "seoDescription": "Try Kokoro-82M (Kokoro 82M) and 31-language Supertonic 3 free inside your browser via WebGPU/WASM: zero GPU, up to 3,000 chars private offline WAV, plus TTS mixed voice models workflow.",
+      "keywords": [
+        "kokoro-82m",
+        "kokoro 82m",
+        "tts mixed voice models",
+        "supertonic 3 browser tts",
+        "realistic japanese tts",
+        "free offline ai voice generator"
+      ],
+      "sections": [
+        {
+          "id": "browser-local-comparison",
+          "heading": "Kokoro-82M vs. Supertonic 3: Browser-Local ONNX Engines Compared",
+          "paragraphs": [
+            "Until recently, running open-weight TTS models like Kokoro-82M or Supertone's Supertonic 3 meant wrestling with Python environments, PyTorch wheels, and GPU memory. Thanks to ONNX Runtime Web (WebGPU with automatic WASM CPU fallback), you can now run both models 100% locally inside a standard browser tab.",
+            "Inside VoxoraTTS's Local Free tab, Kokoro-82M and Supertonic 3 complement each other at 0 credits, up to 3,000 characters per synthesis, with zero text sent to any server:"
+          ],
+          "table": {
+            "headers": [
+              "Spec",
+              "Kokoro-82M (Browser Local)",
+              "Supertonic 3 (Browser Local)"
+            ],
+            "rows": [
+              [
+                "Model Size & Weights",
+                "82M params · Apache-2.0",
+                "99M params · Open-weight multilingual ONNX"
+              ],
+              [
+                "One-Time Browser Cache",
+                "~92 MB (ultra-fast first load)",
+                "~398 MB (4 ONNX files cached permanently)"
+              ],
+              [
+                "Local Languages & Voices",
+                "8 US/UK English voices (af_heart, af_bella, am_michael, bf_emma...)",
+                "31 languages (Korean, Japanese, English, FR, DE, ES, RU, AR, HI, VI...)"
+              ],
+              [
+                "Max Length & Audio Quality",
+                "3,000 chars · Clean local WAV",
+                "3,000 chars · Studio 44.1 kHz WAV"
+              ],
+              [
+                "Hardware Fallback",
+                "WebGPU + WASM CPU fallback",
+                "WebGPU preferred + automatic WASM CPU fallback"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "best-local-voices-and-mixed-workflow",
+          "heading": "Top Voice Picks & Building a TTS Mixed Voice Models Workflow",
+          "paragraphs": [
+            "Instead of locking an entire video or podcast into one expensive API, creators increasingly use a **TTS mixed voice models** workflow—pairing zero-cost browser-local engines for bulk narration with cloud HD or expressive voices for key scenes:"
+          ],
+          "bullets": [
+            "Long-Form English Narration (Kokoro-82M): Use af_heart (Grade-A flagship female), am_michael (studio-clean male narrator), am_fenrir (deep audiobook male), or bf_emma (British female) for up to 3,000 chars per pass with unlimited free retries.",
+            "Realistic Japanese, Korean & European Offline Audio (Supertonic 3): Pick Sora / Jun (Korean), Yuki / Ren (Japanese), or Aria / Atlas (31-language multilingual) for private 44.1 kHz WAV synthesis directly on-device.",
+            "Conversational Hooks & Expressive Acting (Mixed Cloud Models): Switch inside the exact same VoxoraTTS workspace to free Google Chirp 3: HD for ultra-natural dialogue, or spend free trial credits on Xiaomi MiMo-V2.5 Voice Design and BreezeBlue v2 Audio Tags for dramatic highlights."
+          ],
+          "callout": {
+            "title": "100% Private & Zero Cloud Rate Limits",
+            "body": "Because Kokoro-82M and Supertonic 3 execute inside your browser's WebGPU/WASM sandbox after the initial model cache, sensitive drafts never leave your machine and local synthesis never triggers daily cloud rate limits."
+          }
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can I run Kokoro-82M or Supertonic 3 in my browser without a dedicated GPU?",
+          "answer": "Yes. VoxoraTTS automatically uses WebGPU when supported and falls back seamlessly to ONNX Runtime WebAssembly (CPU) on standard laptops and desktops."
+        },
+        {
+          "question": "Are browser-local Kokoro-82M and Supertonic 3 generations unlimited?",
+          "answer": "Yes—since inference runs locally on your own device after caching the weights, both engines cost 0 credits and have no daily server request cap."
+        }
+      ],
+      "ctaTitle": "Run Kokoro-82M & Supertonic 3 Free in Your Browser Now",
+      "ctaDescription": "Open VoxoraTTS Local Free Studio to try af_heart, am_michael, and 31-language Supertonic 3 up to 3,000 characters—zero GPU, zero signup."
+    }
+  },
+  {
+    "slug": "xiaomi-mimo-v2-5-tts-voice-design-prompts-guide",
+    "publishedAt": "2026-12-19",
+    "category": "guides",
+    "tags": [
+      "Xiaomi MiMo",
+      "MiMo-V2.5-TTS",
+      "Voice Design",
+      "Chinese English TTS",
+      "AI Voice Prompts"
+    ],
+    "readingMinutes": 6,
+    "author": "VoxoraTTS Editorial",
+    "featuredModel": "Xiaomi MiMo-V2.5-TTS",
+    "zh": {
+      "title": "小米 MiMo-V2.5-TTS 实战指南：9 大官方音色测评与 12 套「文字捏声」可直接复制提示词",
+      "excerpt": "想充分发挥小米 MiMo-V2.5-TTS 的中英混读和「文字捏声（Voice Design）」能力？本文整理 9 个官方音色适用场景 + 12 套实测有效的角色人设 Prompt 模板，在 VoxoraTTS 免费注册即送 100 试用积分直接开测。",
+      "seoTitle": "小米 MiMo-V2.5-TTS 提示词大全 — 12 套文字捏声 Voice Design 模板",
+      "seoDescription": "在线免费试用小米 MiMo-V2.5-TTS（注册赠 100 积分免绑卡）：9 大官方中英音色对比 + 12 套可直接复制的 Voice Design 文字捏声提示词模板，覆盖播客、有声书与科技口播。",
+      "keywords": [
+        "xiaomi mimo",
+        "小米 MiMo-V2.5-TTS",
+        "MiMo 文字捏声提示词",
+        "Voice Design 提示词",
+        "中英混读 AI 配音",
+        "MiMo TTS 在线试用"
+      ],
+      "sections": [
+        {
+          "id": "mimo-official-voices",
+          "heading": "小米 MiMo-V2.5-TTS 9 大官方音色快速选型表",
+          "paragraphs": [
+            "小米 MiMo-V2.5-TTS 最大的优势在于原生中英无缝混读与极具表现力的中文韵律，单次支持高达 5,000 字符。VoxoraTTS 内置了全部 9 款官方调校音色以及独立「文字捏声（mimo-v2.5-tts-voicedesign）」通道：",
+            "如果你只需要快速出片，直接选以下对应官方声线即可："
+          ],
+          "table": {
+            "headers": [
+              "官方音色",
+              "语言特长",
+              "声音气质",
+              "推荐内容场景"
+            ],
+            "rows": [
+              [
+                "mimo_default（默认女声）",
+                "中英双语混读",
+                "自然大气、通用均衡",
+                "知识科普、产品发布、综合视频旁白"
+              ],
+              [
+                "冰糖 / 茉莉 / 苏打",
+                "中文普通话为主",
+                "甜美清新 / 温柔知性 / 活力元气",
+                "Vlog、情感电台、生活方式与美食探店"
+              ],
+              [
+                "白桦",
+                "中文普通话为主",
+                "沉稳磁性男声",
+                "商业财经、深度纪录片、历史故事"
+              ],
+              [
+                "Mia / Chloe / Milo / Dean",
+                "英文 & 中英混读",
+                "现代美式对话男女声",
+                "双语科技评测、出海 SaaS 演示、英文播客"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "voice-design-formula",
+          "heading": "「文字捏声（Voice Design）」4 要素黄金公式 + 12 套可直接复制 Prompt",
+          "paragraphs": [
+            "写 Voice Design 人设描述时，最容易踩的坑是只写“好听的女声”这种模糊词。实测最稳的四要素结构是：**年龄性别 + 音色质地 + 情绪态度 + 语速/场景**。以下 12 套模板可直接复制进 VoxoraTTS 的 MiMo 文字捏声指令框："
+          ],
+          "bullets": [
+            "深夜治愈电台：「28岁温柔知性女声，声音微带气声与温暖共鸣，语速舒缓从容，像深夜电台主播在耳边轻声聊天。」",
+            "科技硬核评测：「30岁干练理性男声，吐字清晰果断，中英专业术语切换自然，略带一点极客兴奋感，语速中等偏快。」",
+            "悬疑有声剧旁白：「40岁低沉微哑男声，带有沧桑感与克制的神秘氛围，关键句前自然放慢停顿，适合悬疑推理解说。」",
+            "元气短视频种草：「22岁明亮清脆少女声，尾音轻快上扬，充满分享欲和亲和力，适合 30 秒高完播好物安利。」",
+            "温暖童话绘本：「32岁温柔亲切的年轻妈妈声音，语调富有起伏和画面感，温和耐心，适合儿童睡前故事。」",
+            "专业财经评论：「38岁沉稳权威男声，音色厚实有穿透力，节奏稳健客观，类似资深财经频道评论员。」",
+            "热血游戏/动漫解说：「24岁高能量少年男声，情绪饱满富有张力，重音突出、爆发力强，适合高燃剧情解说。」",
+            "高端奢侈品广告：「30岁优雅清冷女声，音质细腻克制，节奏从容有高级留白感，适合品牌 TCV 旁白。」",
+            "幽默脱口秀播客：「29岁松弛幽默男声，说话像老朋友吐槽，带一点轻松调侃的笑意，口语感十足。」",
+            "双语教学老师：「27岁清晰耐心的双语女教师，中英文发音标准圆润，重点词汇清晰强调，语速略慢。」",
+            "古风武侠说书人：「45岁浑厚磁性男声，略带江湖豪气与评书节奏感，抑扬顿挫明显。」",
+            "冷静科幻 AI 助手：「中性偏清澈的未来感女声，发音精准干净，带有轻微温和的人情味而非冰冷机械感。」"
+          ],
+          "callout": {
+            "title": "0 风险免费实测：注册即赠 100 试用积分",
+            "body": "在 VoxoraTTS 用邮箱、Google 或 GitHub 免费注册（无需绑卡）即可自动获得 100 限定试用积分，足够实测约 500 汉字或 1,000 英文字符的 MiMo-V2.5-TTS 与文字捏声；相同文本重复试听命中缓存消耗 0 积分。"
+          }
+        }
+      ],
+      "faqs": [
+        {
+          "question": "小米 MiMo-V2.5-TTS 如何免费在线试用？",
+          "answer": "打开 VoxoraTTS 切换到「收费 · MiMo」面板，免费注册账号即可领取 100 试用积分（无需绑定信用卡），立即在线试听 9 款官方音色及「文字捏声」Voice Design，并导出 MP3。"
+        },
+        {
+          "question": "中英混读脚本需要手动标音标或切语言吗？",
+          "answer": "不需要。小米 MiMo-V2.5-TTS 原生支持中英混排无缝切换，直接输入类似“今天我们来实测 WebGPU 本地跑 Kokoro-82M 的延迟表现”即可流畅读出。"
+        }
+      ],
+      "ctaTitle": "立即用 100 免费积分实测小米 MiMo-V2.5 文字捏声",
+      "ctaDescription": "打开 VoxoraTTS 的 MiMo-V2.5-TTS 专属工作台，免绑卡注册即领 100 试用积分，复制上方模板一秒定制你的专属 AI 声音。"
+    },
+    "en": {
+      "title": "Xiaomi MiMo-V2.5-TTS Online Guide: 9 Official Voices & 12 Voice Design Prompts",
+      "excerpt": "Want to try Xiaomi MiMo-V2.5-TTS online without setting up API keys? Compare all 9 official voices and steal 12 tested copy-paste Voice Design prompts—free to test on VoxoraTTS with 100 signup trial credits.",
+      "seoTitle": "Xiaomi MiMo-V2.5-TTS Guide: 12 Voice Design Prompts",
+      "seoDescription": "Try Xiaomi MiMo TTS online free (100 trial credits, no card). Compare all 9 official MiMo-V2.5-TTS voices and copy 12 proven Voice Design persona prompts for podcasts, tech videos & audiobooks.",
+      "keywords": [
+        "xiaomi mimo",
+        "xiaomi mimo tts",
+        "mimo-v2.5-tts online",
+        "mimo voice design prompts",
+        "bilingual chinese english tts",
+        "ai voice design generator"
+      ],
+      "sections": [
+        {
+          "id": "mimo-official-voices",
+          "heading": "Xiaomi MiMo-V2.5-TTS: Choosing Among the 9 Official Voices",
+          "paragraphs": [
+            "Xiaomi MiMo-V2.5-TTS stands out for native Chinese-English code-switching, expressive conversational cadence, and long-form stability up to 5,000 characters per synthesis. VoxoraTTS hosts all 9 official voices plus the dedicated mimo-v2.5-tts-voicedesign model:",
+            "Use this quick reference to match an official voice before diving into custom Voice Design:"
+          ],
+          "table": {
+            "headers": [
+              "Official Voice",
+              "Language Strength",
+              "Vocal Character",
+              "Best Use Cases"
+            ],
+            "rows": [
+              [
+                "mimo_default",
+                "Bilingual CN + EN",
+                "Balanced, natural studio female",
+                "Product explainers, tutorials, general narration"
+              ],
+              [
+                "BingTang / MoLi / SuDa",
+                "Mandarin Chinese",
+                "Sweet / warm intellectual / upbeat energetic",
+                "Vlogs, lifestyle Shorts, late-night podcasts"
+              ],
+              [
+                "BaiHua",
+                "Mandarin Chinese",
+                "Grounded, resonant male",
+                "Finance commentary, documentaries, history"
+              ],
+              [
+                "Mia / Chloe / Milo / Dean",
+                "English & CN-EN Mixing",
+                "Modern conversational US English voices",
+                "SaaS demos, bilingual tech reviews, podcasts"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "voice-design-formula",
+          "heading": "The 4-Part Voice Design Formula + 12 Copy-Paste Prompts",
+          "paragraphs": [
+            "Generic instructions like 'nice female voice' produce flat results. The most reliable Xiaomi MiMo Voice Design prompt structure combines four cues: **Age & Gender + Vocal Texture + Emotion/Attitude + Pacing/Context**. Copy any of these 12 tested templates straight into VoxoraTTS:"
+          ],
+          "bullets": [
+            "Warm Podcast Host: 'Warm 28-year-old female podcast host, gentle breathy resonance, relaxed conversational pacing, welcoming late-night studio tone.'",
+            "Crisp Tech Reviewer: 'Energetic 30-year-old male tech YouTuber, crisp articulation, confident medium-fast cadence, natural pronunciation of English product names.'",
+            "Noir Audiobook Narrator: 'Deep, slightly raspy 42-year-old male storyteller, calm suspenseful delivery with deliberate pauses before key reveals.'",
+            "Upbeat Shorts Creator: 'Bright 22-year-old female creator, cheerful rising inflection, snappy TikTok/Reels hook energy, friendly and relatable.'",
+            "Bedtime Storybook Voice: 'Gentle 32-year-old female narrator, soothing warmth and playful pitch dynamics, patient pacing for children's stories.'",
+            "Finance & News Anchor: 'Authoritative 38-year-old male analyst, rich baritone clarity, measured objective cadence like a business broadcast host.'",
+            "High-Energy Gaming/Anime Commentary: 'Expressive 24-year-old young male voice, dynamic emotional range, punchy emphasis for action recaps.'",
+            "Luxury Brand Commercial: 'Poised 30-year-old female narrator, velvety understated elegance, unhurried cinematic rhythm with clean pauses.'",
+            "Witty Conversational Co-Host: 'Relaxed 29-year-old male host, dry humor with a subtle smile in the voice, casual friend-across-the-table style.'",
+            "Clear Bilingual Tutor: 'Patient 27-year-old bilingual female instructor, crystal-clear enunciation, slightly slower cadence emphasizing key vocabulary.'",
+            "Dramatic Fantasy Chronicler: 'Rich 45-year-old male voice, theatrical gravitas and rhythmic storytelling cadence for epic lore narration.'",
+            "Friendly Sci-Fi AI Assistant: 'Clear, calm modern female voice, immaculate diction with subtle human warmth rather than robotic monotony.'"
+          ],
+          "callout": {
+            "title": "Test Xiaomi MiMo Free with 100 Trial Credits",
+            "body": "Sign up free on VoxoraTTS (Email OTP, Google, or GitHub—no credit card required) to claim 100 trial credits, covering roughly 1,000 English characters or 500 Chinese characters. Repeat cache hits always cost 0 credits."
+          }
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can I try Xiaomi MiMo-V2.5-TTS online without a Xiaomi API key?",
+          "answer": "Yes. VoxoraTTS gives you direct browser access to all 9 Xiaomi MiMo-V2.5-TTS voices and Voice Design with 100 free signup trial credits and no credit card required."
+        },
+        {
+          "question": "How long can a single Xiaomi MiMo-V2.5-TTS generation be?",
+          "answer": "Each MiMo-V2.5-TTS request on VoxoraTTS supports up to 5,000 characters, making it suitable for full YouTube segments, podcast intros, and audiobook chapters."
+        }
+      ],
+      "ctaTitle": "Try Xiaomi MiMo-V2.5-TTS & Voice Design Free Online",
+      "ctaDescription": "Launch the MiMo-V2.5-TTS workspace on VoxoraTTS, claim 100 free signup credits (no card), and test these 12 Voice Design prompts in seconds."
+    }
+  },
+  {
     "slug": "best-free-korean-ai-text-to-speech-voices-guide",
     "publishedAt": "2026-12-16",
+    "updatedAt": "2026-12-19",
     "category": "comparisons",
     "tags": [
       "Korean TTS",
       "Free AI Voice Generator",
       "Google Chirp 3: HD",
       "Google WaveNet",
-      "ko-KR",
-      "Multilingual TTS"
+      "Supertonic 3",
+      "ko-KR"
     ],
-    "readingMinutes": 5,
+    "readingMinutes": 6,
     "author": "VoxoraTTS Editorial",
-    "featuredModel": "Google Chirp 3: HD (ko-KR)",
+    "featuredModel": "Google Chirp 3: HD & Supertonic 3 (ko-KR)",
     "zh": {
-      "title": "2026 免费韩语 AI 配音工具与音色横评：12 款首尔 ko-KR 自然男女声实战指南",
-      "excerpt": "想找自然不机械、免绑卡的免费韩语文字转语音（Korean TTS）？本文实测对比 Google Chirp 3: HD、Neural2 与 WaveNet 共 12 款首尔韩语音色，帮你按场景快速选声。",
-      "seoTitle": "免费韩语 AI 配音指南（2026）— 12 款首尔 ko-KR 自然男女声实测对比",
-      "seoDescription": "对比 12 款免费韩语文字转语音（ko-KR）音色：Google Chirp 3: HD（6 款超自然对话声线）、Neural2（2 款）与 WaveNet（4 款 800 字长文），免注册在线导出 MP3。",
+      "title": "2026 免费韩语 AI 配音工具与音色横评：14 款首尔 ko-KR 云端+离线声线指南",
+      "excerpt": "想找自然不机械、免绑卡的免费韩语文字转语音（Korean TTS）？本文实测对比 Google Chirp 3: HD、Neural2、WaveNet 与浏览器本地离线 Supertonic 3 共 14 款首尔韩语音色，帮你按场景快速选声。",
+      "seoTitle": "免费韩语 AI 配音指南（14 款首尔音色）— 云端 + 本地离线 MP3/WAV",
+      "seoDescription": "对比 14 款免费韩语文字转语音（ko-KR）音色：Google Chirp 3: HD（6 款）、Neural2（2 款）、WaveNet（4 款 800 字）与浏览器本地离线 Supertonic 3（2 款 3,000 字 44.1 kHz），免注册导出 MP3/WAV。",
       "keywords": [
         "免费韩语 AI 配音",
         "韩语文字转语音",
         "Korean Text to Speech",
         "ko-KR 音色",
-        "Google Chirp 3 HD 韩语",
-        "韩语 MP3 语音合成"
+        "Supertonic 3 韩语离线",
+        "Google Chirp 3 HD 韩语"
       ],
       "sections": [
         {
           "id": "korean-tts-tiers",
-          "heading": "免费韩语 AI 音色三档横评：Chirp 3: HD vs Neural2 vs WaveNet",
+          "heading": "免费韩语 AI 音色四档横评：Chirp 3: HD vs Neural2 vs WaveNet vs 本地 Supertonic 3",
           "paragraphs": [
-            "韩语（Hangul）具有复杂的连音化、紧音化以及敬语/半语语调起伏，早期传统 TTS 往往听起来生硬机械。新一代对话模型 Google Chirp 3: HD 显著改善了首尔韩语的呼吸停顿与情绪流动。",
-            "在 VoxoraTTS 上，你无需注册 Google Cloud 或绑定信用卡，即可 0 积分免费使用 12 款标准首尔（ko-KR）男女声线，按字数长度与语速需求自由切换："
+            "韩语（Hangul）具有复杂的连音化、紧音化以及敬语/半语语调起伏，早期传统 TTS 往往听起来生硬机械。新一代对话模型 Google Chirp 3: HD 与韩国 Supertone 开源的端侧模型 Supertonic 3 显著改善了首尔韩语的呼吸停顿与自然度。",
+            "在 VoxoraTTS 上，你无需注册 Google Cloud 或绑定信用卡，即可 0 积分免费使用 14 款标准首尔（ko-KR）男女声线，按字数长度、语速需求与离线隐私偏好自由切换："
           ],
           "table": {
             "headers": [
               "韩语引擎档位",
               "可用免费音色（ko-KR）",
               "单次字符上限",
-              "语速调节",
+              "语速与输出",
               "最佳适用场景"
             ],
             "rows": [
               [
-                "Google Chirp 3: HD（6 款）",
+                "Google Chirp 3: HD（6 款 · 云端）",
                 "女声：Kore、Aoede、Leda；男声：Puck、Charon、Orus",
                 "500 字符",
-                "模型自适应真人节奏",
+                "模型自适应真人节奏 · 24 kHz MP3",
                 "YouTube、TikTok/Reels、韩语播客、纪录片旁白"
               ],
               [
-                "Google Neural2（2 款）",
+                "Google Neural2（2 款 · 云端）",
                 "ko-KR-Neural2-A（女）、ko-KR-Neural2-C（男）",
                 "500 字符",
-                "支持 0.5x – 2.0x",
+                "支持 0.5x – 2.0x · MP3",
                 "韩语 TOPIK 听力跟读、教学课件、标准新闻播报"
               ],
               [
-                "Google WaveNet（4 款）",
+                "Google WaveNet（4 款 · 云端）",
                 "Seoyeon (A)、Jisoo (B)、Minho (C)、Doyun (D)",
                 "800 字符",
-                "支持 0.5x – 2.0x",
-                "韩语长文章朗读、电子书章节、高频免费批量试听"
+                "支持 0.5x – 2.0x · MP3",
+                "韩语长文章朗读、电子书章节、高频免费试听"
+              ],
+              [
+                "Supertonic 3（2 款 · 浏览器本地）",
+                "Sora (st3_f1_ko 女声)、Jun (st3_m1_ko 男声)",
+                "3,000 字符",
+                "支持语速调节 · 44.1 kHz WAV · 零上传无限次",
+                "长文隐私离线合成、韩语学习笔记朗读、零限流批量配音"
               ]
             ]
           }
@@ -75,82 +699,90 @@ export const BLOG_POSTS: BlogPost[] = [
           "id": "korean-voice-picks",
           "heading": "按场景挑出最自然的韩语男女声",
           "paragraphs": [
-            "根据口播节奏与受众偏好，以下是 12 款免费韩语音色中最受创作者欢迎的组合建议："
+            "根据口播节奏、单次字数与隐私需求，以下是 14 款免费韩语音色中最受创作者欢迎的组合建议："
           ],
           "bullets": [
             "韩语短视频 / Vlog 活力解说：优先选 ko-KR-Chirp3-HD-Puck（男声）或 ko-KR-Chirp3-HD-Kore（女声），节奏轻快自然。",
             "韩语治愈系播客 / 故事旁白：优先选 ko-KR-Chirp3-HD-Aoede（温暖对话女声）、Leda（温柔女声）或 Charon（深沉磁性男声）。",
-            "韩语学习 / TOPIK 慢速听写：优先选 ko-KR-Neural2-A/C 或 ko-KR-Wavenet-A/B/C/D，将语速调至 0.8x–0.9x 即可清晰跟读每一个收音与连音。"
+            "韩语学习 / TOPIK 慢速听写：优先选 ko-KR-Neural2-A/C 或 ko-KR-Wavenet-A/B/C/D，将语速调至 0.8x–0.9x 即可清晰跟读每一个收音与连音。",
+            "超长韩文 / 离线无次数限制：切换到「本地免费版」选择 Supertonic 3 的 Sora（st3_f1_ko）或 Jun（st3_m1_ko），首次缓存模型后直接在浏览器通过 WebGPU/WASM 合成高达 3,000 字符的 44.1 kHz WAV，不受云端每日次数限制。"
           ],
           "callout": {
-            "title": "自动识别韩文（Hangul）技巧",
-            "body": "直接把韩语文本粘贴进 VoxoraTTS 编辑器，系统会自动检测到韩文字符并弹出“一键切换匹配韩语音色”提示；如果你想把同一条中文或英文视频本地化成韩语版，同名 Chirp 3: HD 声线（如 Aoede、Kore、Puck）还能保持一致的声音气质。"
+            "title": "自动识别韩文（Hangul）与云端/本地无缝衔接",
+            "body": "直接把韩语文本粘贴进 VoxoraTTS 编辑器，系统会自动检测到韩文字符并弹出“一键切换匹配韩语音色”提示；若匿名云端每日 10 次额度用完，也可一键切换至浏览器本地 Supertonic 3 继续免费生成。"
           }
         }
       ],
       "faqs": [
         {
           "question": "免费韩语文字转语音有字数限制或水印吗？",
-          "answer": "导出的是纯净高质量 MP3，无任何音频水印。Chirp 3: HD 与 Neural2 单次最高 500 字符，WaveNet 单次最高 800 字符，全部消耗 0 积分。"
+          "answer": "导出的是纯净高质量 MP3（云端）或 44.1 kHz WAV（本地 Supertonic 3），无任何音频水印。Chirp 3: HD 与 Neural2 单次最高 500 字符，WaveNet 单次最高 800 字符，浏览器本地 Supertonic 3 单次最高 3,000 字符，全部消耗 0 积分。"
         },
         {
-          "question": "需要注册账号才能下载韩语 MP3 吗？",
-          "answer": "不需要。访客打开页面即可免费试听并下载韩语 MP3（每日 10 次）；免费注册后每日免费额度提升至 30 次，还附赠 100 付费体验积分。"
+          "question": "需要注册账号才能下载韩语音频吗？",
+          "answer": "不需要。访客打开页面即可免费试听并下载韩语 MP3（云端每日 10 次）或本地离线 WAV（无服务端次数上限）；免费注册后云端每日免费额度提升至 30 次，还附赠 100 付费体验积分。"
         }
       ],
-      "ctaTitle": "立即免费试听全部 12 款自然首尔韩语音色",
-      "ctaDescription": "打开 VoxoraTTS 韩语语音专区，免登录 0 积分体验 Google Chirp 3: HD、Neural2 与 WaveNet，一键下载纯净 MP3。"
+      "ctaTitle": "立即免费试听全部 14 款自然首尔韩语音色",
+      "ctaDescription": "打开 VoxoraTTS 韩语语音专区，免登录 0 积分体验 Google Chirp 3: HD、Neural2、WaveNet 与本地离线 Supertonic 3，一键下载纯净 MP3/WAV。"
     },
     "en": {
-      "title": "Best Free Korean AI Voice Generator & Text to Speech (12 Natural Seoul Voices)",
-      "excerpt": "Looking for realistic Korean text to speech (ko-KR) without subscriptions or robotic phrasing? Compare 12 free Seoul Korean voices across Google Chirp 3: HD, Neural2, and WaveNet with instant MP3 export.",
-      "seoTitle": "Best Free Korean Text to Speech & AI Voice Generator (2026) — 12 Seoul Voices",
-      "seoDescription": "Compare 12 free Korean AI voices (ko-KR) online with no signup: 6 lifelike Google Chirp 3: HD voices, 2 Neural2 voices, and 4 WaveNet voices (up to 800 chars) with instant MP3 download.",
+      "title": "Best Free Korean AI Voice Generator & Text to Speech (14 Seoul Voices)",
+      "excerpt": "Looking for natural Korean text to speech (ko-KR) with no signup or credit card? Compare 14 free Seoul Korean voices across Google Chirp 3: HD, Neural2, WaveNet, and browser-local offline Supertonic 3.",
+      "seoTitle": "Free Korean Text to Speech (14 Voices, Cloud + Offline)",
+      "seoDescription": "Compare 14 free Korean AI voices (ko-KR) online with no signup: 6 Google Chirp 3: HD, 2 Neural2, 4 WaveNet (800 chars), plus 2 browser-local Supertonic 3 voices (3,000 chars offline 44.1 kHz WAV).",
       "keywords": [
         "free ai voice generator korean",
         "korean text to speech",
         "text to speech korean",
-        "free korean tts mp3",
-        "google chirp 3 hd korean",
-        "seoul korean ai voice"
+        "text to voice korean",
+        "supertonic 3 korean tts",
+        "google chirp 3 hd korean"
       ],
       "sections": [
         {
           "id": "korean-tts-tiers",
-          "heading": "Comparing 12 Free Korean (ko-KR) AI Voices: Chirp 3: HD vs. Neural2 vs. WaveNet",
+          "heading": "Comparing 14 Free Korean (ko-KR) AI Voices: Cloud HD vs. Browser-Local Offline",
           "paragraphs": [
-            "Natural Korean speech relies heavily on subtle liaison rules, honorific intonation, and conversational breathing—areas where older robotic TTS engines fall flat. Google's next-generation Chirp 3: HD voices dramatically elevate Seoul Korean realism.",
-            "On VoxoraTTS, you can synthesize all 12 natural Seoul Korean (ko-KR) voices completely free at 0 credits with no signup or credit card required:"
+            "Natural Korean speech relies heavily on subtle liaison rules, honorific intonation, and conversational breathing—areas where older robotic TTS engines fall flat. Google's Chirp 3: HD and Supertone's open-weight Supertonic 3 dramatically elevate Seoul Korean realism.",
+            "On VoxoraTTS, you can synthesize all 14 natural Seoul Korean (ko-KR) voices completely free at 0 credits with no signup or credit card required:"
           ],
           "table": {
             "headers": [
               "Korean TTS Tier",
               "Included Free Voices (ko-KR)",
               "Max Chars / Req",
-              "Speed Control",
+              "Speed & Format",
               "Best Use Cases"
             ],
             "rows": [
               [
-                "Google Chirp 3: HD (6 voices)",
+                "Google Chirp 3: HD (6 · Cloud)",
                 "Female: Kore, Aoede, Leda · Male: Puck, Charon, Orus",
                 "500 chars",
-                "Adaptive natural cadence",
+                "Adaptive natural cadence · 24 kHz MP3",
                 "YouTube, TikTok/Reels, K-content narration, podcasts"
               ],
               [
-                "Google Neural2 (2 voices)",
+                "Google Neural2 (2 · Cloud)",
                 "ko-KR-Neural2-A (Female), ko-KR-Neural2-C (Male)",
                 "500 chars",
-                "0.5x – 2.0x adjustable",
+                "0.5x – 2.0x · MP3",
                 "TOPIK Korean listening drills, courses, news"
               ],
               [
-                "Google WaveNet (4 voices)",
+                "Google WaveNet (4 · Cloud)",
                 "Seoyeon (A), Jisoo (B), Minho (C), Doyun (D)",
                 "800 chars",
-                "0.5x – 2.0x adjustable",
-                "Long Korean articles, study notes, high-volume free reading"
+                "0.5x – 2.0x · MP3",
+                "Long Korean articles, study notes, high-volume reading"
+              ],
+              [
+                "Supertonic 3 (2 · Browser Local)",
+                "Sora (st3_f1_ko Female), Jun (st3_m1_ko Male)",
+                "3,000 chars",
+                "Adjustable speed · 44.1 kHz WAV · Zero upload",
+                "Private offline scripts, unlimited local runs, long Hangul passages"
               ]
             ]
           }
@@ -159,31 +791,32 @@ export const BLOG_POSTS: BlogPost[] = [
           "id": "korean-voice-picks",
           "heading": "Which Free Korean AI Voice Should You Pick?",
           "paragraphs": [
-            "Here is how creators and Korean language learners match the 12 free ko-KR voices to real projects:"
+            "Here is how creators and Korean language learners match the 14 free ko-KR voices to real projects:"
           ],
           "bullets": [
             "YouTube Shorts, Reels & Vlogs: Pick ko-KR-Chirp3-HD-Puck (energetic male) or ko-KR-Chirp3-HD-Kore (crisp, modern female) for snappy conversational pacing.",
             "Storytelling, Podcasts & Documentaries: Choose ko-KR-Chirp3-HD-Aoede (warm conversational female), Leda (gentle audiobook female), or Charon (deep resonant male).",
-            "Korean Study & Long-Form Reading (up to 800 chars): Pick ko-KR-Wavenet-A/B/C/D or ko-KR-Neural2-A/C and dial speed down to 0.8x–0.9x for crystal-clear Hangul shadowing."
+            "Korean Study & Long-Form Cloud Reading (up to 800 chars): Pick ko-KR-Wavenet-A/B/C/D or ko-KR-Neural2-A/C and dial speed down to 0.8x–0.9x for crystal-clear Hangul shadowing.",
+            "Long Scripts & Offline Unlimited Korean TTS (up to 3,000 chars): Switch to Local Free and select Supertonic 3 Sora (st3_f1_ko) or Jun (st3_m1_ko)—runs 100% locally via WebGPU/WASM in 44.1 kHz WAV with zero daily server cap."
           ],
           "callout": {
-            "title": "Instant Hangul Auto-Detection & Cross-Language Consistency",
-            "body": "Paste any Korean text into VoxoraTTS and the studio automatically detects Hangul and offers a one-click switch to a matched Korean persona. Localizing from English or Japanese? Matching Chirp 3: HD personas (Aoede, Kore, Puck, Charon) keep your brand voice consistent across languages."
+            "title": "Instant Hangul Auto-Detection & Zero-Interruption Workflow",
+            "body": "Paste any Korean text into VoxoraTTS and the studio automatically detects Hangul and offers a one-click switch to a matched Korean persona. If you ever hit the daily anonymous cloud limit (10/day), you can sign up free for 30/day or switch straight to browser-local Supertonic 3 with no cap."
           }
         }
       ],
       "faqs": [
         {
           "question": "Is VoxoraTTS Korean text to speech really free with no signup?",
-          "answer": "Yes. All 12 Seoul Korean (ko-KR) voices across Google Chirp 3: HD, Neural2, and WaveNet cost 0 credits and produce clean, watermark-free MP3 downloads immediately without signing up. Optional free signup increases daily free limits from 10 to 30 generations."
+          "answer": "Yes. All 14 Seoul Korean (ko-KR) voices across Google Chirp 3: HD, Neural2, WaveNet, and browser-local Supertonic 3 cost 0 credits with clean, watermark-free MP3 or 44.1 kHz WAV downloads immediately without signing up."
         },
         {
           "question": "What is the maximum character limit for free Korean TTS?",
-          "answer": "Google Chirp 3: HD and Neural2 Korean voices support up to 500 characters per request, while the 4 Google WaveNet Korean voices support up to 800 characters per request at 0 credits."
+          "answer": "Cloud Google Chirp 3: HD and Neural2 Korean voices support up to 500 characters per request, WaveNet supports up to 800 characters, and browser-local Supertonic 3 supports up to 3,000 characters per synthesis offline."
         }
       ],
-      "ctaTitle": "Try All 12 Free Korean AI Voices Online Now",
-      "ctaDescription": "Open the VoxoraTTS Korean Voice Studio to preview Google Chirp 3: HD, Neural2, and WaveNet Seoul voices and download clean MP3s—0 credits, no signup required."
+      "ctaTitle": "Try All 14 Free Korean AI Voices Online Now",
+      "ctaDescription": "Open the VoxoraTTS Korean Voice Studio to preview Google Chirp 3: HD, Neural2, WaveNet, and offline Supertonic 3 Seoul voices—0 credits, no signup required."
     }
   },
   {

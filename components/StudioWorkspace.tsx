@@ -63,6 +63,7 @@ import { cn } from "@/lib/utils";
 import { AcousticWaveCanvas } from "./AcousticWaveCanvas";
 import { AudioPlayer } from "./AudioPlayer";
 import { useAuth } from "./AuthProvider";
+import { trackEvent } from "./GoogleAnalytics";
 import { useLanguage } from "./LanguageProvider";
 import { TurnstileWidget } from "./TurnstileWidget";
 import {
@@ -1055,6 +1056,13 @@ export function StudioWorkspace() {
 
     // Browser-local ONNX synthesis (Kokoro-82M / Supertonic 3: 100% client-side, 0 server cost, no Turnstile needed)
     if (isBrowserLocal) {
+      const localEngine = isSupertonicLocal ? "supertonic-3" : "kokoro-local";
+      trackEvent("tts_generate_start", {
+        provider: localEngine,
+        voice_id: selectedVoice.id,
+        is_local: true,
+        char_count: costEstimate.charCount,
+      });
       setIsGenerating(true);
       try {
         const result = isSupertonicLocal
@@ -1082,8 +1090,15 @@ export function StudioWorkspace() {
           creditsCharged: 0,
           cacheHit: false,
         });
+        trackEvent("tts_generate_success", {
+          provider: localEngine,
+          voice_id: selectedVoice.id,
+          is_local: true,
+          char_count: costEstimate.charCount,
+          credits_charged: 0,
+        });
         scheduleFeedbackPrompt({
-          provider: isSupertonicLocal ? "supertonic-3" : "kokoro-local",
+          provider: localEngine,
           voiceId: selectedVoice.id,
           voiceName: displayName,
           charCount: costEstimate.charCount,
@@ -1091,6 +1106,11 @@ export function StudioWorkspace() {
         });
       } catch (err) {
         const { message, stack } = extractErrorMessageAndStack(err);
+        trackEvent("tts_generate_error", {
+          provider: localEngine,
+          voice_id: selectedVoice.id,
+          is_local: true,
+        });
         reportClientError({
           source: "tts.local",
           severity: "error",
@@ -1098,7 +1118,7 @@ export function StudioWorkspace() {
           stack,
           component: "StudioWorkspace",
           voiceId: selectedVoice.id,
-          provider: isSupertonicLocal ? "supertonic-3" : "kokoro-local",
+          provider: localEngine,
           metadata: { charCount: costEstimate.charCount, speakingRate },
         });
         setErrorMessage(
@@ -1163,6 +1183,11 @@ export function StudioWorkspace() {
 
     if (requiresAuth && !user) {
       openAuthModal("register", "/");
+      trackEvent("tts_auth_gate", {
+        provider,
+        voice_id: selectedVoice.id,
+        is_paid: isPaidProvider,
+      });
       return;
     }
 
@@ -1175,6 +1200,12 @@ export function StudioWorkspace() {
       return;
     }
 
+    trackEvent("tts_generate_start", {
+      provider,
+      voice_id: selectedVoice.id,
+      is_local: false,
+      char_count: costEstimate.charCount,
+    });
     setIsGenerating(true);
     setRateLimitPrompt(false);
 
@@ -1203,6 +1234,13 @@ export function StudioWorkspace() {
       if (!response.ok) {
         const isExpectedUserRateLimit =
           response.status === 429 && data.code === "RATE_LIMIT_EXCEEDED";
+        trackEvent("tts_generate_error", {
+          provider,
+          voice_id: selectedVoice.id,
+          is_local: false,
+          status: response.status,
+          code: typeof data.code === "string" ? data.code : "unknown",
+        });
         if (response.status >= 500 || (response.status === 429 && !isExpectedUserRateLimit)) {
           reportClientError({
             source: "tts.cloud",
@@ -1242,6 +1280,14 @@ export function StudioWorkspace() {
         billableUnits: data.billableUnits,
         creditsCharged: data.creditsCharged,
         cacheHit: Boolean(data.cacheHit),
+      });
+      trackEvent("tts_generate_success", {
+        provider: data.provider,
+        voice_id: data.voiceId,
+        is_local: false,
+        char_count: data.charCount,
+        credits_charged: data.creditsCharged ?? 0,
+        cache_hit: Boolean(data.cacheHit),
       });
       scheduleFeedbackPrompt({
         provider: data.provider,

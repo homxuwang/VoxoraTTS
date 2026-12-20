@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Loader2, Play, Search, Square } from "lucide-react";
+import { trackEvent } from "./GoogleAnalytics";
 import type { Locale } from "@/lib/i18n";
 import { localizePath } from "@/lib/seo";
 import {
@@ -128,6 +129,13 @@ export function VoiceDirectoryGrid({
     stopPreview();
 
     if (isStaticPreview) return;
+
+    trackEvent("voice_preview", {
+      voice_id: voice.id,
+      provider: voice.provider,
+      is_local: Boolean(voice.browserLocal),
+      placement: "voice_directory",
+    });
 
     try {
       setLoadingId(voice.id);
@@ -375,6 +383,13 @@ export function VoiceDirectoryGrid({
                     `/#voice=${encodeURIComponent(voice.id)}`,
                     locale
                   )}
+                  onClick={() =>
+                    trackEvent("seo_cta_click", {
+                      placement: "voice_directory",
+                      voice_id: voice.id,
+                      provider: voice.provider,
+                    })
+                  }
                   className="group inline-flex items-center gap-1 text-xs font-semibold text-teal-800 transition-colors hover:text-[#0e1413]"
                 >
                   <span>{isZh ? "去工作台配音" : "Use in Studio"}</span>

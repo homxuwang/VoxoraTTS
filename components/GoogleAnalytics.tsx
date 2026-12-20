@@ -58,17 +58,24 @@ export function GoogleAnalytics({
   const pathname = usePathname();
   const isFirstRender = useRef(true);
 
+  const isAdminPath = Boolean(pathname && pathname.startsWith("/admin"));
+
   const safeGtmId =
-    enabled && gtmId && GTM_CONTAINER_ID_REGEX.test(gtmId.trim())
+    enabled && !isAdminPath && gtmId && GTM_CONTAINER_ID_REGEX.test(gtmId.trim())
       ? gtmId.trim()
       : null;
   const safeGaId =
-    enabled && measurementId && GA_MEASUREMENT_ID_REGEX.test(measurementId.trim())
+    enabled &&
+    !isAdminPath &&
+    measurementId &&
+    GA_MEASUREMENT_ID_REGEX.test(measurementId.trim())
       ? measurementId.trim()
       : null;
 
   useEffect(() => {
-    if ((!safeGtmId && !safeGaId) || typeof window === "undefined") return;
+    if (isAdminPath || (!safeGtmId && !safeGaId) || typeof window === "undefined") {
+      return;
+    }
 
     const search = window.location.search || "";
     const pagePath = `${pathname || "/"}${search}`;
@@ -95,9 +102,9 @@ export function GoogleAnalytics({
 
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event: "page_view", ...payload });
-  }, [pathname, safeGtmId, safeGaId]);
+  }, [isAdminPath, pathname, safeGtmId, safeGaId]);
 
-  if (!safeGtmId && !safeGaId) return null;
+  if (isAdminPath || (!safeGtmId && !safeGaId)) return null;
 
   return (
     <>

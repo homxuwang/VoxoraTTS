@@ -9,6 +9,7 @@ import {
   VolumeX,
   Zap,
 } from "lucide-react";
+import { trackEvent } from "./GoogleAnalytics";
 import { useLanguage } from "./LanguageProvider";
 import {
   extractErrorMessageAndStack,
@@ -473,6 +474,12 @@ export function AudioPlayer({
                 download={downloadFileName}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("audio_download", {
+                    format: isWav ? "wav" : "mp3",
+                    format_label: formatLabel,
+                  })
+                }
                 className={cn(
                   "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-all",
                   isDarkDeck

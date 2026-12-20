@@ -17,6 +17,7 @@ import {
 } from "@/lib/feedback";
 import type { UILocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { trackEvent } from "./GoogleAnalytics";
 import { useLanguage } from "./LanguageProvider";
 import { Button } from "./ui/button";
 
@@ -326,6 +327,13 @@ export function UsabilityFeedbackModal({
         }
       }
 
+      trackEvent("feedback_submit", {
+        rating,
+        worked_well: workedWell,
+        needs_count: selectedNeeds.length,
+        provider: context?.provider ?? "unknown",
+        is_local: Boolean(context?.isBrowserLocal),
+      });
       setSubmitted(true);
       onSubmitted?.();
       setTimeout(() => {

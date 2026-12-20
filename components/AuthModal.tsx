@@ -502,6 +502,9 @@ export function AuthModal({
       }
 
       if (data.profile) {
+        trackEvent(mode === "register" ? "sign_up" : "login", {
+          method: "email",
+        });
         onSuccess(data.profile as Profile);
       }
       setPassword("");
@@ -743,7 +746,10 @@ export function AuthModal({
               type="button"
               variant="outline"
               size="default"
-              onClick={() => void onGoogleLogin()}
+              onClick={() => {
+                trackEvent("auth_oauth_start", { method: "google", mode });
+                void onGoogleLogin();
+              }}
               className="w-full gap-2 text-xs"
             >
               <svg
@@ -775,7 +781,10 @@ export function AuthModal({
               type="button"
               variant="outline"
               size="default"
-              onClick={() => void onGitHubLogin()}
+              onClick={() => {
+                trackEvent("auth_oauth_start", { method: "github", mode });
+                void onGitHubLogin();
+              }}
               className="w-full gap-2 text-xs"
             >
               <svg

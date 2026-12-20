@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { PRICING_PLANS, type PlanId } from "@/lib/plans";
 import { useAuth } from "./AuthProvider";
+import { trackEvent } from "./GoogleAnalytics";
 import { useLanguage } from "./LanguageProvider";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -70,6 +71,10 @@ export function PricingClient() {
 
   const handleCheckout = async (planId: PlanId) => {
     setErrorMessage(null);
+    trackEvent("begin_checkout", {
+      plan_id: planId,
+      authenticated: Boolean(user),
+    });
 
     if (!user) {
       openAuthModal("register", "/pricing");

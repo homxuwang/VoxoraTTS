@@ -35,6 +35,7 @@
     "blog:publish": "node scripts/publish-daily-post.mjs",
     "seo:indexnow": "node scripts/notify-indexnow.mjs",
     "seo:baidu": "node scripts/notify-baidu.mjs",
+    "analytics:report": "node scripts/ga4-report.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

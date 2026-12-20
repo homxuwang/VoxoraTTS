@@ -11,6 +11,8 @@ import {
   Tag,
   Volume2,
 } from "lucide-react";
+import { trackEvent } from "./GoogleAnalytics";
+import { HeroVoicePreviewButton } from "./HeroVoicePreviewButton";
 import type { BlogCategory, KoreanBlogPost } from "@/lib/blog/types";
 
 const KO_CATEGORY_LABELS: Record<BlogCategory, string> = {
@@ -28,9 +30,8 @@ export function KoreanBlogPostClient({
   related: KoreanBlogPost[];
 }) {
   const loc = post.ko;
-  const studioHref = post.ctaVoiceId
-    ? `/en#voice=${encodeURIComponent(post.ctaVoiceId)}`
-    : "/en#voice=ko-KR-Chirp3-HD-Kore";
+  const targetVoiceId = post.ctaVoiceId || "ko-KR-Chirp3-HD-Kore";
+  const studioHref = `/en#voice=${encodeURIComponent(targetVoiceId)}`;
 
   return (
     <article lang="ko" className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
@@ -76,6 +77,32 @@ export function KoreanBlogPostClient({
         <p className="mt-4 text-base leading-relaxed text-[#55615e] sm:text-lg">
           {loc.excerpt}
         </p>
+
+        {/* Above-the-fold Korean Voice Audition & Studio CTA Bar */}
+        <div className="mt-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-teal-200/70 bg-gradient-to-r from-teal-50/80 to-white px-4 py-3">
+          <HeroVoicePreviewButton
+            voiceId={targetVoiceId}
+            label="한국어 추천 음성 1초 미리듣기"
+            playingLabel="재생 중지"
+            loadingLabel="로딩 중..."
+            placement={`ko_blog_top:${post.slug}`}
+          />
+          <Link
+            href={studioHref}
+            onClick={() =>
+              trackEvent("seo_cta_click", {
+                placement: "ko_blog_top",
+                slug: post.slug,
+                voice_id: targetVoiceId,
+              })
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e1b1a] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-teal-900 sm:text-sm"
+          >
+            <Volume2 className="h-4 w-4 text-teal-300" />
+            <span>무료 스튜디오에서 바로 써보기</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
 
         {/* Quick Table of Contents */}
         {loc.sections.length > 1 && (

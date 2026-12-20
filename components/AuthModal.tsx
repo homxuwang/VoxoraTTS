@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import type { UILocale } from "@/lib/i18n";
+import { trackEvent } from "./GoogleAnalytics";
 import { useLanguage } from "./LanguageProvider";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { VoxoraLogoMark } from "./VoxoraLogo";
@@ -787,6 +788,33 @@ export function AuthModal({
               GitHub
             </Button>
           </div>
+
+          {/* No-signup fallback for visitors who want instant browser-local audio first */}
+          <button
+            type="button"
+            onClick={() => {
+              trackEvent("auth_modal_switch_local", { ui_locale: uiLocale });
+              onOpenChange(false);
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("voxora:switch-local-free"));
+              }
+            }}
+            className="mt-3 w-full rounded-xl border border-teal-700/25 bg-teal-50/70 px-3 py-2 text-center text-[11.5px] font-medium text-teal-900 transition-colors hover:bg-teal-100/80 cursor-pointer"
+          >
+            {uiLocale === "zh"
+              ? "先不注册？免登录试用浏览器本地离线版（Kokoro / Supertonic 3，3,000 字免费）"
+              : uiLocale === "ko"
+                ? "가입 없이 먼저 써보기: 브라우저 로컬 무료 TTS (Supertonic 3 / Kokoro · 3,000자)"
+                : uiLocale === "ja"
+                  ? "登録せずに試す：ブラウザローカル無料版（Supertonic 3 / Kokoro・3,000字）"
+                  : uiLocale === "es"
+                    ? "¿Probar sin registro? Usa TTS local gratis en tu navegador (3.000 caracteres)"
+                    : uiLocale === "fr"
+                      ? "Essayer sans compte ? TTS local gratuit dans le navigateur (3 000 car.)"
+                      : uiLocale === "de"
+                        ? "Ohne Konto testen? Kostenlose lokale Browser-TTS (3.000 Zeichen)"
+                        : "Prefer no sign-up? Try Browser-Local Offline TTS free (Kokoro / Supertonic 3 · 3,000 chars)"}
+          </button>
 
           <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-stone-400">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-700" />

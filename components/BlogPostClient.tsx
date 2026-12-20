@@ -11,6 +11,8 @@ import {
   Tag,
   Volume2,
 } from "lucide-react";
+import { trackEvent } from "./GoogleAnalytics";
+import { HeroVoicePreviewButton } from "./HeroVoicePreviewButton";
 import { useLanguage } from "./LanguageProvider";
 import type { BlogCategory, BlogPost } from "@/lib/blog/types";
 
@@ -21,6 +23,17 @@ const CATEGORY_LABELS: Record<BlogCategory, { zh: string; en: string }> = {
   engineering: { zh: "语音工程实践", en: "Engineering" },
 };
 
+function resolveBlogPreviewVoiceId(post: BlogPost, locale: "zh" | "en"): string {
+  const hint = `${post.slug} ${post.featuredModel ?? ""} ${post.tags.join(" ")}`.toLowerCase();
+  if (hint.includes("supertonic")) return "st3_f1_ko";
+  if (hint.includes("korean") || hint.includes("ko-kr")) return "ko-KR-Chirp3-HD-Kore";
+  if (hint.includes("mimo")) return "mimo_default";
+  if (hint.includes("breeze")) return "voc_xeh3w54cqvnp";
+  if (hint.includes("kokoro")) return "af_heart";
+  if (hint.includes("japanese") || hint.includes("ja-jp")) return "ja-JP-Chirp3-HD-Aoede";
+  return locale === "zh" ? "cmn-CN-Chirp3-HD-Aoede" : "en-US-Chirp3-HD-Aoede";
+}
+
 export function BlogPostClient({
   post,
   related,
@@ -30,6 +43,8 @@ export function BlogPostClient({
 }) {
   const { locale, hrefFor } = useLanguage();
   const loc = locale === "zh" ? post.zh : post.en;
+  const previewVoiceId = resolveBlogPreviewVoiceId(post, locale);
+  const studioHref = hrefFor(`/#voice=${encodeURIComponent(previewVoiceId)}`);
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
@@ -78,6 +93,34 @@ export function BlogPostClient({
         <p className="mt-4 text-base leading-relaxed text-[#55615e] sm:text-lg">
           {loc.excerpt}
         </p>
+
+        {/* Above-the-fold Quick Try & Audition Conversion Bar */}
+        <div className="mt-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-teal-200/70 bg-gradient-to-r from-teal-50/80 to-white px-4 py-3">
+          <HeroVoicePreviewButton
+            voiceId={previewVoiceId}
+            label={locale === "zh" ? "1 秒试听本文推荐音色" : "Hear Sample Voice (1s)"}
+            playingLabel={locale === "zh" ? "停止试听" : "Stop Sample"}
+            loadingLabel={locale === "zh" ? "加载试听中..." : "Loading..."}
+            placement={`blog_top:${post.slug}`}
+          />
+          <Link
+            href={studioHref}
+            onClick={() =>
+              trackEvent("seo_cta_click", {
+                placement: "blog_top",
+                slug: post.slug,
+                voice_id: previewVoiceId,
+              })
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e1b1a] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-teal-900 sm:text-sm"
+          >
+            <Volume2 className="h-4 w-4 text-teal-300" />
+            <span>
+              {locale === "zh" ? "打开工作台免费合成" : "Try Free in Studio"}
+            </span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
 
         {/* Quick Table of Contents */}
         {loc.sections.length > 1 && (

@@ -287,11 +287,36 @@ export function StudioWorkspace() {
       }
     };
 
+    const handleSwitchLocalFree = () => {
+      const lang = (document.documentElement.lang || uiLocale || "en").toLowerCase();
+      const preferredId = lang.startsWith("ko")
+        ? "st3_f1_ko"
+        : lang.startsWith("ja")
+          ? "st3_f2_ja"
+          : lang.startsWith("en")
+            ? "af_heart"
+            : "st3_f3_multi";
+      const matched =
+        PUBLIC_STATIC_VOICES.find((v) => v.id === preferredId) ||
+        PUBLIC_STATIC_VOICES.find((v) => v.browserLocal);
+      setActiveTab("free");
+      setFreeChannel("local");
+      if (matched) {
+        hasExplicitVoiceSelectionRef.current = true;
+        setSelectedVoice(matched);
+        setText(matched.sampleText);
+      }
+      setErrorMessage(null);
+      setRateLimitPrompt(false);
+    };
+
     window.addEventListener("voxora:select-voice", handleSelectVoiceEvent);
+    window.addEventListener("voxora:switch-local-free", handleSwitchLocalFree);
     return () => {
       window.removeEventListener("voxora:select-voice", handleSelectVoiceEvent);
+      window.removeEventListener("voxora:switch-local-free", handleSwitchLocalFree);
     };
-  }, []);
+  }, [uiLocale]);
 
   // Hydrate live voices & monthly free quota status from backend
   useEffect(() => {
@@ -2153,6 +2178,59 @@ export function StudioWorkspace() {
                     : "MP3 · 24 kHz"
                 }
               />
+              {/* Post-generation retention & signup conversion strip */}
+              {!user ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-teal-50/75 px-3.5 py-2.5 text-xs text-teal-950">
+                  <span>
+                    {uiLocale === "zh"
+                      ? "满意这段语音？免费注册即可解锁云端 30 次/天 Chirp 3: HD + 100 情感模型试用积分，并云端保存历史记录。"
+                      : uiLocale === "ko"
+                        ? "마음에 드셨나요? 무료 가입 시 클라우드 일 30회 + 100 체험 크레딧과 기록 저장을 무료로 드립니다."
+                        : uiLocale === "ja"
+                          ? "気に入りましたか？無料登録でクラウド30回/日＋100体験クレジットと履歴保存が使えます。"
+                          : "Like the result? Sign up free to unlock 30/day cloud Chirp 3: HD + 100 trial credits & saved audio history."}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("register", "/")}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#0e1b1a] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-teal-900 cursor-pointer"
+                  >
+                    {uiLocale === "zh"
+                      ? "免费注册领 100 积分"
+                      : uiLocale === "ko"
+                        ? "무료 가입 (100 크레딧)"
+                        : uiLocale === "ja"
+                          ? "無料登録 (100クレジット)"
+                          : "Sign Up Free (+100 Credits)"}
+                  </button>
+                </div>
+              ) : (
+                !generatedTrack.jobId.startsWith("local-") && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e3e7e2] bg-[#f8faf8] px-3.5 py-2 text-xs text-[#4f5b58]">
+                    <span>
+                      {uiLocale === "zh"
+                        ? "已自动保存到云端历史记录，随时可回听与重新下载。"
+                        : uiLocale === "ko"
+                          ? "클라우드 기록에 자동 저장되어 언제든 다시 들을 수 있습니다."
+                          : uiLocale === "ja"
+                            ? "クラウド履歴に自動保存されました。いつでも再ダウンロードできます。"
+                            : "Saved to your cloud history—replay or re-download anytime."}
+                    </span>
+                    <Link
+                      href="/history"
+                      className="font-semibold text-teal-800 hover:underline underline-offset-2"
+                    >
+                      {uiLocale === "zh"
+                        ? "查看历史记录 →"
+                        : uiLocale === "ko"
+                          ? "기록 보기 →"
+                          : uiLocale === "ja"
+                            ? "履歴を見る →"
+                            : "View History →"}
+                    </Link>
+                  </div>
+                )
+              )}
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e3e7e2] bg-white/85 px-3.5 py-2 text-xs text-[#55615e]">
                 <span className="flex items-center gap-1.5">
                   <MessageSquareHeart className="h-3.5 w-3.5 text-teal-700" />

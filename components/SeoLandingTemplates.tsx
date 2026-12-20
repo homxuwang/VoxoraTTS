@@ -22,6 +22,7 @@ import {
   type VoiceLanguagePageConfig,
 } from "@/lib/seo-pages";
 import { PUBLIC_STATIC_VOICES } from "@/lib/tts/voices";
+import { HeroVoicePreviewButton } from "./HeroVoicePreviewButton";
 import { VoiceDirectoryGrid } from "./VoiceDirectoryGrid";
 
 export function VoicesHubView({ locale }: { locale: Locale }) {
@@ -229,6 +230,13 @@ export function VoiceLanguageLandingView({
             ))}
           </ul>
           <div className="mt-5 flex flex-wrap items-center gap-3">
+            <HeroVoicePreviewButton
+              voiceId={page.defaultStudioVoiceId}
+              label={isZh ? "1 秒试听推荐音色" : "Hear Sample Voice (1s)"}
+              playingLabel={isZh ? "停止试听" : "Stop Sample"}
+              loadingLabel={isZh ? "加载试听中..." : "Loading..."}
+              placement={`voice_lang_hero:${page.slug}`}
+            />
             <Link
               href={localizePath(
                 `/#voice=${encodeURIComponent(page.defaultStudioVoiceId)}`,
@@ -575,7 +583,14 @@ export function ModelLandingView({
             ))}
           </dl>
 
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <HeroVoicePreviewButton
+              voiceId={model.defaultStudioVoiceId}
+              label={isZh ? "1 秒试听模型音色" : "Hear Model Sample"}
+              playingLabel={isZh ? "停止试听" : "Stop Sample"}
+              loadingLabel={isZh ? "加载模型试听..." : "Loading sample..."}
+              placement={`model_hero:${model.slug}`}
+            />
             <Link
               href={localizePath(
                 `/#voice=${encodeURIComponent(model.defaultStudioVoiceId)}`,

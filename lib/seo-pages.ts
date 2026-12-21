@@ -939,7 +939,7 @@ export const ALTERNATIVE_PAGES: AlternativePageConfig[] = [
       {
         title: { zh: "无需订阅焦虑：积分包永不过期", en: "No Subscription Lock-In: Credits Never Expire" },
         desc: {
-          zh: "低频创作者不用每月交“固定月租”，按需购买 $9（500 积分）或 $29（2,000 积分）随用随扣，命中缓存还免积分。",
+          zh: "低频创作者不用每月交“固定月租”，按需购买 $9（10,000 积分）或 $29（40,000 积分）随用随扣，命中缓存还免积分。",
           en: "Occasional creators can top up $9 or $29 credit packs once and use them at their own pace—with 0-credit repeat cache hits.",
         },
       },

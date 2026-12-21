@@ -179,8 +179,8 @@ function parseMetadata(raw: unknown): Record<string, unknown> {
 }
 
 const PLAN_LABELS: Record<string, string> = {
-  credits_500: "Starter Pack (500)",
-  credits_2000: "Creator Pack (2,000)",
+  credits_500: "Starter Pack (10,000)",
+  credits_2000: "Creator Pack (40,000)",
   pro_monthly: "Pro Studio (Monthly)",
 };
 
@@ -218,7 +218,12 @@ export function inferPurchasePricing(
   }
 
   // Fallback estimation for historical purchases recorded before amount_cents metadata
-  if (metaPlanId === "pro_monthly" || upgradeToPro || credits === 1500) {
+  if (
+    metaPlanId === "pro_monthly" ||
+    upgradeToPro ||
+    credits === 30000 ||
+    credits === 1500
+  ) {
     return {
       planId: "pro_monthly",
       planLabel: PLAN_LABELS.pro_monthly,
@@ -227,7 +232,11 @@ export function inferPurchasePricing(
       isEstimated: true,
     };
   }
-  if (metaPlanId === "credits_2000" || credits === 2000) {
+  if (
+    metaPlanId === "credits_2000" ||
+    credits === 40000 ||
+    credits === 2000
+  ) {
     return {
       planId: "credits_2000",
       planLabel: PLAN_LABELS.credits_2000,
@@ -236,7 +245,7 @@ export function inferPurchasePricing(
       isEstimated: true,
     };
   }
-  if (metaPlanId === "credits_500" || credits === 500) {
+  if (metaPlanId === "credits_500" || credits === 10000 || credits === 500) {
     return {
       planId: "credits_500",
       planLabel: PLAN_LABELS.credits_500,

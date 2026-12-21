@@ -343,7 +343,7 @@ export function buildPricingJsonLd(locale: Locale) {
           },
           {
             "@type": "Offer",
-            name: isEn ? "Starter Pack (500 Credits, Never Expire)" : "入门积分包（500 积分，永不过期）",
+            name: isEn ? "Starter Pack (10,000 Credits, Never Expire)" : "入门积分包（10,000 积分，永不过期）",
             price: "9",
             priceCurrency: "USD",
             availability: "https://schema.org/InStock",
@@ -351,7 +351,7 @@ export function buildPricingJsonLd(locale: Locale) {
           },
           {
             "@type": "Offer",
-            name: isEn ? "Pro Monthly (1,500 Credits / Month, Ad-Free)" : "月度会员（1,500 积分/月，100% 无广告）",
+            name: isEn ? "Pro Monthly (30,000 Credits / Month, Ad-Free)" : "月度会员（30,000 积分/月，100% 无广告）",
             price: "19",
             priceCurrency: "USD",
             availability: "https://schema.org/InStock",
@@ -359,7 +359,7 @@ export function buildPricingJsonLd(locale: Locale) {
           },
           {
             "@type": "Offer",
-            name: isEn ? "Creator Pack (2,000 Credits, Never Expire)" : "创作者积分包（2,000 积分，永不过期）",
+            name: isEn ? "Creator Pack (40,000 Credits, Never Expire)" : "创作者积分包（40,000 积分，永不过期）",
             price: "29",
             priceCurrency: "USD",
             availability: "https://schema.org/InStock",
@@ -404,7 +404,7 @@ export function buildPricingJsonLd(locale: Locale) {
               name: "Do one-time credit packs expire?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "No. Starter Pack (500 credits for $9) and Creator Pack (2,000 credits for $29) credits never expire, and unlock 30-day cloud MP3 history retention.",
+                text: "No. Starter Pack (10,000 credits for $9) and Creator Pack (40,000 credits for $29) credits never expire, and unlock 30-day cloud MP3 history retention.",
               },
             },
             {
@@ -430,7 +430,7 @@ export function buildPricingJsonLd(locale: Locale) {
               name: "一次性购买的积分包会过期吗？",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "不会。入门积分包（$9 / 500 积分）与创作者积分包（$29 / 2,000 积分）均永久有效，并享 30 天云端 MP3 音频历史留存。",
+                text: "不会。入门积分包（$9 / 10,000 积分）与创作者积分包（$29 / 40,000 积分）均永久有效，并享 30 天云端 MP3 音频历史留存。",
               },
             },
             {

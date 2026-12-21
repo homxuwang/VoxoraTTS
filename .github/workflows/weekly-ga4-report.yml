@@ -47,8 +47,14 @@ jobs:
             exit 1
           fi
 
-          node scripts/ga4-report.mjs --days="$PRIMARY_DAYS" > /tmp/ga4-primary.txt
-          node scripts/ga4-report.mjs --days=30 > /tmp/ga4-30d.txt
+          node scripts/ga4-report.mjs --days="$PRIMARY_DAYS" --format=json > /tmp/ga4-primary.json
+          node scripts/ga4-report.mjs --days=30 --format=json > /tmp/ga4-30d.json
+          node scripts/format-ga4-email.mjs \
+            --primary=/tmp/ga4-primary.json \
+            --monthly=/tmp/ga4-30d.json \
+            --out-html=/tmp/ga4-email.html \
+            --out-text=/tmp/ga4-email.txt \
+            --out-subject=/tmp/ga4-subject.txt
 
           node - <<'JS'
           const fs = require("node:fs");
@@ -69,48 +75,9 @@ jobs:
             process.exit(1);
           }
 
-          const days = process.env.PRIMARY_DAYS || "7";
-          const propertyId = process.env.GA4_PROPERTY_ID || "570926548";
-          const reportDate = new Intl.DateTimeFormat("en-CA", {
-            timeZone: "Asia/Shanghai",
-          }).format(new Date());
-
-          const primaryText = fs.readFileSync("/tmp/ga4-primary.txt", "utf8");
-          const monthlyText = fs.readFileSync("/tmp/ga4-30d.txt", "utf8");
-
-          const escapeHtml = (str) =>
-            str
-              .replace(/&/g, "&amp;")
-              .replace(/</g, "&lt;")
-              .replace(/>/g, "&gt;");
-
-          const subject = `[VoxoraTTS GA4 周报] 最近 ${days} 天流量与转化漏斗报告 (${reportDate})`;
-          const textBody = [
-            `VoxoraTTS GA4 周报 (${reportDate})`,
-            `GA4 Property ID: ${propertyId}`,
-            "",
-            `========== 最近 ${days} 天 ==========`,
-            primaryText,
-            "",
-            "========== 最近 30 天 ==========",
-            monthlyText,
-          ].join("\n");
-
-          const htmlBody = `
-            <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:760px;margin:0 auto;color:#0e1413;">
-              <h2 style="margin:0 0 8px;color:#0f766e;">VoxoraTTS GA4 周报（${escapeHtml(reportDate)}）</h2>
-              <p style="margin:0 0 16px;font-size:13px;color:#55615e;">
-                Property ID: <code>${escapeHtml(propertyId)}</code> · 周期：最近 ${escapeHtml(days)} 天 + 30 天对比
-              </p>
-              <h3 style="margin:20px 0 8px;font-size:15px;">1. 最近 ${escapeHtml(days)} 天核心数据与漏斗事件</h3>
-              <pre style="background:#f6f8f7;border:1px solid #dfe4df;border-radius:10px;padding:14px;font-size:12px;line-height:1.5;overflow-x:auto;">${escapeHtml(primaryText)}</pre>
-              <h3 style="margin:20px 0 8px;font-size:15px;">2. 最近 30 天累计大盘</h3>
-              <pre style="background:#f6f8f7;border:1px solid #dfe4df;border-radius:10px;padding:14px;font-size:12px;line-height:1.5;overflow-x:auto;">${escapeHtml(monthlyText)}</pre>
-              <p style="margin:18px 0 0;font-size:12px;color:#75817e;">
-                本邮件仅发送给管理员邮箱，未在公开仓库创建 Issue 或打印数据至公开日志。
-              </p>
-            </div>
-          `;
+          const subject = fs.readFileSync("/tmp/ga4-subject.txt", "utf8").trim();
+          const textBody = fs.readFileSync("/tmp/ga4-email.txt", "utf8");
+          const htmlBody = fs.readFileSync("/tmp/ga4-email.html", "utf8");
 
           (async () => {
             const res = await fetch("https://api.resend.com/emails", {

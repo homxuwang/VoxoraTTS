@@ -16,6 +16,8 @@ import fs from "node:fs";
 const args = process.argv.slice(2);
 const daysArg = args.find((a) => a.startsWith("--days="));
 const days = Math.max(1, Math.min(365, Number(daysArg?.split("=")[1]) || 30));
+const formatArg = args.find((a) => a.startsWith("--format="));
+const outputFormat = formatArg?.split("=")[1] === "json" ? "json" : "text";
 const PROPERTY_ID = (process.env.GA4_PROPERTY_ID || "570926548").trim();
 
 function loadServiceAccount() {
@@ -120,7 +122,9 @@ async function main() {
   const token = await getAccessToken(sa);
   const dateRanges = [{ startDate: `${days}daysAgo`, endDate: "today" }];
 
-  console.log(`GA4 Property ${PROPERTY_ID} · Last ${days} Days`);
+  if (outputFormat !== "json") {
+    console.log(`GA4 Property ${PROPERTY_ID} · Last ${days} Days`);
+  }
 
   const [overview, newVsRet, daily, channels, landing, countries, events] =
     await Promise.all([
@@ -208,6 +212,24 @@ async function main() {
         limit: 30,
       }),
     ]);
+
+  if (outputFormat === "json") {
+    console.log(
+      JSON.stringify({
+        propertyId: PROPERTY_ID,
+        days,
+        generatedAt: new Date().toISOString(),
+        overview,
+        newVsRet,
+        daily,
+        channels,
+        landing,
+        countries,
+        events,
+      })
+    );
+    return;
+  }
 
   printTable(overview, `${days}-Day Overview`);
   printTable(newVsRet, "New vs Returning Users");

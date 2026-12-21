@@ -297,6 +297,22 @@ async function getGoogleAccessToken(
   return tokenJson.access_token;
 }
 
+/**
+ * Returns auth headers for other Google Cloud REST APIs (e.g. Cloud Translation)
+ * using the first configured TTS account. Service accounts mint a
+ * `cloud-platform` token; API keys use `X-Goog-Api-Key`.
+ * Returns `null` when no Google credentials are configured.
+ */
+export async function getGoogleCloudAuthHeaders(): Promise<Record<string, string> | null> {
+  const account = loadGoogleAccountPool()[0];
+  if (!account) return null;
+  if (account.authType === "api_key") {
+    return { "X-Goog-Api-Key": account.apiKey };
+  }
+  const token = await getGoogleAccessToken(account);
+  return { Authorization: `Bearer ${token}` };
+}
+
 export class GoogleCloudTTSProvider implements TTSProvider {
   readonly name = "google" as const;
   readonly tier = "free" as const;

@@ -232,3 +232,46 @@ export async function saveVoicePreviewToR2(
     })
   );
 }
+/** Prefix for human-reviewed dubbing pilot deliverables (not covered by the free/pro lifecycle rules). */
+export const DUBBING_R2_PREFIX = "dubbing/v1";
+
+/**
+ * Stores a dubbing pilot deliverable in R2 under `dubbing/v1/` so customers keep
+ * a stable download link. Returns `publicUrl: null` when R2 is not configured
+ * (e.g. local dev) — callers should then fall back to inline audio.
+ */
+export async function uploadDubbingAudioToR2(
+  relativeKey: string,
+  buffer: Buffer,
+  contentType = "audio/mpeg"
+): Promise<{ key: string; publicUrl: string | null }> {
+  const key = `${DUBBING_R2_PREFIX}/${relativeKey}`;
+  const publicBase = process.env.R2_PUBLIC_URL?.replace(/\/+$/, "") || null;
+  const cacheControl = "public, max-age=31536000, immutable";
+  const bindings = await getCloudflareBindings();
+
+  if (bindings?.AUDIO_BUCKET) {
+    await bindings.AUDIO_BUCKET.put(key, buffer, {
+      httpMetadata: { contentType, cacheControl },
+      customMetadata: { kind: "dubbing-pilot" },
+    });
+    return { key, publicUrl: publicBase ? `${publicBase}/${key}` : null };
+  }
+
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket || !process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY) {
+    return { key, publicUrl: null };
+  }
+
+  const client = getR2S3Client();
+  await client.send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: buffer,
+      ContentType: contentType,
+      CacheControl: cacheControl,
+    })
+  );
+  return { key, publicUrl: publicBase ? `${publicBase}/${key}` : null };
+}

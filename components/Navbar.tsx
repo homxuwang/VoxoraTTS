@@ -49,6 +49,11 @@ export function Navbar() {
       href: uiLocale === "ko" ? "/ko/blog" : hrefFor("/blog"),
       label: t.nav.blog,
     },
+    {
+      baseHref: "/dubbing",
+      href: "/dubbing",
+      label: locale === "zh" ? "跨境配音包" : "Dubbing Pack",
+    },
     { baseHref: "/pricing", href: hrefFor("/pricing"), label: t.nav.pricing },
     { baseHref: "/history", href: "/history", label: t.nav.history },
     ...(isAdmin

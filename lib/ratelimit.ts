@@ -257,6 +257,25 @@ export async function checkAnonymousRateLimit(
 }
 
 /**
+ * Fixed-window limiter for the dubbing pilot's public endpoints
+ * (lead form submissions and uncached sample synthesis). Fails open when KV is absent.
+ */
+export async function checkDubbingRateLimit(
+  kind: "lead" | "sample",
+  ip: string,
+  limit: number,
+  windowSeconds: number
+): Promise<boolean> {
+  const res = await checkKvWindowLimit({
+    prefix: `dubbing:${kind}`,
+    identifier: ip || "unknown",
+    limit,
+    windowSeconds,
+  });
+  return res ? res.success : true;
+}
+
+/**
  * Limits account registrations per IP (max 3 accounts / day) to prevent
  * automated farming of the 100 free trial credits.
  */

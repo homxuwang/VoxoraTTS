@@ -3,6 +3,7 @@ import {
   DUBBING_LANGUAGES,
   DUBBING_ORDER_STATUSES,
   DUBBING_PAID_STATUSES,
+  DUBBING_PILOT,
   type DubbingContactChannel,
   type DubbingLanguage,
   type DubbingOrderStatus,
@@ -160,6 +161,8 @@ export interface DubbingOrderInsertInput {
   customerNotes: string | null;
   status?: DubbingOrderStatus;
   priceCny?: number;
+  paidAt?: string | null;
+  adminNotes?: string | null;
   parentOrderId?: string | null;
   source: string;
   utmSource: string | null;
@@ -167,12 +170,15 @@ export interface DubbingOrderInsertInput {
 }
 
 export async function insertDubbingOrder(input: DubbingOrderInsertInput): Promise<void> {
+  const status = input.status ?? "lead";
+  const paidAt =
+    input.paidAt ?? (DUBBING_PAID_STATUSES.includes(status) ? new Date().toISOString() : null);
   await executeD1Query(
     `INSERT INTO dubbing_orders (
       id, shop_name, contact_name, contact_channel, contact_value, shop_url, platform,
       product_category, target_languages_json, source_script, customer_notes, status,
-      price_cny, parent_order_id, source, utm_source, client_ip_hash
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      price_cny, paid_at, admin_notes, parent_order_id, source, utm_source, client_ip_hash
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       input.id,
       input.shopName,
@@ -185,8 +191,10 @@ export async function insertDubbingOrder(input: DubbingOrderInsertInput): Promis
       JSON.stringify(input.targetLanguages),
       input.sourceScript,
       input.customerNotes,
-      input.status ?? "lead",
-      input.priceCny ?? 99,
+      status,
+      input.priceCny ?? DUBBING_PILOT.priceCny,
+      paidAt,
+      input.adminNotes ?? null,
       input.parentOrderId ?? null,
       input.source,
       input.utmSource,

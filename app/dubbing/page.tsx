@@ -6,9 +6,9 @@ import { DUBBING_PILOT } from "@/lib/dubbing/config";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: `跨境电商短视频三语配音包 · 试价 ¥${DUBBING_PILOT.priceCny}/套 | VoxoraTTS`,
+  title: `跨境短视频三语配音 · ¥${DUBBING_PILOT.priceCny}/套或 ${DUBBING_PILOT.priceCredits.toLocaleString()} 积分 | VoxoraTTS`,
   description:
-    "中文带货文案转英语、日语、韩语三语短视频配音包，人工核对译文与发音，48 小时交付。首批限量 5 家独立网店试用。",
+    "把一条中文带货文案做成英语、日语、韩语 3 条 MP3 配音，人工逐句校对译文和发音，48 小时交付。支持单买 ¥39/套或直接扣 5,000 站内积分。",
 };
 
 export default function DubbingPilotPage() {
@@ -16,7 +16,7 @@ export default function DubbingPilotPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-6xl px-4 py-16 text-center text-sm text-stone-500">
-          正在加载跨境配音试点页...
+          正在加载页面...
         </div>
       }
     >

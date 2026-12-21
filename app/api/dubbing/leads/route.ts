@@ -1,7 +1,14 @@
 import { createHash, randomUUID } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { isD1Configured } from "@/lib/db/d1";
+import { getSessionProfile } from "@/lib/auth/session";
+import { runInBackground } from "@/lib/cloudflare";
+import {
+  InsufficientCreditsError,
+  deductCredits,
+  isD1Configured,
+  refundCredits,
+} from "@/lib/db/d1";
 import { insertDubbingOrder } from "@/lib/db/dubbing";
 import {
   DUBBING_CONTACT_CHANNELS,
@@ -10,7 +17,6 @@ import {
   DUBBING_PILOT,
 } from "@/lib/dubbing/config";
 import { isEmailSenderConfigured, sendTransactionalEmail } from "@/lib/email";
-import { runInBackground } from "@/lib/cloudflare";
 import { checkDubbingRateLimit, getClientIp } from "@/lib/ratelimit";
 
 const leadSchema = z.object({
@@ -33,6 +39,7 @@ const leadSchema = z.object({
     .optional()
     .default(""),
   customerNotes: z.string().trim().max(1000).optional().default(""),
+  paymentMethod: z.enum(["manual", "credits"]).default("manual"),
   utmSource: z.string().trim().max(80).optional().default(""),
   /** Honeypot — real users never see or fill this field. */
   website: z.string().optional().default(""),
@@ -44,7 +51,7 @@ function escapeHtml(s: string): string {
   );
 }
 
-async function notifyAdminsOfLead(summary: Record<string, string>): Promise<void> {
+async function notifyAdminsOfLead(summary: Record<string, string>, paid: boolean): Promise<void> {
   const raw = process.env.DUBBING_LEAD_NOTIFY_EMAIL || process.env.ADMIN_EMAILS || "";
   const to = raw
     .split(/[,;\s]+/)
@@ -53,13 +60,14 @@ async function notifyAdminsOfLead(summary: Record<string, string>): Promise<void
   if (!to.length || !(await isEmailSenderConfigured())) return;
 
   const lines = Object.entries(summary).map(([k, v]) => `${k}: ${v}`);
+  const prefix = paid ? "[已积分支付]" : "[新预约]";
   await sendTransactionalEmail({
     to,
-    subject: `[配音试点] 新线索：${summary["店铺"] ?? ""}`,
+    subject: `${prefix} 跨境配音：${summary["店铺"] ?? ""}`,
     text: lines.join("\n"),
-    html: `<h3>新的跨境配音试点申请</h3><ul>${lines
+    html: `<h3>${paid ? "新的积分直付三语配音订单" : "新的三语配音预约"}</h3><ul>${lines
       .map((l) => `<li>${escapeHtml(l)}</li>`)
-      .join("")}</ul><p>前往 /admin/dubbing 跟进。</p>`,
+      .join("")}</ul><p>去 /admin/dubbing 处理。</p>`,
   });
 }
 
@@ -81,7 +89,7 @@ export async function POST(request: NextRequest) {
     const ip = getClientIp(request.headers);
     if (!(await checkDubbingRateLimit("lead", ip, 5, 86_400))) {
       return NextResponse.json(
-        { error: "提交过于频繁，请直接通过微信或邮件联系我们。" },
+        { error: "今天提交次数太多了，请直接通过微信或邮件联系我。" },
         { status: 429 }
       );
     }
@@ -92,7 +100,7 @@ export async function POST(request: NextRequest) {
         channel: data.contactChannel,
       });
       return NextResponse.json(
-        { error: "服务暂未就绪，请稍后再试或直接联系我们。" },
+        { error: "服务暂未就绪，请稍后再试。" },
         { status: 503 }
       );
     }
@@ -102,36 +110,103 @@ export async function POST(request: NextRequest) {
       ? createHash("sha256").update(`voxora-dub:${ip}`).digest("hex").slice(0, 32)
       : null;
 
-    await insertDubbingOrder({
-      id,
-      shopName: data.shopName,
-      contactName: data.contactName || null,
-      contactChannel: data.contactChannel,
-      contactValue: data.contactValue,
-      shopUrl: data.shopUrl || null,
-      platform: data.platform || null,
-      productCategory: data.productCategory || null,
-      targetLanguages: data.targetLanguages as typeof DUBBING_LANGUAGES[number][],
-      sourceScript: data.sourceScript,
-      customerNotes: data.customerNotes || null,
-      priceCny: DUBBING_PILOT.priceCny,
-      source: "landing",
-      utmSource: data.utmSource || null,
-      clientIpHash,
-    });
+    const payWithCredits = data.paymentMethod === "credits";
+    let creditsBalance: number | null = null;
+    let deductedUserId: string | null = null;
+    let adminNotes: string | null = null;
+
+    if (payWithCredits) {
+      const profile = await getSessionProfile().catch(() => null);
+      if (!profile) {
+        return NextResponse.json(
+          { error: "请先登录账号，再使用站内积分支付。", code: "AUTH_REQUIRED" },
+          { status: 401 }
+        );
+      }
+
+      try {
+        creditsBalance = await deductCredits(
+          profile.id,
+          DUBBING_PILOT.priceCredits,
+          `dubbing:${id}`
+        );
+        deductedUserId = profile.id;
+        adminNotes = `已扣除 ${DUBBING_PILOT.priceCredits} 站内积分（账号：${profile.email || profile.id}）`;
+      } catch (err) {
+        if (err instanceof InsufficientCreditsError) {
+          return NextResponse.json(
+            {
+              error: `当前积分余额不足（需要 ${DUBBING_PILOT.priceCredits.toLocaleString()} 积分，当前剩余 ${profile.credits_balance.toLocaleString()} 积分），可以先去充值包充值。`,
+              code: "INSUFFICIENT_CREDITS",
+              requiredCredits: DUBBING_PILOT.priceCredits,
+              currentCredits: profile.credits_balance,
+            },
+            { status: 402 }
+          );
+        }
+        throw err;
+      }
+    }
+
+    try {
+      await insertDubbingOrder({
+        id,
+        shopName: data.shopName,
+        contactName: data.contactName || null,
+        contactChannel: data.contactChannel,
+        contactValue: data.contactValue,
+        shopUrl: data.shopUrl || null,
+        platform: data.platform || null,
+        productCategory: data.productCategory || null,
+        targetLanguages: data.targetLanguages as (typeof DUBBING_LANGUAGES)[number][],
+        sourceScript: data.sourceScript,
+        customerNotes: data.customerNotes || null,
+        status: payWithCredits ? "paid" : "lead",
+        priceCny: payWithCredits ? DUBBING_PILOT.creditOrderBookCny : DUBBING_PILOT.priceCny,
+        adminNotes,
+        source: payWithCredits ? "credits" : "landing",
+        utmSource: data.utmSource || null,
+        clientIpHash,
+      });
+    } catch (insertErr) {
+      if (deductedUserId) {
+        await refundCredits(
+          deductedUserId,
+          DUBBING_PILOT.priceCredits,
+          `dubbing:${id}`
+        ).catch((refundErr) =>
+          console.error("[api/dubbing/leads] credit refund failed:", refundErr)
+        );
+      }
+      throw insertErr;
+    }
 
     await runInBackground(
-      notifyAdminsOfLead({
-        店铺: data.shopName,
-        平台: data.platform || "-",
-        品类: data.productCategory || "-",
-        联系方式: `${DUBBING_CONTACT_LABELS[data.contactChannel]} ${data.contactValue}`,
-        语言: data.targetLanguages.join(", "),
-        文案字数: String(Array.from(data.sourceScript).length),
-      }).catch((err) => console.warn("[api/dubbing/leads] notify failed:", err))
+      notifyAdminsOfLead(
+        {
+          店铺: data.shopName,
+          平台: data.platform || "-",
+          品类: data.productCategory || "-",
+          联系方式: `${DUBBING_CONTACT_LABELS[data.contactChannel]} ${data.contactValue}`,
+          支付方式: payWithCredits
+            ? `已扣 ${DUBBING_PILOT.priceCredits} 积分`
+            : `先确认再付 ¥${DUBBING_PILOT.priceCny}`,
+          语言: data.targetLanguages.join(", "),
+          文案字数: String(Array.from(data.sourceScript).length),
+        },
+        payWithCredits
+      ).catch((err) => console.warn("[api/dubbing/leads] notify failed:", err))
     );
 
-    return NextResponse.json({ ok: true, id }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(
+      {
+        ok: true,
+        id,
+        paidWithCredits: payWithCredits,
+        creditsBalance,
+      },
+      { status: 201, headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error) {
     console.error("[api/dubbing/leads] POST failed:", error);
     return NextResponse.json({ error: "提交失败，请稍后重试。" }, { status: 500 });

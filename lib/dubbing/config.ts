@@ -20,8 +20,12 @@ export const DUBBING_LANGUAGE_META: Record<
 
 /** Pilot offer — keep in one place so landing page, API and admin agree. */
 export const DUBBING_PILOT = {
-  /** 试价 ¥99 / 套 */
-  priceCny: 99,
+  /** 单套直接付：¥39 / 套 */
+  priceCny: 39,
+  /** 站内积分抵扣：5,000 积分 / 套（$9 Starter 10,000 积分刚好做 2 套） */
+  priceCredits: 5000,
+  /** 积分抵扣折算记账金额（按 Starter $9 ≈ ¥65 / 10,000 积分折算 ≈ ¥32.5） */
+  creditOrderBookCny: 32.5,
   /** 首批名额 */
   slots: 5,
   /** 成功标准：3–5 家付费网店 */
@@ -38,12 +42,12 @@ export const DUBBING_PILOT = {
 } as const;
 
 export const DUBBING_PACKAGE_INCLUDES: readonly string[] = [
-  `1 条 ≤${DUBBING_PILOT.maxScriptChars} 字中文带货文案（约 60 秒短视频）`,
-  "英语 / 日语 / 韩语 3 条 MP3 配音（男声或女声任选）",
-  "母语化译文：机器初译 + 人工逐句核对，避免中式表达",
-  "人工核对发音：品牌名、型号、数字、单位逐一试听校正",
-  "附三语译文稿，可直接用作字幕 / 商品详情",
-  `${DUBBING_PILOT.deliveryHours} 小时内交付，含 ${DUBBING_PILOT.freeRevisions} 次免费修改`,
+  `1 条 ${DUBBING_PILOT.maxScriptChars} 字以内的中文文案（大概 60 秒短视频）`,
+  "英 / 日 / 韩 3 条 MP3 音频，男声女声都能挑",
+  "译文不是直接机翻，会按当地买家的说话习惯改顺",
+  "品牌名、型号、数字、单位会逐条听一遍，读错的地方重调",
+  "附送三语文字稿，剪视频加字幕直接复制就行",
+  `${DUBBING_PILOT.deliveryHours} 小时内发你，不满意可以免费改 ${DUBBING_PILOT.freeRevisions} 次`,
 ];
 
 export const DUBBING_PLATFORMS: readonly string[] = [

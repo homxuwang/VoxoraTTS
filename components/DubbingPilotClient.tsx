@@ -1,19 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Check,
   CheckCircle2,
-  Clock,
-  Globe2,
+  Coins,
   Headphones,
   Loader2,
   Pause,
   Play,
-  ShieldCheck,
-  Sparkles,
   Volume2,
 } from "lucide-react";
 import {
@@ -28,6 +26,8 @@ import {
   type DubbingContactChannel,
   type DubbingLanguage,
 } from "@/lib/dubbing/config";
+import { PRICING_PLANS } from "@/lib/plans";
+import { useAuth } from "./AuthProvider";
 import { trackEvent } from "./GoogleAnalytics";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -39,18 +39,20 @@ interface SlotStatus {
   remaining: number;
 }
 
+type PaymentMethod = "manual" | "credits";
+
 export function DubbingPilotClient() {
   const searchParams = useSearchParams();
   const utmSource = searchParams.get("utm_source") ?? "";
+  const { user, profile, openAuthModal, refreshProfile } = useAuth();
 
-  // Live slot counter
   const [slots, setSlots] = useState<SlotStatus>({
     total: DUBBING_PILOT.slots,
     taken: 0,
     remaining: DUBBING_PILOT.slots,
   });
 
-  // Sample player state: per-card selected language + single shared audio element
+  // Sample player state
   const [selectedLangs, setSelectedLangs] = useState<Record<string, DubbingLanguage>>(() =>
     Object.fromEntries(DUBBING_SAMPLES.map((s) => [s.id, "en" as DubbingLanguage]))
   );
@@ -59,7 +61,8 @@ export function DubbingPilotClient() {
   const [audioError, setAudioError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Lead form state
+  // Order form state
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("manual");
   const [shopName, setShopName] = useState("");
   const [contactName, setContactName] = useState("");
   const [contactChannel, setContactChannel] = useState<DubbingContactChannel>("wechat");
@@ -73,7 +76,15 @@ export function DubbingPilotClient() {
   const [website, setWebsite] = useState(""); // honeypot
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [submittedResult, setSubmittedResult] = useState<{
+    id: string;
+    paidWithCredits: boolean;
+  } | null>(null);
+
+  const userCredits = profile?.credits_balance ?? 0;
+  const hasEnoughCredits = Boolean(user && userCredits >= DUBBING_PILOT.priceCredits);
+  const starterPlan = PRICING_PLANS.credits_500;
+  const proPlan = PRICING_PLANS.pro_monthly;
 
   useEffect(() => {
     let cancelled = false;
@@ -140,7 +151,7 @@ export function DubbingPilotClient() {
     audio.onerror = () => {
       if (audioRef.current === audio) {
         setAudioState("error");
-        setAudioError("试听音频加载失败，请稍后重试。");
+        setAudioError("音频没加载出来，稍后再点一下试试。");
       }
     };
 
@@ -150,7 +161,7 @@ export function DubbingPilotClient() {
     } catch {
       if (audioRef.current === audio) {
         setAudioState("error");
-        setAudioError("试听音频暂时不可用，请稍后重试。");
+        setAudioError("暂时播放不了，稍后再试。");
       }
     }
   };
@@ -171,12 +182,24 @@ export function DubbingPilotClient() {
     setSubmitError(null);
 
     if (!shopName.trim()) {
-      setSubmitError("请填写您的店铺或品牌名称。");
+      setSubmitError("填一下店铺或品牌名。");
       return;
     }
     if (!contactValue.trim()) {
-      setSubmitError("请填写联系方式（推荐微信号），方便我们发试听片段。");
+      setSubmitError("留个微信号或邮箱，方便我发音频给你。");
       return;
+    }
+    if (paymentMethod === "credits") {
+      if (!user) {
+        openAuthModal("login", "/dubbing#apply");
+        return;
+      }
+      if (!hasEnoughCredits) {
+        setSubmitError(
+          `当前余额 ${userCredits.toLocaleString()} 积分，还差 ${(DUBBING_PILOT.priceCredits - userCredits).toLocaleString()} 积分，可以先去充值包充值，或者改选“先听样音再付 ¥${DUBBING_PILOT.priceCny}”。`
+        );
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -195,33 +218,50 @@ export function DubbingPilotClient() {
           targetLanguages,
           sourceScript: sourceScript.trim(),
           customerNotes: customerNotes.trim(),
+          paymentMethod,
           utmSource,
           website,
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        id?: string;
+        paidWithCredits?: boolean;
+        error?: string;
+        code?: string;
+      };
       if (!res.ok) {
-        setSubmitError(data.error || "提交失败，请稍后重试。");
+        if (data.code === "AUTH_REQUIRED") {
+          openAuthModal("login", "/dubbing#apply");
+          return;
+        }
+        setSubmitError(data.error || "提交失败，稍后再试。");
         return;
+      }
+      if (data.paidWithCredits) {
+        void refreshProfile();
       }
       trackEvent("dubbing_lead_submit", {
         platform,
+        payment_method: paymentMethod,
         languages: targetLanguages.join(","),
         has_script: sourceScript.trim().length > 0,
       });
-      setSubmittedId(data.id ?? "ok");
+      setSubmittedResult({
+        id: data.id ?? "ok",
+        paidWithCredits: Boolean(data.paidWithCredits),
+      });
     } catch {
-      setSubmitError("网络异常，请稍后重试。");
+      setSubmitError("网络出了点问题，稍后再试。");
     } finally {
       setSubmitting(false);
     }
   };
 
   const contactPlaceholder: Record<DubbingContactChannel, string> = {
-    wechat: "微信号（推荐，方便直接发试听音频）",
-    email: "工作邮箱，如 ops@yourshop.com",
+    wechat: "微信号（最方便，发音频文件快）",
+    email: "邮箱，如 ops@yourshop.com",
     phone: "手机号",
-    other: "WhatsApp / 钉钉 / 飞书等联系方式",
+    other: "WhatsApp / 钉钉 / 飞书等",
   };
 
   return (
@@ -230,71 +270,62 @@ export function DubbingPilotClient() {
       <section className="voxora-fade-up mx-auto max-w-3xl text-center">
         <div className="inline-flex flex-wrap items-center justify-center gap-2">
           <Badge variant="free" className="border-teal-700/30 bg-teal-50/80 text-teal-900">
-            <Sparkles className="mr-1 h-3 w-3" />
-            两周限量试点 · 仅收 {slots.total} 家独立网店
+            先试做 5 家独立网店
           </Badge>
           <Badge variant="secondary" className="font-mono text-xs">
-            当前剩余 {slots.remaining}/{slots.total} 席
+            还剩 {slots.remaining}/{slots.total} 个名额
           </Badge>
         </div>
 
-        <h1 className="mt-5 text-3xl font-bold tracking-[-0.03em] text-[#0e1413] sm:text-5xl sm:leading-[1.12]">
-          一条中文带货文案，
-          <span className="text-teal-800">48 小时交付英 / 日 / 韩</span>
-          三语配音包
+        <h1 className="mt-5 text-3xl font-bold tracking-[-0.03em] text-[#0e1413] sm:text-5xl sm:leading-[1.15]">
+          发一条中文带货文案，
+          <span className="text-teal-800">帮你做成英、日、韩三语配音</span>
         </h1>
 
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#55615e] sm:text-base">
-          面向跨境电商短视频与独立站商品页。由 VoxoraTTS 语音引擎生成，并由
-          <strong className="font-semibold text-[#0e1413]">人工逐句核对译文与发音</strong>
-          （品牌名、型号、数字、口语化表达），拿去就能直接剪进 TikTok / Reels / Shorts。
+          用 VoxoraTTS 合成后，我这边会一条条人工过一遍译文和发音——重点盯品牌名、规格参数、数字读法这些机翻最容易露馅的地方。48 小时内把 3 条 MP3 和三语文字稿打包发你。
         </p>
+
+        <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl border border-[#dfe3de] bg-white/90 px-4 py-2.5 text-xs text-[#2a3331] sm:text-sm">
+          <span>
+            单买 <strong className="font-mono text-base text-[#0e1413]">¥{DUBBING_PILOT.priceCny}</strong> / 套
+          </span>
+          <span className="text-[#cfd5cf]">|</span>
+          <span>
+            站内积分 <strong className="font-mono text-base text-teal-800">{DUBBING_PILOT.priceCredits.toLocaleString()}</strong> 积分 / 套
+          </span>
+          <span className="text-xs text-[#6a7673]">
+            （买 {starterPlan.priceDisplay} 充值包够做 2 套）
+          </span>
+        </div>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg" variant="accent">
             <a href="#apply">
-              ¥{DUBBING_PILOT.priceCny}/套 预约试用
+              提交文案 / 预约试听
               <ArrowRight className="h-4 w-4" />
             </a>
           </Button>
           <Button asChild size="lg" variant="outline">
             <a href="#samples">
               <Headphones className="h-4 w-4" />
-              先听真实三语示例
+              先听做好的成品
             </a>
           </Button>
         </div>
-
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[#5d6865]">
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-teal-700" />
-            先试听确认风格，再付款
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-teal-700" />
-            {DUBBING_PILOT.deliveryHours} 小时交付 + {DUBBING_PILOT.freeRevisions} 次免费修改
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Globe2 className="h-3.5 w-3.5 text-teal-700" />
-            附带三语字幕译文稿
-          </span>
-        </div>
       </section>
 
-      {/* Real Listening Samples */}
+      {/* Listening Samples */}
       <section id="samples" className="mt-16 scroll-mt-20">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-800">
-              REAL SAMPLES · 真实试听
-            </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-[-0.025em] text-[#0e1413]">
-              3 个常见跨境品类，点击切换英 / 日 / 韩试听
+            <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#0e1413]">
+              先听几个做好的成品
             </h2>
+            <p className="mt-1 text-xs text-[#5d6865]">
+              拿 3 个常见的跨境品类试做了一遍，点下面切换英 / 日 / 韩直接听。
+            </p>
           </div>
-          <p className="text-xs text-[#6a7673]">
-            以下全部使用 VoxoraTTS 真实合成，译文经人工本地化润色。
-          </p>
         </div>
 
         <div className="mt-6 grid gap-5 lg:grid-cols-3">
@@ -363,7 +394,7 @@ export function DubbingPilotClient() {
                   <div className="mt-3 rounded-xl border border-[#e3e7e3] bg-white p-3">
                     <p className="text-xs leading-relaxed text-[#1b2422]">{track.text}</p>
                     <p className="mt-2 border-t border-[#eef1ee] pt-2 text-[11px] text-teal-800">
-                      人工核对：{track.reviewNote}
+                      改了什么：{track.reviewNote}
                     </p>
                   </div>
                 </div>
@@ -379,17 +410,17 @@ export function DubbingPilotClient() {
                     {isLoading ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        正在加载试听...
+                        加载中...
                       </>
                     ) : isPlaying ? (
                       <>
                         <Pause className="h-4 w-4" />
-                        暂停播放（{DUBBING_LANGUAGE_META[lang].labelZh}）
+                        暂停（{DUBBING_LANGUAGE_META[lang].labelZh}）
                       </>
                     ) : (
                       <>
                         <Play className="h-4 w-4" />
-                        试听 {DUBBING_LANGUAGE_META[lang].flag} {DUBBING_LANGUAGE_META[lang].labelZh}配音
+                        听 {DUBBING_LANGUAGE_META[lang].flag} {DUBBING_LANGUAGE_META[lang].labelZh}版
                       </>
                     )}
                   </Button>
@@ -403,77 +434,107 @@ export function DubbingPilotClient() {
         </div>
       </section>
 
-      {/* Offer + How it works */}
+      {/* Pricing (Direct vs Credits/Plans) + How it works */}
       <section className="mt-16 grid gap-6 lg:grid-cols-12">
-        {/* Price card */}
-        <div className="studio-console-pro flex flex-col justify-between rounded-2xl p-6 text-white lg:col-span-5">
+        {/* Pricing card */}
+        <div className="studio-console-pro flex flex-col justify-between rounded-2xl p-6 text-white lg:col-span-6">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="rounded-full bg-teal-500/20 px-2.5 py-1 text-[11px] font-medium text-teal-200">
-                两周试点特惠价
-              </span>
+              <span className="text-xs font-medium text-teal-200">怎么收费</span>
               <span className="font-mono text-xs text-white/70">
-                剩余 {slots.remaining}/{slots.total} 家
+                剩 {slots.remaining}/{slots.total} 家
               </span>
             </div>
 
-            <div className="mt-5 flex items-baseline gap-2">
-              <span className="font-mono text-4xl font-bold tracking-tight">
-                ¥{DUBBING_PILOT.priceCny}
-              </span>
-              <span className="text-sm text-white/70">/ 套（英 + 日 + 韩三语）</span>
+            {/* Two payment options side by side */}
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-white/15 bg-white/5 p-3.5">
+                <p className="text-xs text-white/70">直接按套付</p>
+                <div className="mt-1.5 flex items-baseline gap-1">
+                  <span className="font-mono text-3xl font-bold">¥{DUBBING_PILOT.priceCny}</span>
+                  <span className="text-xs text-white/70">/ 套</span>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-white/70">
+                  先加微信发你一段试听，觉得行再转账，不用先办会员。
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-teal-400/35 bg-teal-500/10 p-3.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-teal-200">用站内积分抵扣</p>
+                  <span className="rounded bg-teal-400/20 px-1.5 py-0.5 text-[10px] text-teal-200">
+                    更划算
+                  </span>
+                </div>
+                <div className="mt-1.5 flex items-baseline gap-1">
+                  <span className="font-mono text-3xl font-bold">
+                    {DUBBING_PILOT.priceCredits.toLocaleString()}
+                  </span>
+                  <span className="text-xs text-white/70">积分 / 套</span>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-white/80">
+                  买 {starterPlan.priceDisplay} 充值包（{starterPlan.credits.toLocaleString()} 积分）能做{" "}
+                  <strong className="text-white">2 套</strong>（折合 ~¥32/套）；{proPlan.priceDisplay}/月套餐能做{" "}
+                  <strong className="text-white">6 套</strong>。
+                </p>
+              </div>
             </div>
 
-            <p className="mt-2 text-xs leading-relaxed text-white/75">
-              无订阅绑定、无隐藏费用。觉得好用再复购下一条视频。
-            </p>
-
-            <ul className="mt-6 space-y-2.5 text-sm text-white/90">
+            <ul className="mt-5 space-y-2 text-xs text-white/90 sm:text-sm">
               {DUBBING_PACKAGE_INCLUDES.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
+                <li key={item} className="flex items-start gap-2">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
-                  <span className="text-xs leading-relaxed sm:text-sm">{item}</span>
+                  <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="mt-6 border-t border-white/10 pt-4 text-xs text-white/65">
-            注：本次为人工精校试点，重点打磨效果而非批量跑量，因此每家网店首单均可享受人工逐句核对。
+          <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
+            <Link
+              href="/pricing"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20"
+            >
+              <Coins className="h-3.5 w-3.5 text-teal-300" />
+              去看看充值包与月付套餐
+            </Link>
+            {user && (
+              <span className="font-mono text-xs text-white/75">
+                当前余额：{userCredits.toLocaleString()} 积分
+              </span>
+            )}
           </div>
         </div>
 
-        {/* 3-step workflow */}
-        <div className="studio-surface flex flex-col justify-between rounded-2xl p-6 lg:col-span-7">
+        {/* Simple workflow */}
+        <div className="studio-surface flex flex-col justify-between rounded-2xl p-6 lg:col-span-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-800">
-              WORKFLOW · 交付流程
+            <h2 className="text-xl font-bold text-[#0e1413]">大概怎么合作</h2>
+            <p className="mt-1 text-xs text-[#5d6865]">
+              不搞复杂后台，微信直接对接，省得来回填表。
             </p>
-            <h2 className="mt-1 text-xl font-bold text-[#0e1413]">
-              3 步拿到可直接剪辑的三语配音
-            </h2>
 
-            <ol className="mt-6 space-y-5">
+            <ol className="mt-5 space-y-4">
               {[
                 {
-                  step: "01",
-                  title: "提交中文文案与联系方式（1 分钟）",
-                  desc: "填下方表单，贴入 1 条 300 字以内的中文带货文案（也可以先留微信，沟通后再发文案）。",
+                  n: "1",
+                  title: "下面留个微信，顺手把中文文案贴进来",
+                  desc: "文案还没写完也没事，先留联系方式，加了微信再发也行。",
                 },
                 {
-                  step: "02",
-                  title: "人工确认口吻并试听片段（当天响应）",
-                  desc: "我们在微信/邮件与您确认目标站点、男声/女声偏好和品牌词读法，发送 1 段试听样音确认满意后再付款 ¥99。",
+                  n: "2",
+                  title: "确认男声女声和品牌词读法",
+                  desc: "选按套付的话，我先做一段样音发你听，觉得自然再付 ¥39；用积分下单的直接排单开工。",
                 },
                 {
-                  step: "03",
-                  title: "48 小时交付完整三语配音包",
-                  desc: "交付英/日/韩 3 条高清晰 MP3 + 核对好的三语译文稿；如有发音或措辞调整，包含 1 次免费修改。",
+                  n: "3",
+                  title: "48 小时内把 3 条 MP3 + 译文稿发你",
+                  desc: "拿回去剪进视频就行，有哪个词听着别扭或者语速想微调，免费帮你改 1 次。",
                 },
               ].map((s) => (
-                <li key={s.step} className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0e1b1a] font-mono text-xs font-bold text-teal-300">
-                    {s.step}
+                <li key={s.n} className="flex gap-3.5">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0e1b1a] font-mono text-xs font-bold text-teal-300">
+                    {s.n}
                   </span>
                   <div>
                     <h3 className="text-sm font-semibold text-[#0e1413]">{s.title}</h3>
@@ -484,44 +545,44 @@ export function DubbingPilotClient() {
             </ol>
           </div>
 
-          <div className="mt-6 rounded-xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-xs text-amber-950">
-            <strong className="font-semibold">为什么不是全自动一键生成？</strong>
-            {" "}直接机翻 + TTS 经常把品牌名、规格参数（如 UPF50+、USB-C、4L）和带货口吻读得生硬。我们用 VoxoraTTS 提速，再用人工把关最后 20% 的转化细节。
+          <div className="mt-6 rounded-xl border border-[#e3e7e3] bg-[#f6f8f6] px-4 py-3 text-xs leading-relaxed text-[#495552]">
+            说句实在的：平时如果只是自己配单语种，直接用站内工具生成就行；这个小服务主要是给想省事的卖家——把翻译、挑声音、听发音错漏这些琐事打包掉，一条视频花几十块钱省一两个小时。
           </div>
         </div>
       </section>
 
-      {/* Application Form */}
+      {/* Application / Direct Order Form */}
       <section id="apply" className="mt-16 scroll-mt-20">
         <div className="studio-surface mx-auto max-w-3xl rounded-2xl p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-800">
-                APPLY · 预约 ¥{DUBBING_PILOT.priceCny} 试听与下单
-              </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-[-0.025em] text-[#0e1413]">
-                锁定首批独立网店试用名额
+              <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#0e1413]">
+                留个联系方式，或者直接用积分下单
               </h2>
-              <p className="mt-1.5 text-xs text-[#5d6865]">
-                提交后无需立即付款，我们会在 24 小时内联系您确认需求并发试听。
+              <p className="mt-1 text-xs text-[#5d6865]">
+                每天都会看，一般当天就能加你微信。
               </p>
             </div>
             <Volume2 className="hidden h-7 w-7 shrink-0 text-teal-700 sm:block" />
           </div>
 
-          {submittedId ? (
+          {submittedResult ? (
             <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-6 text-center">
               <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-700" />
-              <h3 className="mt-3 text-lg font-bold text-emerald-950">预约已收到</h3>
+              <h3 className="mt-3 text-lg font-bold text-emerald-950">
+                {submittedResult.paidWithCredits
+                  ? `已扣 ${DUBBING_PILOT.priceCredits.toLocaleString()} 积分，订单已排单`
+                  : "收到了，我尽快联系你"}
+              </h3>
               <p className="mt-1.5 text-sm text-emerald-900">
-                我们会尽快通过您留下的
+                我会通过你留的
                 <strong className="mx-1 font-semibold">
                   {DUBBING_CONTACT_LABELS[contactChannel]}（{contactValue}）
                 </strong>
-                联系您，确认配音风格并提供试听。
+                联系你{submittedResult.paidWithCredits ? "，确认声音风格后 48 小时内发成品。" : "，先确认声音风格和试听。"}
               </p>
               <p className="mt-3 font-mono text-[11px] text-emerald-800/80">
-                单号：{submittedId.slice(0, 8)}
+                单号：{submittedResult.id.slice(0, 8)}
               </p>
               <Button
                 type="button"
@@ -529,12 +590,12 @@ export function DubbingPilotClient() {
                 size="sm"
                 className="mt-5"
                 onClick={() => {
-                  setSubmittedId(null);
+                  setSubmittedResult(null);
                   setSourceScript("");
                   setCustomerNotes("");
                 }}
               >
-                再提交一条文案
+                再发一条文案
               </Button>
             </div>
           ) : (
@@ -551,10 +612,92 @@ export function DubbingPilotClient() {
                 aria-hidden="true"
               />
 
+              {/* Payment method toggle */}
+              <div>
+                <label className="block text-xs font-medium text-[#1b2422]">付款方式</label>
+                <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentMethod("manual");
+                      setSubmitError(null);
+                    }}
+                    className={cn(
+                      "rounded-xl border p-3.5 text-left transition-all cursor-pointer",
+                      paymentMethod === "manual"
+                        ? "border-teal-700 bg-teal-50/70"
+                        : "border-[#d8ddd8] bg-white hover:border-[#bfc7c1]"
+                    )}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-[#0e1413]">
+                        先听样音，满意再转 ¥{DUBBING_PILOT.priceCny}
+                      </span>
+                      {paymentMethod === "manual" && <Check className="h-4 w-4 text-teal-700" />}
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#5d6865]">
+                      不用先登录，也不用先付钱，加微信沟通好再转账。
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentMethod("credits");
+                      setSubmitError(null);
+                    }}
+                    className={cn(
+                      "rounded-xl border p-3.5 text-left transition-all cursor-pointer",
+                      paymentMethod === "credits"
+                        ? "border-teal-700 bg-teal-50/70"
+                        : "border-[#d8ddd8] bg-white hover:border-[#bfc7c1]"
+                    )}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-[#0e1413]">
+                        扣 {DUBBING_PILOT.priceCredits.toLocaleString()} 站内积分直接下单
+                      </span>
+                      {paymentMethod === "credits" && <Check className="h-4 w-4 text-teal-700" />}
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#5d6865]">
+                      {!user
+                        ? "需登录账号；买 $9 充值包（10,000 积分）可做 2 套。"
+                        : hasEnoughCredits
+                          ? `当前余额 ${userCredits.toLocaleString()} 积分，提交即扣并直接排单。`
+                          : `当前余额 ${userCredits.toLocaleString()} 积分（需 ${DUBBING_PILOT.priceCredits.toLocaleString()} 积分）。`}
+                    </p>
+                  </button>
+                </div>
+
+                {paymentMethod === "credits" && (!user || !hasEnoughCredits) && (
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950">
+                    <span>
+                      {!user
+                        ? "你还没登录账号，登录后才能查看并使用站内积分。"
+                        : `还差 ${(DUBBING_PILOT.priceCredits - userCredits).toLocaleString()} 积分，买一个 ${starterPlan.priceDisplay} 的 Starter 充值包（10,000 积分）就够做 2 套。`}
+                    </span>
+                    {!user ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openAuthModal("login", "/dubbing#apply")}
+                      >
+                        登录账号
+                      </Button>
+                    ) : (
+                      <Button asChild size="sm" variant="accent">
+                        <Link href="/pricing">去充值积分</Link>
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-medium text-[#1b2422]">
-                    店铺 / 品牌名称 <span className="text-red-600">*</span>
+                    店铺 / 品牌名 <span className="text-red-600">*</span>
                   </label>
                   <input
                     type="text"
@@ -562,15 +705,13 @@ export function DubbingPilotClient() {
                     maxLength={120}
                     value={shopName}
                     onChange={(e) => setShopName(e.target.value)}
-                    placeholder="例如：LumiHome 独立站"
+                    placeholder="比如：LumiHome 独立站"
                     className="mt-1.5 w-full rounded-xl border border-[#d8ddd8] bg-white px-3.5 py-2.5 text-sm text-[#0e1413] outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#1b2422]">
-                    主要销售平台
-                  </label>
+                  <label className="block text-xs font-medium text-[#1b2422]">在哪个平台卖</label>
                   <select
                     value={platform}
                     onChange={(e) => setPlatform(e.target.value)}
@@ -588,7 +729,7 @@ export function DubbingPilotClient() {
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
                   <label className="block text-xs font-medium text-[#1b2422]">
-                    联系方式类型 <span className="text-red-600">*</span>
+                    怎么联系你 <span className="text-red-600">*</span>
                   </label>
                   <select
                     value={contactChannel}
@@ -621,24 +762,24 @@ export function DubbingPilotClient() {
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#1b2422]">称呼（选填）</label>
+                  <label className="block text-xs font-medium text-[#1b2422]">怎么称呼（选填）</label>
                   <input
                     type="text"
                     maxLength={60}
                     value={contactName}
                     onChange={(e) => setContactName(e.target.value)}
-                    placeholder="如：陈经理"
+                    placeholder="如：陈哥 / 小林"
                     className="mt-1.5 w-full rounded-xl border border-[#d8ddd8] bg-white px-3.5 py-2.5 text-sm text-[#0e1413] outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#1b2422]">主营品类（选填）</label>
+                  <label className="block text-xs font-medium text-[#1b2422]">卖什么品类（选填）</label>
                   <input
                     type="text"
                     maxLength={60}
                     value={productCategory}
                     onChange={(e) => setProductCategory(e.target.value)}
-                    placeholder="如：家居 / 3C / 美妆"
+                    placeholder="家居 / 3C / 宠物..."
                     className="mt-1.5 w-full rounded-xl border border-[#d8ddd8] bg-white px-3.5 py-2.5 text-sm text-[#0e1413] outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
                   />
                 </div>
@@ -658,7 +799,7 @@ export function DubbingPilotClient() {
               {/* Target languages */}
               <div>
                 <label className="block text-xs font-medium text-[#1b2422]">
-                  需要的配音语种（默认全含，¥{DUBBING_PILOT.priceCny} 打包）
+                  需要哪几种语言（三语全选和单选同价）
                 </label>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {DUBBING_LANGUAGES.map((code) => {
@@ -689,13 +830,13 @@ export function DubbingPilotClient() {
               <div>
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-medium text-[#1b2422]">
-                    中文短视频文案（选填，也可微信沟通后再发）
+                    中文文案（选填，加微信再发也行）
                   </label>
                   <span
                     className={cn(
                       "font-mono text-[11px]",
                       scriptCharCount > DUBBING_PILOT.maxScriptChars
-                        ? "text-amber-700 font-semibold"
+                        ? "font-semibold text-amber-700"
                         : "text-[#6a7673]"
                     )}
                   >
@@ -707,21 +848,21 @@ export function DubbingPilotClient() {
                   maxLength={DUBBING_PILOT.maxScriptChars * 2}
                   value={sourceScript}
                   onChange={(e) => setSourceScript(e.target.value)}
-                  placeholder="粘贴您的 30–60 秒中文带货口播文案，有需要特别注意的品牌名或型号读法也可以写在下面备注里..."
+                  placeholder="把 30–60 秒的中文口播文案粘这里..."
                   className="mt-1.5 w-full rounded-xl border border-[#d8ddd8] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#0e1413] outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-[#1b2422]">
-                  音色偏好 / 品牌词读法备注（选填）
+                  其他要求（选填）
                 </label>
                 <input
                   type="text"
                   maxLength={1000}
                   value={customerNotes}
                   onChange={(e) => setCustomerNotes(e.target.value)}
-                  placeholder="例如：偏活泼女声；品牌名 Voxora 读作 沃克索拉"
+                  placeholder="比如：想要轻快一点的女声；品牌名不要翻译直接读英文"
                   className="mt-1.5 w-full rounded-xl border border-[#d8ddd8] bg-white px-3.5 py-2.5 text-sm text-[#0e1413] outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
                 />
               </div>
@@ -739,7 +880,7 @@ export function DubbingPilotClient() {
                 type="submit"
                 variant="accent"
                 size="lg"
-                disabled={submitting}
+                disabled={submitting || (paymentMethod === "credits" && Boolean(user) && !hasEnoughCredits)}
                 className="w-full"
               >
                 {submitting ? (
@@ -747,9 +888,16 @@ export function DubbingPilotClient() {
                     <Loader2 className="h-4 w-4 animate-spin" />
                     正在提交...
                   </>
+                ) : paymentMethod === "credits" ? (
+                  <>
+                    {user
+                      ? `扣除 ${DUBBING_PILOT.priceCredits.toLocaleString()} 积分并下单`
+                      : "登录后用积分下单"}
+                    <ArrowRight className="h-4 w-4" />
+                  </>
                 ) : (
                   <>
-                    提交预约（试价 ¥{DUBBING_PILOT.priceCny}/套 · 确认满意再付款）
+                    提交预约（先试听，满意再付 ¥{DUBBING_PILOT.priceCny}）
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}

@@ -63,11 +63,11 @@ export const metadata: Metadata = {
   title: {
     default: isStagingBuild
       ? "[Staging] VoxoraTTS — 测试环境 | AI Text-to-Speech Studio"
-      : "VoxoraTTS — 免费 & 收费在线 AI 语音合成工作室 | Free & Paid AI Text-to-Speech",
+      : "VoxoraTTS — 免费本地离线 & 云端多模型 AI 语音合成工作室（31+ 语种）",
     template: isStagingBuild ? "[Staging] %s | VoxoraTTS" : "%s | VoxoraTTS",
   },
   description:
-    "VoxoraTTS 提供免费 Google Cloud Chirp 3: HD / Neural2 / WaveNet / 浏览器本地 Kokoro-82M TTS 与收费小米 MiMo-V2.5-TTS（文字捏声）、BreezeBlue v2（情感音频标签），支持 100+ 多语种音色与 MP3 下载，注册即赠 100 试用积分。",
+    "聚合多模型 AI 语音合成：免登录浏览器本地 Supertonic 3（31 语种、3,000 字、44.1 kHz WAV）与 Kokoro-82M（8 款英音、3,000 字、24 kHz WAV）；免费登录即用 Google Chirp 3: HD / Neural2 / WaveNet（500–800 字 MP3）；收费小米 MiMo-V2.5 与 BreezeBlue v2（注册赠 100 积分）。",
   keywords: SITE_KEYWORDS,
   authors: [{ name: "homxuwang", url: "https://github.com/homxuwang" }],
   creator: "homxuwang",
@@ -90,24 +90,24 @@ export const metadata: Metadata = {
     locale: "zh_CN",
     alternateLocale: ["en_US"],
     url: "/",
-    title: "VoxoraTTS — 免费 & 收费在线 AI 语音合成（100+ 音色）| Free AI TTS",
+    title: "VoxoraTTS — 免费本地离线 & 云端 AI 配音（Supertonic 3 / Kokoro / Chirp 3）",
     description:
-      "100+ 多语种 AI 配音：免费 Chirp 3: HD / WaveNet / 本地 Kokoro-82M（0 积分），收费小米 MiMo-V2.5 文字捏声与 BreezeBlue v2 情感音频标签，注册赠 100 试用积分。",
+      "免登录本地离线 Supertonic 3（31 语种 3,000 字 44.1 kHz WAV）与 Kokoro-82M（3,000 字），免费登录即用 Google Chirp 3: HD / WaveNet（MP3），注册赠 100 积分试用 MiMo-V2.5 与 BreezeBlue v2。",
     images: [
       {
         url: "/og-cover.png",
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "VoxoraTTS — Free & Paid AI Text-to-Speech Studio",
+        alt: "VoxoraTTS — Free Local & Cloud AI Text-to-Speech Studio",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "VoxoraTTS — Free & Paid AI Text-to-Speech Studio",
+    title: "VoxoraTTS — Free Local & Cloud AI Text-to-Speech Studio",
     description:
-      "100+ multilingual voices across Google Chirp 3: HD, WaveNet, Browser-Local Kokoro-82M, Xiaomi MiMo-V2.5-TTS & BreezeBlue v2. Claim 100 free trial credits on signup.",
+      "No-login browser-local Supertonic 3 (31 langs, 3,000 chars WAV) & Kokoro-82M (3,000 chars WAV), plus cloud Google Chirp 3: HD, MiMo-V2.5 & BreezeBlue v2.",
     images: ["/og-cover.png"],
   },
   icons: {

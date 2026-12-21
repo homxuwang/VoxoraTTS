@@ -79,17 +79,17 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
       en: "Generate lifelike Chinese Mandarin speech online for free with Google Chirp 3: HD, Neural2, WaveNet, Kokoro TTS, plus expressive Xiaomi MiMo-V2.5-TTS and BreezeBlue v2.",
     },
     answerSummary: {
-      zh: "VoxoraTTS 提供 30+ 中文普通话 AI 音色：免费版可直接 0 积分使用 Google Chirp 3: HD、Neural2、WaveNet 与开源 Kokoro TTS（最高 800 字/次）；收费版接入小米 MiMo-V2.5-TTS（含文字捏声）与 BreezeBlue v2（支持 [笑]、[叹气] 等中文情感标签），原生支持中英混读与一键下载 MP3。",
-      en: "VoxoraTTS offers 30+ Mandarin Chinese AI voices: use Google Chirp 3: HD, Neural2, WaveNet, and Open-Source Kokoro TTS completely free (0 credits, up to 800 chars/req), or switch to Xiaomi MiMo-V2.5-TTS (Voice Design) and BreezeBlue v2 (inline Audio Tags) for native Chinese-English mixed scripts and studio acting.",
+      zh: "VoxoraTTS 提供 30+ 中文普通话 AI 音色：免费登录即可 0 积分使用云端 Google Chirp 3: HD / Neural2（500 字/次 MP3）与 WaveNet / Standard（800 字/次 MP3，每日 30 次）；收费版接入小米 MiMo-V2.5-TTS（5,000 字文字捏声）与 BreezeBlue v2（1,000 字情感标签，支持 [笑]/[叹气]），新注册赠 100 试用积分。",
+      en: "VoxoraTTS offers 30+ Mandarin Chinese AI voices: sign in free for 0-credit cloud Google Chirp 3: HD & Neural2 (500 chars MP3) plus WaveNet & Standard (800 chars MP3, 30/day), or use Xiaomi MiMo-V2.5-TTS (5,000 chars Voice Design) and BreezeBlue v2 (1,000 chars inline Audio Tags) with 100 free signup trial credits.",
     },
     highlights: [
       {
-        zh: "免费高清：Google Chirp 3: HD 普通话 6 大声线（Aoede、Kore、Leda、Charon、Puck、Orus），0 积分直出。",
-        en: "Free HD Mandarin: 6 Google Chirp 3: HD Mandarin personas (Aoede, Kore, Leda, Charon, Puck, Orus) at 0 credits.",
+        zh: "免费高清：Google Chirp 3: HD 普通话 6 大声线（Aoede、Kore、Leda、Charon、Puck、Orus），免费账号 0 积分直出。",
+        en: "Free HD Mandarin: 6 Google Chirp 3: HD Mandarin personas (Aoede, Kore, Leda, Charon, Puck, Orus) at 0 credits with a free account.",
       },
       {
-        zh: "长文朗读：免费海量版支持单次 800 字，适合文章、电子书与学习资料配音。",
-        en: "Long-text reading: Free Massive tier supports up to 800 characters/request via WaveNet, Standard & Kokoro.",
+        zh: "长文朗读：云端 WaveNet / Standard 支持单次 800 字（MP3）；免登录本地离线模型 Supertonic 3 / Kokoro-82M 支持单次 3,000 字（WAV）。",
+        en: "Long-text reading: cloud WaveNet & Standard handle 800 chars/req (MP3); no-login local Supertonic 3 & Kokoro-82M handle 3,000 chars/req (WAV).",
       },
       {
         zh: "专业情感：小米 MiMo-V2.5-TTS（冰糖、茉莉、苏打、白桦等）与 BreezeBlue v2 原生支持中英混读与情绪指令。",
@@ -114,11 +114,11 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
       {
         q: {
           zh: "免费中文配音需要注册或付费吗？",
-          en: "Do I need to pay to use Chinese Mandarin voices?",
+          en: "Do I need to pay or sign up to use Chinese Mandarin voices?",
         },
         a: {
-          zh: "不需要。免费基础版（Chirp 3: HD / Neural2，500 字/次）与免费海量版（WaveNet / Standard / Kokoro，800 字/次）均消耗 0 积分；免费注册还可额外领取 100 试用积分体验 MiMo-V2.5 与 BreezeBlue v2。",
-          en: "No. Free Basic (500 chars/req) and Free Massive (800 chars/req) cost 0 credits. Free signup also includes 100 trial credits (no credit card required) for MiMo-V2.5 and BreezeBlue v2.",
+          zh: "不需要付费。云端 Google Chirp 3: HD / Neural2（500 字/次）与 WaveNet / Standard（800 字/次）需免费注册/登录后 0 积分使用（每日 30 次 MP3），并获赠 100 试用积分体验 MiMo-V2.5 与 BreezeBlue v2；浏览器本地离线模型（Supertonic 3 / Kokoro-82M，3,000 字 WAV）完全免登录。",
+          en: "Never paid for free tiers. Cloud Google Chirp 3: HD & Neural2 (500 chars) and WaveNet/Standard (800 chars) are 0 credits with a free account (30/day MP3 + 100 trial credits for MiMo-V2.5 & BreezeBlue v2). Browser-local Supertonic 3 & Kokoro-82M (3,000 chars WAV) require no login at all.",
         },
       },
     ],
@@ -240,8 +240,8 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
         en: "Full accent coverage: 26 US, 6 UK, and 2 Australian voices for YouTube, podcasts, courses, and ads.",
       },
       {
-        zh: "免费开源 Kokoro-82M 美式声线（Heart、Bella、Adam），0 积分 800 字/次。",
-        en: "Free Open-Source Kokoro-82M US English voices (Heart, Bella, Adam) at 0 credits.",
+        zh: "免登录浏览器本地 Kokoro-82M（af_heart、am_michael、bf_emma 等 8 款美/英音）：0 积分、3,000 字/次、24 kHz WAV 离线零上传。",
+        en: "No-login browser-local Kokoro-82M (8 US/UK voices incl. af_heart, am_michael, bf_emma): 0 credits, 3,000 chars/req, 24 kHz WAV.",
       },
       {
         zh: "BreezeBlue v2 支持行内情感标签 (laughs)、(chuckles)、(whispers)、(sighs)、(pause)。",
@@ -257,8 +257,8 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
           en: "Which free English voice sounds most natural for YouTube videos?",
         },
         a: {
-          zh: "推荐 Google Chirp 3: HD（Aoede、Kore、Puck、Charon）用于自然对话和频道口播；若单段超过 500 字符，可选 Kokoro-82M（Heart、Bella、Adam，最高 800 字符/次）。",
-          en: "Google Chirp 3: HD (Aoede, Kore, Puck, Charon) delivers the most natural conversational cadence for YouTube narration. For longer passages up to 800 characters, Kokoro-82M (Heart, Bella, Adam) is fast and 100% free.",
+          zh: "推荐 Google Chirp 3: HD（Aoede、Kore、Puck、Charon，免费登录 500 字/次 MP3）用于自然对话和频道口播；若单段长达 3,000 字符或希望免登录离线合成，首选浏览器本地 Kokoro-82M（af_heart、am_michael、bf_emma，24 kHz WAV）。",
+          en: "Google Chirp 3: HD (Aoede, Kore, Puck, Charon; 500 chars MP3 with free account) delivers the most natural conversational cadence for YouTube narration. For long scripts up to 3,000 characters with zero login or upload, use browser-local Kokoro-82M (af_heart, am_michael, bf_emma; 24 kHz WAV).",
         },
       },
     ],
@@ -279,17 +279,17 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
       en: "Realistic Japanese text to speech online free with no signup. Try 7 natural Tokyo (ja-JP) voices: Google Chirp 3: HD, Neural2, plus browser-local Supertonic 3 (3,000 chars offline WAV/MP3).",
     },
     answerSummary: {
-      zh: "VoxoraTTS 免费提供 7 款逼真的东京标准日语（ja-JP）AI 音色，全部 0 积分免登录：包含 5 款云端 Google Chirp 3: HD（Aoede、Charon）与 Neural2 声线（即时 MP3），以及 2 款浏览器本地运行的 Supertonic 3 声线（Yuki、Ren，单次最高 3,000 字、44.1 kHz 离线合成不上传文本）。",
-      en: "VoxoraTTS provides 7 realistic Tokyo Japanese (ja-JP) AI voices completely free (0 credits, no signup): 5 cloud Google Chirp 3: HD & Neural2 voices (instant MP3) plus 2 browser-local Supertonic 3 voices (Yuki, Ren) running 100% on-device up to 3,000 characters in 44.1 kHz WAV.",
+      zh: "VoxoraTTS 免费提供 7 款逼真的东京标准日语（ja-JP）AI 音色，全部消耗 0 积分：包含 2 款免登录浏览器本地 Supertonic 3 声线（Yuki、Ren，单次最高 3,000 字、44.1 kHz WAV 离线零上传），以及免费注册/登录即可用的 5 款云端 Google Chirp 3: HD（Aoede、Charon）与 Neural2 声线（500 字/次 MP3，每日 30 次）。",
+      en: "VoxoraTTS provides 7 realistic Tokyo Japanese (ja-JP) AI voices completely free (0 credits): 2 no-login browser-local Supertonic 3 voices (Yuki, Ren, up to 3,000 chars in 44.1 kHz WAV offline), plus 5 cloud Google Chirp 3: HD & Neural2 voices with a free account (500 chars MP3, 30/day).",
     },
     highlights: [
       {
-        zh: "真人对话质感：Google Chirp 3: HD 日语女声 Aoede 与沉稳男声 Charon，自然停顿告别机械腔。",
-        en: "Lifelike conversational Japanese: Google Chirp 3: HD female (Aoede) and grounded male (Charon) voices.",
+        zh: "真人对话质感：Google Chirp 3: HD 日语女声 Aoede 与沉稳男声 Charon，免费账号 0 积分直出 MP3。",
+        en: "Lifelike conversational Japanese: Google Chirp 3: HD female (Aoede) and grounded male (Charon) voices at 0 credits with a free account.",
       },
       {
-        zh: "浏览器本地长文离线合成：Supertonic 3（Yuki / Ren）单次最高 3,000 字、0 上传、WebGPU/WASM 44.1 kHz 输出。",
-        en: "Browser-local long-form synthesis: Supertonic 3 (Yuki & Ren) handles up to 3,000 chars on-device with zero upload.",
+        zh: "浏览器本地长文离线合成：Supertonic 3（Yuki / Ren）免登录、最高 3,000 字、0 上传、WebGPU/WASM 44.1 kHz WAV 输出。",
+        en: "No-login browser-local synthesis: Supertonic 3 (Yuki & Ren) handles up to 3,000 chars on-device in 44.1 kHz WAV with zero upload.",
       },
       {
         zh: "支持 0.5x – 2.0x 语速调节（Neural2 & Supertonic 3），非常适合日语听力精听、动漫解说与出海视频。",
@@ -305,18 +305,18 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
           en: "Which free Japanese TTS voice sounds most realistic?",
         },
         a: {
-          zh: "追求最逼真自然的东京日语对话感，首选 Google Chirp 3: HD 的 Aoede（女声）和 Charon（男声）；需要 3,000 字超长日文隐私离线合成时，推荐选择本地通道的 Supertonic 3（Yuki / Ren）。",
-          en: "Google Chirp 3: HD Aoede (female) and Charon (male) deliver the most realistic conversational Tokyo Japanese. For private offline narration up to 3,000 characters, choose browser-local Supertonic 3 (Yuki or Ren).",
+          zh: "追求最逼真自然的东京日语对话感，首选 Google Chirp 3: HD 的 Aoede（女声）和 Charon（男声）；需要 3,000 字超长日文隐私离线合成时，推荐选择免登录本地通道的 Supertonic 3（Yuki / Ren，44.1 kHz WAV）。",
+          en: "Google Chirp 3: HD Aoede (female) and Charon (male) deliver the most realistic conversational Tokyo Japanese. For private no-login offline narration up to 3,000 characters, choose browser-local Supertonic 3 (Yuki or Ren, 44.1 kHz WAV).",
         },
       },
       {
         q: {
           zh: "日语配音免费吗？需要登录吗？",
-          en: "Is this Japanese AI voice generator free without signup?",
+          en: "Is this Japanese AI voice generator free, and is signup required?",
         },
         a: {
-          zh: "完全免费（0 积分），无需注册即可直接合成下载 MP3/WAV；免费注册后每日云端免费额度提升至 30 次，本地 Supertonic 3 无每日次数限制。",
-          en: "Yes—0 credits and no signup required to start generating audio immediately. Free registration boosts daily cloud limits to 30/day, while browser-local Supertonic 3 has no server cap.",
+          zh: "完全免费（0 积分）。浏览器本地 Supertonic 3（Yuki / Ren，3,000 字 44.1 kHz WAV）无需注册即可无限次离线使用；云端 5 款 Google 日语音色（MP3，500 字/次）需免费注册/登录后使用（每日 30 次，另赠 100 付费体验积分）。",
+          en: "Yes—all 7 Japanese voices cost 0 credits. Browser-local Supertonic 3 (Yuki & Ren, 3,000 chars 44.1 kHz WAV) requires NO signup and has no server cap; the 5 cloud Google voices (MP3, 500 chars) require a free account (30/day + 100 trial credits).",
         },
       },
     ],
@@ -337,21 +337,21 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
       en: "Free AI voice generator for Korean text to speech (ko-KR) with no signup. 14 natural Seoul voices: Google Chirp 3: HD (6), Neural2 (2), WaveNet (4) + browser-local Supertonic 3 offline (3,000 chars WAV/MP3).",
     },
     answerSummary: {
-      zh: "VoxoraTTS 免费提供 14 款标准首尔韩语（ko-KR）AI 音色，全部 0 积分、免登录即用：包含 6 款对话级 Google Chirp 3: HD 声线（Kore、Aoede、Leda、Puck、Charon、Orus）、2 款 Neural2、4 款长文 WaveNet（800 字/次），以及 2 款由韩国 Supertone 开源的浏览器本地 Supertonic 3 声线（Sora、Jun，单次最高 3,000 字、44.1 kHz 离线合成零上传）。",
-      en: "VoxoraTTS offers 14 natural Seoul Korean (ko-KR) AI voices completely free (0 credits, no signup): 6 lifelike Google Chirp 3: HD voices (Kore, Aoede, Leda, Puck, Charon, Orus), 2 Neural2 voices, 4 WaveNet voices (up to 800 chars), plus 2 browser-local Supertonic 3 voices (Sora & Jun) running 100% on-device up to 3,000 characters in 44.1 kHz WAV.",
+      zh: "VoxoraTTS 免费提供 14 款标准首尔韩语（ko-KR）AI 音色，全部消耗 0 积分：包含 2 款免登录浏览器本地 Supertonic 3 声线（Sora、Jun，单次最高 3,000 字、44.1 kHz WAV 离线零上传），以及免费注册/登录即可用的 12 款云端声线（6 款 Google Chirp 3: HD、2 款 Neural2、4 款长文 WaveNet 800 字/次，每日 30 次 MP3）。",
+      en: "VoxoraTTS offers 14 natural Seoul Korean (ko-KR) AI voices completely free (0 credits): 2 no-login browser-local Supertonic 3 voices (Sora & Jun, up to 3,000 chars, 44.1 kHz WAV offline with zero upload), plus 12 cloud voices with a free account (6 Google Chirp 3: HD, 2 Neural2, and 4 WaveNet up to 800 chars, 30/day MP3).",
     },
     highlights: [
       {
-        zh: "6 款新一代 Google Chirp 3: HD 首尔男女声（Kore/Aoede/Leda 女声 + Puck/Charon/Orus 男声），呼吸感贴近真人。",
-        en: "6 next-gen Google Chirp 3: HD Seoul voices (female: Kore, Aoede, Leda; male: Puck, Charon, Orus) with lifelike cadence.",
+        zh: "6 款新一代 Google Chirp 3: HD 首尔男女声（Kore/Aoede/Leda 女声 + Puck/Charon/Orus 男声），免费账号 0 积分直出。",
+        en: "6 next-gen Google Chirp 3: HD Seoul voices (female: Kore, Aoede, Leda; male: Puck, Charon, Orus) at 0 credits with a free account.",
       },
       {
-        zh: "2 款浏览器本地 Supertonic 3 原生韩语声线（Sora / Jun）：单次最高 3,000 字、WebGPU/WASM 离线运行、零上传隐私保护。",
-        en: "2 browser-local Supertonic 3 native Korean voices (Sora & Jun): up to 3,000 chars/run via WebGPU/WASM with zero server upload.",
+        zh: "2 款浏览器本地 Supertonic 3 原生韩语声线（Sora / Jun）：免登录、最高 3,000 字、WebGPU/WASM 44.1 kHz WAV 零上传。",
+        en: "2 no-login browser-local Supertonic 3 native Korean voices (Sora & Jun): up to 3,000 chars via WebGPU/WASM in 44.1 kHz WAV.",
       },
       {
-        zh: "4 款 Google WaveNet 韩语音色（Seoyeon、Jisoo、Minho、Doyun），0 积分支持单次最高 800 字云端 MP3 与语速调节。",
-        en: "4 Google WaveNet Korean voices (Seoyeon, Jisoo, Minho, Doyun) at 0 credits supporting up to 800 characters & speed control.",
+        zh: "4 款 Google WaveNet 韩语音色（Seoyeon、Jisoo、Minho、Doyun），免费账号 0 积分支持单次最高 800 字云端 MP3 与语速调节。",
+        en: "4 Google WaveNet Korean voices (Seoyeon, Jisoo, Minho, Doyun) at 0 credits with a free account (800 chars & speed control).",
       },
     ],
     defaultStudioVoiceId: "ko-KR-Chirp3-HD-Kore",
@@ -370,11 +370,11 @@ export const VOICE_LANGUAGE_PAGES: VoiceLanguagePageConfig[] = [
       {
         q: {
           zh: "免费韩语文字转语音需要注册或绑卡吗？",
-          en: "Is this Korean text-to-speech generator free without signup or credit card?",
+          en: "Is this Korean text-to-speech generator free, and is signup required?",
         },
         a: {
-          zh: "完全免费（0 积分），无需注册或绑卡即可直接生成与下载 MP3/WAV；免费注册账号后云端每日免费上限可从 10 次提升至 30 次，本地 Supertonic 3 则完全不占服务器配额。",
-          en: "Yes—all 14 Korean voices cost 0 credits with no signup or credit card required. Optional free registration boosts cloud daily limits from 10 to 30/day, and browser-local Supertonic 3 runs without server limits.",
+          zh: "完全免费（0 积分、无需绑卡）。浏览器本地 Supertonic 3（Sora / Jun，3,000 字 44.1 kHz WAV）无需注册即可无限次离线使用；云端 12 款 Google 韩语音色（Chirp 3: HD / Neural2 / WaveNet，MP3）需免费注册/登录后使用（每日 30 次，另赠 100 付费体验积分）。",
+          en: "Yes—all 14 Korean voices cost 0 credits with no credit card required. Browser-local Supertonic 3 (Sora & Jun, 3,000 chars 44.1 kHz WAV) needs NO signup and has no server cap; the 12 cloud Google voices (MP3) require a free account (30/day + 100 trial credits for paid models).",
         },
       },
     ],
@@ -707,22 +707,22 @@ export const MODEL_LANDING_PAGES: ModelPageConfig[] = [
       en: "Kokoro-82M Free Online — Run in Browser (No GPU)",
     },
     seoDescription: {
-      zh: "无需安装 Python 或显卡，在浏览器本地直接运行 Kokoro-82M 开源语音模型：8 款美英式本地音色（af_heart、af_bella、af_nicole、af_sarah、am_michael、am_fenrir、bf_emma、bm_george，最高 3,000 字离线隐私合成）+ 5 款中文音色。",
-      en: "Try Kokoro-82M (Kokoro 82M) free in your browser with no GPU or signup. 8 local ONNX/WASM English voices (af_heart, am_michael, bf_emma) up to 3,000 chars + 5 Mandarin voices.",
+      zh: "无需安装 Python 或显卡，在浏览器本地直接运行 Kokoro-82M 开源语音模型：8 款免登录美英式本地音色（af_heart、af_bella、af_nicole、af_sarah、am_michael、am_fenrir、bf_emma、bm_george，首次缓存 ~92 MB，最高 3,000 字 24 kHz WAV 离线隐私合成）。",
+      en: "Try Kokoro-82M (Kokoro 82M) free in your browser with no GPU or signup. 8 local ONNX/WASM US/UK English voices (af_heart, am_michael, bf_emma, ~92 MB cache) up to 3,000 chars in 24 kHz WAV.",
     },
     answerSummary: {
-      zh: "Kokoro-82M 是仅有 8200 万参数却在自然度上媲美大型闭源模型的 Apache-2.0 开源 TTS 明星。VoxoraTTS 内置 13 款 Kokoro-82M 精选声线：其中 8 款美/英式英语声线（af_heart、af_bella、af_nicole、af_sarah、am_michael、am_fenrir、bf_emma、bm_george）直接在你的浏览器本地通过 ONNX/WASM 推理，完全免费、隐私不上传、单次支持高达 3,000 字符；另有 5 款中文普通话声线（zf_xiaoxiao、zf_xiaoyi、zf_xiaoni、zm_yunxi、zm_yunyang）支持 800 字免费合成。",
-      en: "Kokoro-82M is a viral 82M-parameter Apache-2.0 open-source TTS model rivaling much larger cloud voices. VoxoraTTS includes 13 curated Kokoro voices: 8 US/UK English voices (af_heart, af_bella, af_nicole, af_sarah, am_michael, am_fenrir, bf_emma, bm_george) run 100% locally inside your browser via ONNX/WASM—completely free, private, and up to 3,000 characters per synthesis—plus 5 Mandarin Chinese voices (zf_xiaoxiao, zf_xiaoyi, zf_xiaoni, zm_yunxi, zm_yunyang).",
+      zh: "Kokoro-82M 是仅有 8200 万参数却在自然度上媲美大型闭源模型的 Apache-2.0 开源 TTS 明星。VoxoraTTS 公开站点默认内置 8 款浏览器本地美/英式英语声线（af_heart、af_bella、af_nicole、af_sarah、am_michael、am_fenrir、bf_emma、bm_george）：通过 ONNX/WASM 直接在你的浏览器本地推理，免登录、0 积分、隐私不上传，首次缓存约 92 MB，单次支持高达 3,000 字符并导出 24 kHz WAV。另有 5 款中文普通话声线（zf_xiaoxiao、zf_xiaoyi、zf_xiaoni、zm_yunxi、zm_yunyang）仅在自建开源云端节点启用时可用，未默认纳入公开目录。",
+      en: "Kokoro-82M is a viral 82M-parameter Apache-2.0 open-source TTS model rivaling much larger cloud voices. VoxoraTTS ships 8 browser-local US/UK English voices by default (af_heart, af_bella, af_nicole, af_sarah, am_michael, am_fenrir, bf_emma, bm_george): running 100% locally via ONNX/WASM with no login, 0 credits, ~92 MB one-time cache, up to 3,000 characters per synthesis, and 24 kHz WAV output. The 5 Mandarin voices (zf_xiaoxiao, zf_xiaoyi, zf_xiaoni, zm_yunxi, zm_yunyang) are optional self-hosted cloud-node voices and are not enabled in the default public catalog.",
     },
     pricingTier: "free",
     maxChars: 3000,
     studioTab: "free",
     defaultStudioVoiceId: "af_heart",
     specs: [
-      { label: { zh: "使用费用", en: "Cost" }, value: { zh: "0 积分（浏览器本地零成本）", en: "0 Credits (100% Free Local)" } },
-      { label: { zh: "单次字数上限", en: "Max Length" }, value: { zh: "本地英音 3,000 字 / 中文 800 字", en: "3,000 chars (Local EN) / 800 (ZH)" } },
-      { label: { zh: "内置声线", en: "Voices" }, value: { zh: "13 款（8 本地美英音 + 5 中文）", en: "13 Voices (8 Local US/UK + 5 ZH)" } },
-      { label: { zh: "隐私与架构", en: "Privacy & Runtime" }, value: { zh: "82M Apache-2.0 · 浏览器 WASM 本地推理", en: "82M Apache-2.0 · In-Browser ONNX/WASM" } },
+      { label: { zh: "使用费用", en: "Cost" }, value: { zh: "免登录 · 0 积分（本地无限次）", en: "No login · 0 Credits (Unlimited local)" } },
+      { label: { zh: "单次上限与格式", en: "Limit & Format" }, value: { zh: "3,000 字 · 24 kHz WAV", en: "3,000 chars · 24 kHz WAV" } },
+      { label: { zh: "公开内置声线", en: "Public Voices" }, value: { zh: "8 款浏览器本地美/英音", en: "8 Browser-Local US/UK Voices" } },
+      { label: { zh: "首载缓存与架构", en: "Cache & Runtime" }, value: { zh: "~92 MB 一次性缓存 · ONNX/WASM", en: "~92 MB one-time cache · ONNX/WASM" } },
     ],
     comparisonTable: {
       headers: {
@@ -731,24 +731,24 @@ export const MODEL_LANDING_PAGES: ModelPageConfig[] = [
       },
       rows: [
         {
-          zh: ["af_heart / af_bella", "美式女声（A 级旗舰 · 播客/口播首选）", "浏览器本地 ONNX/WASM", "3,000 字符"],
-          en: ["af_heart / af_bella", "US Female (Grade-A flagship · podcasts & narration)", "Browser-Local ONNX/WASM", "3,000 chars"],
+          zh: ["af_heart / af_bella", "美式女声（A 级旗舰 · 播客/口播首选）", "浏览器本地 ONNX/WASM（免登录）", "3,000 字符 · WAV"],
+          en: ["af_heart / af_bella", "US Female (Grade-A flagship · podcasts & narration)", "Browser-Local ONNX/WASM (No login)", "3,000 chars · WAV"],
         },
         {
-          zh: ["af_nicole / af_sarah", "美式女声（轻柔 ASMR / 清晰讲解）", "浏览器本地 ONNX/WASM", "3,000 字符"],
-          en: ["af_nicole / af_sarah", "US Female (Soft ASMR / clear explainer)", "Browser-Local ONNX/WASM", "3,000 chars"],
+          zh: ["af_nicole / af_sarah", "美式女声（轻柔 ASMR / 清晰讲解）", "浏览器本地 ONNX/WASM（免登录）", "3,000 字符 · WAV"],
+          en: ["af_nicole / af_sarah", "US Female (Soft ASMR / clear explainer)", "Browser-Local ONNX/WASM (No login)", "3,000 chars · WAV"],
         },
         {
-          zh: ["am_michael / am_fenrir", "美式男声（清晰播报 / 深沉纪录片有声书）", "浏览器本地 ONNX/WASM", "3,000 字符"],
-          en: ["am_michael / am_fenrir", "US Male (Studio-clean narrator / deep audiobook)", "Browser-Local ONNX/WASM", "3,000 chars"],
+          zh: ["am_michael / am_fenrir", "美式男声（清晰播报 / 深沉纪录片有声书）", "浏览器本地 ONNX/WASM（免登录）", "3,000 字符 · WAV"],
+          en: ["am_michael / am_fenrir", "US Male (Studio-clean narrator / deep audiobook)", "Browser-Local ONNX/WASM (No login)", "3,000 chars · WAV"],
         },
         {
-          zh: ["bf_emma / bm_george", "英式男女声（优雅英伦腔 · 文学/科普）", "浏览器本地 ONNX/WASM", "3,000 字符"],
-          en: ["bf_emma / bm_george", "UK Female & Male (Polished British narration)", "Browser-Local ONNX/WASM", "3,000 chars"],
+          zh: ["bf_emma / bm_george", "英式男女声（优雅英伦腔 · 文学/科普）", "浏览器本地 ONNX/WASM（免登录）", "3,000 字符 · WAV"],
+          en: ["bf_emma / bm_george", "UK Female & Male (Polished British narration)", "Browser-Local ONNX/WASM (No login)", "3,000 chars · WAV"],
         },
         {
-          zh: ["zf_xiaoxiao 等 5 款", "中文普通话男女声（长文朗读）", "免费云端开源通道", "800 字符"],
-          en: ["zf_xiaoxiao (+4 ZH)", "Mandarin Chinese Female & Male", "Free Cloud Open-Source", "800 chars"],
+          zh: ["zf_xiaoxiao 等 5 款", "中文普通话男女声（可选自建扩展，公开站未默认开启）", "自建开源云端节点（可选）", "800 字符"],
+          en: ["zf_xiaoxiao (+4 ZH)", "Mandarin Chinese (optional self-hosted, not enabled publicly)", "Self-hosted Open-Source Node", "800 chars"],
         },
       ],
     },
@@ -914,8 +914,8 @@ export const ALTERNATIVE_PAGES: AlternativePageConfig[] = [
       },
       rows: [
         {
-          zh: ["永久免费模型", "Google Chirp 3: HD / Neural2（500字）+ WaveNet / Kokoro（800字），0 积分", "免费版按月限额，多模型选择较少"],
-          en: ["Free Forever Voices", "Google Chirp 3: HD & Neural2 (500 chars) + WaveNet & Kokoro (800 chars) at 0 credits", "Monthly capped free quota"],
+          zh: ["永久免费模型", "免登录本地 Supertonic 3（31 语种）& Kokoro-82M（3,000 字 WAV）+ 免费登录 Google Chirp 3: HD（500 字）/ WaveNet（800 字 MP3）", "免费版按月限额，多模型选择较少"],
+          en: ["Free Forever Voices", "No-login local Supertonic 3 (31 langs) & Kokoro-82M (3,000 chars WAV) + free-account Google Chirp 3: HD (500) & WaveNet (800 chars MP3)", "Monthly capped free quota"],
         },
         {
           zh: ["中英混读与中文自然度", "小米 MiMo-V2.5-TTS + Chirp 3: HD 原生优化，中英切换自然", "英文表现顶级，部分中文场景偶有海外口音"],
@@ -946,19 +946,19 @@ export const ALTERNATIVE_PAGES: AlternativePageConfig[] = [
       {
         title: { zh: "多引擎一站式切换", en: "Multiple Best-in-Class Engines in One Workspace" },
         desc: {
-          zh: "不用在多个平台间来回切换账号：口播用免费 Chirp 3: HD，长文用 Kokoro，中文人设用 MiMo-V2.5，演戏用 BreezeBlue v2。",
-          en: "Combine Google Chirp 3: HD, Kokoro-82M, Xiaomi MiMo-V2.5, and BreezeBlue v2 inside a single studio.",
+          zh: "不用在多个平台间来回切换账号：口播用免费 Chirp 3: HD，长文离线用 Supertonic 3 / Kokoro-82M，中文人设用 MiMo-V2.5，演戏用 BreezeBlue v2。",
+          en: "Combine Google Chirp 3: HD, browser-local Supertonic 3 & Kokoro-82M, Xiaomi MiMo-V2.5, and BreezeBlue v2 inside a single studio.",
         },
       },
     ],
     migrationSteps: [
       {
-        zh: "直接打开 VoxoraTTS 工作台，无需登录即可免费试听并下载 Google Chirp 3: HD 与 Kokoro 音色。",
-        en: "Open VoxoraTTS Studio and synthesize free Google Chirp 3: HD or Kokoro MP3s immediately without even logging in.",
+        zh: "直接打开 VoxoraTTS 工作台，免登录即可用浏览器本地 Supertonic 3（31 语种）与 Kokoro-82M（3,000 字 WAV）。",
+        en: "Open VoxoraTTS Studio and run browser-local Supertonic 3 (31 languages) or Kokoro-82M (3,000 chars WAV) immediately with no login.",
       },
       {
-        zh: "使用邮箱验证码、Google 或 GitHub 免费注册，自动领取 100 试用积分（无需绑卡）。",
-        en: "Sign up free with Email OTP, Google, or GitHub to claim 100 trial credits (no credit card required).",
+        zh: "使用邮箱验证码、Google 或 GitHub 免费注册，解锁云端 Google Chirp 3: HD / WaveNet（0 积分 30 次/天）并自动领取 100 试用积分。",
+        en: "Sign up free with Email OTP, Google, or GitHub to unlock 0-credit cloud Google TTS (30/day) and claim 100 trial credits (no card required).",
       },
       {
         zh: "在收费面板测试小米 MiMo-V2.5-TTS「文字捏声」或 BreezeBlue v2 情感标签，满意后再按需购买永不过期积分包。",
@@ -979,8 +979,8 @@ export const ALTERNATIVE_PAGES: AlternativePageConfig[] = [
           en: "What is the biggest difference between VoxoraTTS Free and ElevenLabs Free?",
         },
         a: {
-          zh: "VoxoraTTS 提供独立的 0 积分免费基础版（Google Chirp 3: HD / Neural2）和免费海量版（WaveNet / Kokoro，800 字/次），同时注册赠送 100 体验积分试用付费情感模型，对中文及多语种日常创作者更加友好。",
-          en: "VoxoraTTS provides two dedicated 0-credit free tiers (Google Chirp 3: HD / Neural2 and WaveNet / Kokoro up to 800 chars/req) plus 100 free signup trial credits for expressive models.",
+          zh: "VoxoraTTS 提供免登录无限次的浏览器本地模型（Supertonic 3 31 语种、Kokoro-82M，最高 3,000 字 WAV）、免费登录即享 0 积分云端 Google Chirp 3: HD（500 字）/ WaveNet（800 字 MP3，每日 30 次），同时注册赠送 100 体验积分试用付费情感模型。",
+          en: "VoxoraTTS combines unlimited no-login browser-local models (Supertonic 3 in 31 languages & Kokoro-82M up to 3,000 chars WAV), 0-credit cloud Google Chirp 3: HD (500 chars) & WaveNet (800 chars MP3, free account, 30/day), plus 100 trial credits for expressive paid models.",
         },
       },
       {
@@ -1049,8 +1049,8 @@ export const ALTERNATIVE_PAGES: AlternativePageConfig[] = [
       {
         title: { zh: "长文与情感一站式平滑升级", en: "Seamless Upgrade Path to Expressive Models" },
         desc: {
-          zh: "日常长文用免费海量版（WaveNet / Kokoro，800 字/次），需要爆发力与情绪演出时无缝切到 MiMo-V2.5 或 BreezeBlue v2。",
-          en: "Use Free Massive (800 chars/req) for everyday narration, and step up to MiMo-V2.5 or BreezeBlue v2 for hero scripts.",
+          zh: "日常长文用免登录浏览器本地 Supertonic 3 / Kokoro-82M（3,000 字 WAV）或免费登录云端 WaveNet（800 字 MP3），需要爆发力与情绪演出时切到 MiMo-V2.5 或 BreezeBlue v2。",
+          en: "Use no-login local Supertonic 3 & Kokoro-82M (3,000 chars WAV) or free-account cloud WaveNet (800 chars MP3) for long reads, and MiMo-V2.5 / BreezeBlue v2 for hero scripts.",
         },
       },
     ],
@@ -1060,12 +1060,12 @@ export const ALTERNATIVE_PAGES: AlternativePageConfig[] = [
         en: "Paste your existing Edge-TTS script into VoxoraTTS—the studio auto-detects the language.",
       },
       {
-        zh: "短口播（≤500 字）选 Google Chirp 3: HD 获取最高自然度；长文本（≤800 字）选免费海量版 WaveNet 或 Kokoro。",
-        en: "Pick Google Chirp 3: HD (≤500 chars) for maximum realism, or Free Massive WaveNet / Kokoro (≤800 chars) for long passages.",
+        zh: "想免登录离线合成（≤3,000 字 WAV），直接选本地 Supertonic 3 或 Kokoro-82M；短口播（≤500 字）可免费登录选 Google Chirp 3: HD，长文本（≤800 字）选 WaveNet / Standard。",
+        en: "For no-login offline audio (≤3,000 chars WAV), pick local Supertonic 3 or Kokoro-82M; sign in free for Google Chirp 3: HD (≤500 chars MP3) or WaveNet/Standard (≤800 chars MP3).",
       },
       {
-        zh: "点击合成即可在线波形试听并下载高质量 MP3，注册后每日免费额度提升至 30 次。",
-        en: "Click Generate for instant waveform playback and MP3 download. Register free to boost daily limits to 30 generations/day.",
+        zh: "点击合成即可在线波形试听并下载高质量 MP3 / WAV，免费账号云端每日 30 次、本地模型无限次。",
+        en: "Click Generate for instant waveform playback and MP3/WAV download—30 cloud runs/day with a free account, unlimited browser-local runs.",
       },
     ],
     recommendedVoiceIds: [

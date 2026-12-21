@@ -53,8 +53,8 @@ export function SeoStructuredData({ locale = "zh" }: { locale?: Locale }) {
       ? ["en-US", "zh-CN", "ja-JP", "ko-KR", "fr-FR", "de-DE", "es-ES"]
       : ["zh-CN", "en-US", "ja-JP", "ko-KR", "fr-FR", "de-DE", "es-ES"],
     description: isEn
-      ? `Free & Paid online AI Text-to-Speech (TTS) studio with ${SITE_FACTS.voiceCountLabel} multilingual voices: free Google Cloud Chirp 3: HD & Neural2 (${SITE_FACTS.freeBasicMaxChars} chars) plus WaveNet / Standard & Open-Source Kokoro TTS (${SITE_FACTS.freeMassiveMaxChars} chars), alongside paid Xiaomi MiMo-V2.5-TTS (Voice Design) and BreezeBlue v2 (inline Audio Tags). Includes ${SITE_FACTS.freeSignupCredits} free signup trial credits.`
-      : `免费 & 收费在线 AI 文本转语音（TTS）工作室（${SITE_FACTS.voiceCountLabel} 多语种音色）：免费版提供 Google Cloud Chirp 3: HD / Neural2（${SITE_FACTS.freeBasicMaxChars}字）与 WaveNet / 开源 Kokoro TTS（${SITE_FACTS.freeMassiveMaxChars}字）；收费版支持小米 MiMo-V2.5-TTS 文字捏声与 BreezeBlue v2 情感音频标签，注册即赠 ${SITE_FACTS.freeSignupCredits} 试用积分。`,
+      ? `Free & Paid online AI Text-to-Speech (TTS) studio with ${SITE_FACTS.voiceCountLabel} multilingual voices: no-login browser-local Supertonic 3 (${SITE_FACTS.localSupertonicLanguages} languages, ${SITE_FACTS.browserLocalMaxChars} chars, 44.1 kHz WAV) & Kokoro-82M (8 US/UK voices, ${SITE_FACTS.browserLocalMaxChars} chars, 24 kHz WAV), cloud Google Chirp 3: HD / Neural2 (${SITE_FACTS.freeBasicMaxChars} chars MP3) & WaveNet / Standard (${SITE_FACTS.freeMassiveMaxChars} chars MP3) with a free account, plus paid Xiaomi MiMo-V2.5-TTS (Voice Design) and BreezeBlue v2 (inline Audio Tags).`
+      : `免费本地离线 & 云端多模型 AI 文本转语音（TTS）工作室（${SITE_FACTS.voiceCountLabel} 音色）：免登录浏览器本地 Supertonic 3（${SITE_FACTS.localSupertonicLanguages} 语种、${SITE_FACTS.browserLocalMaxChars} 字、44.1 kHz WAV）与 Kokoro-82M（8 款英音、${SITE_FACTS.browserLocalMaxChars} 字、24 kHz WAV）；免费登录即用 Google Chirp 3: HD / Neural2（${SITE_FACTS.freeBasicMaxChars} 字 MP3）与 WaveNet / Standard（${SITE_FACTS.freeMassiveMaxChars} 字 MP3）；收费版支持小米 MiMo-V2.5-TTS 文字捏声与 BreezeBlue v2 情感音频标签（注册赠 ${SITE_FACTS.freeSignupCredits} 积分）。`,
     license: "https://www.apache.org/licenses/LICENSE-2.0",
     author: {
       "@type": "Person",
@@ -62,17 +62,19 @@ export function SeoStructuredData({ locale = "zh" }: { locale?: Locale }) {
       url: SITE_FACTS.authorUrl,
     },
     featureList: [
-      `Free Google Cloud Chirp 3: HD & Neural2 voices (up to ${SITE_FACTS.freeBasicMaxChars} characters/request)`,
-      `Free Google Cloud WaveNet / Standard & Open-Source Kokoro TTS (up to ${SITE_FACTS.freeMassiveMaxChars} characters/request)`,
-      "Paid Xiaomi MiMo-V2.5-TTS with 9 official voices & Voice Design",
-      `Paid BreezeBlue v2 expressive characters with inline Audio Tags (${SITE_FACTS.audioTagsEn}; ${SITE_FACTS.audioTagsZh})`,
+      `No-login Browser-Local Supertonic 3 (99M ONNX, WebGPU/WASM): ${SITE_FACTS.localSupertonicLanguages} languages, up to ${SITE_FACTS.browserLocalMaxChars} chars/run, 44.1 kHz WAV, zero upload`,
+      `No-login Browser-Local Kokoro-82M (82M ONNX, WebGPU/WASM): 8 US/UK English voices, up to ${SITE_FACTS.browserLocalMaxChars} chars/run, 24 kHz WAV, zero upload`,
+      `Free Cloud Google Chirp 3: HD & Neural2 (free account, 30/day): up to ${SITE_FACTS.freeBasicMaxChars} characters/request, 24 kHz MP3`,
+      `Free Cloud Google WaveNet & Standard (free account, 30/day): up to ${SITE_FACTS.freeMassiveMaxChars} characters/request, 24 kHz MP3`,
+      `Paid Xiaomi MiMo-V2.5-TTS (up to ${SITE_FACTS.paidMaxChars} chars): 9 official voices & natural-language Voice Design`,
+      `Paid BreezeBlue v2 (up to ${SITE_FACTS.breezeMaxChars} chars): expressive characters with inline Audio Tags (${SITE_FACTS.audioTagsEn}; ${SITE_FACTS.audioTagsZh})`,
       "Automatic text language detection with one-click same-style voice matching",
-      "Instant MP3 waveform playback and high-speed cloud download",
+      "Instant waveform playback and MP3/WAV download",
     ],
     offers: [
       {
         "@type": "Offer",
-        name: "Free Plan (100 Free Signup Trial Credits)",
+        name: "Free Plan (No-Login Local WAV + Free Account Cloud MP3 + 100 Trial Credits)",
         price: "0",
         priceCurrency: "USD",
         availability: "https://schema.org/InStock",
@@ -112,10 +114,10 @@ export function SeoStructuredData({ locale = "zh" }: { locale?: Locale }) {
       ? [
           {
             "@type": "Question",
-            name: "Which AI voice models are included in VoxoraTTS Free and Paid plans?",
+            name: "Which AI voice models are free, what are their limits, and which require login?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "The Free plan includes two 0-credit tiers: Free Basic powered by Google Cloud Chirp 3: HD and Neural2 (up to 500 characters per request), and Free Massive powered by Google WaveNet/Standard and Open-Source Kokoro-82M TTS (up to 800 characters per request). Paid plans and the 100 free signup trial credits unlock Xiaomi MiMo-V2.5-TTS (with Voice Design) and BreezeBlue v2 (with inline Audio Tags) up to 5,000 characters per request.",
+              text: "Browser-local offline models require NO login, cost 0 credits, and have no daily server cap: Supertonic 3 (99M ONNX, 31 languages, 44.1 kHz WAV, up to 3,000 chars, ~398 MB one-time cache) and Kokoro-82M (82M ONNX, 8 US/UK English voices, 24 kHz WAV, up to 3,000 chars, ~92 MB one-time cache). Cloud Google TTS also costs 0 credits (30/day, 24 kHz MP3) and requires a free account: Chirp 3: HD & Neural2 (up to 500 chars) and WaveNet/Standard (up to 800 chars). Paid models MiMo-V2.5-TTS (up to 5,000 chars) and BreezeBlue v2 (up to 1,000 chars) require an account and include 100 free signup trial credits.",
             },
           },
           {
@@ -123,7 +125,7 @@ export function SeoStructuredData({ locale = "zh" }: { locale?: Locale }) {
             name: "What can I do with the 100 free signup trial credits?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Sign up free via email OTP, Google, or GitHub (no credit card required) to receive 100 trial credits for Xiaomi MiMo-V2.5-TTS (9 official voices plus custom Voice Design) and BreezeBlue v2 expressive characters supporting inline Audio Tags like (laughs), (whispers), (sighs), and Chinese [笑]/[叹气].",
+              text: "Sign up free via email OTP, Google, or GitHub (no credit card required) to unlock cloud Google Cloud TTS (30/day, 0 credits) plus 100 trial credits for Xiaomi MiMo-V2.5-TTS (9 official voices plus custom Voice Design) and BreezeBlue v2 expressive characters supporting inline Audio Tags like (laughs), (whispers), (sighs), and Chinese [笑]/[叹气].",
             },
           },
           {
@@ -131,25 +133,25 @@ export function SeoStructuredData({ locale = "zh" }: { locale?: Locale }) {
             name: "Do I need to manually select an input language? Which languages are supported?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "No manual language dropdown is required. VoxoraTTS includes 100+ multilingual voices covering Mandarin Chinese, Taiwanese Mandarin, Cantonese, US/UK/AU English, Japanese, Korean, French, German, and Spanish, with real-time language detection and one-click voice matching. MiMo-V2.5 and BreezeBlue v2 handle mixed-language scripts natively.",
+              text: "No manual language dropdown is required. Supertonic 3 runs 31 languages locally in your browser (including Korean, Japanese, English, French, German, Spanish, Portuguese, Italian, Russian, Arabic, Hindi, and Vietnamese), while cloud voices cover 15+ languages including Mandarin, Taiwanese Mandarin, Cantonese, Korean (14 total voices), Japanese (7 total voices), English, and European languages with automatic detection and one-click voice matching.",
             },
           },
           {
             "@type": "Question",
-            name: "How long are generated MP3 files retained in cloud storage?",
+            name: "How long are generated MP3 and WAV files retained?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Free and anonymous generations are kept for 1 day (24 hours) before automatic cleanup, while Paid users (credit packs or monthly plan) retain cloud history and downloads for 30 days (1 month).",
+              text: "Browser-local Supertonic 3 and Kokoro-82M WAV files are generated directly on your device with zero server upload. Cloud MP3 generations for Free accounts are retained for 1 day (24 hours) before automatic cleanup, while Paid users (credit packs or monthly plan) retain cloud history and downloads for 30 days (1 month).",
             },
           },
         ]
       : [
           {
             "@type": "Question",
-            name: "VoxoraTTS 免费版提供哪些 AI 语音模型和字数上限？",
+            name: "哪些模型免费？字数上限、输出格式和登录要求分别是什么？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "VoxoraTTS 免费版分为两个档位，均消耗 0 积分：免费基础版采用 Google Cloud Chirp 3: HD 与 Neural2 自然高清音色（单次最高 500 字）；免费海量版采用 Google Cloud WaveNet / Standard 与开源 Kokoro TTS 接口（单次最高 800 字），适合长文本朗读与高频使用。",
+              text: "浏览器本地离线版完全免登录、0 积分、无服务端次数限制：Supertonic 3（99M ONNX，31 语种，单次最高 3,000 字，44.1 kHz WAV，首次缓存约 398 MB）与 Kokoro-82M（82M ONNX，8 款美/英音，单次最高 3,000 字，24 kHz WAV，首次缓存约 92 MB）。云端免费 Google TTS 同样 0 积分（24 kHz MP3，每日 30 次），需免费注册/登录：Chirp 3: HD 与 Neural2（500 字/次）、WaveNet / Standard（800 字/次）。收费模型小米 MiMo-V2.5-TTS（5,000 字）与 BreezeBlue v2（1,000 字）需登录，新注册赠 100 试用积分。",
             },
           },
           {
@@ -157,7 +159,7 @@ export function SeoStructuredData({ locale = "zh" }: { locale?: Locale }) {
             name: "免费注册赠送的 100 积分可以用于哪些收费模型？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "通过邮箱验证码、Google 或 GitHub 免费注册后，账户会自动获得 100 限定体验积分（无需绑卡），可直接体验小米 MiMo-V2.5-TTS（含 9 个官方音色与自由文字捏声 Voice Design）以及 BreezeBlue v2 情感角色音色（支持 [笑]、[叹气]、(laughs)、(whispers) 等音频标签）。",
+              text: "通过邮箱验证码、Google 或 GitHub 免费注册后，即可解锁云端 Google Cloud TTS（0 积分，每日 30 次），并自动获得 100 限定体验积分（无需绑卡）试用小米 MiMo-V2.5-TTS（9 个官方音色 + 文字捏声 Voice Design）及 BreezeBlue v2 情感音频标签（支持 [笑]、[叹气]、(laughs)、(whispers) 等）。",
             },
           },
           {
@@ -165,15 +167,15 @@ export function SeoStructuredData({ locale = "zh" }: { locale?: Locale }) {
             name: "合成语音时需要手动选择语言吗？支持哪些语种？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "不需要单独下拉选择语言。平台内置 100+ 多语种音色（覆盖中文普通话、台湾国语、粤语、美/英/澳式英语、日语、韩语、法语、德语、西班牙语），支持实时自动识别输入文本语种并一键切换同风格匹配音色；收费模型 MiMo-V2.5 与 BreezeBlue v2 还天然支持中英混读。",
+              text: "不需要单独下拉选择语言。浏览器本地 Supertonic 3 单个模型支持 31 种语言（韩语、日语、英语、法/德/西/葡/意/俄/阿/印/越等）；云端音色覆盖普通话、台湾国语、粤语、美/英/澳式英语、韩语（合计 14 款免费音色）、日语（合计 7 款免费音色）及欧语等 15+ 语种，支持自动识语种与一键切换匹配声线。",
             },
           },
           {
             "@type": "Question",
-            name: "生成的 MP3 音频会在云端保留多久？",
+            name: "生成的 MP3 / WAV 音频会上传或保留多久？",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "免费及匿名用户的音频在云端保留 1 天（24 小时）后自动清理；付费用户（月度会员或已购积分包）的音频保留 30 天（1 个月），可在历史记录页随时回放与下载。",
+              text: "浏览器本地 Supertonic 3 与 Kokoro-82M 生成的 WAV 音频完全在本机推理，不上传服务器。云端免费账号生成的 MP3 保留 1 天（24 小时）后自动清理；付费用户（月度会员或已购积分包）保留 30 天（1 个月），可在历史记录页随时回放与下载。",
             },
           },
         ],

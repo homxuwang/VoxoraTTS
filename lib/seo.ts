@@ -21,12 +21,17 @@ export const SITE_NAME = "VoxoraTTS";
  * Single source of truth for factual product metrics across metadata, JSON-LD, UI, and llms.txt.
  */
 export const SITE_FACTS = {
-  voiceCount: 114,
+  voiceCount: 109,
   voiceCountLabel: "100+",
   freeBasicMaxChars: 500,
   freeMassiveMaxChars: 800,
   browserLocalMaxChars: 3000,
+  localSupertonicLanguages: 31,
+  localSupertonicCacheMb: 398,
+  localKokoroCacheMb: 92,
+  freeDailySignedIn: 30,
   paidMaxChars: 5000,
+  breezeMaxChars: 1000,
   freeSignupCredits: 100,
   freeRetentionDays: 1,
   paidRetentionDays: 30,
@@ -213,11 +218,11 @@ export function buildHomeMetadata(locale: Locale): Metadata {
 
   return {
     title: isEn
-      ? "VoxoraTTS — Free & Paid AI Text-to-Speech Studio (100+ Voices)"
-      : "VoxoraTTS — 免费 & 收费在线 AI 语音合成工作室（100+ 多语种音色）| Free AI TTS",
+      ? "VoxoraTTS — Free Browser & Cloud AI Text-to-Speech (31+ Languages)"
+      : "VoxoraTTS — 免费本地离线 & 云端多模型 AI 语音合成工作室（31+ 语种）",
     description: isEn
-      ? "Free & paid online AI Text-to-Speech studio with 100+ multilingual voices: free Google Cloud Chirp 3: HD, Neural2, WaveNet & Browser-Local Kokoro-82M TTS, plus Xiaomi MiMo-V2.5-TTS (Voice Design) and BreezeBlue v2 (Audio Tags). Claim 100 free trial credits."
-      : "VoxoraTTS 提供免费 Google Cloud Chirp 3: HD / Neural2 / WaveNet / 浏览器本地 Kokoro-82M TTS 与收费小米 MiMo-V2.5-TTS（文字捏声）、BreezeBlue v2（情感音频标签），支持 100+ 多语种音色与 MP3 下载，注册即赠 100 试用积分。",
+      ? "Free & paid AI TTS studio: no-login browser-local Supertonic 3 (31 languages, 3,000 chars, 44.1 kHz WAV) & Kokoro-82M (8 EN voices, 3,000 chars, 24 kHz WAV), plus cloud Google Chirp 3: HD/Neural2/WaveNet (free account, 500–800 chars MP3), Xiaomi MiMo-V2.5 & BreezeBlue v2 (100 trial credits)."
+      : "聚合多模型 AI 语音合成：免登录浏览器本地 Supertonic 3（31 语种、3,000 字、44.1 kHz WAV）与 Kokoro-82M（8 款英音、3,000 字、24 kHz WAV）；免费登录即用 Google Chirp 3: HD / Neural2 / WaveNet（500–800 字 MP3）；收费小米 MiMo-V2.5 与 BreezeBlue v2（注册赠 100 积分）。",
     keywords: isEn ? SITE_KEYWORDS_EN : SITE_KEYWORDS,
     alternates: {
       ...buildLocaleAlternates("/", locale),
@@ -232,29 +237,29 @@ export function buildHomeMetadata(locale: Locale): Metadata {
       alternateLocale: isEn ? ["zh_CN"] : ["en_US"],
       url: isEn ? `${siteUrl}/en` : `${siteUrl}/`,
       title: isEn
-        ? "VoxoraTTS — Free & Paid AI Text-to-Speech Studio (100+ Voices)"
-        : "VoxoraTTS — 免费 & 收费在线 AI 语音合成（100+ 音色）| Free AI TTS",
+        ? "VoxoraTTS — Free Local & Cloud AI TTS (Supertonic 3, Kokoro, Chirp 3)"
+        : "VoxoraTTS — 免费本地离线 & 云端 AI 配音（Supertonic 3 / Kokoro / Chirp 3）",
       description: isEn
-        ? "100+ multilingual AI voices: free Google Chirp 3: HD, WaveNet & Browser-Local Kokoro-82M (0 credits), plus Xiaomi MiMo-V2.5 Voice Design & BreezeBlue v2 Audio Tags. 100 free signup trial credits."
-        : "100+ 多语种 AI 配音：免费 Chirp 3: HD / WaveNet / 浏览器本地 Kokoro-82M（0 积分），收费小米 MiMo-V2.5 文字捏声与 BreezeBlue v2 情感音频标签，注册赠 100 试用积分。",
+        ? "No-login browser-local Supertonic 3 (31 langs, 3,000 chars, 44.1 kHz WAV) & Kokoro-82M (3,000 chars, 24 kHz WAV), plus Google Chirp 3: HD (free account, MP3), MiMo-V2.5 & BreezeBlue v2 (100 trial credits)."
+        : "免登录本地离线 Supertonic 3（31 语种 3,000 字 44.1 kHz WAV）与 Kokoro-82M（3,000 字），免费登录即用 Google Chirp 3: HD / WaveNet（MP3），注册赠 100 积分试用 MiMo-V2.5 与 BreezeBlue v2。",
       images: [
         {
           url: "/og-cover.png",
           width: 1200,
           height: 630,
           type: "image/png",
-          alt: "VoxoraTTS — Free & Paid AI Text-to-Speech Studio",
+          alt: "VoxoraTTS — Free Local & Cloud AI Text-to-Speech Studio",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
       title: isEn
-        ? "VoxoraTTS — Free & Paid AI Text-to-Speech Studio"
-        : "VoxoraTTS — 免费 & 收费在线 AI 语音合成工作室",
+        ? "VoxoraTTS — Free Local & Cloud AI Text-to-Speech Studio"
+        : "VoxoraTTS — 免费本地离线 & 云端 AI 语音合成工作室",
       description: isEn
-        ? "100+ multilingual voices across Google Chirp 3: HD, WaveNet, Browser-Local Kokoro-82M, Xiaomi MiMo-V2.5-TTS & BreezeBlue v2. Claim 100 free trial credits on signup."
-        : "100+ 多语种音色：免费 Google Chirp 3: HD / WaveNet / 本地 Kokoro-82M，收费 MiMo-V2.5 文字捏声与 BreezeBlue v2 情感标签，注册送 100 积分。",
+        ? "No-login browser-local Supertonic 3 (31 langs, 3,000 chars WAV) & Kokoro-82M (3,000 chars WAV), plus cloud Google Chirp 3: HD, MiMo-V2.5 & BreezeBlue v2."
+        : "免登录本地 Supertonic 3（31 语种 3,000 字 WAV）与 Kokoro-82M（3,000 字 WAV），云端 Chirp 3: HD / MiMo-V2.5 / BreezeBlue v2 注册赠 100 积分。",
       images: ["/og-cover.png"],
     },
   };
@@ -270,8 +275,8 @@ export function buildPricingMetadata(locale: Locale): Metadata {
   return {
     title: isEn ? "Plans & Pricing — Free Forever & Pay-As-You-Go AI TTS" : "套餐与定价 · 免费版与积分包对比",
     description: isEn
-      ? "Compare VoxoraTTS Free Plan ($0 forever with Google Chirp 3: HD, Neural2, WaveNet & Kokoro TTS + 100 free signup trial credits) against Starter Pack ($9), Creator Pack ($29), and Pro Monthly ($19/mo)."
-      : "对比 VoxoraTTS 免费版（Google Chirp 3: HD / WaveNet / 开源 Kokoro TTS + 注册赠 100 积分，云端保存 1 天）与收费版（小米 MiMo-V2.5-TTS / BreezeBlue v2，积分包 $9/$29 与月度会员 $19/月，云端保留 30 天）。",
+      ? "Compare VoxoraTTS Free Plan ($0 forever: no-login browser-local Supertonic 3 & Kokoro-82M up to 3,000 chars WAV, plus cloud Google Chirp 3: HD/WaveNet 500–800 chars MP3 with free account + 100 trial credits) against Starter ($9), Creator ($29), and Pro ($19/mo)."
+      : "对比 VoxoraTTS 免费版（永久 $0：免登录本地 Supertonic 3 / Kokoro-82M 最高 3,000 字 WAV；免费登录即享 Google Chirp 3: HD / WaveNet 500–800 字 MP3 + 100 试用积分）与收费版（积分包 $9/$29、月度会员 $19/月，云端保留 30 天）。",
     alternates: buildLocaleAlternates("/pricing", locale),
     openGraph: {
       type: "website",
@@ -283,8 +288,8 @@ export function buildPricingMetadata(locale: Locale): Metadata {
         ? "VoxoraTTS Pricing — Free Forever & Credit Packs"
         : "VoxoraTTS 套餐与定价 — 免费高清配音与弹性积分包",
       description: isEn
-        ? "0-credit free tiers for Google Chirp 3: HD & Kokoro TTS, 100 free signup trial credits, and transparent pay-as-you-go packs for MiMo-V2.5 & BreezeBlue v2."
-        : "免费基础版与海量版 0 积分畅用，注册赠 100 试用积分，积分包永不过期，失败自动退款。",
+        ? "0-credit browser-local Supertonic 3 & Kokoro-82M (no login, 3,000 chars WAV), free cloud Google Chirp 3: HD (free account, MP3), 100 trial credits & pay-as-you-go packs."
+        : "免登录本地离线 3,000 字 WAV 0 积分无限用，免费登录享云端 Chirp 3: HD / WaveNet，注册赠 100 试用积分，积分包永不过期。",
       images: [
         {
           url: "/og-cover.png",
@@ -299,8 +304,8 @@ export function buildPricingMetadata(locale: Locale): Metadata {
       card: "summary_large_image",
       title: isEn ? "VoxoraTTS Plans & Pricing" : "VoxoraTTS 套餐与定价",
       description: isEn
-        ? "Free forever AI TTS + 100 free trial credits on signup. Starter Pack $9, Pro Monthly $19/mo, Creator Pack $29."
-        : "永久免费 AI 配音 + 注册赠 100 试用积分，积分包 $9 起，月度会员 $19/月。",
+        ? "Free forever local & cloud AI TTS + 100 trial credits on signup. Starter Pack $9, Pro Monthly $19/mo, Creator Pack $29."
+        : "永久免费本地与云端 AI 配音 + 注册赠 100 试用积分，积分包 $9 起，月度会员 $19/月。",
       images: ["/og-cover.png"],
     },
   };
@@ -404,10 +409,10 @@ export function buildPricingJsonLd(locale: Locale) {
             },
             {
               "@type": "Question",
-              name: "What is included in the VoxoraTTS Free Plan?",
+              name: "What is included in the VoxoraTTS Free Plan, and is login required?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "The Free Plan costs $0 forever and includes Free Basic (Google Cloud Chirp 3: HD & Neural2, up to 500 chars/request) and Free Massive (Google WaveNet/Standard & Open-Source Kokoro TTS, up to 800 chars/request) at 0 credits, plus 100 free signup trial credits with no credit card required.",
+                text: "No login is required for browser-local offline models: Supertonic 3 (31 languages, 44.1 kHz WAV, up to 3,000 chars) and Kokoro-82M (8 US/UK English voices, 24 kHz WAV, up to 3,000 chars) run unlimited at 0 credits. Cloud Google TTS (Chirp 3: HD & Neural2 up to 500 chars; WaveNet/Standard up to 800 chars, 24 kHz MP3) is also 0 credits and requires a free account (30 requests/day + 100 trial credits for paid models).",
               },
             },
           ]
@@ -430,10 +435,10 @@ export function buildPricingJsonLd(locale: Locale) {
             },
             {
               "@type": "Question",
-              name: "免费版无需付费能用哪些模型？",
+              name: "免费版有哪些模型？哪些免登录、哪些需要登录？",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "免费版永久 $0：包含免费基础版（Google Cloud Chirp 3: HD 与 Neural2，单次最高 500 字）和免费海量版（Google WaveNet / Standard 与开源 Kokoro TTS，单次最高 800 字），均消耗 0 积分；免费注册还赠送 100 限定试用积分体验收费模型，无需绑卡。",
+                text: "浏览器本地离线版完全免登录、0 积分、无服务端次数限制：Supertonic 3（31 语种、44.1 kHz WAV、单次最高 3,000 字）与 Kokoro-82M（8 款美/英音、24 kHz WAV、单次最高 3,000 字）。云端免费 Google TTS（Chirp 3: HD / Neural2 500 字，WaveNet / Standard 800 字，24 kHz MP3）同样 0 积分，需免费注册/登录后使用（每日 30 次，并赠 100 试用积分体验收费模型）。",
               },
             },
           ],

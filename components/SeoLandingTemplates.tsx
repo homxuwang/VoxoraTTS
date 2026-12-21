@@ -23,6 +23,7 @@ import {
 } from "@/lib/seo-pages";
 import { PUBLIC_STATIC_VOICES } from "@/lib/tts/voices";
 import { HeroVoicePreviewButton } from "./HeroVoicePreviewButton";
+import { LocalTtsComparisonCard } from "./LocalTtsComparisonCard";
 import { VoiceDirectoryGrid } from "./VoiceDirectoryGrid";
 
 export function VoicesHubView({ locale }: { locale: Locale }) {
@@ -611,6 +612,10 @@ export function ModelLandingView({
           </div>
         </div>
       </header>
+
+      {(model.slug === "supertonic-3" || model.slug === "kokoro-tts") && (
+        <LocalTtsComparisonCard locale={locale} focusModel={model.slug} />
+      )}
 
       {/* Comparison / Reference Table */}
       <section className="mb-12">

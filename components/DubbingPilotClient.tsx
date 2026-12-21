@@ -13,8 +13,10 @@ import {
   Pause,
   Play,
   Volume2,
+  X,
 } from "lucide-react";
 import {
+  DUBBING_BEFORE_AFTER,
   DUBBING_CONTACT_CHANNELS,
   DUBBING_CONTACT_LABELS,
   DUBBING_LANGUAGE_META,
@@ -23,6 +25,7 @@ import {
   DUBBING_PILOT,
   DUBBING_PLATFORMS,
   DUBBING_SAMPLES,
+  DUBBING_VIDEO_DURATIONS,
   type DubbingContactChannel,
   type DubbingLanguage,
 } from "@/lib/dubbing/config";
@@ -71,6 +74,7 @@ export function DubbingPilotClient() {
   const [productCategory, setProductCategory] = useState("");
   const [shopUrl, setShopUrl] = useState("");
   const [targetLanguages, setTargetLanguages] = useState<DubbingLanguage[]>([...DUBBING_LANGUAGES]);
+  const [videoDuration, setVideoDuration] = useState<string>(DUBBING_VIDEO_DURATIONS[1]);
   const [sourceScript, setSourceScript] = useState("");
   const [customerNotes, setCustomerNotes] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
@@ -217,7 +221,12 @@ export function DubbingPilotClient() {
           shopUrl: shopUrl.trim(),
           targetLanguages,
           sourceScript: sourceScript.trim(),
-          customerNotes: customerNotes.trim(),
+          customerNotes: [
+            videoDuration ? `目标视频时长：${videoDuration}` : "",
+            customerNotes.trim(),
+          ]
+            .filter(Boolean)
+            .join("；"),
           paymentMethod,
           utmSource,
           website,
@@ -431,6 +440,86 @@ export function DubbingPilotClient() {
               </article>
             );
           })}
+        </div>
+      </section>
+
+      {/* Why pay vs DIY: Before / After Comparison */}
+      <section className="mt-16">
+        <div className="max-w-2xl">
+          <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#0e1413]">
+            我自己丢进翻译软件 + 生成不也一样吗？
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-[#55615e]">
+            英语自己多少还能听出个大概，但日语和韩语读错汉字、翻反意思、或者念得太长剪不进视频，不懂这门语言根本听不出来。下面这 3 个都是卖家自己做最常踩的坑：
+          </p>
+        </div>
+
+        <div className="mt-6 space-y-3.5">
+          {DUBBING_BEFORE_AFTER.map((row) => {
+            const meta = DUBBING_LANGUAGE_META[row.lang];
+            return (
+              <div
+                key={row.lang}
+                className="studio-surface overflow-hidden rounded-2xl p-4 sm:p-5"
+              >
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#5d6865]">
+                  <span className="font-semibold text-[#0e1413]">
+                    {meta.flag} {meta.labelZh}对比
+                  </span>
+                  <span className="text-[#cfd5cf]">·</span>
+                  <span>中文原文：「{row.zhSnippet}」</span>
+                </div>
+
+                <div className="mt-3 grid gap-3 md:grid-cols-2">
+                  {/* Before: raw MT */}
+                  <div className="rounded-xl border border-red-200/70 bg-red-50/45 p-3.5">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-red-800">
+                      <X className="h-3.5 w-3.5 shrink-0" />
+                      直接机翻生成
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#3b2f2f]">{row.rawMt}</p>
+                    <p className="mt-2 border-t border-red-200/60 pt-2 text-[11px] text-red-800/90">
+                      问题：{row.rawProblem}
+                    </p>
+                  </div>
+
+                  {/* After: human reviewed */}
+                  <div className="rounded-xl border border-teal-700/25 bg-teal-50/50 p-3.5">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-900">
+                      <Check className="h-3.5 w-3.5 shrink-0" />
+                      人工改写 + 听发音校对后
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#142624]">{row.reviewed}</p>
+                    <p className="mt-2 border-t border-teal-700/15 pt-2 text-[11px] text-teal-900/90">
+                      改进：{row.reviewedWhy}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-5 grid gap-3.5 sm:grid-cols-3">
+          {[
+            {
+              title: "不懂日韩语也能放心发",
+              desc: "自己生成日/韩配音，读错汉字或量词根本听不出来。我这边一条条听完把关，有毛病免费重调。",
+            },
+            {
+              title: "按你的视频秒数卡时长",
+              desc: "同一段中文翻成日语经常多出 30%–50% 时长。下单时告诉我视频几秒，我会压句长和语速，拖进剪映直接对得上。",
+            },
+            {
+              title: "不用自己反复试音色",
+              desc: "品牌名、型号、UPF50+、USB-C 这些最容易读破音的地方提前处理好，省掉一两个小时试错。",
+            },
+          ].map((item) => (
+            <div key={item.title} className="studio-surface rounded-2xl p-4">
+              <h3 className="text-sm font-bold text-[#0e1413]">{item.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#5d6865]">{item.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -796,33 +885,52 @@ export function DubbingPilotClient() {
                 </div>
               </div>
 
-              {/* Target languages */}
-              <div>
-                <label className="block text-xs font-medium text-[#1b2422]">
-                  需要哪几种语言（三语全选和单选同价）
-                </label>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {DUBBING_LANGUAGES.map((code) => {
-                    const meta = DUBBING_LANGUAGE_META[code];
-                    const checked = targetLanguages.includes(code);
-                    return (
-                      <button
-                        key={code}
-                        type="button"
-                        onClick={() => toggleTargetLang(code)}
-                        className={cn(
-                          "inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-all cursor-pointer",
-                          checked
-                            ? "border-teal-700 bg-teal-50 text-teal-900"
-                            : "border-[#d8ddd8] bg-white text-[#5d6865] hover:border-[#bfc7c1]"
-                        )}
-                      >
-                        <span>{meta.flag}</span>
-                        <span>{meta.labelZh}</span>
-                        {checked && <Check className="h-3.5 w-3.5 text-teal-700" />}
-                      </button>
-                    );
-                  })}
+              {/* Target languages & Video duration */}
+              <div className="grid gap-4 sm:grid-cols-12">
+                <div className="sm:col-span-7">
+                  <label className="block text-xs font-medium text-[#1b2422]">
+                    需要哪几种语言（三语全选和单选同价）
+                  </label>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {DUBBING_LANGUAGES.map((code) => {
+                      const meta = DUBBING_LANGUAGE_META[code];
+                      const checked = targetLanguages.includes(code);
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => toggleTargetLang(code)}
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-all cursor-pointer",
+                            checked
+                              ? "border-teal-700 bg-teal-50 text-teal-900"
+                              : "border-[#d8ddd8] bg-white text-[#5d6865] hover:border-[#bfc7c1]"
+                          )}
+                        >
+                          <span>{meta.flag}</span>
+                          <span>{meta.labelZh}</span>
+                          {checked && <Check className="h-3.5 w-3.5 text-teal-700" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="sm:col-span-5">
+                  <label className="block text-xs font-medium text-[#1b2422]">
+                    视频大概多少秒（方便帮你控语速）
+                  </label>
+                  <select
+                    value={videoDuration}
+                    onChange={(e) => setVideoDuration(e.target.value)}
+                    className="mt-2 w-full rounded-xl border border-[#d8ddd8] bg-white px-3.5 py-2 text-sm text-[#0e1413] outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+                  >
+                    {DUBBING_VIDEO_DURATIONS.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 

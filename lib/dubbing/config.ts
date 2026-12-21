@@ -44,10 +44,18 @@ export const DUBBING_PILOT = {
 export const DUBBING_PACKAGE_INCLUDES: readonly string[] = [
   `1 条 ${DUBBING_PILOT.maxScriptChars} 字以内的中文文案（大概 60 秒短视频）`,
   "英 / 日 / 韩 3 条 MP3 音频，男声女声都能挑",
+  "按你的视频秒数控制译文长度和语速，拖进剪映/CapCut 直接对得上画面",
   "译文不是直接机翻，会按当地买家的说话习惯改顺",
   "品牌名、型号、数字、单位会逐条听一遍，读错的地方重调",
   "附送三语文字稿，剪视频加字幕直接复制就行",
   `${DUBBING_PILOT.deliveryHours} 小时内发你，不满意可以免费改 ${DUBBING_PILOT.freeRevisions} 次`,
+];
+
+export const DUBBING_VIDEO_DURATIONS: readonly string[] = [
+  "15 秒内",
+  "15–30 秒",
+  "30–60 秒",
+  "还没剪好，按正常语速来",
 ];
 
 export const DUBBING_PLATFORMS: readonly string[] = [
@@ -236,3 +244,43 @@ export const DUBBING_SAMPLES: readonly DubbingSample[] = [
 export function getDubbingSample(id: string): DubbingSample | undefined {
   return DUBBING_SAMPLES.find((s) => s.id === id);
 }
+
+/**
+ * Concrete Before (raw machine translation) vs After (human-checked dubbing)
+ * examples shown on `/dubbing` so visitors immediately see what they're paying for.
+ */
+export interface DubbingComparisonRow {
+  lang: DubbingLanguage;
+  zhSnippet: string;
+  rawMt: string;
+  rawProblem: string;
+  reviewed: string;
+  reviewedWhy: string;
+}
+
+export const DUBBING_BEFORE_AFTER: readonly DubbingComparisonRow[] = [
+  {
+    lang: "ja",
+    zhSnippet: "这款冰丝防晒袖，UPF50+ 防晒，矿泉水瓶大小",
+    rawMt: "この氷の絹の日焼け止め袖、UPF50+日焼け止め、ミネラルウォーターのボトルサイズ",
+    rawProblem: "「氷の絹の袖」日本人根本不这么说，字数还比中文长 40%，剪不进原视频。",
+    reviewed: "この冷感アームカバーは UPF50+ で UV カット。ペットボトルほどのサイズ。",
+    reviewedWhy: "换成日本电商搜得到的「冷感アームカバー」「ペットボトル」，压短句长卡进 30 秒。",
+  },
+  {
+    lang: "ko",
+    zhSnippet: "出差也不用担心主子挨饿，这款智能喂食器…",
+    rawMt: "출장 중에도 주인이 굶주릴까 봐 걱정하지 마세요, 이 지능형 급식기는…",
+    rawProblem: "把「主子」直译成了「主人(주인)」，意思完全反了；不懂韩语根本听不出来。",
+    reviewed: "출장 중에도 우리 아이 밥 걱정은 이제 그만. 이 스마트 급식기는…",
+    reviewedWhy: "改成韩国宠物主常用的「우리 아이」，口吻像真实养宠博主。",
+  },
+  {
+    lang: "en",
+    zhSnippet: "现在下单，享首发优惠，一双只要一杯咖啡的价格",
+    rawMt: "Place an order now to enjoy the first release discount, a pair only costs a cup of coffee price.",
+    rawProblem: "中式直译像群发垃圾广告，前 3 秒容易被划走；UPF50+ 等参数也常读破音。",
+    reviewed: "Order now and grab the launch discount — a pair costs less than a cup of coffee.",
+    reviewedWhy: "地道带货句式 + 人工听一遍确认数字、品牌名和停顿不破音。",
+  },
+];

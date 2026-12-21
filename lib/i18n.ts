@@ -147,7 +147,7 @@ export interface Dictionary {
       ctaProUser: string;
     };
     plans: Record<
-      "credits_500" | "credits_2000" | "pro_monthly",
+      "trial_pack" | "credits_500" | "credits_2000" | "pro_monthly",
       {
         name: string;
         badge?: string;
@@ -367,6 +367,21 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         ctaProUser: "已包含在收费会员权益中",
       },
       plans: {
+        trial_pack: {
+          name: "首单试用包",
+          badge: "限购 1 次",
+          tagline: "最低门槛体验全部收费模型，每个账号限购一次。",
+          cycle: "限购一次",
+          creditsSuffix: "积分",
+          features: [
+            "3,000 收费模型（MiMo-V2.5 / BreezeBlue v2）积分",
+            "约 30,000 英文字符（≈30 分钟）或 15,000 中文字符（≈60 分钟）",
+            "支持情感标签与 Voice Design 音色定制",
+            "30 天云端音频历史记录留存，积分永不过期",
+            "每个账号仅限购买 1 次，无自动续费",
+          ],
+          ctaBuy: "购买试用包（$1.9）",
+        },
         credits_500: {
           name: "轻量积分包",
           tagline: "按量收费，无周期扣费压力，适合轻量创作与测试。",
@@ -659,6 +674,21 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         ctaProUser: "Included in Paid Plan",
       },
       plans: {
+        trial_pack: {
+          name: "First-Time Trial",
+          badge: "Limit 1 / Account",
+          tagline: "Lowest-cost way to try all paid voice models. One per account.",
+          cycle: "one-time",
+          creditsSuffix: "credits",
+          features: [
+            "3,000 paid voice credits (MiMo-V2.5 / BreezeBlue v2)",
+            "~30,000 Latin chars (~30 min) or ~15,000 CJK chars (~60 min)",
+            "Full Audio Tags & Voice Design prompting",
+            "30-day cloud audio history retention · Credits never expire",
+            "Limit 1 per account · No recurring subscription",
+          ],
+          ctaBuy: "Get Trial Pack ($1.9)",
+        },
         credits_500: {
           name: "Starter Pack",
           tagline: "Pay-as-you-go paid credits with no recurring commitment.",

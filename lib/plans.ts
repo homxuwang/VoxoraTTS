@@ -1,4 +1,4 @@
-export type PlanId = "credits_500" | "credits_2000" | "pro_monthly";
+export type PlanId = "trial_pack" | "credits_500" | "credits_2000" | "pro_monthly";
 
 export interface PricingPlan {
   id: PlanId;
@@ -12,6 +12,8 @@ export interface PricingPlan {
   mode: "payment" | "subscription";
   credits: number;
   upgradeToPro: boolean;
+  /** When true, each user account can purchase this plan at most once. */
+  oneTimePerUser?: boolean;
   badge?: string;
   priceEnvVar: string;
   features: string[];
@@ -20,6 +22,28 @@ export interface PricingPlan {
 export const FREE_STARTER_CREDITS = 100;
 
 export const PRICING_PLANS: Record<PlanId, PricingPlan> = {
+  trial_pack: {
+    id: "trial_pack",
+    name: "First-Time Trial",
+    tagline: "Lowest-cost pack to test all paid voice models. Limit 1 per account.",
+    priceDisplay: "$1.9",
+    unitAmountCents: 190,
+    currency: "usd",
+    billingCycle: "one-time",
+    mode: "payment",
+    credits: 3000,
+    upgradeToPro: false,
+    oneTimePerUser: true,
+    badge: "Limit 1 / Account",
+    priceEnvVar: "STRIPE_PRICE_TRIAL_PACK",
+    features: [
+      "3,000 paid voice credits (MiMo-V2.5 / BreezeBlue v2)",
+      "~30,000 Latin chars (~30 min) or ~15,000 CJK chars (~60 min)",
+      "Full Audio Tags & Voice Design prompting",
+      "30-day cloud audio history retention",
+      "One-time purchase · Limit 1 per account · Credits never expire",
+    ],
+  },
   credits_500: {
     id: "credits_500",
     name: "Starter Pack",

@@ -20,6 +20,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   profile: Profile | null;
   isAdmin: boolean;
+  hasPurchasedTrialPack: boolean;
   loading: boolean;
   openAuthModal: (mode?: "login" | "register", nextPath?: string) => void;
   signInWithGoogle: (nextPath?: string) => Promise<void>;
@@ -44,6 +45,7 @@ export function AuthProvider({
 
   const [profile, setProfile] = useState<Profile | null>(initialProfile);
   const [isAdmin, setIsAdmin] = useState<boolean>(initialIsAdmin);
+  const [hasPurchasedTrialPack, setHasPurchasedTrialPack] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(
     !initialProfile && !isStaticPreview
   );
@@ -67,19 +69,23 @@ export function AuthProvider({
       if (!res.ok) {
         setProfile(null);
         setIsAdmin(false);
+        setHasPurchasedTrialPack(false);
         return;
       }
       const data = (await res.json()) as {
         authenticated?: boolean;
         profile?: Profile | null;
         isAdmin?: boolean;
+        hasPurchasedTrialPack?: boolean;
       };
       const authed = Boolean(data.authenticated && data.profile);
       setProfile(authed ? data.profile ?? null : null);
       setIsAdmin(authed ? Boolean(data.isAdmin) : false);
+      setHasPurchasedTrialPack(authed ? Boolean(data.hasPurchasedTrialPack) : false);
     } catch {
       setProfile(null);
       setIsAdmin(false);
+      setHasPurchasedTrialPack(false);
     } finally {
       setLoading(false);
     }
@@ -144,6 +150,7 @@ export function AuthProvider({
     }
     setProfile(null);
     setIsAdmin(false);
+    setHasPurchasedTrialPack(false);
   }, [isStaticPreview]);
 
   const updateCreditsBalance = useCallback((newBalance: number) => {
@@ -157,6 +164,7 @@ export function AuthProvider({
       user,
       profile,
       isAdmin,
+      hasPurchasedTrialPack,
       loading,
       openAuthModal,
       signInWithGoogle,
@@ -169,6 +177,7 @@ export function AuthProvider({
       user,
       profile,
       isAdmin,
+      hasPurchasedTrialPack,
       loading,
       openAuthModal,
       signInWithGoogle,

@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 export function PricingClient() {
   const searchParams = useSearchParams();
   const checkoutStatus = searchParams.get("checkout");
-  const { user, profile, openAuthModal, refreshProfile } = useAuth();
+  const { user, profile, hasPurchasedTrialPack, openAuthModal, refreshProfile } = useAuth();
   const { locale, t } = useLanguage();
   const isZh = locale === "zh";
 
@@ -188,8 +188,90 @@ export function PricingClient() {
         </div>
       )}
 
+      {/* First-Time Paid Trial Pack ($1.9 · 3,000 Credits · Limit 1 per Account) */}
+      {(() => {
+        const trialPlan = PRICING_PLANS.trial_pack;
+        const trialCopy = t.pricing.plans.trial_pack;
+        const trialBusy = loadingPlan === "trial_pack";
+        return (
+          <div
+            data-track-section="plan_trial_pack"
+            onMouseEnter={() => onHoverStart("trial_pack")}
+            onMouseLeave={() => onHoverEnd("trial_pack")}
+            className="studio-surface mt-8 flex flex-col justify-between gap-5 rounded-2xl border-teal-700/30 bg-gradient-to-r from-teal-50/70 via-white to-amber-50/45 p-5 sm:p-6 lg:flex-row lg:items-center"
+          >
+            <div className="space-y-2.5 lg:max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-bold tracking-[-0.015em] text-[#0e1413]">
+                  {trialCopy.name}
+                </h2>
+                <Badge variant="free" className="border-teal-700/30 bg-teal-100/80 text-teal-900">
+                  <Sparkles className="h-3 w-3" />
+                  {trialCopy.badge}
+                </Badge>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-xs font-semibold text-teal-900 ring-1 ring-teal-700/15">
+                  <Coins className="h-3 w-3 text-teal-700" />
+                  {trialPlan.credits.toLocaleString()} {trialCopy.creditsSuffix}
+                </span>
+              </div>
+
+              <p className="text-xs leading-relaxed text-[#495552]">
+                {trialCopy.tagline}
+              </p>
+
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[#3b4744]">
+                {trialCopy.features.slice(0, 3).map((feat) => (
+                  <span key={feat} className="inline-flex items-center gap-1.5">
+                    <Check className="h-3.5 w-3.5 shrink-0 text-teal-700" />
+                    <span>{feat}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 lg:flex-col lg:items-end lg:gap-2.5">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-3xl font-bold tracking-[-0.03em] tabular-nums text-[#0e1413] sm:text-4xl">
+                  {trialPlan.priceDisplay}
+                </span>
+                <span className="text-xs font-medium text-[#6a7673]">
+                  / {trialCopy.cycle}
+                </span>
+              </div>
+
+              <Button
+                id="checkout-trial_pack"
+                type="button"
+                size="lg"
+                variant={hasPurchasedTrialPack ? "secondary" : "accent"}
+                onClick={() => void handleCheckout("trial_pack")}
+                disabled={loadingPlan !== null || hasPurchasedTrialPack}
+                className="min-w-[190px]"
+              >
+                {trialBusy ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {t.pricing.ctaRedirecting}
+                  </>
+                ) : hasPurchasedTrialPack ? (
+                  isZh ? (
+                    "已购买（每人限购 1 次）"
+                  ) : (
+                    "Already Purchased (Limit 1)"
+                  )
+                ) : !user ? (
+                  t.pricing.ctaSignInPurchase
+                ) : (
+                  trialCopy.ctaBuy
+                )}
+              </Button>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* 4-Column Pricing Grid: Free Lead-Gen Plan + 3 Paid Stripe Plans */}
-      <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         {/* FREE LEAD-GEN PLAN ($0 + 100 Limited Paid Credits) */}
         <div className="studio-card-interactive flex flex-col justify-between rounded-2xl p-6">
           <div>

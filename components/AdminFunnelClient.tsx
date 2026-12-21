@@ -27,6 +27,7 @@ interface AdminFunnelClientProps {
 }
 
 const TARGET_LABELS: Record<string, string> = {
+  trial_pack: "首单试用包 ($1.9 · 限购1次)",
   credits_500: "Starter 充值包 ($4.9)",
   pro_monthly: "Pro Studio 包月 ($12/月)",
   credits_2000: "Creator 充值包 ($19)",
@@ -40,6 +41,7 @@ const TARGET_LABELS: Record<string, string> = {
 };
 
 const SECTION_LABELS: Record<string, string> = {
+  plan_trial_pack: "看到 $1.9 首单试用包",
   plan_credits_500: "看到 Starter 卡片",
   plan_pro_monthly: "看到 Pro 月付卡片",
   plan_credits_2000: "看到 Creator 卡片",

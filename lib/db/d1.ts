@@ -692,6 +692,26 @@ export async function grantPurchasedCredits(params: {
   return updated?.credits_balance ?? 0;
 }
 
+/**
+ * Checks whether a user has already completed a purchase for a specific plan
+ * (used to enforce once-per-account plans such as `trial_pack`).
+ */
+export async function hasUserPurchasedPlan(
+  userId: string,
+  planId: string
+): Promise<boolean> {
+  const res = await executeQuery<{ found: number }>(
+    `SELECT 1 AS found
+       FROM credit_transactions
+      WHERE user_id = ?
+        AND type = 'purchase'
+        AND json_extract(metadata, '$.plan_id') = ?
+      LIMIT 1`,
+    [userId, planId]
+  );
+  return res.results.length > 0;
+}
+
 export async function downgradeSubscriptionByCustomerId(
   stripeCustomerId: string
 ): Promise<void> {

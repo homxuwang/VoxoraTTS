@@ -5,9 +5,10 @@ import {
   downgradeSubscriptionByCustomerId,
   getUserByStripeCustomerId,
   grantPurchasedCredits,
+  hasUserPurchasedPlan,
   isD1Configured,
 } from "@/lib/db/d1";
-import { getStripe, PRICING_PLANS } from "@/lib/stripe";
+import { getStripe, PRICING_PLANS, type PlanId } from "@/lib/stripe";
 
 async function fulfillCheckoutSession(
   session: Stripe.Checkout.Session
@@ -29,6 +30,19 @@ async function fulfillCheckoutSession(
     return;
   }
 
+  const planId = session.metadata?.planId ?? null;
+  const matchedPlan =
+    planId && planId in PRICING_PLANS ? PRICING_PLANS[planId as PlanId] : null;
+  if (matchedPlan?.oneTimePerUser) {
+    const alreadyPurchased = await hasUserPurchasedPlan(userId, matchedPlan.id);
+    if (alreadyPurchased) {
+      console.warn(
+        `[stripe/webhook] Skipping duplicate one-time plan (${matchedPlan.id}) fulfillment for user ${userId}, session ${session.id}`
+      );
+      return;
+    }
+  }
+
   const stripeCustomerId =
     typeof session.customer === "string"
       ? session.customer
@@ -45,7 +59,7 @@ async function fulfillCheckoutSession(
     upgradeToPro,
     stripeCustomerId,
     stripeSubscriptionId,
-    planId: session.metadata?.planId ?? null,
+    planId,
     amountCents:
       typeof session.amount_total === "number" ? session.amount_total : null,
     currency: session.currency ?? null,

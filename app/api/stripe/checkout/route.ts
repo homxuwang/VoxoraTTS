@@ -2,10 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { notifyApiError } from "@/lib/alerts";
 import { getSessionProfile } from "@/lib/auth/session";
+import { hasUserPurchasedPlan, isD1Configured } from "@/lib/db/d1";
 import { getStripe, getStripePriceId, PRICING_PLANS, type PlanId } from "@/lib/stripe";
 
 const checkoutSchema = z.object({
-  planId: z.enum(["credits_500", "credits_2000", "pro_monthly"]),
+  planId: z.enum(["trial_pack", "credits_500", "credits_2000", "pro_monthly"]),
 });
 
 export async function POST(request: NextRequest) {
@@ -34,6 +35,21 @@ export async function POST(request: NextRequest) {
 
     const planId: PlanId = parsed.data.planId;
     const plan = PRICING_PLANS[planId];
+
+    if (plan.oneTimePerUser && (await isD1Configured())) {
+      const alreadyPurchased = await hasUserPurchasedPlan(profile.id, plan.id);
+      if (alreadyPurchased) {
+        return NextResponse.json(
+          {
+            error:
+              "Each account can purchase the First-Time Trial pack only once. Please choose Starter Pack or Pro Studio instead.",
+            code: "ONE_TIME_PLAN_ALREADY_PURCHASED",
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     const stripe = getStripe();
 
     const useFixedPriceId = process.env.STRIPE_USE_FIXED_PRICE_ID === "true";

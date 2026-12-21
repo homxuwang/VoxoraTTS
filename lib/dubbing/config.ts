@@ -20,12 +20,12 @@ export const DUBBING_LANGUAGE_META: Record<
 
 /** Pilot offer — keep in one place so landing page, API and admin agree. */
 export const DUBBING_PILOT = {
-  /** 单套直接付：¥39 / 套 */
-  priceCny: 39,
-  /** 站内积分抵扣：5,000 积分 / 套（$9 Starter 10,000 积分刚好做 2 套） */
-  priceCredits: 5000,
-  /** 积分抵扣折算记账金额（按 Starter $9 ≈ ¥65 / 10,000 积分折算 ≈ ¥32.5） */
-  creditOrderBookCny: 32.5,
+  /** 单套直接付：¥19.9 / 套（三语全含） */
+  priceCny: 19.9,
+  /** 站内积分抵扣：2,500 积分 / 套（$4.9 Starter 10,000 积分刚好做 4 套） */
+  priceCredits: 2500,
+  /** 积分抵扣折算记账金额（按 Starter $4.9 ≈ ¥35 / 4 套折算 ≈ ¥8.8） */
+  creditOrderBookCny: 8.8,
   /** 首批名额 */
   slots: 5,
   /** 成功标准：3–5 家付费网店 */

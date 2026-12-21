@@ -626,6 +626,11 @@ export function AdminDashboardClient({
               {isZh ? "D1 未配置" : "D1 Not Configured"}
             </Badge>
           )}
+          <Button asChild variant="outline" size="sm">
+            <a href="/admin/funnel">
+              {isZh ? "付款犹豫监控" : "Checkout Funnel"}
+            </a>
+          </Button>
           <Button asChild variant="accent" size="sm">
             <a href="/admin/dubbing">
               {isZh ? "跨境配音试点" : "Dubbing Pilot"}

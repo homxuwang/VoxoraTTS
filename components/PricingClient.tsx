@@ -13,6 +13,8 @@ import {
   Sparkles,
   XCircle,
 } from "lucide-react";
+import { useCheckoutTracker } from "@/lib/checkout-tracker";
+import { DUBBING_PILOT } from "@/lib/dubbing/config";
 import { PRICING_PLANS, type PlanId } from "@/lib/plans";
 import { useAuth } from "./AuthProvider";
 import { trackEvent } from "./GoogleAnalytics";
@@ -32,11 +34,19 @@ export function PricingClient() {
   const [openingPortal, setOpeningPortal] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const { track, onHoverStart, onHoverEnd } = useCheckoutTracker(
+    isZh ? "/pricing" : "/en/pricing",
+    Boolean(user)
+  );
+
   useEffect(() => {
     if (checkoutStatus === "success") {
+      track("checkout_success", searchParams.get("plan") ?? "stripe");
       void refreshProfile();
+    } else if (checkoutStatus === "canceled") {
+      track("checkout_canceled", "stripe");
     }
-  }, [checkoutStatus, refreshProfile]);
+  }, [checkoutStatus, refreshProfile, searchParams, track]);
 
   const handleOpenBillingPortal = async () => {
     setErrorMessage(null);
@@ -75,8 +85,10 @@ export function PricingClient() {
       plan_id: planId,
       authenticated: Boolean(user),
     });
+    track("cta_click", planId);
 
     if (!user) {
+      track("auth_gate", planId);
       openAuthModal("register", "/pricing");
       return;
     }
@@ -89,16 +101,19 @@ export function PricingClient() {
         body: JSON.stringify({ planId }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
+        track("checkout_error", planId, { status: response.status });
         setErrorMessage(data.error || "Unable to start Stripe Checkout.");
         return;
       }
 
       if (data.url) {
+        track("checkout_redirect", planId);
         window.location.href = data.url;
       }
     } catch {
+      track("checkout_error", planId, { reason: "network" });
       setErrorMessage("Network error while creating Stripe Checkout session.");
     } finally {
       setLoadingPlan(null);
@@ -258,6 +273,9 @@ export function PricingClient() {
           return (
             <div
               key={plan.id}
+              data-track-section={`plan_${plan.id}`}
+              onMouseEnter={() => onHoverStart(plan.id)}
+              onMouseLeave={() => onHoverEnd(plan.id)}
               className={cn(
                 "flex flex-col justify-between rounded-2xl p-6 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
                 isProSub
@@ -413,7 +431,10 @@ export function PricingClient() {
       </div>
 
       {/* Cross-border Dubbing Pack Credit Redemption Strip */}
-      <div className="studio-surface mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border-teal-700/20 bg-teal-50/40 p-5 sm:flex-row sm:items-center">
+      <div
+        data-track-section="dubbing_strip"
+        className="studio-surface mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border-teal-700/20 bg-teal-50/40 p-5 sm:flex-row sm:items-center"
+      >
         <div>
           <p className="text-sm font-semibold text-[#0e1413]">
             {isZh
@@ -422,12 +443,12 @@ export function PricingClient() {
           </p>
           <p className="mt-1 text-xs text-[#55615e]">
             {isZh
-              ? "中文文案转英 / 日 / 韩 3 条 MP3，人工校对译文和发音。5,000 积分/套（买 $9 Starter 充值包刚好做 2 套），也可以单买 ¥39/套。"
-              : "Chinese script to English, Japanese, and Korean MP3s with human translation & pronunciation review — 5,000 credits/pack (Starter Pack covers 2 packs)."}
+              ? `中文文案转英 / 日 / 韩 3 条 MP3，人工校对译文和发音。${DUBBING_PILOT.priceCredits.toLocaleString()} 积分/套（买 ${PRICING_PLANS.credits_500.priceDisplay} Starter 充值包刚好做 4 套），也可以单买 ¥${DUBBING_PILOT.priceCny}/套。`
+              : `Chinese script to English, Japanese, and Korean MP3s with human translation & pronunciation review — ${DUBBING_PILOT.priceCredits.toLocaleString()} credits/pack (Starter Pack covers 4 packs).`}
           </p>
         </div>
         <Button asChild variant="accent" size="sm" className="shrink-0">
-          <Link href="/dubbing">
+          <Link href="/dubbing" onClick={() => track("cta_click", "dubbing_strip")}>
             {isZh ? "听成品 & 下单" : "Hear Samples"}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -435,7 +456,7 @@ export function PricingClient() {
       </div>
 
       {/* Billing Formula Transparency Card */}
-      <div className="studio-surface mt-10 rounded-2xl p-6">
+      <div data-track-section="billing_formula" className="studio-surface mt-10 rounded-2xl p-6">
         <div className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
           <h3 className="text-sm font-semibold tracking-[-0.01em] text-[#0e1413]">

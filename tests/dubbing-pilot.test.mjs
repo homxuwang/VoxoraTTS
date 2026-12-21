@@ -11,9 +11,9 @@ import { computeDubbingMetrics, computePilotWindow } from "../lib/dubbing/metric
 import { getVoiceById } from "../lib/tts/voices.ts";
 
 describe("dubbing pilot config & samples", () => {
-  it("defines ¥39/pack or 5,000-credit pilot offer with 3-5 target shops and 14-day window", () => {
-    assert.equal(DUBBING_PILOT.priceCny, 39);
-    assert.equal(DUBBING_PILOT.priceCredits, 5000);
+  it("defines ¥19.9/pack or 2,500-credit pilot offer with 3-5 target shops and 14-day window", () => {
+    assert.equal(DUBBING_PILOT.priceCny, 19.9);
+    assert.equal(DUBBING_PILOT.priceCredits, 2500);
     assert.equal(DUBBING_PILOT.targetPaidShopsMin, 3);
     assert.equal(DUBBING_PILOT.targetPaidShopsMax, 5);
     assert.equal(DUBBING_PILOT.durationDays, 14);

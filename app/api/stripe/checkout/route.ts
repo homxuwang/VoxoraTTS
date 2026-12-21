@@ -34,8 +34,27 @@ export async function POST(request: NextRequest) {
 
     const planId: PlanId = parsed.data.planId;
     const plan = PRICING_PLANS[planId];
-    const priceId = getStripePriceId(planId);
     const stripe = getStripe();
+
+    const useFixedPriceId = process.env.STRIPE_USE_FIXED_PRICE_ID === "true";
+    const lineItems = useFixedPriceId
+      ? [{ price: getStripePriceId(planId), quantity: 1 }]
+      : [
+          {
+            price_data: {
+              currency: plan.currency,
+              unit_amount: plan.unitAmountCents,
+              product_data: {
+                name: `VoxoraTTS ${plan.name}`,
+                description: `${plan.credits.toLocaleString()} credits · ${plan.tagline}`,
+              },
+              ...(plan.mode === "subscription"
+                ? { recurring: { interval: "month" as const } }
+                : {}),
+            },
+            quantity: 1,
+          },
+        ];
 
     const appUrl =
       process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "") ||
@@ -59,12 +78,7 @@ export async function POST(request: NextRequest) {
       // 30-day cloud retention and Billing Portal access to receipts & invoices.
       customer_creation:
         !stripeCustomerId && plan.mode === "payment" ? "always" : undefined,
-      line_items: [
-        {
-          price: priceId,
-          quantity: 1,
-        },
-      ],
+      line_items: lineItems,
       metadata,
       subscription_data:
         plan.mode === "subscription"

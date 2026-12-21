@@ -5,6 +5,9 @@ export interface PricingPlan {
   name: string;
   tagline: string;
   priceDisplay: string;
+  /** Exact amount charged via Stripe Checkout (USD cents). */
+  unitAmountCents: number;
+  currency: "usd";
   billingCycle: "one-time" | "monthly";
   mode: "payment" | "subscription";
   credits: number;
@@ -21,7 +24,9 @@ export const PRICING_PLANS: Record<PlanId, PricingPlan> = {
     id: "credits_500",
     name: "Starter Pack",
     tagline: "Pay-as-you-go Pro credits with no recurring commitment.",
-    priceDisplay: "$9",
+    priceDisplay: "$4.9",
+    unitAmountCents: 490,
+    currency: "usd",
     billingCycle: "one-time",
     mode: "payment",
     credits: 10000,
@@ -39,7 +44,9 @@ export const PRICING_PLANS: Record<PlanId, PricingPlan> = {
     id: "credits_2000",
     name: "Creator Pack",
     tagline: "Best value credit top-up for podcasts, videos, and narration.",
-    priceDisplay: "$29",
+    priceDisplay: "$19",
+    unitAmountCents: 1900,
+    currency: "usd",
     billingCycle: "one-time",
     mode: "payment",
     credits: 40000,
@@ -58,7 +65,9 @@ export const PRICING_PLANS: Record<PlanId, PricingPlan> = {
     id: "pro_monthly",
     name: "Pro Studio",
     tagline: "Ad-free studio workspace with monthly BreezeBlue credits.",
-    priceDisplay: "$19",
+    priceDisplay: "$12",
+    unitAmountCents: 1200,
+    currency: "usd",
     billingCycle: "monthly",
     mode: "subscription",
     credits: 30000,

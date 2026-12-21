@@ -29,6 +29,7 @@ import {
   type DubbingContactChannel,
   type DubbingLanguage,
 } from "@/lib/dubbing/config";
+import { useCheckoutTracker } from "@/lib/checkout-tracker";
 import { PRICING_PLANS } from "@/lib/plans";
 import { useAuth } from "./AuthProvider";
 import { trackEvent } from "./GoogleAnalytics";
@@ -89,6 +90,12 @@ export function DubbingPilotClient() {
   const hasEnoughCredits = Boolean(user && userCredits >= DUBBING_PILOT.priceCredits);
   const starterPlan = PRICING_PLANS.credits_500;
   const proPlan = PRICING_PLANS.pro_monthly;
+  const starterPacksCovered = Math.floor(starterPlan.credits / DUBBING_PILOT.priceCredits);
+  const proPacksCovered = Math.floor(proPlan.credits / DUBBING_PILOT.priceCredits);
+  const { track, onHoverStart, onHoverEnd, trackFieldFocus } = useCheckoutTracker(
+    "/dubbing",
+    Boolean(user)
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -193,12 +200,19 @@ export function DubbingPilotClient() {
       setSubmitError("留个微信号或邮箱，方便我发音频给你。");
       return;
     }
+    track("cta_click", `dubbing_${paymentMethod}`);
+
     if (paymentMethod === "credits") {
       if (!user) {
+        track("auth_gate", "dubbing_credits");
         openAuthModal("login", "/dubbing#apply");
         return;
       }
       if (!hasEnoughCredits) {
+        track("credits_insufficient", "dubbing_credits", {
+          currentCredits: userCredits,
+          requiredCredits: DUBBING_PILOT.priceCredits,
+        });
         setSubmitError(
           `当前余额 ${userCredits.toLocaleString()} 积分，还差 ${(DUBBING_PILOT.priceCredits - userCredits).toLocaleString()} 积分，可以先去充值包充值，或者改选“先听样音再付 ¥${DUBBING_PILOT.priceCny}”。`
         );
@@ -240,8 +254,14 @@ export function DubbingPilotClient() {
       };
       if (!res.ok) {
         if (data.code === "AUTH_REQUIRED") {
+          track("auth_gate", "dubbing_credits");
           openAuthModal("login", "/dubbing#apply");
           return;
+        }
+        if (data.code === "INSUFFICIENT_CREDITS") {
+          track("credits_insufficient", "dubbing_credits");
+        } else {
+          track("checkout_error", `dubbing_${paymentMethod}`, { status: res.status });
         }
         setSubmitError(data.error || "提交失败，稍后再试。");
         return;
@@ -249,6 +269,7 @@ export function DubbingPilotClient() {
       if (data.paidWithCredits) {
         void refreshProfile();
       }
+      track("checkout_success", `dubbing_${paymentMethod}`);
       trackEvent("dubbing_lead_submit", {
         platform,
         payment_method: paymentMethod,
@@ -260,6 +281,7 @@ export function DubbingPilotClient() {
         paidWithCredits: Boolean(data.paidWithCredits),
       });
     } catch {
+      track("checkout_error", `dubbing_${paymentMethod}`, { reason: "network" });
       setSubmitError("网络出了点问题，稍后再试。");
     } finally {
       setSubmitting(false);
@@ -304,19 +326,19 @@ export function DubbingPilotClient() {
             站内积分 <strong className="font-mono text-base text-teal-800">{DUBBING_PILOT.priceCredits.toLocaleString()}</strong> 积分 / 套
           </span>
           <span className="text-xs text-[#6a7673]">
-            （买 {starterPlan.priceDisplay} 充值包够做 2 套）
+            （买 {starterPlan.priceDisplay} 充值包够做 {starterPacksCovered} 套）
           </span>
         </div>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg" variant="accent">
-            <a href="#apply">
+            <a href="#apply" onClick={() => track("cta_click", "hero_apply")}>
               提交文案 / 预约试听
               <ArrowRight className="h-4 w-4" />
             </a>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <a href="#samples">
+            <a href="#samples" onClick={() => track("cta_click", "hero_samples")}>
               <Headphones className="h-4 w-4" />
               先听做好的成品
             </a>
@@ -325,7 +347,7 @@ export function DubbingPilotClient() {
       </section>
 
       {/* Listening Samples */}
-      <section id="samples" className="mt-16 scroll-mt-20">
+      <section id="samples" data-track-section="samples" className="mt-16 scroll-mt-20">
         <div className="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#0e1413]">
@@ -444,7 +466,7 @@ export function DubbingPilotClient() {
       </section>
 
       {/* Why pay vs DIY: Before / After Comparison */}
-      <section className="mt-16">
+      <section data-track-section="before_after" className="mt-16">
         <div className="max-w-2xl">
           <h2 className="text-2xl font-bold tracking-[-0.025em] text-[#0e1413]">
             我自己丢进翻译软件 + 生成不也一样吗？
@@ -524,7 +546,7 @@ export function DubbingPilotClient() {
       </section>
 
       {/* Pricing (Direct vs Credits/Plans) + How it works */}
-      <section className="mt-16 grid gap-6 lg:grid-cols-12">
+      <section data-track-section="pricing_card" className="mt-16 grid gap-6 lg:grid-cols-12">
         {/* Pricing card */}
         <div className="studio-console-pro flex flex-col justify-between rounded-2xl p-6 text-white lg:col-span-6">
           <div>
@@ -537,7 +559,11 @@ export function DubbingPilotClient() {
 
             {/* Two payment options side by side */}
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-white/15 bg-white/5 p-3.5">
+              <div
+                onMouseEnter={() => onHoverStart("dubbing_manual")}
+                onMouseLeave={() => onHoverEnd("dubbing_manual")}
+                className="rounded-xl border border-white/15 bg-white/5 p-3.5"
+              >
                 <p className="text-xs text-white/70">直接按套付</p>
                 <div className="mt-1.5 flex items-baseline gap-1">
                   <span className="font-mono text-3xl font-bold">¥{DUBBING_PILOT.priceCny}</span>
@@ -548,7 +574,11 @@ export function DubbingPilotClient() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-teal-400/35 bg-teal-500/10 p-3.5">
+              <div
+                onMouseEnter={() => onHoverStart("dubbing_credits")}
+                onMouseLeave={() => onHoverEnd("dubbing_credits")}
+                className="rounded-xl border border-teal-400/35 bg-teal-500/10 p-3.5"
+              >
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-teal-200">用站内积分抵扣</p>
                   <span className="rounded bg-teal-400/20 px-1.5 py-0.5 text-[10px] text-teal-200">
@@ -563,8 +593,8 @@ export function DubbingPilotClient() {
                 </div>
                 <p className="mt-1.5 text-[11px] leading-relaxed text-white/80">
                   买 {starterPlan.priceDisplay} 充值包（{starterPlan.credits.toLocaleString()} 积分）能做{" "}
-                  <strong className="text-white">2 套</strong>（折合 ~¥32/套）；{proPlan.priceDisplay}/月套餐能做{" "}
-                  <strong className="text-white">6 套</strong>。
+                  <strong className="text-white">{starterPacksCovered} 套</strong>（折合 ~¥9/套）；{proPlan.priceDisplay}/月套餐能做{" "}
+                  <strong className="text-white">{proPacksCovered} 套</strong>。
                 </p>
               </div>
             </div>
@@ -582,6 +612,7 @@ export function DubbingPilotClient() {
           <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
             <Link
               href="/pricing"
+              onClick={() => track("cta_click", "dubbing_to_pricing")}
               className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20"
             >
               <Coins className="h-3.5 w-3.5 text-teal-300" />
@@ -613,7 +644,7 @@ export function DubbingPilotClient() {
                 {
                   n: "2",
                   title: "确认男声女声和品牌词读法",
-                  desc: "选按套付的话，我先做一段样音发你听，觉得自然再付 ¥39；用积分下单的直接排单开工。",
+                  desc: `选按套付的话，我先做一段样音发你听，觉得自然再付 ¥${DUBBING_PILOT.priceCny}；用积分下单的直接排单开工。`,
                 },
                 {
                   n: "3",
@@ -641,7 +672,7 @@ export function DubbingPilotClient() {
       </section>
 
       {/* Application / Direct Order Form */}
-      <section id="apply" className="mt-16 scroll-mt-20">
+      <section id="apply" data-track-section="apply_form" className="mt-16 scroll-mt-20">
         <div className="studio-surface mx-auto max-w-3xl rounded-2xl p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -710,6 +741,7 @@ export function DubbingPilotClient() {
                     onClick={() => {
                       setPaymentMethod("manual");
                       setSubmitError(null);
+                      track("payment_toggle", "manual");
                     }}
                     className={cn(
                       "rounded-xl border p-3.5 text-left transition-all cursor-pointer",
@@ -734,6 +766,12 @@ export function DubbingPilotClient() {
                     onClick={() => {
                       setPaymentMethod("credits");
                       setSubmitError(null);
+                      track("payment_toggle", "credits");
+                      if (user && !hasEnoughCredits) {
+                        track("credits_insufficient", "dubbing_credits", {
+                          currentCredits: userCredits,
+                        });
+                      }
                     }}
                     className={cn(
                       "rounded-xl border p-3.5 text-left transition-all cursor-pointer",
@@ -750,7 +788,7 @@ export function DubbingPilotClient() {
                     </div>
                     <p className="mt-1 text-[11px] text-[#5d6865]">
                       {!user
-                        ? "需登录账号；买 $9 充值包（10,000 积分）可做 2 套。"
+                        ? `需登录账号；买 ${starterPlan.priceDisplay} 充值包（${starterPlan.credits.toLocaleString()} 积分）可做 ${starterPacksCovered} 套。`
                         : hasEnoughCredits
                           ? `当前余额 ${userCredits.toLocaleString()} 积分，提交即扣并直接排单。`
                           : `当前余额 ${userCredits.toLocaleString()} 积分（需 ${DUBBING_PILOT.priceCredits.toLocaleString()} 积分）。`}
@@ -763,20 +801,28 @@ export function DubbingPilotClient() {
                     <span>
                       {!user
                         ? "你还没登录账号，登录后才能查看并使用站内积分。"
-                        : `还差 ${(DUBBING_PILOT.priceCredits - userCredits).toLocaleString()} 积分，买一个 ${starterPlan.priceDisplay} 的 Starter 充值包（10,000 积分）就够做 2 套。`}
+                        : `还差 ${(DUBBING_PILOT.priceCredits - userCredits).toLocaleString()} 积分，买一个 ${starterPlan.priceDisplay} 的 Starter 充值包（${starterPlan.credits.toLocaleString()} 积分）就够做 ${starterPacksCovered} 套。`}
                     </span>
                     {!user ? (
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
-                        onClick={() => openAuthModal("login", "/dubbing#apply")}
+                        onClick={() => {
+                          track("auth_gate", "dubbing_credits_banner");
+                          openAuthModal("login", "/dubbing#apply");
+                        }}
                       >
                         登录账号
                       </Button>
                     ) : (
                       <Button asChild size="sm" variant="accent">
-                        <Link href="/pricing">去充值积分</Link>
+                        <Link
+                          href="/pricing"
+                          onClick={() => track("cta_click", "dubbing_topup_from_insufficient")}
+                        >
+                          去充值积分
+                        </Link>
                       </Button>
                     )}
                   </div>
@@ -793,6 +839,7 @@ export function DubbingPilotClient() {
                     required
                     maxLength={120}
                     value={shopName}
+                    onFocus={() => trackFieldFocus("店铺名")}
                     onChange={(e) => setShopName(e.target.value)}
                     placeholder="比如：LumiHome 独立站"
                     className="mt-1.5 w-full rounded-xl border border-[#d8ddd8] bg-white px-3.5 py-2.5 text-sm text-[#0e1413] outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
@@ -842,6 +889,7 @@ export function DubbingPilotClient() {
                     required
                     maxLength={120}
                     value={contactValue}
+                    onFocus={() => trackFieldFocus("联系方式")}
                     onChange={(e) => setContactValue(e.target.value)}
                     placeholder={contactPlaceholder[contactChannel]}
                     className="mt-1.5 w-full rounded-xl border border-[#d8ddd8] bg-white px-3.5 py-2.5 text-sm text-[#0e1413] outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
@@ -955,6 +1003,7 @@ export function DubbingPilotClient() {
                   rows={4}
                   maxLength={DUBBING_PILOT.maxScriptChars * 2}
                   value={sourceScript}
+                  onFocus={() => trackFieldFocus("中文文案")}
                   onChange={(e) => setSourceScript(e.target.value)}
                   placeholder="把 30–60 秒的中文口播文案粘这里..."
                   className="mt-1.5 w-full rounded-xl border border-[#d8ddd8] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#0e1413] outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"

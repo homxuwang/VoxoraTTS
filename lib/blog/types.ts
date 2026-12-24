@@ -5,12 +5,20 @@ export interface BlogTable {
   rows: string[][];
 }
 
+export interface BlogActionLink {
+  label: string;
+  description: string;
+  href: string;
+  cta: string;
+}
+
 export interface BlogSection {
   id: string;
   heading: string;
   paragraphs: string[];
   bullets?: string[];
   table?: BlogTable;
+  actionLinks?: BlogActionLink[];
   callout?: {
     title: string;
     body: string;

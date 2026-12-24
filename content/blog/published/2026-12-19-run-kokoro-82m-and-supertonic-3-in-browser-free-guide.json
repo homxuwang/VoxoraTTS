@@ -68,7 +68,21 @@
               "优先 WebGPU，无独显自动回退 WASM CPU"
             ]
           ]
-        }
+        },
+        "actionLinks": [
+          {
+            "label": "英文长篇配音：Kokoro",
+            "description": "8 款美/英式英语音色（~92 MB 一次性缓存），免登录、3,000 字 24 kHz WAV。",
+            "href": "/models/kokoro-tts",
+            "cta": "打开 Kokoro-82M 模型页试听"
+          },
+          {
+            "label": "韩语、日语及多语种：Supertonic 3",
+            "description": "31 种语言（~398 MB 一次性缓存），免登录、3,000 字 44.1 kHz WAV。",
+            "href": "/models/supertonic-3",
+            "cta": "打开 Supertonic 3 模型页试听"
+          }
+        ]
       },
       {
         "id": "best-local-voices-and-mixed-workflow",
@@ -154,7 +168,21 @@
               "WebGPU preferred + automatic WASM CPU fallback"
             ]
           ]
-        }
+        },
+        "actionLinks": [
+          {
+            "label": "Long-Form English Narration: Kokoro",
+            "description": "8 US/UK English voices (~92 MB cached once), no login, up to 3,000 chars in 24 kHz WAV.",
+            "href": "/models/kokoro-tts",
+            "cta": "Open Kokoro-82M Model Page"
+          },
+          {
+            "label": "Korean, Japanese & Multilingual: Supertonic 3",
+            "description": "31 languages (~398 MB cached once), no login, up to 3,000 chars in 44.1 kHz WAV.",
+            "href": "/models/supertonic-3",
+            "cta": "Open Supertonic 3 Model Page"
+          }
+        ]
       },
       {
         "id": "best-local-voices-and-mixed-workflow",

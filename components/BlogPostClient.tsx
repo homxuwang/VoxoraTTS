@@ -25,6 +25,7 @@ const CATEGORY_LABELS: Record<BlogCategory, { zh: string; en: string }> = {
 
 function resolveBlogPreviewVoiceId(post: BlogPost, locale: "zh" | "en"): string {
   const hint = `${post.slug} ${post.featuredModel ?? ""} ${post.tags.join(" ")}`.toLowerCase();
+  if (hint.includes("kokoro") && hint.includes("supertonic")) return "af_heart";
   if (hint.includes("supertonic")) return "st3_f1_ko";
   if (hint.includes("korean") || hint.includes("ko-kr")) return "ko-KR-Chirp3-HD-Kore";
   if (hint.includes("mimo")) return "mimo_default";
@@ -217,6 +218,38 @@ export function BlogPostClient({
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+
+            {section.actionLinks && section.actionLinks.length > 0 && (
+              <div className="grid gap-3 pt-1 sm:grid-cols-2">
+                {section.actionLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={hrefFor(link.href)}
+                    onClick={() =>
+                      trackEvent("seo_cta_click", {
+                        placement: "blog_table_cta",
+                        slug: post.slug,
+                        target: link.href,
+                      })
+                    }
+                    className="group flex flex-col justify-between rounded-xl border border-teal-200/80 bg-gradient-to-br from-teal-50/60 via-white to-white p-4 transition-all hover:border-teal-400 hover:shadow-sm"
+                  >
+                    <div>
+                      <p className="text-sm font-bold text-[#0e1413] group-hover:text-teal-900">
+                        {link.label}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#55615e]">
+                        {link.description}
+                      </p>
+                    </div>
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 group-hover:text-teal-950">
+                      <span>{link.cta}</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                ))}
               </div>
             )}
 

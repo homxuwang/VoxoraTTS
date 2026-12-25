@@ -4,7 +4,17 @@ import {
   getMaxCharsForVoice,
   normalizeTTSText,
 } from "./billing";
-import { loadKeyPoolFromEnv, runWithBalancedAccounts } from "./loadbalancer";
+import {
+  concatMp3Buffers,
+  isGoogleSentenceTooLongError,
+  prepareGoogleTTSText,
+  splitTextIntoGoogleChunks,
+} from "./google-text";
+import {
+  loadKeyPoolFromEnv,
+  NonRetryableProviderError,
+  runWithBalancedAccounts,
+} from "./loadbalancer";
 import type {
   CostEstimate,
   SynthesizeRequest,
@@ -373,56 +383,125 @@ export class GoogleCloudTTSProvider implements TTSProvider {
 
     const skuBucket = getGoogleSkuBucket(request.voiceId);
 
-    const { result: audioBuffer } = await runWithBalancedAccounts({
-      provider: "google",
-      bucket: skuBucket,
-      accounts,
-      charCount: estimate.charCount,
-      execute: async (account) => {
-        const headers: Record<string, string> = {
-          "Content-Type": "application/json",
-        };
+    const synthesizeChunk = async (
+      chunkText: string,
+      chunkCharCount: number
+    ): Promise<Buffer> => {
+      const { result } = await runWithBalancedAccounts({
+        provider: "google",
+        bucket: skuBucket,
+        accounts,
+        charCount: chunkCharCount,
+        execute: async (account) => {
+          const headers: Record<string, string> = {
+            "Content-Type": "application/json",
+          };
 
-        if (account.authType === "api_key") {
-          headers["X-Goog-Api-Key"] = account.apiKey;
-        } else {
-          const accessToken = await getGoogleAccessToken(account);
-          headers.Authorization = `Bearer ${accessToken}`;
-        }
-
-        const response = await fetch(
-          "https://texttospeech.googleapis.com/v1/text:synthesize",
-          {
-            method: "POST",
-            headers,
-            body: JSON.stringify({
-              input: { text: normalizedText },
-              voice: {
-                languageCode,
-                name: request.voiceId,
-              },
-              audioConfig,
-            }),
+          if (account.authType === "api_key") {
+            headers["X-Goog-Api-Key"] = account.apiKey;
+          } else {
+            const accessToken = await getGoogleAccessToken(account);
+            headers.Authorization = `Bearer ${accessToken}`;
           }
-        );
 
-        if (!response.ok) {
-          const errBody = await response.text().catch(() => "");
-          throw new Error(
-            `Google Cloud TTS REST error on ${account.id} (${response.status}): ${errBody}`
+          const response = await fetch(
+            "https://texttospeech.googleapis.com/v1/text:synthesize",
+            {
+              method: "POST",
+              headers,
+              body: JSON.stringify({
+                input: { text: chunkText },
+                voice: {
+                  languageCode,
+                  name: request.voiceId,
+                },
+                audioConfig,
+              }),
+            }
           );
-        }
 
-        const data = (await response.json()) as { audioContent?: string };
-        if (!data.audioContent) {
-          throw new Error(
-            `Google Cloud TTS returned empty audio content on ${account.id}.`
-          );
-        }
+          if (!response.ok) {
+            const errBody = await response.text().catch(() => "");
+            const message = `Google Cloud TTS REST error on ${account.id} (${response.status}): ${errBody}`;
+            // HTTP 400 input/validation errors (e.g. "sentences that are too long")
+            // are not account/quota failures unless the API key itself is invalid.
+            if (
+              response.status === 400 &&
+              !/API_KEY_INVALID|API key not valid/i.test(errBody)
+            ) {
+              throw new NonRetryableProviderError(message, response.status);
+            }
+            throw new Error(message);
+          }
 
-        return Buffer.from(data.audioContent, "base64");
-      },
-    });
+          const data = (await response.json()) as { audioContent?: string };
+          if (!data.audioContent) {
+            throw new Error(
+              `Google Cloud TTS returned empty audio content on ${account.id}.`
+            );
+          }
+
+          return Buffer.from(data.audioContent, "base64");
+        },
+      });
+      return result;
+    };
+
+    const synthesizeInChunks = async (
+      sourceText: string,
+      maxChunkBytes?: number
+    ): Promise<Buffer> => {
+      const chunks = splitTextIntoGoogleChunks(sourceText, {
+        isChirp3HD,
+        maxChunkBytes,
+      });
+      const audioParts: Buffer[] = [];
+      for (const chunk of chunks) {
+        const chunkChars = estimateGoogleCost(chunk).charCount || 1;
+        try {
+          audioParts.push(await synthesizeChunk(chunk, chunkChars));
+        } catch (chunkErr) {
+          const chunkMsg =
+            chunkErr instanceof Error ? chunkErr.message : String(chunkErr);
+          const nextMaxBytes = maxChunkBytes ? Math.floor(maxChunkBytes * 0.6) : 110;
+          if (
+            isGoogleSentenceTooLongError(chunkMsg) &&
+            nextMaxBytes >= 60 &&
+            chunk.length > 20
+          ) {
+            const subChunks = splitTextIntoGoogleChunks(chunk, {
+              isChirp3HD,
+              maxChunkBytes: nextMaxBytes,
+            });
+            if (subChunks.length > 1) {
+              for (const sub of subChunks) {
+                const subChars = estimateGoogleCost(sub).charCount || 1;
+                audioParts.push(await synthesizeChunk(sub, subChars));
+              }
+              continue;
+            }
+          }
+          throw chunkErr;
+        }
+      }
+      return concatMp3Buffers(audioParts);
+    };
+
+    const preparedText = prepareGoogleTTSText(normalizedText, { isChirp3HD });
+    let audioBuffer: Buffer;
+    try {
+      audioBuffer = await synthesizeChunk(preparedText, estimate.charCount);
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : String(err);
+      if (!isGoogleSentenceTooLongError(errMsg)) {
+        throw err;
+      }
+
+      console.warn(
+        `[google-tts] ${request.voiceId} rejected single-shot text as too long (${estimate.charCount} chars); retrying with chunked synthesis.`
+      );
+      audioBuffer = await synthesizeInChunks(normalizedText);
+    }
 
     return {
       audioBuffer,

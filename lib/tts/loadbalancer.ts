@@ -10,6 +10,33 @@ export interface BalancedAccount {
 }
 
 /**
+ * Error thrown by an upstream provider for client/input rejections (e.g. HTTP 400
+ * INVALID_ARGUMENT) that are unrelated to account health or quota.
+ * `runWithBalancedAccounts` immediately rethrows these without putting the account
+ * into cooldown or failing over to other accounts.
+ */
+export class NonRetryableProviderError extends Error {
+  readonly nonRetryable = true;
+  readonly statusCode?: number;
+
+  constructor(message: string, statusCode?: number) {
+    super(message);
+    this.name = "NonRetryableProviderError";
+    this.statusCode = statusCode;
+  }
+}
+
+export function isNonRetryableProviderError(err: unknown): boolean {
+  return (
+    err instanceof NonRetryableProviderError ||
+    (typeof err === "object" &&
+      err !== null &&
+      "nonRetryable" in err &&
+      (err as { nonRetryable?: unknown }).nonRetryable === true)
+  );
+}
+
+/**
  * In-memory fallback counters when Cloudflare D1 is unavailable (e.g. local dev without D1).
  */
 const memoryChars = new Map<string, number>();
@@ -107,6 +134,10 @@ export async function runWithBalancedAccounts<TAccount extends BalancedAccount, 
 
       return { result, account };
     } catch (err) {
+      if (isNonRetryableProviderError(err)) {
+        throw err;
+      }
+
       lastError = err;
       const errMsg = err instanceof Error ? err.message : String(err);
 
